@@ -202,8 +202,9 @@ fn responsive_initialized_viewport_defers_resize_until_render_phase() {
 #[test]
 fn camera_drag_requests_redraw_without_invalidating_tilemap_cache() {
     let mut viewport = viewport_for_cache_tests();
-    viewport.tilemap_render_cache_dirty = false;
+    viewport.cache.tilemap_render_cache_dirty = false;
     viewport
+        .cache
         .cached_tilemap_batches
         .push(toki_render::SceneTilemapBatch {
             vertices: Vec::new(),
@@ -212,21 +213,22 @@ fn camera_drag_requests_redraw_without_invalidating_tilemap_cache() {
             texture_cache_key: None,
             above_entities: false,
         });
-    viewport.needs_render = false;
-    viewport.last_mouse_pos = Some(glam::Vec2::new(4.0, 6.0));
+    viewport.ui.needs_render = false;
+    viewport.ui.last_mouse_pos = Some(glam::Vec2::new(4.0, 6.0));
 
     viewport.update_camera_drag(glam::Vec2::new(12.0, 18.0), 1.0);
 
-    assert!(viewport.needs_render);
-    assert!(!viewport.tilemap_render_cache_dirty);
-    assert_eq!(viewport.cached_tilemap_batches.len(), 1);
+    assert!(viewport.ui.needs_render);
+    assert!(!viewport.cache.tilemap_render_cache_dirty);
+    assert_eq!(viewport.cache.cached_tilemap_batches.len(), 1);
 }
 
 #[test]
 fn zoom_requests_redraw_without_invalidating_tilemap_cache() {
     let mut viewport = viewport_for_cache_tests();
-    viewport.tilemap_render_cache_dirty = false;
+    viewport.cache.tilemap_render_cache_dirty = false;
     viewport
+        .cache
         .cached_tilemap_batches
         .push(toki_render::SceneTilemapBatch {
             vertices: Vec::new(),
@@ -235,20 +237,21 @@ fn zoom_requests_redraw_without_invalidating_tilemap_cache() {
             texture_cache_key: None,
             above_entities: false,
         });
-    viewport.needs_render = false;
+    viewport.ui.needs_render = false;
 
     viewport.zoom_in();
 
-    assert!(viewport.needs_render);
-    assert!(!viewport.tilemap_render_cache_dirty);
-    assert_eq!(viewport.cached_tilemap_batches.len(), 1);
+    assert!(viewport.ui.needs_render);
+    assert!(!viewport.cache.tilemap_render_cache_dirty);
+    assert_eq!(viewport.cache.cached_tilemap_batches.len(), 1);
 }
 
 #[test]
 fn set_tilemap_invalidates_tilemap_render_cache() {
     let mut viewport = viewport_for_cache_tests();
-    viewport.tilemap_render_cache_dirty = false;
+    viewport.cache.tilemap_render_cache_dirty = false;
     viewport
+        .cache
         .cached_tilemap_batches
         .push(toki_render::SceneTilemapBatch {
             vertices: Vec::new(),
@@ -257,22 +260,23 @@ fn set_tilemap_invalidates_tilemap_render_cache() {
             texture_cache_key: None,
             above_entities: false,
         });
-    viewport.needs_render = false;
+    viewport.ui.needs_render = false;
     let revision_before = viewport.tilemap_revision();
 
     viewport.set_tilemap(simple_tilemap()).expect("set tilemap");
 
-    assert!(viewport.needs_render);
-    assert!(viewport.tilemap_render_cache_dirty);
-    assert!(viewport.cached_tilemap_batches.is_empty());
+    assert!(viewport.ui.needs_render);
+    assert!(viewport.cache.tilemap_render_cache_dirty);
+    assert!(viewport.cache.cached_tilemap_batches.is_empty());
     assert!(viewport.tilemap_revision() > revision_before);
 }
 
 #[test]
 fn indexed_presentation_settings_invalidate_tilemap_render_cache() {
     let mut viewport = viewport_for_cache_tests();
-    viewport.tilemap_render_cache_dirty = false;
+    viewport.cache.tilemap_render_cache_dirty = false;
     viewport
+        .cache
         .cached_tilemap_batches
         .push(toki_render::SceneTilemapBatch {
             vertices: Vec::new(),
@@ -281,15 +285,15 @@ fn indexed_presentation_settings_invalidate_tilemap_render_cache() {
             texture_cache_key: None,
             above_entities: false,
         });
-    viewport.needs_render = false;
+    viewport.ui.needs_render = false;
     let mut settings = viewport.indexed_presentation_settings().clone();
     settings.indexed_palette_override = Some("swamp_16".to_string());
 
     viewport.set_indexed_presentation_settings(settings);
 
-    assert!(viewport.needs_render);
-    assert!(viewport.tilemap_render_cache_dirty);
-    assert!(viewport.cached_tilemap_batches.is_empty());
+    assert!(viewport.ui.needs_render);
+    assert!(viewport.cache.tilemap_render_cache_dirty);
+    assert!(viewport.cache.cached_tilemap_batches.is_empty());
 }
 
 #[test]

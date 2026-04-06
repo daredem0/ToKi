@@ -77,41 +77,26 @@ pub enum ViewportSizingMode {
     Responsive,
 }
 
-/// Handles the scene viewport - integration between scene data and rendering
-pub struct SceneViewport {
-    // Inlined from SceneManager (removed middle-man)
-    game_state: GameState,
-    #[allow(dead_code)]
-    resources: ResourceManager,
-    tilemap: Option<TileMap>,
-    tilemap_path: Option<std::path::PathBuf>,
-    // Rendering infrastructure
+struct ViewportRenderingContext {
+    // GPU-side resources and offscreen targets only.
     scene_renderer: Option<SceneRenderer>,
     presentation_target: Option<crate::rendering::PresentedOffscreenTexture>,
     device: Option<wgpu::Device>,
     queue: Option<wgpu::Queue>,
     is_initialized: bool,
-    sizing_mode: ViewportSizingMode,
-    viewport_size: (u32, u32),
-    requested_viewport_size: Option<(u32, u32)>,
     scene_clear_color: wgpu::Color,
-    ui_background_fill: Option<egui::Color32>,
+}
+
+struct ViewportCache {
+    // Asset and tilemap render caches that should only change when authored
+    // scene content, tilesets, or indexed presentation settings change.
     tileset_cache: Option<TileSetMeta>,
     tileset_cache_path: Option<std::path::PathBuf>,
     tileset_atlas_cache: std::collections::HashMap<String, TileSetAtlasSource>,
     tile_animation_clock: TileAnimationClock,
-    needs_render: bool, // Track if scene needs re-rendering
     tilemap_render_cache_dirty: bool,
     cached_tilemap_batches: Vec<SceneTilemapBatch>,
     tilemap_revision: u64,
-    camera: Camera, // Camera for zoom and pan
-    editor_zoom_scale: f32,
-    // Mouse interaction state
-    last_mouse_pos: Option<glam::Vec2>, // For camera panning
-    is_dragging_camera: bool,
-    // Hide entities while they are being interactively dragged in editor UI.
-    suppressed_entity_ids: std::collections::HashSet<toki_core::entity::EntityId>,
-    // Sprite atlas caching to prevent redundant loads
     loaded_sprite_atlases: std::collections::HashMap<String, toki_core::assets::atlas::AtlasMeta>,
     loaded_object_sheets:
         std::collections::HashMap<String, toki_core::assets::object_sheet::ObjectSheetMeta>,
@@ -120,6 +105,35 @@ pub struct SceneViewport {
     available_palettes: BTreeMap<String, Palette>,
     indexed_presentation_settings: IndexedPresentationSettings,
     tilemap_texture_cache_key: Option<String>,
+}
+
+struct ViewportUIState {
+    // View/camera state that may change every frame without invalidating
+    // cached tilemap batches.
+    sizing_mode: ViewportSizingMode,
+    viewport_size: (u32, u32),
+    requested_viewport_size: Option<(u32, u32)>,
+    ui_background_fill: Option<egui::Color32>,
+    needs_render: bool,
+    camera: Camera,
+    editor_zoom_scale: f32,
+    last_mouse_pos: Option<glam::Vec2>,
+    is_dragging_camera: bool,
+}
+
+/// Handles the scene viewport - integration between scene data and rendering
+pub struct SceneViewport {
+    // Inlined from SceneManager (removed middle-man)
+    game_state: GameState,
+    #[allow(dead_code)]
+    resources: ResourceManager,
+    tilemap: Option<TileMap>,
+    tilemap_path: Option<std::path::PathBuf>,
+    rendering: ViewportRenderingContext,
+    cache: ViewportCache,
+    ui: ViewportUIState,
+    // Hide entities while they are being interactively dragged in editor UI.
+    suppressed_entity_ids: std::collections::HashSet<toki_core::entity::EntityId>,
 }
 
 impl SceneViewport {
@@ -197,41 +211,47 @@ impl SceneViewport {
             resources,
             tilemap: None,
             tilemap_path: None,
-            scene_renderer: None,
-            presentation_target: None,
-            device: None,
-            queue: None,
-            is_initialized: false,
-            sizing_mode,
-            viewport_size: (resolution_width, resolution_height),
-            requested_viewport_size: None,
-            scene_clear_color: wgpu::Color {
-                r: 0.1,
-                g: 0.1,
-                b: 0.12,
-                a: 1.0,
+            rendering: ViewportRenderingContext {
+                scene_renderer: None,
+                presentation_target: None,
+                device: None,
+                queue: None,
+                is_initialized: false,
+                scene_clear_color: wgpu::Color {
+                    r: 0.1,
+                    g: 0.1,
+                    b: 0.12,
+                    a: 1.0,
+                },
             },
-            ui_background_fill: Some(egui::Color32::from_rgb(20, 20, 25)),
-            tileset_cache: None,
-            tileset_cache_path: None,
-            tileset_atlas_cache: std::collections::HashMap::new(),
-            tile_animation_clock: TileAnimationClock::new(),
-            needs_render: true,
-            tilemap_render_cache_dirty: true,
-            cached_tilemap_batches: Vec::new(),
-            tilemap_revision: 0,
-            camera,
-            editor_zoom_scale: 1.0,
-            last_mouse_pos: None,
-            is_dragging_camera: false,
+            cache: ViewportCache {
+                tileset_cache: None,
+                tileset_cache_path: None,
+                tileset_atlas_cache: std::collections::HashMap::new(),
+                tile_animation_clock: TileAnimationClock::new(),
+                tilemap_render_cache_dirty: true,
+                cached_tilemap_batches: Vec::new(),
+                tilemap_revision: 0,
+                loaded_sprite_atlases: std::collections::HashMap::new(),
+                loaded_object_sheets: std::collections::HashMap::new(),
+                decoded_sprite_images: std::collections::HashMap::new(),
+                recolored_sprite_images: std::collections::HashMap::new(),
+                available_palettes: builtin_palettes(),
+                indexed_presentation_settings: IndexedPresentationSettings::default(),
+                tilemap_texture_cache_key: None,
+            },
+            ui: ViewportUIState {
+                sizing_mode,
+                viewport_size: (resolution_width, resolution_height),
+                requested_viewport_size: None,
+                ui_background_fill: Some(egui::Color32::from_rgb(20, 20, 25)),
+                needs_render: true,
+                camera,
+                editor_zoom_scale: 1.0,
+                last_mouse_pos: None,
+                is_dragging_camera: false,
+            },
             suppressed_entity_ids: std::collections::HashSet::new(),
-            loaded_sprite_atlases: std::collections::HashMap::new(),
-            loaded_object_sheets: std::collections::HashMap::new(),
-            decoded_sprite_images: std::collections::HashMap::new(),
-            recolored_sprite_images: std::collections::HashMap::new(),
-            available_palettes: builtin_palettes(),
-            indexed_presentation_settings: IndexedPresentationSettings::default(),
-            tilemap_texture_cache_key: None,
         })
     }
 
@@ -262,53 +282,54 @@ impl SceneViewport {
         .map_err(|e| anyhow::anyhow!("Failed to create scene renderer: {}", e))?;
 
         let presentation_target =
-            crate::rendering::PresentedOffscreenTexture::new(&device, self.viewport_size)
+            crate::rendering::PresentedOffscreenTexture::new(&device, self.ui.viewport_size)
                 .map_err(|e| anyhow::anyhow!("Failed to create viewport target: {}", e))?;
 
         let mut scene_renderer = scene_renderer;
-        scene_renderer.set_clear_color(self.scene_clear_color);
-        self.scene_renderer = Some(scene_renderer);
-        self.presentation_target = Some(presentation_target);
-        self.device = Some(device);
-        self.queue = Some(queue);
-        self.is_initialized = true;
+        scene_renderer.set_clear_color(self.rendering.scene_clear_color);
+        self.rendering.scene_renderer = Some(scene_renderer);
+        self.rendering.presentation_target = Some(presentation_target);
+        self.rendering.device = Some(device);
+        self.rendering.queue = Some(queue);
+        self.rendering.is_initialized = true;
 
         tracing::info!("Scene viewport initialized with unified rendering");
         Ok(())
     }
 
     fn set_viewport_size_immediate(&mut self, new_size: (u32, u32)) {
-        self.viewport_size = new_size;
-        self.camera.viewport_size = glam::UVec2::new(new_size.0, new_size.1);
+        self.ui.viewport_size = new_size;
+        self.ui.camera.viewport_size = glam::UVec2::new(new_size.0, new_size.1);
     }
 
     fn effective_camera_scale(&self) -> f32 {
         // In editor mode, we use the editor's zoom scale for viewing
         // The camera.zoom is for game runtime zoom-in effect
-        (1.0 / self.camera.zoom) * self.editor_zoom_scale
+        (1.0 / self.ui.camera.zoom) * self.ui.editor_zoom_scale
     }
 
     fn calculate_editor_projection(&self) -> glam::Mat4 {
-        let left = self.camera.position.x as f32;
-        let top = self.camera.position.y as f32;
+        let left = self.ui.camera.position.x as f32;
+        let top = self.ui.camera.position.y as f32;
         let effective_scale = self.effective_camera_scale();
-        let right = left + self.viewport_size.0 as f32 * effective_scale;
-        let bottom = top + self.viewport_size.1 as f32 * effective_scale;
+        let right = left + self.ui.viewport_size.0 as f32 * effective_scale;
+        let bottom = top + self.ui.viewport_size.1 as f32 * effective_scale;
         glam::Mat4::orthographic_rh_gl(left, right, bottom, top, -1.0, 1.0)
     }
 
     fn apply_requested_viewport_size(&mut self) -> Result<()> {
-        let Some(new_size) = self.requested_viewport_size.take() else {
+        let Some(new_size) = self.ui.requested_viewport_size.take() else {
             return Ok(());
         };
 
-        if new_size == self.viewport_size {
+        if new_size == self.ui.viewport_size {
             return Ok(());
         }
 
         self.set_viewport_size_immediate(new_size);
-        if let Some(target) = &mut self.presentation_target {
+        if let Some(target) = &mut self.rendering.presentation_target {
             let device = self
+                .rendering
                 .device
                 .as_ref()
                 .ok_or_else(|| anyhow::anyhow!("Missing device for viewport resize"))?;
@@ -322,18 +343,18 @@ impl SceneViewport {
 
     pub fn request_viewport_size(&mut self, new_size: (u32, u32)) -> bool {
         let (current_size, requested_size, changed) = request_viewport_size_state(
-            self.sizing_mode,
-            self.is_initialized,
-            self.viewport_size,
-            self.requested_viewport_size,
+            self.ui.sizing_mode,
+            self.rendering.is_initialized,
+            self.ui.viewport_size,
+            self.ui.requested_viewport_size,
             new_size,
         );
         if !changed {
             return false;
         }
 
-        self.requested_viewport_size = requested_size;
-        if !self.is_initialized {
+        self.ui.requested_viewport_size = requested_size;
+        if !self.rendering.is_initialized {
             self.set_viewport_size_immediate(current_size);
         }
         self.request_render();
@@ -342,7 +363,7 @@ impl SceneViewport {
 
     /// Update the viewport (called every frame if needed)
     pub fn update(&mut self) -> Result<()> {
-        if !self.is_initialized {
+        if !self.rendering.is_initialized {
             return Ok(());
         }
 
@@ -352,14 +373,17 @@ impl SceneViewport {
 
     /// Advance tile animation playback and mark dirty when a frame changes.
     fn tick_tile_animations(&mut self) {
-        if self.tileset_atlas_cache.is_empty() {
+        if self.cache.tileset_atlas_cache.is_empty() {
             return;
         }
         // Fixed timestep matching ~60 fps; editor has no high-resolution delta.
         const EDITOR_FRAME_DELTA_MS: f32 = 16.67;
-        if self.tile_animation_clock.update_from_iter(
+        if self.cache.tile_animation_clock.update_from_iter(
             EDITOR_FRAME_DELTA_MS,
-            self.tileset_atlas_cache.values().map(|source| &source.meta),
+            self.cache
+                .tileset_atlas_cache
+                .values()
+                .map(|source| &source.meta),
         ) {
             self.invalidate_tilemap_render_cache();
         }
@@ -373,14 +397,14 @@ impl SceneViewport {
         renderer: &mut crate::rendering::WindowRenderer,
         overlay_data: &ViewportOverlayData,
     ) -> Result<()> {
-        if !self.is_initialized {
+        if !self.rendering.is_initialized {
             return Ok(()); // Skip if not initialized
         }
 
         self.apply_requested_viewport_size()?;
 
         // Only render if scene needs updating
-        if !self.needs_render {
+        if !self.ui.needs_render {
             return Ok(()); // Skip silently - no need to log this every frame
         }
 
@@ -392,12 +416,14 @@ impl SceneViewport {
         // Render to offscreen target
         let projection = self.calculate_editor_projection();
 
-        if let (Some(scene_renderer), Some(target)) =
-            (&mut self.scene_renderer, &mut self.presentation_target)
-        {
+        if let (Some(scene_renderer), Some(target)) = (
+            &mut self.rendering.scene_renderer,
+            &mut self.rendering.presentation_target,
+        ) {
             scene_renderer.set_post_process_settings(
-                self.indexed_presentation_settings
-                    .resolve_post_process(&self.available_palettes),
+                self.cache
+                    .indexed_presentation_settings
+                    .resolve_post_process(&self.cache.available_palettes),
             );
             tracing::trace!("About to render scene with data: tilemap={}, tilemap_batches={}, sprites={}, debug_shapes={}",
                            scene_data.tilemap.is_some(),
@@ -413,10 +439,12 @@ impl SceneViewport {
             )?;
 
             let device = self
+                .rendering
                 .device
                 .as_ref()
                 .ok_or_else(|| anyhow::anyhow!("Missing device for egui registration"))?;
             let queue = self
+                .rendering
                 .queue
                 .as_ref()
                 .ok_or_else(|| anyhow::anyhow!("Missing queue for egui registration"))?;
@@ -426,12 +454,12 @@ impl SceneViewport {
             tracing::trace!("Scene rendered to texture successfully");
 
             // Clear dirty flag after successful render
-            self.needs_render = false;
+            self.ui.needs_render = false;
         } else {
             tracing::warn!(
                 "Scene renderer or offscreen target not available: renderer={}, target={}",
-                self.scene_renderer.is_some(),
-                self.presentation_target.is_some()
+                self.rendering.scene_renderer.is_some(),
+                self.rendering.presentation_target.is_some()
             );
         }
 
@@ -446,7 +474,7 @@ impl SceneViewport {
         _project_path: Option<&std::path::Path>,
         _renderer: Option<&mut crate::rendering::WindowRenderer>,
     ) {
-        if !self.is_initialized {
+        if !self.rendering.is_initialized {
             self.render_placeholder(ui, rect);
             return;
         }
@@ -455,13 +483,14 @@ impl SceneViewport {
         // The texture will be stretched by egui to fit the UI rect
 
         // Display the pre-rendered texture or show fallback message
-        if let Some(target) = &self.presentation_target {
+        if let Some(target) = &self.rendering.presentation_target {
             if let Some(texture_id) = target.texture_id() {
                 // Calculate aspect ratio preserving viewport size
-                let display_rect = if self.sizing_mode == ViewportSizingMode::Responsive {
+                let display_rect = if self.ui.sizing_mode == ViewportSizingMode::Responsive {
                     rect
                 } else {
-                    let viewport_aspect = self.viewport_size.0 as f32 / self.viewport_size.1 as f32;
+                    let viewport_aspect =
+                        self.ui.viewport_size.0 as f32 / self.ui.viewport_size.1 as f32;
                     let available_size = rect.size();
                     let available_aspect = available_size.x / available_size.y;
 
@@ -491,7 +520,7 @@ impl SceneViewport {
 
                 // Mouse interaction now handled in editor_ui.rs
 
-                if let Some(fill) = self.ui_background_fill {
+                if let Some(fill) = self.ui.ui_background_fill {
                     ui.painter().rect_filled(rect, 0.0, fill);
                 }
 
@@ -534,8 +563,8 @@ impl SceneViewport {
 
     pub fn tileset_resolver(&self) -> Option<TileSetResolver<'_>> {
         Some(TileSetResolver::new(
-            self.tileset_cache.as_ref()?,
-            &self.tileset_atlas_cache,
+            self.cache.tileset_cache.as_ref()?,
+            &self.cache.tileset_atlas_cache,
         ))
     }
 
@@ -581,15 +610,15 @@ impl SceneViewport {
     }
 
     pub fn camera_state(&self) -> (glam::IVec2, f32) {
-        (self.camera.position, self.effective_camera_scale())
+        (self.ui.camera.position, self.effective_camera_scale())
     }
 
     pub fn viewport_size(&self) -> (u32, u32) {
-        self.viewport_size
+        self.ui.viewport_size
     }
 
     pub fn sizing_mode(&self) -> ViewportSizingMode {
-        self.sizing_mode
+        self.ui.sizing_mode
     }
 
     /// Find entity at world position for hit detection
@@ -653,81 +682,84 @@ impl SceneViewport {
 
     pub fn request_render(&mut self) {
         tracing::trace!("Scene viewport redraw requested");
-        self.needs_render = true;
+        self.ui.needs_render = true;
     }
 
+    /// Use this for authored content or tileset changes. Camera-only changes
+    /// should call `request_render()` so cached tilemap batches stay valid.
     pub fn invalidate_tilemap_render_cache(&mut self) {
-        self.cached_tilemap_batches.clear();
-        self.tilemap_render_cache_dirty = true;
-        self.tilemap_revision = self.tilemap_revision.wrapping_add(1);
+        self.cache.cached_tilemap_batches.clear();
+        self.cache.tilemap_render_cache_dirty = true;
+        self.cache.tilemap_revision = self.cache.tilemap_revision.wrapping_add(1);
         self.request_render();
     }
 
     pub fn tilemap_revision(&self) -> u64 {
-        self.tilemap_revision
+        self.cache.tilemap_revision
     }
 
     pub fn clear_asset_caches(&mut self) {
-        self.tileset_cache = None;
-        self.tileset_cache_path = None;
-        self.tileset_atlas_cache.clear();
-        self.loaded_sprite_atlases.clear();
-        self.loaded_object_sheets.clear();
-        self.decoded_sprite_images.clear();
-        self.recolored_sprite_images.clear();
-        self.tilemap_texture_cache_key = None;
-        if let Some(scene_renderer) = &mut self.scene_renderer {
+        self.cache.tileset_cache = None;
+        self.cache.tileset_cache_path = None;
+        self.cache.tileset_atlas_cache.clear();
+        self.cache.loaded_sprite_atlases.clear();
+        self.cache.loaded_object_sheets.clear();
+        self.cache.decoded_sprite_images.clear();
+        self.cache.recolored_sprite_images.clear();
+        self.cache.tilemap_texture_cache_key = None;
+        if let Some(scene_renderer) = &mut self.rendering.scene_renderer {
             scene_renderer.clear_sprite_texture_cache();
         }
         self.invalidate_tilemap_render_cache();
     }
 
     pub fn set_available_palettes(&mut self, palettes: &BTreeMap<String, Palette>) {
-        self.available_palettes = palettes.clone();
-        self.recolored_sprite_images.clear();
-        self.tilemap_texture_cache_key = None;
+        self.cache.available_palettes = palettes.clone();
+        self.cache.recolored_sprite_images.clear();
+        self.cache.tilemap_texture_cache_key = None;
         self.invalidate_tilemap_render_cache();
     }
 
     pub fn set_indexed_presentation_settings(&mut self, settings: IndexedPresentationSettings) {
-        if self.indexed_presentation_settings != settings {
-            self.indexed_presentation_settings = settings;
+        if self.cache.indexed_presentation_settings != settings {
+            self.cache.indexed_presentation_settings = settings;
             self.invalidate_tilemap_render_cache();
         }
     }
 
     pub fn set_clear_color(&mut self, clear_color: wgpu::Color) {
-        self.scene_clear_color = clear_color;
-        if let Some(scene_renderer) = &mut self.scene_renderer {
+        self.rendering.scene_clear_color = clear_color;
+        if let Some(scene_renderer) = &mut self.rendering.scene_renderer {
             scene_renderer.set_clear_color(clear_color);
         }
         self.request_render();
     }
 
     pub fn set_ui_background_fill(&mut self, fill: Option<egui::Color32>) {
-        self.ui_background_fill = fill;
+        self.ui.ui_background_fill = fill;
         self.request_render();
     }
 
     #[allow(dead_code)]
     pub fn set_indexed_palette_override(&mut self, palette_id: Option<String>) {
-        let mut settings = self.indexed_presentation_settings.clone();
+        let mut settings = self.cache.indexed_presentation_settings.clone();
         settings.indexed_palette_override = palette_id;
         self.set_indexed_presentation_settings(settings);
     }
 
     pub fn indexed_presentation_settings(&self) -> &IndexedPresentationSettings {
-        &self.indexed_presentation_settings
+        &self.cache.indexed_presentation_settings
     }
 
     pub fn needs_render(&self) -> bool {
-        self.needs_render
+        self.ui.needs_render
     }
 
     /// Returns `true` when the viewport has active tile animations that require
     /// continuous repainting.
     pub fn has_active_tile_animations(&self) -> bool {
-        self.tileset_atlas_cache
+        self.cache
+            .tileset_atlas_cache
             .values()
             .any(|atlas| !atlas.meta.animated_tiles.is_empty())
     }
@@ -758,25 +790,31 @@ impl SceneViewport {
 
     /// Zoom in (increase scale)
     pub fn zoom_in(&mut self) {
-        let next_scale = next_zoom_in_scale(self.editor_zoom_scale);
-        if (next_scale - self.editor_zoom_scale).abs() > f32::EPSILON {
-            self.editor_zoom_scale = next_scale;
+        let next_scale = next_zoom_in_scale(self.ui.editor_zoom_scale);
+        if (next_scale - self.ui.editor_zoom_scale).abs() > f32::EPSILON {
+            self.ui.editor_zoom_scale = next_scale;
             self.request_render();
-            tracing::debug!("Zoomed in to editor scale {}", self.editor_zoom_scale);
+            tracing::debug!("Zoomed in to editor scale {}", self.ui.editor_zoom_scale);
         } else {
-            tracing::trace!("Already at minimum zoom level: {}", self.editor_zoom_scale);
+            tracing::trace!(
+                "Already at minimum zoom level: {}",
+                self.ui.editor_zoom_scale
+            );
         }
     }
 
     /// Zoom out (decrease scale)
     pub fn zoom_out(&mut self) {
-        let next_scale = next_zoom_out_scale(self.editor_zoom_scale);
-        if (next_scale - self.editor_zoom_scale).abs() > f32::EPSILON {
-            self.editor_zoom_scale = next_scale;
+        let next_scale = next_zoom_out_scale(self.ui.editor_zoom_scale);
+        if (next_scale - self.ui.editor_zoom_scale).abs() > f32::EPSILON {
+            self.ui.editor_zoom_scale = next_scale;
             self.request_render();
-            tracing::debug!("Zoomed out to editor scale {}", self.editor_zoom_scale);
+            tracing::debug!("Zoomed out to editor scale {}", self.ui.editor_zoom_scale);
         } else {
-            tracing::trace!("Already at maximum zoom level: {}", self.editor_zoom_scale);
+            tracing::trace!(
+                "Already at maximum zoom level: {}",
+                self.ui.editor_zoom_scale
+            );
         }
     }
 

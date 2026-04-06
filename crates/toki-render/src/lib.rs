@@ -9,6 +9,7 @@ mod sprite_batch_order;
 mod targets;
 mod text;
 mod texture;
+mod tilemap_batch_prep;
 mod vertex;
 pub mod wgpu_utils;
 

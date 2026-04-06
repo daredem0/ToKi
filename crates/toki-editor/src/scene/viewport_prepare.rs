@@ -85,11 +85,16 @@ impl SceneViewport {
         );
         match self.load_tileset_for_tilemap(&tilemap, &tilemap_path, project_path) {
             Ok(_tileset) => {
-                self.tile_animation_clock.sync_definitions_from_iter(
-                    self.tileset_atlas_cache.values().map(|source| &source.meta),
+                self.cache.tile_animation_clock.sync_definitions_from_iter(
+                    self.cache
+                        .tileset_atlas_cache
+                        .values()
+                        .map(|source| &source.meta),
                 );
-                scene_data.tile_animation_clock = Some(self.tile_animation_clock.clone());
-                if self.tilemap_render_cache_dirty || self.cached_tilemap_batches.is_empty() {
+                scene_data.tile_animation_clock = Some(self.cache.tile_animation_clock.clone());
+                if self.cache.tilemap_render_cache_dirty
+                    || self.cache.cached_tilemap_batches.is_empty()
+                {
                     if let Err(error) =
                         self.rebuild_cached_tilemap_batches(&tilemap, project_path, &tilemap_path)
                     {
@@ -98,7 +103,7 @@ impl SceneViewport {
                 }
                 scene_data
                     .tilemap_batches
-                    .extend(self.cached_tilemap_batches.iter().cloned());
+                    .extend(self.cache.cached_tilemap_batches.iter().cloned());
             }
             Err(error) => {
                 tracing::error!("Failed to load tileset: {}", error);
@@ -113,22 +118,25 @@ impl SceneViewport {
         _tilemap_path: &std::path::Path,
     ) -> Result<()> {
         let Some(resolver) = self.tileset_resolver() else {
-            self.cached_tilemap_batches.clear();
-            self.tilemap_render_cache_dirty = false;
+            self.cache.cached_tilemap_batches.clear();
+            self.cache.tilemap_render_cache_dirty = false;
             return Ok(());
         };
 
         let presentation_settings = self.indexed_presentation_settings().clone();
         let batches = tilemap.generate_render_batches(
             &resolver,
-            Some(&self.tile_animation_clock),
+            Some(&self.cache.tile_animation_clock),
             presentation_settings.indexed_palette_override.as_deref(),
         )?;
-        let batches =
-            materialize_tilemap_batches(batches, &self.available_palettes, &presentation_settings)
-                .map_err(|error| anyhow::anyhow!(error))?;
+        let batches = materialize_tilemap_batches(
+            batches,
+            &self.cache.available_palettes,
+            &presentation_settings,
+        )
+        .map_err(|error| anyhow::anyhow!(error))?;
 
-        self.cached_tilemap_batches = batches
+        self.cache.cached_tilemap_batches = batches
             .into_iter()
             .map(|batch| {
                 let (texture_path, texture_image, texture_cache_key) = match batch.texture {
@@ -146,7 +154,7 @@ impl SceneViewport {
                 }
             })
             .collect();
-        self.tilemap_render_cache_dirty = false;
+        self.cache.tilemap_render_cache_dirty = false;
         Ok(())
     }
 

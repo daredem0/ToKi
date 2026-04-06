@@ -53,20 +53,21 @@ impl SceneViewport {
                 )
             })?;
 
-        self.tileset_cache = Some(tileset);
-        self.tileset_cache_path = Some(tileset_path);
-        self.tileset_atlas_cache.clear();
-        self.tilemap_texture_cache_key = None;
+        self.cache.tileset_cache = Some(tileset);
+        self.cache.tileset_cache_path = Some(tileset_path);
+        self.cache.tileset_atlas_cache.clear();
+        self.cache.tilemap_texture_cache_key = None;
         self.invalidate_tilemap_render_cache();
         Ok(())
     }
 
     fn decoded_sprite_image(&mut self, texture_path: &std::path::Path) -> Result<DecodedImage> {
         Ok(clone_cached_or_load(
-            self.decoded_sprite_images.get(texture_path).cloned(),
+            self.cache.decoded_sprite_images.get(texture_path).cloned(),
             || load_image_rgba8(texture_path),
             |image| {
-                self.decoded_sprite_images
+                self.cache
+                    .decoded_sprite_images
                     .insert(texture_path.to_path_buf(), image);
             },
         )?)
@@ -78,7 +79,7 @@ impl SceneViewport {
         cache_key: &str,
         palette: &Palette,
     ) -> Result<DecodedImage, SpriteResolveError> {
-        if let Some(image) = self.recolored_sprite_images.get(cache_key) {
+        if let Some(image) = self.cache.recolored_sprite_images.get(cache_key) {
             return Ok(image.clone());
         }
 
@@ -96,7 +97,8 @@ impl SceneViewport {
                 message: error.to_string(),
             }
         })?;
-        self.recolored_sprite_images
+        self.cache
+            .recolored_sprite_images
             .insert(cache_key.to_string(), recolored.clone());
         Ok(recolored)
     }
@@ -117,29 +119,29 @@ impl SceneViewport {
             })?;
 
         let reuse_tileset_cache =
-            self.tileset_cache_path.as_deref() == Some(tileset_path.as_path());
+            self.cache.tileset_cache_path.as_deref() == Some(tileset_path.as_path());
         let tileset = if reuse_tileset_cache {
-            if let Some(tileset) = self.tileset_cache.clone() {
+            if let Some(tileset) = self.cache.tileset_cache.clone() {
                 tileset
             } else {
                 let loaded = TileSetMeta::load_from_file(&tileset_path).map_err(|e| {
                     anyhow::anyhow!("Failed to load tileset '{}': {}", tileset_path.display(), e)
                 })?;
-                self.tileset_cache = Some(loaded.clone());
-                self.tileset_cache_path = Some(tileset_path.clone());
+                self.cache.tileset_cache = Some(loaded.clone());
+                self.cache.tileset_cache_path = Some(tileset_path.clone());
                 loaded
             }
         } else {
             let loaded = TileSetMeta::load_from_file(&tileset_path).map_err(|e| {
                 anyhow::anyhow!("Failed to load tileset '{}': {}", tileset_path.display(), e)
             })?;
-            self.tileset_cache = Some(loaded.clone());
-            self.tileset_cache_path = Some(tileset_path.clone());
-            self.tilemap_texture_cache_key = None;
+            self.cache.tileset_cache = Some(loaded.clone());
+            self.cache.tileset_cache_path = Some(tileset_path.clone());
+            self.cache.tilemap_texture_cache_key = None;
             loaded
         };
 
-        if !reuse_tileset_cache || self.tileset_atlas_cache.is_empty() {
+        if !reuse_tileset_cache || self.cache.tileset_atlas_cache.is_empty() {
             let atlas_paths = resolve_tileset_atlas_paths(project_path, &tileset_path, &tileset);
             let mut atlas_cache = std::collections::HashMap::new();
             for atlas_path in atlas_paths {
@@ -165,12 +167,12 @@ impl SceneViewport {
                     },
                 );
             }
-            self.tileset_atlas_cache = atlas_cache;
+            self.cache.tileset_atlas_cache = atlas_cache;
         }
         tracing::info!(
             "Loaded tileset '{}' with {} linked atlases",
             tileset_path.display(),
-            self.tileset_atlas_cache.len()
+            self.cache.tileset_atlas_cache.len()
         );
         Ok(tileset)
     }
@@ -184,7 +186,7 @@ impl SceneViewport {
         let atlas_key = atlas_path.to_string_lossy().to_string();
 
         load_cached_string_keyed(
-            self.loaded_sprite_atlases.get(&atlas_key).cloned(),
+            self.cache.loaded_sprite_atlases.get(&atlas_key).cloned(),
             &atlas_key,
             || {
                 tracing::info!("Loading sprite atlas from file: {}", atlas_path.display());
@@ -203,7 +205,7 @@ impl SceneViewport {
                 );
 
                 tracing::trace!("Sprite atlas image field contains: {:?}", atlas.image);
-                if let Some(scene_renderer) = &mut self.scene_renderer {
+                if let Some(scene_renderer) = &mut self.rendering.scene_renderer {
                     tracing::debug!(
                         "Scene renderer available, proceeding with sprite texture load"
                     );
@@ -235,7 +237,7 @@ impl SceneViewport {
                 Ok(atlas)
             },
             |key, atlas| {
-                self.loaded_sprite_atlases.insert(key, atlas);
+                self.cache.loaded_sprite_atlases.insert(key, atlas);
             },
         )
     }
@@ -311,7 +313,10 @@ impl SceneViewport {
         let object_sheet_key = object_sheet_path.to_string_lossy().to_string();
 
         load_cached_string_keyed(
-            self.loaded_object_sheets.get(&object_sheet_key).cloned(),
+            self.cache
+                .loaded_object_sheets
+                .get(&object_sheet_key)
+                .cloned(),
             &object_sheet_key,
             || {
                 ObjectSheetMeta::load_from_file(object_sheet_path).map_err(|e| {
@@ -323,7 +328,7 @@ impl SceneViewport {
                 })
             },
             |key, object_sheet| {
-                self.loaded_object_sheets.insert(key, object_sheet);
+                self.cache.loaded_object_sheets.insert(key, object_sheet);
             },
         )
     }
@@ -357,7 +362,7 @@ impl SpriteAssetResolver for ViewportSpriteResolver<'_, '_> {
             let presentation_settings = self.viewport.indexed_presentation_settings().clone();
             let Some((palette_id, palette)) = resolve_indexed_palette(
                 atlas.color_mode,
-                &self.viewport.available_palettes,
+                &self.viewport.cache.available_palettes,
                 &presentation_settings,
                 palette_override,
                 atlas.palette.as_deref(),
@@ -424,7 +429,7 @@ impl SpriteAssetResolver for ViewportSpriteResolver<'_, '_> {
         let material = if object_sheet.is_palette_indexed() {
             resolve_indexed_palette(
                 toki_core::assets::atlas::ColorMode::PaletteIndexed,
-                &self.viewport.available_palettes,
+                &self.viewport.cache.available_palettes,
                 self.viewport.indexed_presentation_settings(),
                 None,
                 object_sheet.palette.as_deref(),

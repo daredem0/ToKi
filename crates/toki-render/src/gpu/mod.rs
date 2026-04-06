@@ -9,7 +9,7 @@ use winit::window::Window;
 use toki_core::graphics::image::DecodedImage;
 use toki_core::graphics::vertex::QuadVertex;
 use toki_core::math::projection::screen_space_projection;
-use toki_core::project_runtime::{PostProcessMode, ResolvedPostProcessSettings};
+use toki_core::project_runtime::ResolvedPostProcessSettings;
 use toki_core::sprite::SpriteFrame;
 use toki_core::text::TextItem;
 
@@ -17,6 +17,9 @@ use crate::pipelines::sprite::SpriteInstance;
 use crate::pipelines::{RenderPipeline, TextureSource};
 use crate::sprite_batch_order::{append_ordered_draw_batch, OrderedDrawBatch};
 use crate::targets::{OffscreenTarget, RenderTarget};
+use crate::tilemap_batch_prep::{
+    prepare_tilemap_batches, TilemapBatchPrepContext, TilemapBatchPrepState,
+};
 use crate::wgpu_utils::{choose_present_mode, create_device_and_surface};
 use crate::{
     per_frame_lru::PerFrameLruCache, DebugPipeline, GlyphonTextRenderer, PostProcessPipeline, Rect,
@@ -120,7 +123,7 @@ impl GpuState {
             ui_debug_pipeline,
             post_process_pipeline,
             post_process_target: None,
-            post_process_settings: Self::default_post_process_settings(),
+            post_process_settings: ResolvedPostProcessSettings::default(),
             text_renderer,
             text_items: Vec::new(),
             tilemap_render_enabled: true,
@@ -195,29 +198,6 @@ impl GpuState {
             pipeline.add_sprite(instance);
         }
         self.record_sprite_draw_batch(GpuSpriteBatchKey::Textured(texture_key_buf), instance_index);
-    }
-
-    fn default_post_process_settings() -> ResolvedPostProcessSettings {
-        ResolvedPostProcessSettings {
-            mode: PostProcessMode::None,
-            quantize_strategy: toki_core::project_runtime::QuantizeStrategy::Luminance,
-            tint_color: [0, 0, 0, 255],
-            tint_strength_percent: 0,
-            brightness_percent: 0,
-            saturation_percent: 100,
-            quantize_palette: toki_core::palette::Palette::new(
-                toki_core::palette::PaletteSize::Pal4,
-                vec![
-                    [0x11, 0x11, 0x11, 0xFF],
-                    [0x55, 0x55, 0x55, 0xFF],
-                    [0xAA, 0xAA, 0xAA, 0xFF],
-                    [0xF0, 0xF0, 0xF0, 0xFF],
-                ],
-            )
-            .expect("hard-coded default palette"),
-            gb_contrast_percent: 0,
-            vignette_strength_percent: 60,
-        }
     }
 
     fn record_sprite_draw_batch(&mut self, key: GpuSpriteBatchKey, start: usize) {
@@ -302,43 +282,20 @@ impl GpuState {
     }
 
     pub fn set_tilemap_batches(&mut self, batches: &[SceneTilemapBatch]) {
-        self.tilemap_pipelines_by_texture.begin_frame();
-        self.tilemap_batches_below.clear();
-        self.tilemap_batches_above.clear();
-
-        for batch in batches {
-            let texture_key = batch
-                .texture_cache_key
-                .clone()
-                .map(PathBuf::from)
-                .or_else(|| batch.texture_path.clone())
-                .unwrap_or_default();
-            let insert = self.tilemap_pipelines_by_texture.get_or_try_insert_with(
-                texture_key.clone(),
-                || {
-                    let source = if let Some(image) = batch.texture_image.as_ref() {
-                        TextureSource::rgba8(image)
-                    } else if let Some(texture_path) = batch.texture_path.as_deref() {
-                        TextureSource::path(texture_path)
-                    } else {
-                        TextureSource::placeholder()
-                    };
-                    TilemapPipeline::new(&self.device, &self.queue, self.config.format, source)
-                },
-            );
-            let Ok(Some(pipeline)) = insert else {
-                continue;
-            };
-            pipeline.update_projection(&self.queue, self.current_mvp);
-            pipeline.update_vertices(&self.device, &self.queue, &batch.vertices);
-            if batch.above_entities {
-                self.tilemap_batches_above.push(texture_key);
-            } else {
-                self.tilemap_batches_below.push(texture_key);
-            }
-        }
-
-        self.tilemap_pipelines_by_texture.evict_unused_lru();
+        prepare_tilemap_batches(
+            TilemapBatchPrepContext {
+                device: &self.device,
+                queue: &self.queue,
+                format: self.config.format,
+                projection: self.current_mvp,
+            },
+            TilemapBatchPrepState {
+                pipelines_by_texture: &mut self.tilemap_pipelines_by_texture,
+                tilemap_batches_below: &mut self.tilemap_batches_below,
+                tilemap_batches_above: &mut self.tilemap_batches_above,
+            },
+            batches,
+        );
     }
 }
 

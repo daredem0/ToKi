@@ -10,8 +10,8 @@ impl SceneViewport {
         screen_to_world_from_camera(
             screen_pos,
             display_rect,
-            self.viewport_size,
-            self.camera.position,
+            self.ui.viewport_size,
+            self.ui.camera.position,
             self.effective_camera_scale(),
         )
     }
@@ -27,25 +27,26 @@ impl SceneViewport {
     pub fn display_rect_in(&self, outer_rect: egui::Rect) -> egui::Rect {
         compute_display_rect(
             outer_rect,
-            self.viewport_size,
-            self.sizing_mode == ViewportSizingMode::Responsive,
+            self.ui.viewport_size,
+            self.ui.sizing_mode == ViewportSizingMode::Responsive,
         )
     }
 
     pub fn start_camera_drag(&mut self, mouse_pos: glam::Vec2) {
-        self.is_dragging_camera = true;
-        self.last_mouse_pos = Some(mouse_pos);
+        self.ui.is_dragging_camera = true;
+        self.ui.last_mouse_pos = Some(mouse_pos);
         tracing::debug!("Started camera drag at: {:?}", mouse_pos);
     }
 
     pub fn update_camera_drag(&mut self, mouse_pos: glam::Vec2, pan_speed: f32) {
-        if let Some(last_pos) = self.last_mouse_pos {
+        if let Some(last_pos) = self.ui.last_mouse_pos {
             let screen_delta = mouse_pos - last_pos;
             let effective_scale = self.effective_camera_scale();
             let world_delta_x = -screen_delta.x * effective_scale * pan_speed;
             let world_delta_y = -screen_delta.y * effective_scale * pan_speed;
 
-            self.camera
+            self.ui
+                .camera
                 .move_by(glam::IVec2::new(world_delta_x as i32, world_delta_y as i32));
 
             self.request_render();
@@ -59,14 +60,14 @@ impl SceneViewport {
             );
         }
 
-        self.last_mouse_pos = Some(mouse_pos);
+        self.ui.last_mouse_pos = Some(mouse_pos);
     }
 
     pub fn stop_camera_drag(&mut self) {
-        if self.is_dragging_camera {
+        if self.ui.is_dragging_camera {
             tracing::debug!("Stopped camera drag");
-            self.is_dragging_camera = false;
-            self.last_mouse_pos = None;
+            self.ui.is_dragging_camera = false;
+            self.ui.last_mouse_pos = None;
         }
     }
 }

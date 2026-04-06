@@ -3,6 +3,9 @@ use crate::pipelines::sprite::SpriteInstance as SpriteRenderInstance;
 use crate::pipelines::TextureSource;
 use crate::sprite_batch_order::{append_ordered_draw_batch, OrderedDrawBatch};
 use crate::targets::{OffscreenTarget, RenderTarget};
+use crate::tilemap_batch_prep::{
+    prepare_tilemap_batches, TilemapBatchPrepContext, TilemapBatchPrepState,
+};
 use crate::{
     DebugPipeline, PostProcessPipeline, RenderError, RenderPipeline, SpritePipeline,
     TilemapPipeline,
@@ -12,8 +15,7 @@ use toki_core::assets::tile_animation::TileAnimationClock;
 use toki_core::assets::tilemap::TileMap;
 use toki_core::graphics::image::DecodedImage;
 use toki_core::graphics::vertex::QuadVertex;
-use toki_core::palette::{Palette, PaletteSize};
-use toki_core::project_runtime::{PostProcessMode, QuantizeStrategy, ResolvedPostProcessSettings};
+use toki_core::project_runtime::{PostProcessMode, ResolvedPostProcessSettings};
 use toki_core::sprite::SpriteFrame;
 
 const SCENE_TEXTURED_SPRITE_PIPELINE_CACHE_CAPACITY: usize = 64;
@@ -144,27 +146,96 @@ enum SceneSpriteTextureSource<'a> {
 }
 
 impl SceneRenderer {
-    fn default_post_process_settings() -> ResolvedPostProcessSettings {
-        ResolvedPostProcessSettings {
-            mode: PostProcessMode::None,
-            quantize_strategy: QuantizeStrategy::Luminance,
-            tint_color: [0, 0, 0, 255],
-            tint_strength_percent: 0,
-            brightness_percent: 0,
-            saturation_percent: 100,
-            quantize_palette: Palette::new(
-                PaletteSize::Pal4,
-                vec![
-                    [0x11, 0x11, 0x11, 0xFF],
-                    [0x55, 0x55, 0x55, 0xFF],
-                    [0xAA, 0xAA, 0xAA, 0xFF],
-                    [0xF0, 0xF0, 0xF0, 0xFF],
-                ],
-            )
-            .expect("hard-coded default palette"),
-            gb_contrast_percent: 0,
-            vignette_strength_percent: 60,
+    fn build_tilemap_pipeline_cache(
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        surface_format: wgpu::TextureFormat,
+        tilemap_texture: Option<&std::path::Path>,
+    ) -> Result<PerFrameLruCache<std::path::PathBuf, TilemapPipeline>, RenderError> {
+        let mut pipelines = PerFrameLruCache::new(SCENE_TEXTURED_TILEMAP_PIPELINE_CACHE_CAPACITY);
+        pipelines.begin_frame();
+        let key = tilemap_texture
+            .map(std::path::Path::to_path_buf)
+            .unwrap_or_default();
+        let source = tilemap_texture
+            .map(TextureSource::path)
+            .unwrap_or_else(TextureSource::placeholder);
+        pipelines
+            .get_or_try_insert_with(key, || {
+                TilemapPipeline::new(device, queue, surface_format, source)
+            })?
+            .expect("tilemap pipeline entry");
+        Ok(pipelines)
+    }
+
+    fn build_sprite_pipeline(
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        surface_format: wgpu::TextureFormat,
+        sprite_texture: Option<std::path::PathBuf>,
+    ) -> Result<(SpritePipeline, Option<std::path::PathBuf>), RenderError> {
+        let sprite_texture_cache = sprite_texture.clone();
+        let sprite_source = sprite_texture
+            .as_deref()
+            .map(TextureSource::path)
+            .unwrap_or_else(TextureSource::placeholder);
+        let sprite_pipeline = SpritePipeline::new(device, queue, surface_format, sprite_source)?;
+        Ok((sprite_pipeline, sprite_texture_cache))
+    }
+
+    fn build_shape_pipelines(
+        device: &wgpu::Device,
+        surface_format: wgpu::TextureFormat,
+    ) -> (DebugPipeline, DebugPipeline, PostProcessPipeline) {
+        (
+            DebugPipeline::new(device, surface_format),
+            DebugPipeline::new(device, surface_format),
+            PostProcessPipeline::new(device, surface_format),
+        )
+    }
+
+    fn prepare_tilemap_pipelines(&mut self, scene_data: &SceneData) {
+        prepare_tilemap_batches(
+            TilemapBatchPrepContext {
+                device: &self.device,
+                queue: &self.queue,
+                format: self.format,
+                projection: self.current_projection,
+            },
+            TilemapBatchPrepState {
+                pipelines_by_texture: &mut self.tilemap_pipelines_by_texture,
+                tilemap_batches_below: &mut self.tilemap_batches_below,
+                tilemap_batches_above: &mut self.tilemap_batches_above,
+            },
+            &scene_data.tilemap_batches,
+        );
+    }
+
+    fn prepare_sprite_pipelines(&mut self, scene_data: &SceneData) {
+        tracing::trace!("Adding {} sprites to pipeline", scene_data.sprites.len());
+        self.clear_sprite_batches();
+        for sprite in &scene_data.sprites {
+            self.add_sprite_instance(sprite);
         }
+        self.update_sprite_batches();
+        tracing::trace!("Updated sprite vertex buffer on GPU");
+    }
+
+    fn prepare_shape_pipelines(&mut self, scene_data: &SceneData) {
+        tracing::trace!(
+            "Adding {} underlay shapes, {} debug shapes and {} overlay shapes to pipeline",
+            scene_data.underlay_shapes.len(),
+            scene_data.debug_shapes.len(),
+            scene_data.overlay_shapes.len()
+        );
+        self.underlay_pipeline.clear();
+        Self::add_overlay_shape_batch_to(&mut self.underlay_pipeline, &scene_data.underlay_shapes);
+        self.underlay_pipeline.update_vertices(&self.device);
+        self.debug_pipeline.clear();
+        self.add_debug_shape_batch(&scene_data.debug_shapes);
+        Self::add_overlay_shape_batch_to(&mut self.debug_pipeline, &scene_data.overlay_shapes);
+        tracing::trace!("Finalizing debug shapes");
+        self.debug_pipeline.update_vertices(&self.device);
     }
 
     pub fn new(
@@ -178,46 +249,16 @@ impl SceneRenderer {
         tracing::debug!("Surface format: {:?}", surface_format);
         tracing::debug!("Tilemap texture: {:?}", tilemap_texture);
         tracing::debug!("Sprite texture: {:?}", sprite_texture);
-        let make_tilemap_source = || {
-            tilemap_texture
-                .as_deref()
-                .map(TextureSource::path)
-                .unwrap_or_else(TextureSource::placeholder)
-        };
-        let mut tilemap_pipelines_by_texture =
-            PerFrameLruCache::new(SCENE_TEXTURED_TILEMAP_PIPELINE_CACHE_CAPACITY);
-        tilemap_pipelines_by_texture.begin_frame();
-        if let Some(tilemap_texture) = tilemap_texture.as_deref() {
-            let key = tilemap_texture.to_path_buf();
-            tilemap_pipelines_by_texture
-                .get_or_try_insert_with(key, || {
-                    TilemapPipeline::new(
-                        &device,
-                        &queue,
-                        surface_format,
-                        TextureSource::path(tilemap_texture),
-                    )
-                })?
-                .expect("tilemap pipeline entry");
-        } else {
-            tilemap_pipelines_by_texture
-                .get_or_try_insert_with(std::path::PathBuf::new(), || {
-                    TilemapPipeline::new(&device, &queue, surface_format, make_tilemap_source())
-                })?
-                .expect("placeholder tilemap pipeline entry");
-        }
-
-        // Clone sprite_texture for caching before moving it
-        let sprite_texture_cache = sprite_texture.clone();
-        let sprite_source = sprite_texture
-            .as_deref()
-            .map(TextureSource::path)
-            .unwrap_or_else(TextureSource::placeholder);
-        let sprite_pipeline = SpritePipeline::new(&device, &queue, surface_format, sprite_source)?;
-
-        let underlay_pipeline = DebugPipeline::new(&device, surface_format);
-        let debug_pipeline = DebugPipeline::new(&device, surface_format);
-        let post_process_pipeline = PostProcessPipeline::new(&device, surface_format);
+        let tilemap_pipelines_by_texture = Self::build_tilemap_pipeline_cache(
+            &device,
+            &queue,
+            surface_format,
+            tilemap_texture.as_deref(),
+        )?;
+        let (sprite_pipeline, sprite_texture_cache) =
+            Self::build_sprite_pipeline(&device, &queue, surface_format, sprite_texture)?;
+        let (underlay_pipeline, debug_pipeline, post_process_pipeline) =
+            Self::build_shape_pipelines(&device, surface_format);
 
         tracing::info!("SceneRenderer created successfully");
 
@@ -243,7 +284,7 @@ impl SceneRenderer {
             debug_pipeline,
             post_process_pipeline,
             post_process_target: None,
-            post_process_settings: Self::default_post_process_settings(),
+            post_process_settings: ResolvedPostProcessSettings::default(),
             current_sprite_texture_path: sprite_texture_cache,
             current_projection: glam::Mat4::IDENTITY,
         })
@@ -527,64 +568,9 @@ impl SceneRenderer {
     }
 
     fn prepare_scene_pipelines(&mut self, scene_data: &SceneData) {
-        self.tilemap_pipelines_by_texture.begin_frame();
-        self.tilemap_batches_below.clear();
-        self.tilemap_batches_above.clear();
-        for batch in &scene_data.tilemap_batches {
-            let texture_key = batch
-                .texture_cache_key
-                .clone()
-                .map(std::path::PathBuf::from)
-                .or_else(|| batch.texture_path.clone())
-                .unwrap_or_default();
-            let insert = self.tilemap_pipelines_by_texture.get_or_try_insert_with(
-                texture_key.clone(),
-                || {
-                    let source = if let Some(image) = batch.texture_image.as_ref() {
-                        TextureSource::rgba8(image)
-                    } else if let Some(texture_path) = batch.texture_path.as_deref() {
-                        TextureSource::path(texture_path)
-                    } else {
-                        TextureSource::placeholder()
-                    };
-                    TilemapPipeline::new(&self.device, &self.queue, self.format, source)
-                },
-            );
-            let Ok(Some(pipeline)) = insert else {
-                continue;
-            };
-            pipeline.update_projection(&self.queue, self.current_projection);
-            pipeline.update_vertices(&self.device, &self.queue, &batch.vertices);
-            if batch.above_entities {
-                self.tilemap_batches_above.push(texture_key);
-            } else {
-                self.tilemap_batches_below.push(texture_key);
-            }
-        }
-        self.tilemap_pipelines_by_texture.evict_unused_lru();
-
-        tracing::trace!("Adding {} sprites to pipeline", scene_data.sprites.len());
-        self.clear_sprite_batches();
-        for sprite in &scene_data.sprites {
-            self.add_sprite_instance(sprite);
-        }
-        self.update_sprite_batches();
-        tracing::trace!("Updated sprite vertex buffer on GPU");
-
-        tracing::trace!(
-            "Adding {} underlay shapes, {} debug shapes and {} overlay shapes to pipeline",
-            scene_data.underlay_shapes.len(),
-            scene_data.debug_shapes.len(),
-            scene_data.overlay_shapes.len()
-        );
-        self.underlay_pipeline.clear();
-        Self::add_overlay_shape_batch_to(&mut self.underlay_pipeline, &scene_data.underlay_shapes);
-        self.underlay_pipeline.update_vertices(&self.device);
-        self.debug_pipeline.clear();
-        self.add_debug_shape_batch(&scene_data.debug_shapes);
-        Self::add_overlay_shape_batch_to(&mut self.debug_pipeline, &scene_data.overlay_shapes);
-        tracing::trace!("Finalizing debug shapes");
-        self.debug_pipeline.update_vertices(&self.device);
+        self.prepare_tilemap_pipelines(scene_data);
+        self.prepare_sprite_pipelines(scene_data);
+        self.prepare_shape_pipelines(scene_data);
     }
 
     fn execute_scene_render_pass<T: RenderTarget>(
@@ -778,6 +764,7 @@ impl SceneRenderer {
 mod tests {
     use super::SceneSpriteBatchKey;
     use std::path::PathBuf;
+    use toki_core::project_runtime::ResolvedPostProcessSettings;
 
     #[test]
     fn textured_batch_key_stores_pathbuf() {
@@ -788,5 +775,21 @@ mod tests {
             }
             _ => panic!("expected Textured variant"),
         }
+    }
+
+    #[test]
+    fn renderer_defaults_use_core_post_process_defaults() {
+        assert_eq!(
+            ResolvedPostProcessSettings::default().mode,
+            toki_core::project_runtime::PostProcessMode::None
+        );
+        assert_eq!(
+            ResolvedPostProcessSettings::default().saturation_percent,
+            100
+        );
+        assert_eq!(
+            ResolvedPostProcessSettings::default().vignette_strength_percent,
+            60
+        );
     }
 }

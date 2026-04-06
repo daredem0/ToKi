@@ -44,12 +44,12 @@ impl SceneViewport {
         let debug_y = rect.min.y + 30.0;
         let debug_text = format!(
             "✓ SceneRenderer: {}\n✓ OffscreenTarget: {}\n✓ Tilemap: {}",
-            if self.scene_renderer.is_some() {
+            if self.rendering.scene_renderer.is_some() {
                 "Ready"
             } else {
                 "Not Ready"
             },
-            if self.presentation_target.is_some() {
+            if self.rendering.presentation_target.is_some() {
                 "Ready"
             } else {
                 "Not Ready"
