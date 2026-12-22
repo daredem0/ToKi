@@ -16,6 +16,38 @@ pub struct WindowRenderer {
 }
 
 impl WindowRenderer {
+    fn acquire_surface_texture(&mut self) -> Result<Option<wgpu::SurfaceTexture>> {
+        match self.surface.get_current_texture() {
+            Ok(texture) => Ok(Some(texture)),
+            Err(error) => self.handle_surface_acquire_error(error),
+        }
+    }
+
+    fn handle_surface_acquire_error(
+        &mut self,
+        error: wgpu::SurfaceError,
+    ) -> Result<Option<wgpu::SurfaceTexture>> {
+        match error {
+            wgpu::SurfaceError::Lost | wgpu::SurfaceError::Outdated => {
+                self.surface.configure(&self.device, &self.surface_config);
+                Ok(None)
+            }
+            wgpu::SurfaceError::Timeout => {
+                tracing::debug!(
+                    "Skipping editor frame after timed out surface acquire while window is likely occluded or backgrounded"
+                );
+                Ok(None)
+            }
+            wgpu::SurfaceError::Other => {
+                tracing::debug!("Skipping editor frame after transient surface acquire failure");
+                Ok(None)
+            }
+            wgpu::SurfaceError::OutOfMemory => {
+                Err(anyhow::anyhow!("Failed to get surface texture: {error}"))
+            }
+        }
+    }
+
     /// Initialize the renderer with a window
     pub async fn new(window: Arc<Window>) -> Result<Self> {
         // Use consolidated WGPU setup from toki-render
@@ -111,15 +143,8 @@ impl WindowRenderer {
         egui_output: egui::FullOutput,
         egui_ctx: &egui::Context,
     ) -> Result<()> {
-        // Get surface texture
-        let surface_texture = match self.surface.get_current_texture() {
-            Ok(texture) => texture,
-            Err(wgpu::SurfaceError::Lost | wgpu::SurfaceError::Outdated) => {
-                // Recreate surface on error
-                self.surface.configure(&self.device, &self.surface_config);
-                return Ok(());
-            }
-            Err(e) => return Err(anyhow::anyhow!("Failed to get surface texture: {e}")),
+        let Some(surface_texture) = self.acquire_surface_texture()? else {
+            return Ok(());
         };
 
         let surface_view = surface_texture
