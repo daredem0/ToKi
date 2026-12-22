@@ -86,6 +86,23 @@ fn parse_launch_options(args: Vec<String>) -> RuntimeLaunchOptions {
 
     while index < args.len() {
         match args[index].as_str() {
+            "--hide-stats" => {
+                launch_options.hide_stats = true;
+                index += 1;
+                continue;
+            }
+            "--window-scale" => {
+                if let Some(value) = option_value(&args, index + 1) {
+                    if let Ok(scale @ 1..=8) = value.parse::<u8>() {
+                        launch_options.window_scale = Some(scale);
+                    } else {
+                        tracing::warn!("Ignoring '--window-scale' outside 1..=8: {value}");
+                    }
+                    index += 2;
+                    continue;
+                }
+                tracing::warn!("Ignoring '--window-scale' without value");
+            }
             "--project" => {
                 if let Some(value) = option_value(&args, index + 1) {
                     launch_options.project_path = Some(PathBuf::from(value));

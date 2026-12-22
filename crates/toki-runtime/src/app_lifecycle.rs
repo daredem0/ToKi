@@ -293,11 +293,12 @@ impl ApplicationHandler for App {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         let content_root = self.content_root_path().map(std::path::Path::to_path_buf);
 
-        // Window size is the game resolution (zoom affects camera view, not window size)
+        let scale = u32::from(self.launch_options.window_scale.unwrap_or(1));
+        let display = &self.launch_options.display;
         self.platform.initialize_window(
             event_loop,
-            self.launch_options.display.resolution_width,
-            self.launch_options.display.resolution_height,
+            display.resolution_width.saturating_mul(scale),
+            display.resolution_height.saturating_mul(scale),
         );
 
         if let Some(window) = self.platform.window_for_gpu() {

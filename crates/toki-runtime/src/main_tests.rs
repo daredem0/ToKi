@@ -38,6 +38,27 @@ fn parse_launch_options_reads_project_scene_and_map() {
 }
 
 #[test]
+fn presentation_flags_leave_logical_resolution_and_defaults_alone() {
+    let parse = |scale: &str| {
+        parse_launch_options(vec![
+            "--window-scale".into(),
+            scale.into(),
+            "--hide-stats".into(),
+        ])
+    };
+    let options = parse("4");
+    assert_eq!(options.window_scale, Some(4));
+    assert!(options.hide_stats);
+    assert_eq!(options.display, RuntimeDisplayOptions::default());
+    assert_eq!(parse("0").window_scale, None);
+    assert_eq!(parse("9").window_scale, None);
+    assert_eq!(
+        parse_launch_options(vec![]),
+        RuntimeLaunchOptions::default()
+    );
+}
+
+#[test]
 fn parse_launch_options_ignores_missing_values() {
     let options = parse_launch_options(vec![
         "--project".to_string(),

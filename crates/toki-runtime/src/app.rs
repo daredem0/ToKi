@@ -161,6 +161,9 @@ impl Default for RuntimeTransitionOptions {
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct RuntimeLaunchOptions {
+    /// Initial window scale, independent of the logical camera resolution.
+    pub window_scale: Option<u8>,
+    pub hide_stats: bool,
     pub project_path: Option<PathBuf>,
     pub pack_path: Option<PathBuf>,
     pub scene_name: Option<String>,
@@ -324,12 +327,16 @@ impl AppBuilder {
         );
         let frame_limiter = App::build_frame_limiter(&self.launch_options);
         let rendering = self.build_rendering_system();
+        let mut performance = PerformanceMonitor::new();
+        if self.launch_options.hide_stats && performance.is_hud_display_enabled() {
+            performance.toggle_hud_display();
+        }
 
         App {
             game_system,
             camera_system,
             resources: startup.resources,
-            performance: PerformanceMonitor::new(),
+            performance,
             audio_system,
             platform: PlatformSystem::new(),
             rendering,
