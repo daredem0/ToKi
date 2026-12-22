@@ -125,6 +125,14 @@ To run the runtime directly against the sample project:
 cargo run -p toki-runtime -- --project example_project/NewProject --scene "Main Scene"
 ```
 
+### Git hooks
+
+Install Python's [pre-commit](https://pre-commit.com/) 4.4 or newer, [Gitleaks](https://github.com/gitleaks/gitleaks) with `git --staged` support, and the Rust components `rustfmt` and `clippy`. With Git LFS set up, run `just install-hooks` once per clone. This keeps the existing Git LFS pre-push hook.
+
+Run `just check-hooks` to check staged changes. Gitleaks scans staged additions and redacts matches. The [hooks](.pre-commit-config.yaml) also detect private keys, validate JSON, TOML and YAML, and limit new files outside Git LFS to 5 MiB. Rust changes trigger a workspace formatting check. If a whitespace fix changes a file, review and stage the edit before retrying.
+
+On push, relevant changes trigger workspace Clippy and tests. Run both manually with `pre-commit run --hook-stage pre-push --all-files`.
+
 ### Quality & Important Targets
 ```bash
 just fmt-check

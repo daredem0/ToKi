@@ -7,6 +7,15 @@ default:
 help:
     @just --list
 
+# Install commit and push checks once per clone, preserving Git LFS hooks.
+install-hooks:
+    @gitleaks git --pre-commit --staged --help > /dev/null
+    pre-commit install --install-hooks
+
+# Check staged changes before committing.
+check-hooks:
+    pre-commit run
+
 # Build the workspace.
 build:
     cargo build
