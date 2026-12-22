@@ -5404,6 +5404,11 @@ fn set_entity_active_false_makes_entity_inactive() {
 
     let entity = state.world().entity_manager().get_entity(npc_id).unwrap();
     assert!(!entity.active, "Entity should be inactive");
+    assert!(!state
+        .world()
+        .entity_manager()
+        .active_entities()
+        .contains(&npc_id));
 }
 
 #[test]
@@ -5415,9 +5420,7 @@ fn set_entity_active_true_makes_entity_active() {
     state
         .world_mut()
         .entity_manager_mut()
-        .get_entity_mut(npc_id)
-        .unwrap()
-        .active = false;
+        .set_entity_active(npc_id, false);
 
     RuleSystem::set_rules(
         &mut state,
@@ -5443,6 +5446,11 @@ fn set_entity_active_true_makes_entity_active() {
 
     let entity = state.world().entity_manager().get_entity(npc_id).unwrap();
     assert!(entity.active, "Entity should be active");
+    assert!(state
+        .world()
+        .entity_manager()
+        .active_entities()
+        .contains(&npc_id));
 }
 
 #[test]

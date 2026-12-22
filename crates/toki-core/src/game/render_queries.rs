@@ -1,7 +1,7 @@
 use crate::assets::atlas::AtlasMeta;
 use crate::assets::tilemap::TileMap;
 use crate::assets::tileset::TileSetResolver;
-use crate::entity::{Entity, EntityId, EntityManager};
+use crate::entity::{Entity, EntityId, EntityKind, EntityManager};
 use crate::project_assets::normalize_asset_name;
 use crate::sprite::SpriteFrame;
 use crate::sprite_render::{
@@ -147,25 +147,32 @@ impl<'a> RenderQueryService<'a> {
             .unwrap_or(false)
     }
 
+    // Static decorations are deliberately inactive so simulation skips them.
+    fn visible_world_entities(&self) -> impl Iterator<Item = &Entity> {
+        self.entity_manager
+            .storage()
+            .entities()
+            .values()
+            .filter(|entity| {
+                entity.rendering.visible
+                    && (entity.active || entity.entity_kind == EntityKind::Decoration)
+            })
+    }
+
     pub fn renderable_entities(&self) -> Vec<(EntityId, glam::IVec2, glam::UVec2)> {
-        let active_entities = self.entity_manager.entity_ids();
+        let entity_count = self.entity_manager.storage().entities().len();
         let projectile_ids = self
             .entity_manager
             .storage()
             .components()
             .projectile_ids()
             .collect::<HashSet<_>>();
-        tracing::trace!(
-            "Checking {} active entities for renderability",
-            active_entities.len()
-        );
+        tracing::trace!("Checking {} entities for renderability", entity_count);
 
         let renderable = self
-            .entity_manager
-            .visible_entities()
-            .iter()
-            .filter_map(|&entity_id| {
-                let entity = self.entity_manager.get_entity(entity_id)?;
+            .visible_world_entities()
+            .filter_map(|entity| {
+                let entity_id = entity.id;
                 let is_renderable = entity.rendering.animation_controller.is_some()
                     || entity.rendering.static_object_render.is_some()
                     || projectile_ids.contains(&entity_id);
@@ -193,9 +200,9 @@ impl<'a> RenderQueryService<'a> {
             .collect::<Vec<_>>();
 
         tracing::trace!(
-            "Found {} renderable entities out of {} active entities",
+            "Found {} renderable entities out of {} entities",
             renderable.len(),
-            active_entities.len()
+            entity_count
         );
         renderable
     }
@@ -235,11 +242,9 @@ impl<'a> RenderQueryService<'a> {
             .components()
             .projectile_ids()
             .collect::<HashSet<_>>();
-        self.entity_manager
-            .visible_entities()
-            .into_iter()
-            .filter_map(|entity_id| {
-                let entity = self.entity_manager.get_entity(entity_id)?;
+        self.visible_world_entities()
+            .filter_map(|entity| {
+                let entity_id = entity.id;
                 if !entity.rendering.has_shadow {
                     return None;
                 }
@@ -288,11 +293,10 @@ impl<'a> RenderQueryService<'a> {
             .collect();
         let mut sequence = 0_u32;
 
-        self.entity_manager
-            .entity_ids_iter()
-            .filter_map(|entity_id| {
-                let entity = self.entity_manager.get_entity(entity_id)?;
-                if !entity.rendering.visible || !entity.rendering.has_drop_shadow {
+        self.visible_world_entities()
+            .filter_map(|entity| {
+                let entity_id = entity.id;
+                if !entity.rendering.has_drop_shadow {
                     return None;
                 }
                 if projectile_ids.contains(&entity_id) {
@@ -330,14 +334,8 @@ impl<'a> RenderQueryService<'a> {
         let mut static_sequence = 0_u32;
         let mut projectile_sequence = 0_u32;
 
-        for entity_id in self.entity_manager.entity_ids_iter() {
-            let Some(entity) = self.entity_manager.get_entity(entity_id) else {
-                continue;
-            };
-            if !entity.rendering.visible {
-                continue;
-            }
-
+        for entity in self.visible_world_entities() {
+            let entity_id = entity.id;
             if let Some(animation_controller) = &entity.rendering.animation_controller {
                 let Ok(atlas_name) = animation_controller.current_atlas_name() else {
                     continue;
@@ -672,7 +670,8 @@ mod tests {
                         sheet: "objects".to_string(),
                         object_name: "inactive".to_string(),
                     }),
-                    has_shadow: false,
+                    has_shadow: true,
+                    has_drop_shadow: true,
                     ..EntityRendering::default()
                 },
                 solid: true,
@@ -719,6 +718,9 @@ mod tests {
         let facade = RenderQueryService::new(&entity_manager, None, false);
         let shadows = facade.entity_ground_shadows();
 
+        assert_eq!(facade.renderable_entities().len(), 2);
+        assert_eq!(facade.sprite_render_requests().len(), 2);
+        assert!(facade.drop_shadow_sprite_requests().is_empty());
         assert_eq!(shadows.len(), 1);
     }
 

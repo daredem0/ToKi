@@ -113,9 +113,7 @@ impl<'a> StatEffectService<'a> {
     }
 
     pub(super) fn set_entity_active(&mut self, entity_id: EntityId, active: bool) {
-        if let Some(entity) = self.entity_manager.get_entity_mut(entity_id) {
-            entity.active = active;
-        }
+        self.entity_manager.set_entity_active(entity_id, active);
     }
 
     pub(super) fn teleport_entity_to_tile(
