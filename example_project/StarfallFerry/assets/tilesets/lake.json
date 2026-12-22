@@ -1,0 +1,3853 @@
+{
+  "tile_size": [
+    16,
+    16
+  ],
+  "entries": {
+    "pond/tile/water0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "water0"
+    },
+    "pond/tile/water1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "water1"
+    },
+    "pond/tile/water2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "water2"
+    },
+    "pond/tile/water3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "water3"
+    },
+    "pond/tile/water4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "water4"
+    },
+    "pond/tile/water5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "water5"
+    },
+    "pond/tile/lotus0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "lotus0"
+    },
+    "pond/tile/lotus1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "lotus1"
+    },
+    "pond/tile/lotus2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "lotus2"
+    },
+    "pond/tile/lotus3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "lotus3"
+    },
+    "pond/tile/stone0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "stone0"
+    },
+    "pond/tile/stone1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "stone1"
+    },
+    "pond/tile/pier": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "pier"
+    },
+    "pond/tile/jetty": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "jetty"
+    },
+    "pond/tile/ripples": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "ripples"
+    },
+    "pond/tile/vortex0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "vortex0"
+    },
+    "pond/tile/vortex1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "vortex1"
+    },
+    "pond/tile/vortex2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "vortex2"
+    },
+    "pond/tile/vortex3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "vortex3"
+    },
+    "pond/tile/landing": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "landing"
+    },
+    "pond/tile/firefly0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "firefly0"
+    },
+    "pond/tile/firefly1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "firefly1"
+    },
+    "pond/tile/firefly2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "firefly2"
+    },
+    "pond/tile/firefly3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "firefly3"
+    },
+    "pond/tile/blink": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "blink"
+    },
+    "pond/tile/dock": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "dock"
+    },
+    "pond/tile/wave": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "wave"
+    },
+    "pond/tile/swirl": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "swirl"
+    },
+    "pond/tile/water0_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "water0_night"
+    },
+    "pond/tile/water1_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "water1_night"
+    },
+    "pond/tile/water2_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "water2_night"
+    },
+    "pond/tile/water3_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "water3_night"
+    },
+    "pond/tile/water4_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "water4_night"
+    },
+    "pond/tile/water5_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "water5_night"
+    },
+    "pond/tile/lotus0_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "lotus0_night"
+    },
+    "pond/tile/lotus1_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "lotus1_night"
+    },
+    "pond/tile/lotus2_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "lotus2_night"
+    },
+    "pond/tile/lotus3_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "lotus3_night"
+    },
+    "pond/tile/stone0_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "stone0_night"
+    },
+    "pond/tile/stone1_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "stone1_night"
+    },
+    "pond/tile/pier_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "pier_night"
+    },
+    "pond/tile/jetty_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "jetty_night"
+    },
+    "pond/tile/ripples_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "ripples_night"
+    },
+    "pond/tile/vortex0_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "vortex0_night"
+    },
+    "pond/tile/vortex1_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "vortex1_night"
+    },
+    "pond/tile/vortex2_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "vortex2_night"
+    },
+    "pond/tile/vortex3_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "vortex3_night"
+    },
+    "pond/tile/landing_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "landing_night"
+    },
+    "pond/tile/firefly0_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "firefly0_night"
+    },
+    "pond/tile/firefly1_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "firefly1_night"
+    },
+    "pond/tile/firefly2_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "firefly2_night"
+    },
+    "pond/tile/firefly3_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "firefly3_night"
+    },
+    "pond/tile/blink_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "blink_night"
+    },
+    "pond/tile/dock_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "dock_night"
+    },
+    "pond/tile/wave_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "wave_night"
+    },
+    "pond/tile/swirl_night": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "swirl_night"
+    },
+    "pond/tile/water0_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "water0_iris"
+    },
+    "pond/tile/water1_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "water1_iris"
+    },
+    "pond/tile/water2_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "water2_iris"
+    },
+    "pond/tile/water3_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "water3_iris"
+    },
+    "pond/tile/water4_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "water4_iris"
+    },
+    "pond/tile/water5_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "water5_iris"
+    },
+    "pond/tile/lotus0_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "lotus0_iris"
+    },
+    "pond/tile/lotus1_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "lotus1_iris"
+    },
+    "pond/tile/lotus2_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "lotus2_iris"
+    },
+    "pond/tile/lotus3_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "lotus3_iris"
+    },
+    "pond/tile/stone0_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "stone0_iris"
+    },
+    "pond/tile/stone1_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "stone1_iris"
+    },
+    "pond/tile/pier_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "pier_iris"
+    },
+    "pond/tile/jetty_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "jetty_iris"
+    },
+    "pond/tile/ripples_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "ripples_iris"
+    },
+    "pond/tile/vortex0_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "vortex0_iris"
+    },
+    "pond/tile/vortex1_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "vortex1_iris"
+    },
+    "pond/tile/vortex2_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "vortex2_iris"
+    },
+    "pond/tile/vortex3_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "vortex3_iris"
+    },
+    "pond/tile/landing_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "landing_iris"
+    },
+    "pond/tile/firefly0_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "firefly0_iris"
+    },
+    "pond/tile/firefly1_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "firefly1_iris"
+    },
+    "pond/tile/firefly2_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "firefly2_iris"
+    },
+    "pond/tile/firefly3_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "firefly3_iris"
+    },
+    "pond/tile/blink_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "blink_iris"
+    },
+    "pond/tile/dock_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "dock_iris"
+    },
+    "pond/tile/wave_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "wave_iris"
+    },
+    "pond/tile/swirl_iris": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "swirl_iris"
+    },
+    "pond/tile/water0_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "water0_dawn"
+    },
+    "pond/tile/water1_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "water1_dawn"
+    },
+    "pond/tile/water2_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "water2_dawn"
+    },
+    "pond/tile/water3_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "water3_dawn"
+    },
+    "pond/tile/water4_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "water4_dawn"
+    },
+    "pond/tile/water5_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "water5_dawn"
+    },
+    "pond/tile/lotus0_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "lotus0_dawn"
+    },
+    "pond/tile/lotus1_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "lotus1_dawn"
+    },
+    "pond/tile/lotus2_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "lotus2_dawn"
+    },
+    "pond/tile/lotus3_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "lotus3_dawn"
+    },
+    "pond/tile/stone0_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "stone0_dawn"
+    },
+    "pond/tile/stone1_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "stone1_dawn"
+    },
+    "pond/tile/pier_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "pier_dawn"
+    },
+    "pond/tile/jetty_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "jetty_dawn"
+    },
+    "pond/tile/ripples_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "ripples_dawn"
+    },
+    "pond/tile/vortex0_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "vortex0_dawn"
+    },
+    "pond/tile/vortex1_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "vortex1_dawn"
+    },
+    "pond/tile/vortex2_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "vortex2_dawn"
+    },
+    "pond/tile/vortex3_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "vortex3_dawn"
+    },
+    "pond/tile/landing_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "landing_dawn"
+    },
+    "pond/tile/firefly0_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "firefly0_dawn"
+    },
+    "pond/tile/firefly1_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "firefly1_dawn"
+    },
+    "pond/tile/firefly2_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "firefly2_dawn"
+    },
+    "pond/tile/firefly3_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "firefly3_dawn"
+    },
+    "pond/tile/blink_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "blink_dawn"
+    },
+    "pond/tile/dock_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "dock_dawn"
+    },
+    "pond/tile/wave_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "wave_dawn"
+    },
+    "pond/tile/swirl_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "swirl_dawn"
+    },
+    "pond/tile/00_Harbor_0_0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_0_0"
+    },
+    "pond/tile/00_Harbor_0_1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_0_1"
+    },
+    "pond/tile/00_Harbor_0_2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_0_2"
+    },
+    "pond/tile/00_Harbor_0_3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_0_3"
+    },
+    "pond/tile/00_Harbor_0_4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_0_4"
+    },
+    "pond/tile/00_Harbor_0_5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_0_5"
+    },
+    "pond/tile/00_Harbor_0_6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_0_6"
+    },
+    "pond/tile/00_Harbor_0_7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_0_7"
+    },
+    "pond/tile/00_Harbor_0_8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_0_8"
+    },
+    "pond/tile/00_Harbor_0_9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_0_9"
+    },
+    "pond/tile/00_Harbor_0_10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_0_10"
+    },
+    "pond/tile/00_Harbor_0_11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_0_11"
+    },
+    "pond/tile/00_Harbor_0_12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_0_12"
+    },
+    "pond/tile/00_Harbor_0_13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_0_13"
+    },
+    "pond/tile/00_Harbor_0_14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_0_14"
+    },
+    "pond/tile/00_Harbor_1_0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_1_0"
+    },
+    "pond/tile/00_Harbor_1_1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_1_1"
+    },
+    "pond/tile/00_Harbor_1_2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_1_2"
+    },
+    "pond/tile/00_Harbor_1_3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_1_3"
+    },
+    "pond/tile/00_Harbor_1_4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_1_4"
+    },
+    "pond/tile/00_Harbor_1_5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_1_5"
+    },
+    "pond/tile/00_Harbor_1_6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_1_6"
+    },
+    "pond/tile/00_Harbor_1_7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_1_7"
+    },
+    "pond/tile/00_Harbor_1_8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_1_8"
+    },
+    "pond/tile/00_Harbor_1_9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_1_9"
+    },
+    "pond/tile/00_Harbor_1_10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_1_10"
+    },
+    "pond/tile/00_Harbor_1_11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_1_11"
+    },
+    "pond/tile/00_Harbor_1_12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_1_12"
+    },
+    "pond/tile/00_Harbor_1_13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_1_13"
+    },
+    "pond/tile/00_Harbor_1_14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_1_14"
+    },
+    "pond/tile/00_Harbor_2_0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_2_0"
+    },
+    "pond/tile/00_Harbor_2_1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_2_1"
+    },
+    "pond/tile/00_Harbor_2_2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_2_2"
+    },
+    "pond/tile/00_Harbor_2_3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_2_3"
+    },
+    "pond/tile/00_Harbor_2_4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_2_4"
+    },
+    "pond/tile/00_Harbor_2_5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_2_5"
+    },
+    "pond/tile/00_Harbor_2_6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_2_6"
+    },
+    "pond/tile/00_Harbor_2_7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_2_7"
+    },
+    "pond/tile/00_Harbor_2_8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_2_8"
+    },
+    "pond/tile/00_Harbor_2_9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_2_9"
+    },
+    "pond/tile/00_Harbor_2_10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_2_10"
+    },
+    "pond/tile/00_Harbor_2_11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_2_11"
+    },
+    "pond/tile/00_Harbor_2_12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_2_12"
+    },
+    "pond/tile/00_Harbor_2_13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_2_13"
+    },
+    "pond/tile/00_Harbor_2_14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_2_14"
+    },
+    "pond/tile/00_Harbor_3_0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_3_0"
+    },
+    "pond/tile/00_Harbor_3_1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_3_1"
+    },
+    "pond/tile/00_Harbor_3_2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_3_2"
+    },
+    "pond/tile/00_Harbor_3_3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_3_3"
+    },
+    "pond/tile/00_Harbor_3_4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_3_4"
+    },
+    "pond/tile/00_Harbor_3_5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_3_5"
+    },
+    "pond/tile/00_Harbor_3_6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_3_6"
+    },
+    "pond/tile/00_Harbor_3_7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_3_7"
+    },
+    "pond/tile/00_Harbor_3_8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_3_8"
+    },
+    "pond/tile/00_Harbor_3_9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_3_9"
+    },
+    "pond/tile/00_Harbor_3_10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_3_10"
+    },
+    "pond/tile/00_Harbor_3_11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_3_11"
+    },
+    "pond/tile/00_Harbor_3_12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_3_12"
+    },
+    "pond/tile/00_Harbor_3_13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_3_13"
+    },
+    "pond/tile/00_Harbor_3_14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_3_14"
+    },
+    "pond/tile/00_Harbor_4_0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_4_0"
+    },
+    "pond/tile/00_Harbor_4_1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_4_1"
+    },
+    "pond/tile/00_Harbor_4_2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_4_2"
+    },
+    "pond/tile/00_Harbor_4_3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_4_3"
+    },
+    "pond/tile/00_Harbor_4_4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_4_4"
+    },
+    "pond/tile/00_Harbor_4_5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_4_5"
+    },
+    "pond/tile/00_Harbor_4_6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_4_6"
+    },
+    "pond/tile/00_Harbor_4_7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_4_7"
+    },
+    "pond/tile/00_Harbor_4_8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_4_8"
+    },
+    "pond/tile/00_Harbor_4_9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_4_9"
+    },
+    "pond/tile/00_Harbor_4_10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_4_10"
+    },
+    "pond/tile/00_Harbor_4_11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_4_11"
+    },
+    "pond/tile/00_Harbor_4_12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_4_12"
+    },
+    "pond/tile/00_Harbor_4_13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_4_13"
+    },
+    "pond/tile/00_Harbor_4_14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_4_14"
+    },
+    "pond/tile/00_Harbor_5_0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_5_0"
+    },
+    "pond/tile/00_Harbor_5_1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_5_1"
+    },
+    "pond/tile/00_Harbor_5_2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_5_2"
+    },
+    "pond/tile/00_Harbor_5_3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_5_3"
+    },
+    "pond/tile/00_Harbor_5_4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_5_4"
+    },
+    "pond/tile/00_Harbor_5_5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_5_5"
+    },
+    "pond/tile/00_Harbor_5_6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_5_6"
+    },
+    "pond/tile/00_Harbor_5_7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_5_7"
+    },
+    "pond/tile/00_Harbor_5_8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_5_8"
+    },
+    "pond/tile/00_Harbor_5_9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_5_9"
+    },
+    "pond/tile/00_Harbor_5_10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_5_10"
+    },
+    "pond/tile/00_Harbor_5_11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_5_11"
+    },
+    "pond/tile/00_Harbor_5_12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_5_12"
+    },
+    "pond/tile/00_Harbor_5_13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_5_13"
+    },
+    "pond/tile/00_Harbor_5_14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_5_14"
+    },
+    "pond/tile/00_Harbor_6_0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_6_0"
+    },
+    "pond/tile/00_Harbor_6_1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_6_1"
+    },
+    "pond/tile/00_Harbor_6_2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_6_2"
+    },
+    "pond/tile/00_Harbor_6_3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_6_3"
+    },
+    "pond/tile/00_Harbor_6_4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_6_4"
+    },
+    "pond/tile/00_Harbor_6_5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_6_5"
+    },
+    "pond/tile/00_Harbor_6_6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_6_6"
+    },
+    "pond/tile/00_Harbor_6_7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_6_7"
+    },
+    "pond/tile/00_Harbor_6_8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_6_8"
+    },
+    "pond/tile/00_Harbor_6_9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_6_9"
+    },
+    "pond/tile/00_Harbor_6_10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_6_10"
+    },
+    "pond/tile/00_Harbor_6_11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_6_11"
+    },
+    "pond/tile/00_Harbor_6_12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_6_12"
+    },
+    "pond/tile/00_Harbor_6_13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_6_13"
+    },
+    "pond/tile/00_Harbor_6_14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_6_14"
+    },
+    "pond/tile/00_Harbor_7_0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_7_0"
+    },
+    "pond/tile/00_Harbor_7_1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_7_1"
+    },
+    "pond/tile/00_Harbor_7_2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_7_2"
+    },
+    "pond/tile/00_Harbor_7_3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_7_3"
+    },
+    "pond/tile/00_Harbor_7_4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_7_4"
+    },
+    "pond/tile/00_Harbor_7_5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_7_5"
+    },
+    "pond/tile/00_Harbor_7_6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_7_6"
+    },
+    "pond/tile/00_Harbor_7_7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_7_7"
+    },
+    "pond/tile/00_Harbor_7_8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_7_8"
+    },
+    "pond/tile/00_Harbor_7_9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_7_9"
+    },
+    "pond/tile/00_Harbor_7_10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_7_10"
+    },
+    "pond/tile/00_Harbor_7_11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_7_11"
+    },
+    "pond/tile/00_Harbor_7_12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_7_12"
+    },
+    "pond/tile/00_Harbor_7_13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_7_13"
+    },
+    "pond/tile/00_Harbor_7_14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_7_14"
+    },
+    "pond/tile/00_Harbor_8_0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_8_0"
+    },
+    "pond/tile/00_Harbor_8_1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_8_1"
+    },
+    "pond/tile/00_Harbor_8_2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_8_2"
+    },
+    "pond/tile/00_Harbor_8_3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_8_3"
+    },
+    "pond/tile/00_Harbor_8_4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_8_4"
+    },
+    "pond/tile/00_Harbor_8_5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_8_5"
+    },
+    "pond/tile/00_Harbor_8_6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_8_6"
+    },
+    "pond/tile/00_Harbor_8_7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_8_7"
+    },
+    "pond/tile/00_Harbor_8_8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_8_8"
+    },
+    "pond/tile/00_Harbor_8_9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_8_9"
+    },
+    "pond/tile/00_Harbor_8_10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_8_10"
+    },
+    "pond/tile/00_Harbor_8_11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_8_11"
+    },
+    "pond/tile/00_Harbor_8_12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_8_12"
+    },
+    "pond/tile/00_Harbor_8_13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_8_13"
+    },
+    "pond/tile/00_Harbor_8_14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_8_14"
+    },
+    "pond/tile/00_Harbor_9_0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_9_0"
+    },
+    "pond/tile/00_Harbor_9_1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_9_1"
+    },
+    "pond/tile/00_Harbor_9_2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_9_2"
+    },
+    "pond/tile/00_Harbor_9_3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_9_3"
+    },
+    "pond/tile/00_Harbor_9_4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_9_4"
+    },
+    "pond/tile/00_Harbor_9_5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_9_5"
+    },
+    "pond/tile/00_Harbor_9_6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_9_6"
+    },
+    "pond/tile/00_Harbor_9_7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_9_7"
+    },
+    "pond/tile/00_Harbor_9_8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_9_8"
+    },
+    "pond/tile/00_Harbor_9_9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_9_9"
+    },
+    "pond/tile/00_Harbor_9_10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_9_10"
+    },
+    "pond/tile/00_Harbor_9_11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_9_11"
+    },
+    "pond/tile/00_Harbor_9_12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_9_12"
+    },
+    "pond/tile/00_Harbor_9_13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_9_13"
+    },
+    "pond/tile/00_Harbor_9_14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_9_14"
+    },
+    "pond/tile/00_Harbor_10_0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_10_0"
+    },
+    "pond/tile/00_Harbor_10_1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_10_1"
+    },
+    "pond/tile/00_Harbor_10_2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_10_2"
+    },
+    "pond/tile/00_Harbor_10_3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_10_3"
+    },
+    "pond/tile/00_Harbor_10_4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_10_4"
+    },
+    "pond/tile/00_Harbor_10_5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_10_5"
+    },
+    "pond/tile/00_Harbor_10_6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_10_6"
+    },
+    "pond/tile/00_Harbor_10_7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_10_7"
+    },
+    "pond/tile/00_Harbor_10_8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_10_8"
+    },
+    "pond/tile/00_Harbor_10_9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_10_9"
+    },
+    "pond/tile/00_Harbor_10_10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_10_10"
+    },
+    "pond/tile/00_Harbor_10_11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_10_11"
+    },
+    "pond/tile/00_Harbor_10_12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_10_12"
+    },
+    "pond/tile/00_Harbor_10_13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_10_13"
+    },
+    "pond/tile/00_Harbor_10_14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "00_Harbor_10_14"
+    },
+    "pond/tile/01_FirstLight_header0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_header0"
+    },
+    "pond/tile/01_FirstLight_header1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_header1"
+    },
+    "pond/tile/01_FirstLight_header2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_header2"
+    },
+    "pond/tile/01_FirstLight_header3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_header3"
+    },
+    "pond/tile/01_FirstLight_header4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_header4"
+    },
+    "pond/tile/01_FirstLight_header5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_header5"
+    },
+    "pond/tile/01_FirstLight_header6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_header6"
+    },
+    "pond/tile/01_FirstLight_header7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_header7"
+    },
+    "pond/tile/01_FirstLight_header8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_header8"
+    },
+    "pond/tile/01_FirstLight_header9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_header9"
+    },
+    "pond/tile/01_FirstLight_header10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_header10"
+    },
+    "pond/tile/01_FirstLight_header11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_header11"
+    },
+    "pond/tile/01_FirstLight_header12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_header12"
+    },
+    "pond/tile/01_FirstLight_header13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_header13"
+    },
+    "pond/tile/01_FirstLight_header14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_header14"
+    },
+    "pond/tile/01_FirstLight_hint0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_hint0"
+    },
+    "pond/tile/01_FirstLight_hint1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_hint1"
+    },
+    "pond/tile/01_FirstLight_hint2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_hint2"
+    },
+    "pond/tile/01_FirstLight_hint3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_hint3"
+    },
+    "pond/tile/01_FirstLight_hint4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_hint4"
+    },
+    "pond/tile/01_FirstLight_hint5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_hint5"
+    },
+    "pond/tile/01_FirstLight_hint6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_hint6"
+    },
+    "pond/tile/01_FirstLight_hint7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_hint7"
+    },
+    "pond/tile/01_FirstLight_hint8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_hint8"
+    },
+    "pond/tile/01_FirstLight_hint9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_hint9"
+    },
+    "pond/tile/01_FirstLight_hint10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_hint10"
+    },
+    "pond/tile/01_FirstLight_hint11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_hint11"
+    },
+    "pond/tile/01_FirstLight_hint12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_hint12"
+    },
+    "pond/tile/01_FirstLight_hint13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_hint13"
+    },
+    "pond/tile/01_FirstLight_hint14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "01_FirstLight_hint14"
+    },
+    "pond/tile/controls0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "controls0"
+    },
+    "pond/tile/controls1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "controls1"
+    },
+    "pond/tile/controls2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "controls2"
+    },
+    "pond/tile/controls3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "controls3"
+    },
+    "pond/tile/controls4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "controls4"
+    },
+    "pond/tile/controls5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "controls5"
+    },
+    "pond/tile/controls6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "controls6"
+    },
+    "pond/tile/controls7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "controls7"
+    },
+    "pond/tile/controls8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "controls8"
+    },
+    "pond/tile/controls9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "controls9"
+    },
+    "pond/tile/controls10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "controls10"
+    },
+    "pond/tile/controls11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "controls11"
+    },
+    "pond/tile/controls12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "controls12"
+    },
+    "pond/tile/controls13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "controls13"
+    },
+    "pond/tile/controls14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "controls14"
+    },
+    "pond/tile/02_LotusLane_header0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_header0"
+    },
+    "pond/tile/02_LotusLane_header1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_header1"
+    },
+    "pond/tile/02_LotusLane_header2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_header2"
+    },
+    "pond/tile/02_LotusLane_header3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_header3"
+    },
+    "pond/tile/02_LotusLane_header4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_header4"
+    },
+    "pond/tile/02_LotusLane_header5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_header5"
+    },
+    "pond/tile/02_LotusLane_header6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_header6"
+    },
+    "pond/tile/02_LotusLane_header7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_header7"
+    },
+    "pond/tile/02_LotusLane_header8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_header8"
+    },
+    "pond/tile/02_LotusLane_header9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_header9"
+    },
+    "pond/tile/02_LotusLane_header10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_header10"
+    },
+    "pond/tile/02_LotusLane_header11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_header11"
+    },
+    "pond/tile/02_LotusLane_header12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_header12"
+    },
+    "pond/tile/02_LotusLane_header13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_header13"
+    },
+    "pond/tile/02_LotusLane_header14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_header14"
+    },
+    "pond/tile/02_LotusLane_hint0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_hint0"
+    },
+    "pond/tile/02_LotusLane_hint1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_hint1"
+    },
+    "pond/tile/02_LotusLane_hint2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_hint2"
+    },
+    "pond/tile/02_LotusLane_hint3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_hint3"
+    },
+    "pond/tile/02_LotusLane_hint4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_hint4"
+    },
+    "pond/tile/02_LotusLane_hint5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_hint5"
+    },
+    "pond/tile/02_LotusLane_hint6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_hint6"
+    },
+    "pond/tile/02_LotusLane_hint7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_hint7"
+    },
+    "pond/tile/02_LotusLane_hint8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_hint8"
+    },
+    "pond/tile/02_LotusLane_hint9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_hint9"
+    },
+    "pond/tile/02_LotusLane_hint10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_hint10"
+    },
+    "pond/tile/02_LotusLane_hint11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_hint11"
+    },
+    "pond/tile/02_LotusLane_hint12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_hint12"
+    },
+    "pond/tile/02_LotusLane_hint13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_hint13"
+    },
+    "pond/tile/02_LotusLane_hint14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "02_LotusLane_hint14"
+    },
+    "pond/tile/03_TwoBells_header0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_header0"
+    },
+    "pond/tile/03_TwoBells_header1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_header1"
+    },
+    "pond/tile/03_TwoBells_header2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_header2"
+    },
+    "pond/tile/03_TwoBells_header3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_header3"
+    },
+    "pond/tile/03_TwoBells_header4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_header4"
+    },
+    "pond/tile/03_TwoBells_header5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_header5"
+    },
+    "pond/tile/03_TwoBells_header6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_header6"
+    },
+    "pond/tile/03_TwoBells_header7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_header7"
+    },
+    "pond/tile/03_TwoBells_header8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_header8"
+    },
+    "pond/tile/03_TwoBells_header9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_header9"
+    },
+    "pond/tile/03_TwoBells_header10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_header10"
+    },
+    "pond/tile/03_TwoBells_header11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_header11"
+    },
+    "pond/tile/03_TwoBells_header12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_header12"
+    },
+    "pond/tile/03_TwoBells_header13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_header13"
+    },
+    "pond/tile/03_TwoBells_header14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_header14"
+    },
+    "pond/tile/03_TwoBells_hint0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_hint0"
+    },
+    "pond/tile/03_TwoBells_hint1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_hint1"
+    },
+    "pond/tile/03_TwoBells_hint2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_hint2"
+    },
+    "pond/tile/03_TwoBells_hint3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_hint3"
+    },
+    "pond/tile/03_TwoBells_hint4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_hint4"
+    },
+    "pond/tile/03_TwoBells_hint5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_hint5"
+    },
+    "pond/tile/03_TwoBells_hint6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_hint6"
+    },
+    "pond/tile/03_TwoBells_hint7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_hint7"
+    },
+    "pond/tile/03_TwoBells_hint8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_hint8"
+    },
+    "pond/tile/03_TwoBells_hint9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_hint9"
+    },
+    "pond/tile/03_TwoBells_hint10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_hint10"
+    },
+    "pond/tile/03_TwoBells_hint11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_hint11"
+    },
+    "pond/tile/03_TwoBells_hint12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_hint12"
+    },
+    "pond/tile/03_TwoBells_hint13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_hint13"
+    },
+    "pond/tile/03_TwoBells_hint14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "03_TwoBells_hint14"
+    },
+    "pond/tile/04_Undertow_header0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_header0"
+    },
+    "pond/tile/04_Undertow_header1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_header1"
+    },
+    "pond/tile/04_Undertow_header2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_header2"
+    },
+    "pond/tile/04_Undertow_header3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_header3"
+    },
+    "pond/tile/04_Undertow_header4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_header4"
+    },
+    "pond/tile/04_Undertow_header5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_header5"
+    },
+    "pond/tile/04_Undertow_header6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_header6"
+    },
+    "pond/tile/04_Undertow_header7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_header7"
+    },
+    "pond/tile/04_Undertow_header8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_header8"
+    },
+    "pond/tile/04_Undertow_header9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_header9"
+    },
+    "pond/tile/04_Undertow_header10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_header10"
+    },
+    "pond/tile/04_Undertow_header11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_header11"
+    },
+    "pond/tile/04_Undertow_header12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_header12"
+    },
+    "pond/tile/04_Undertow_header13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_header13"
+    },
+    "pond/tile/04_Undertow_header14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_header14"
+    },
+    "pond/tile/04_Undertow_hint0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_hint0"
+    },
+    "pond/tile/04_Undertow_hint1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_hint1"
+    },
+    "pond/tile/04_Undertow_hint2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_hint2"
+    },
+    "pond/tile/04_Undertow_hint3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_hint3"
+    },
+    "pond/tile/04_Undertow_hint4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_hint4"
+    },
+    "pond/tile/04_Undertow_hint5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_hint5"
+    },
+    "pond/tile/04_Undertow_hint6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_hint6"
+    },
+    "pond/tile/04_Undertow_hint7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_hint7"
+    },
+    "pond/tile/04_Undertow_hint8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_hint8"
+    },
+    "pond/tile/04_Undertow_hint9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_hint9"
+    },
+    "pond/tile/04_Undertow_hint10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_hint10"
+    },
+    "pond/tile/04_Undertow_hint11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_hint11"
+    },
+    "pond/tile/04_Undertow_hint12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_hint12"
+    },
+    "pond/tile/04_Undertow_hint13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_hint13"
+    },
+    "pond/tile/04_Undertow_hint14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "04_Undertow_hint14"
+    },
+    "pond/tile/05_Fireflies_header0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_header0"
+    },
+    "pond/tile/05_Fireflies_header1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_header1"
+    },
+    "pond/tile/05_Fireflies_header2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_header2"
+    },
+    "pond/tile/05_Fireflies_header3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_header3"
+    },
+    "pond/tile/05_Fireflies_header4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_header4"
+    },
+    "pond/tile/05_Fireflies_header5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_header5"
+    },
+    "pond/tile/05_Fireflies_header6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_header6"
+    },
+    "pond/tile/05_Fireflies_header7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_header7"
+    },
+    "pond/tile/05_Fireflies_header8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_header8"
+    },
+    "pond/tile/05_Fireflies_header9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_header9"
+    },
+    "pond/tile/05_Fireflies_header10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_header10"
+    },
+    "pond/tile/05_Fireflies_header11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_header11"
+    },
+    "pond/tile/05_Fireflies_header12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_header12"
+    },
+    "pond/tile/05_Fireflies_header13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_header13"
+    },
+    "pond/tile/05_Fireflies_header14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_header14"
+    },
+    "pond/tile/05_Fireflies_hint0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_hint0"
+    },
+    "pond/tile/05_Fireflies_hint1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_hint1"
+    },
+    "pond/tile/05_Fireflies_hint2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_hint2"
+    },
+    "pond/tile/05_Fireflies_hint3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_hint3"
+    },
+    "pond/tile/05_Fireflies_hint4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_hint4"
+    },
+    "pond/tile/05_Fireflies_hint5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_hint5"
+    },
+    "pond/tile/05_Fireflies_hint6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_hint6"
+    },
+    "pond/tile/05_Fireflies_hint7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_hint7"
+    },
+    "pond/tile/05_Fireflies_hint8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_hint8"
+    },
+    "pond/tile/05_Fireflies_hint9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_hint9"
+    },
+    "pond/tile/05_Fireflies_hint10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_hint10"
+    },
+    "pond/tile/05_Fireflies_hint11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_hint11"
+    },
+    "pond/tile/05_Fireflies_hint12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_hint12"
+    },
+    "pond/tile/05_Fireflies_hint13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_hint13"
+    },
+    "pond/tile/05_Fireflies_hint14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "05_Fireflies_hint14"
+    },
+    "pond/tile/06_Rebloom_header0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_header0"
+    },
+    "pond/tile/06_Rebloom_header1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_header1"
+    },
+    "pond/tile/06_Rebloom_header2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_header2"
+    },
+    "pond/tile/06_Rebloom_header3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_header3"
+    },
+    "pond/tile/06_Rebloom_header4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_header4"
+    },
+    "pond/tile/06_Rebloom_header5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_header5"
+    },
+    "pond/tile/06_Rebloom_header6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_header6"
+    },
+    "pond/tile/06_Rebloom_header7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_header7"
+    },
+    "pond/tile/06_Rebloom_header8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_header8"
+    },
+    "pond/tile/06_Rebloom_header9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_header9"
+    },
+    "pond/tile/06_Rebloom_header10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_header10"
+    },
+    "pond/tile/06_Rebloom_header11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_header11"
+    },
+    "pond/tile/06_Rebloom_header12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_header12"
+    },
+    "pond/tile/06_Rebloom_header13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_header13"
+    },
+    "pond/tile/06_Rebloom_header14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_header14"
+    },
+    "pond/tile/06_Rebloom_hint0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_hint0"
+    },
+    "pond/tile/06_Rebloom_hint1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_hint1"
+    },
+    "pond/tile/06_Rebloom_hint2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_hint2"
+    },
+    "pond/tile/06_Rebloom_hint3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_hint3"
+    },
+    "pond/tile/06_Rebloom_hint4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_hint4"
+    },
+    "pond/tile/06_Rebloom_hint5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_hint5"
+    },
+    "pond/tile/06_Rebloom_hint6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_hint6"
+    },
+    "pond/tile/06_Rebloom_hint7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_hint7"
+    },
+    "pond/tile/06_Rebloom_hint8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_hint8"
+    },
+    "pond/tile/06_Rebloom_hint9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_hint9"
+    },
+    "pond/tile/06_Rebloom_hint10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_hint10"
+    },
+    "pond/tile/06_Rebloom_hint11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_hint11"
+    },
+    "pond/tile/06_Rebloom_hint12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_hint12"
+    },
+    "pond/tile/06_Rebloom_hint13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_hint13"
+    },
+    "pond/tile/06_Rebloom_hint14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "06_Rebloom_hint14"
+    },
+    "pond/tile/07_TheNarrows_header0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_header0"
+    },
+    "pond/tile/07_TheNarrows_header1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_header1"
+    },
+    "pond/tile/07_TheNarrows_header2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_header2"
+    },
+    "pond/tile/07_TheNarrows_header3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_header3"
+    },
+    "pond/tile/07_TheNarrows_header4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_header4"
+    },
+    "pond/tile/07_TheNarrows_header5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_header5"
+    },
+    "pond/tile/07_TheNarrows_header6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_header6"
+    },
+    "pond/tile/07_TheNarrows_header7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_header7"
+    },
+    "pond/tile/07_TheNarrows_header8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_header8"
+    },
+    "pond/tile/07_TheNarrows_header9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_header9"
+    },
+    "pond/tile/07_TheNarrows_header10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_header10"
+    },
+    "pond/tile/07_TheNarrows_header11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_header11"
+    },
+    "pond/tile/07_TheNarrows_header12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_header12"
+    },
+    "pond/tile/07_TheNarrows_header13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_header13"
+    },
+    "pond/tile/07_TheNarrows_header14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_header14"
+    },
+    "pond/tile/07_TheNarrows_hint0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_hint0"
+    },
+    "pond/tile/07_TheNarrows_hint1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_hint1"
+    },
+    "pond/tile/07_TheNarrows_hint2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_hint2"
+    },
+    "pond/tile/07_TheNarrows_hint3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_hint3"
+    },
+    "pond/tile/07_TheNarrows_hint4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_hint4"
+    },
+    "pond/tile/07_TheNarrows_hint5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_hint5"
+    },
+    "pond/tile/07_TheNarrows_hint6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_hint6"
+    },
+    "pond/tile/07_TheNarrows_hint7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_hint7"
+    },
+    "pond/tile/07_TheNarrows_hint8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_hint8"
+    },
+    "pond/tile/07_TheNarrows_hint9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_hint9"
+    },
+    "pond/tile/07_TheNarrows_hint10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_hint10"
+    },
+    "pond/tile/07_TheNarrows_hint11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_hint11"
+    },
+    "pond/tile/07_TheNarrows_hint12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_hint12"
+    },
+    "pond/tile/07_TheNarrows_hint13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_hint13"
+    },
+    "pond/tile/07_TheNarrows_hint14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "07_TheNarrows_hint14"
+    },
+    "pond/tile/08_MoonMirror_header0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_header0"
+    },
+    "pond/tile/08_MoonMirror_header1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_header1"
+    },
+    "pond/tile/08_MoonMirror_header2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_header2"
+    },
+    "pond/tile/08_MoonMirror_header3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_header3"
+    },
+    "pond/tile/08_MoonMirror_header4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_header4"
+    },
+    "pond/tile/08_MoonMirror_header5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_header5"
+    },
+    "pond/tile/08_MoonMirror_header6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_header6"
+    },
+    "pond/tile/08_MoonMirror_header7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_header7"
+    },
+    "pond/tile/08_MoonMirror_header8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_header8"
+    },
+    "pond/tile/08_MoonMirror_header9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_header9"
+    },
+    "pond/tile/08_MoonMirror_header10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_header10"
+    },
+    "pond/tile/08_MoonMirror_header11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_header11"
+    },
+    "pond/tile/08_MoonMirror_header12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_header12"
+    },
+    "pond/tile/08_MoonMirror_header13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_header13"
+    },
+    "pond/tile/08_MoonMirror_header14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_header14"
+    },
+    "pond/tile/08_MoonMirror_hint0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_hint0"
+    },
+    "pond/tile/08_MoonMirror_hint1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_hint1"
+    },
+    "pond/tile/08_MoonMirror_hint2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_hint2"
+    },
+    "pond/tile/08_MoonMirror_hint3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_hint3"
+    },
+    "pond/tile/08_MoonMirror_hint4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_hint4"
+    },
+    "pond/tile/08_MoonMirror_hint5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_hint5"
+    },
+    "pond/tile/08_MoonMirror_hint6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_hint6"
+    },
+    "pond/tile/08_MoonMirror_hint7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_hint7"
+    },
+    "pond/tile/08_MoonMirror_hint8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_hint8"
+    },
+    "pond/tile/08_MoonMirror_hint9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_hint9"
+    },
+    "pond/tile/08_MoonMirror_hint10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_hint10"
+    },
+    "pond/tile/08_MoonMirror_hint11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_hint11"
+    },
+    "pond/tile/08_MoonMirror_hint12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_hint12"
+    },
+    "pond/tile/08_MoonMirror_hint13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_hint13"
+    },
+    "pond/tile/08_MoonMirror_hint14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "08_MoonMirror_hint14"
+    },
+    "pond/tile/09_StarGarden_header0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_header0"
+    },
+    "pond/tile/09_StarGarden_header1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_header1"
+    },
+    "pond/tile/09_StarGarden_header2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_header2"
+    },
+    "pond/tile/09_StarGarden_header3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_header3"
+    },
+    "pond/tile/09_StarGarden_header4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_header4"
+    },
+    "pond/tile/09_StarGarden_header5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_header5"
+    },
+    "pond/tile/09_StarGarden_header6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_header6"
+    },
+    "pond/tile/09_StarGarden_header7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_header7"
+    },
+    "pond/tile/09_StarGarden_header8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_header8"
+    },
+    "pond/tile/09_StarGarden_header9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_header9"
+    },
+    "pond/tile/09_StarGarden_header10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_header10"
+    },
+    "pond/tile/09_StarGarden_header11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_header11"
+    },
+    "pond/tile/09_StarGarden_header12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_header12"
+    },
+    "pond/tile/09_StarGarden_header13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_header13"
+    },
+    "pond/tile/09_StarGarden_header14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_header14"
+    },
+    "pond/tile/09_StarGarden_hint0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_hint0"
+    },
+    "pond/tile/09_StarGarden_hint1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_hint1"
+    },
+    "pond/tile/09_StarGarden_hint2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_hint2"
+    },
+    "pond/tile/09_StarGarden_hint3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_hint3"
+    },
+    "pond/tile/09_StarGarden_hint4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_hint4"
+    },
+    "pond/tile/09_StarGarden_hint5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_hint5"
+    },
+    "pond/tile/09_StarGarden_hint6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_hint6"
+    },
+    "pond/tile/09_StarGarden_hint7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_hint7"
+    },
+    "pond/tile/09_StarGarden_hint8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_hint8"
+    },
+    "pond/tile/09_StarGarden_hint9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_hint9"
+    },
+    "pond/tile/09_StarGarden_hint10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_hint10"
+    },
+    "pond/tile/09_StarGarden_hint11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_hint11"
+    },
+    "pond/tile/09_StarGarden_hint12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_hint12"
+    },
+    "pond/tile/09_StarGarden_hint13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_hint13"
+    },
+    "pond/tile/09_StarGarden_hint14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "09_StarGarden_hint14"
+    },
+    "pond/tile/10_LastCrossing_header0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_header0"
+    },
+    "pond/tile/10_LastCrossing_header1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_header1"
+    },
+    "pond/tile/10_LastCrossing_header2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_header2"
+    },
+    "pond/tile/10_LastCrossing_header3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_header3"
+    },
+    "pond/tile/10_LastCrossing_header4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_header4"
+    },
+    "pond/tile/10_LastCrossing_header5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_header5"
+    },
+    "pond/tile/10_LastCrossing_header6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_header6"
+    },
+    "pond/tile/10_LastCrossing_header7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_header7"
+    },
+    "pond/tile/10_LastCrossing_header8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_header8"
+    },
+    "pond/tile/10_LastCrossing_header9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_header9"
+    },
+    "pond/tile/10_LastCrossing_header10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_header10"
+    },
+    "pond/tile/10_LastCrossing_header11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_header11"
+    },
+    "pond/tile/10_LastCrossing_header12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_header12"
+    },
+    "pond/tile/10_LastCrossing_header13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_header13"
+    },
+    "pond/tile/10_LastCrossing_header14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_header14"
+    },
+    "pond/tile/10_LastCrossing_hint0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_hint0"
+    },
+    "pond/tile/10_LastCrossing_hint1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_hint1"
+    },
+    "pond/tile/10_LastCrossing_hint2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_hint2"
+    },
+    "pond/tile/10_LastCrossing_hint3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_hint3"
+    },
+    "pond/tile/10_LastCrossing_hint4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_hint4"
+    },
+    "pond/tile/10_LastCrossing_hint5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_hint5"
+    },
+    "pond/tile/10_LastCrossing_hint6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_hint6"
+    },
+    "pond/tile/10_LastCrossing_hint7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_hint7"
+    },
+    "pond/tile/10_LastCrossing_hint8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_hint8"
+    },
+    "pond/tile/10_LastCrossing_hint9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_hint9"
+    },
+    "pond/tile/10_LastCrossing_hint10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_hint10"
+    },
+    "pond/tile/10_LastCrossing_hint11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_hint11"
+    },
+    "pond/tile/10_LastCrossing_hint12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_hint12"
+    },
+    "pond/tile/10_LastCrossing_hint13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_hint13"
+    },
+    "pond/tile/10_LastCrossing_hint14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "10_LastCrossing_hint14"
+    },
+    "pond/tile/11_Dawn_0_0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_0_0"
+    },
+    "pond/tile/11_Dawn_0_1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_0_1"
+    },
+    "pond/tile/11_Dawn_0_2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_0_2"
+    },
+    "pond/tile/11_Dawn_0_3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_0_3"
+    },
+    "pond/tile/11_Dawn_0_4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_0_4"
+    },
+    "pond/tile/11_Dawn_0_5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_0_5"
+    },
+    "pond/tile/11_Dawn_0_6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_0_6"
+    },
+    "pond/tile/11_Dawn_0_7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_0_7"
+    },
+    "pond/tile/11_Dawn_0_8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_0_8"
+    },
+    "pond/tile/11_Dawn_0_9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_0_9"
+    },
+    "pond/tile/11_Dawn_0_10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_0_10"
+    },
+    "pond/tile/11_Dawn_0_11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_0_11"
+    },
+    "pond/tile/11_Dawn_0_12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_0_12"
+    },
+    "pond/tile/11_Dawn_0_13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_0_13"
+    },
+    "pond/tile/11_Dawn_0_14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_0_14"
+    },
+    "pond/tile/11_Dawn_1_0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_1_0"
+    },
+    "pond/tile/11_Dawn_1_1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_1_1"
+    },
+    "pond/tile/11_Dawn_1_2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_1_2"
+    },
+    "pond/tile/11_Dawn_1_3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_1_3"
+    },
+    "pond/tile/11_Dawn_1_4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_1_4"
+    },
+    "pond/tile/11_Dawn_1_5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_1_5"
+    },
+    "pond/tile/11_Dawn_1_6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_1_6"
+    },
+    "pond/tile/11_Dawn_1_7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_1_7"
+    },
+    "pond/tile/11_Dawn_1_8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_1_8"
+    },
+    "pond/tile/11_Dawn_1_9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_1_9"
+    },
+    "pond/tile/11_Dawn_1_10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_1_10"
+    },
+    "pond/tile/11_Dawn_1_11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_1_11"
+    },
+    "pond/tile/11_Dawn_1_12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_1_12"
+    },
+    "pond/tile/11_Dawn_1_13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_1_13"
+    },
+    "pond/tile/11_Dawn_1_14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_1_14"
+    },
+    "pond/tile/11_Dawn_2_0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_2_0"
+    },
+    "pond/tile/11_Dawn_2_1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_2_1"
+    },
+    "pond/tile/11_Dawn_2_2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_2_2"
+    },
+    "pond/tile/11_Dawn_2_3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_2_3"
+    },
+    "pond/tile/11_Dawn_2_4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_2_4"
+    },
+    "pond/tile/11_Dawn_2_5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_2_5"
+    },
+    "pond/tile/11_Dawn_2_6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_2_6"
+    },
+    "pond/tile/11_Dawn_2_7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_2_7"
+    },
+    "pond/tile/11_Dawn_2_8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_2_8"
+    },
+    "pond/tile/11_Dawn_2_9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_2_9"
+    },
+    "pond/tile/11_Dawn_2_10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_2_10"
+    },
+    "pond/tile/11_Dawn_2_11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_2_11"
+    },
+    "pond/tile/11_Dawn_2_12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_2_12"
+    },
+    "pond/tile/11_Dawn_2_13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_2_13"
+    },
+    "pond/tile/11_Dawn_2_14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_2_14"
+    },
+    "pond/tile/11_Dawn_3_0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_3_0"
+    },
+    "pond/tile/11_Dawn_3_1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_3_1"
+    },
+    "pond/tile/11_Dawn_3_2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_3_2"
+    },
+    "pond/tile/11_Dawn_3_3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_3_3"
+    },
+    "pond/tile/11_Dawn_3_4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_3_4"
+    },
+    "pond/tile/11_Dawn_3_5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_3_5"
+    },
+    "pond/tile/11_Dawn_3_6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_3_6"
+    },
+    "pond/tile/11_Dawn_3_7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_3_7"
+    },
+    "pond/tile/11_Dawn_3_8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_3_8"
+    },
+    "pond/tile/11_Dawn_3_9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_3_9"
+    },
+    "pond/tile/11_Dawn_3_10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_3_10"
+    },
+    "pond/tile/11_Dawn_3_11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_3_11"
+    },
+    "pond/tile/11_Dawn_3_12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_3_12"
+    },
+    "pond/tile/11_Dawn_3_13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_3_13"
+    },
+    "pond/tile/11_Dawn_3_14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_3_14"
+    },
+    "pond/tile/11_Dawn_4_0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_4_0"
+    },
+    "pond/tile/11_Dawn_4_1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_4_1"
+    },
+    "pond/tile/11_Dawn_4_2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_4_2"
+    },
+    "pond/tile/11_Dawn_4_3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_4_3"
+    },
+    "pond/tile/11_Dawn_4_4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_4_4"
+    },
+    "pond/tile/11_Dawn_4_5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_4_5"
+    },
+    "pond/tile/11_Dawn_4_6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_4_6"
+    },
+    "pond/tile/11_Dawn_4_7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_4_7"
+    },
+    "pond/tile/11_Dawn_4_8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_4_8"
+    },
+    "pond/tile/11_Dawn_4_9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_4_9"
+    },
+    "pond/tile/11_Dawn_4_10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_4_10"
+    },
+    "pond/tile/11_Dawn_4_11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_4_11"
+    },
+    "pond/tile/11_Dawn_4_12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_4_12"
+    },
+    "pond/tile/11_Dawn_4_13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_4_13"
+    },
+    "pond/tile/11_Dawn_4_14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_4_14"
+    },
+    "pond/tile/11_Dawn_5_0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_5_0"
+    },
+    "pond/tile/11_Dawn_5_1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_5_1"
+    },
+    "pond/tile/11_Dawn_5_2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_5_2"
+    },
+    "pond/tile/11_Dawn_5_3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_5_3"
+    },
+    "pond/tile/11_Dawn_5_4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_5_4"
+    },
+    "pond/tile/11_Dawn_5_5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_5_5"
+    },
+    "pond/tile/11_Dawn_5_6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_5_6"
+    },
+    "pond/tile/11_Dawn_5_7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_5_7"
+    },
+    "pond/tile/11_Dawn_5_8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_5_8"
+    },
+    "pond/tile/11_Dawn_5_9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_5_9"
+    },
+    "pond/tile/11_Dawn_5_10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_5_10"
+    },
+    "pond/tile/11_Dawn_5_11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_5_11"
+    },
+    "pond/tile/11_Dawn_5_12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_5_12"
+    },
+    "pond/tile/11_Dawn_5_13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_5_13"
+    },
+    "pond/tile/11_Dawn_5_14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_5_14"
+    },
+    "pond/tile/11_Dawn_6_0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_6_0"
+    },
+    "pond/tile/11_Dawn_6_1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_6_1"
+    },
+    "pond/tile/11_Dawn_6_2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_6_2"
+    },
+    "pond/tile/11_Dawn_6_3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_6_3"
+    },
+    "pond/tile/11_Dawn_6_4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_6_4"
+    },
+    "pond/tile/11_Dawn_6_5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_6_5"
+    },
+    "pond/tile/11_Dawn_6_6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_6_6"
+    },
+    "pond/tile/11_Dawn_6_7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_6_7"
+    },
+    "pond/tile/11_Dawn_6_8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_6_8"
+    },
+    "pond/tile/11_Dawn_6_9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_6_9"
+    },
+    "pond/tile/11_Dawn_6_10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_6_10"
+    },
+    "pond/tile/11_Dawn_6_11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_6_11"
+    },
+    "pond/tile/11_Dawn_6_12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_6_12"
+    },
+    "pond/tile/11_Dawn_6_13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_6_13"
+    },
+    "pond/tile/11_Dawn_6_14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_6_14"
+    },
+    "pond/tile/11_Dawn_7_0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_7_0"
+    },
+    "pond/tile/11_Dawn_7_1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_7_1"
+    },
+    "pond/tile/11_Dawn_7_2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_7_2"
+    },
+    "pond/tile/11_Dawn_7_3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_7_3"
+    },
+    "pond/tile/11_Dawn_7_4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_7_4"
+    },
+    "pond/tile/11_Dawn_7_5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_7_5"
+    },
+    "pond/tile/11_Dawn_7_6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_7_6"
+    },
+    "pond/tile/11_Dawn_7_7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_7_7"
+    },
+    "pond/tile/11_Dawn_7_8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_7_8"
+    },
+    "pond/tile/11_Dawn_7_9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_7_9"
+    },
+    "pond/tile/11_Dawn_7_10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_7_10"
+    },
+    "pond/tile/11_Dawn_7_11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_7_11"
+    },
+    "pond/tile/11_Dawn_7_12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_7_12"
+    },
+    "pond/tile/11_Dawn_7_13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_7_13"
+    },
+    "pond/tile/11_Dawn_7_14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_7_14"
+    },
+    "pond/tile/11_Dawn_8_0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_8_0"
+    },
+    "pond/tile/11_Dawn_8_1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_8_1"
+    },
+    "pond/tile/11_Dawn_8_2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_8_2"
+    },
+    "pond/tile/11_Dawn_8_3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_8_3"
+    },
+    "pond/tile/11_Dawn_8_4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_8_4"
+    },
+    "pond/tile/11_Dawn_8_5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_8_5"
+    },
+    "pond/tile/11_Dawn_8_6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_8_6"
+    },
+    "pond/tile/11_Dawn_8_7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_8_7"
+    },
+    "pond/tile/11_Dawn_8_8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_8_8"
+    },
+    "pond/tile/11_Dawn_8_9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_8_9"
+    },
+    "pond/tile/11_Dawn_8_10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_8_10"
+    },
+    "pond/tile/11_Dawn_8_11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_8_11"
+    },
+    "pond/tile/11_Dawn_8_12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_8_12"
+    },
+    "pond/tile/11_Dawn_8_13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_8_13"
+    },
+    "pond/tile/11_Dawn_8_14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_8_14"
+    },
+    "pond/tile/11_Dawn_9_0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_9_0"
+    },
+    "pond/tile/11_Dawn_9_1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_9_1"
+    },
+    "pond/tile/11_Dawn_9_2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_9_2"
+    },
+    "pond/tile/11_Dawn_9_3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_9_3"
+    },
+    "pond/tile/11_Dawn_9_4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_9_4"
+    },
+    "pond/tile/11_Dawn_9_5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_9_5"
+    },
+    "pond/tile/11_Dawn_9_6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_9_6"
+    },
+    "pond/tile/11_Dawn_9_7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_9_7"
+    },
+    "pond/tile/11_Dawn_9_8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_9_8"
+    },
+    "pond/tile/11_Dawn_9_9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_9_9"
+    },
+    "pond/tile/11_Dawn_9_10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_9_10"
+    },
+    "pond/tile/11_Dawn_9_11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_9_11"
+    },
+    "pond/tile/11_Dawn_9_12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_9_12"
+    },
+    "pond/tile/11_Dawn_9_13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_9_13"
+    },
+    "pond/tile/11_Dawn_9_14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_9_14"
+    },
+    "pond/tile/11_Dawn_10_0": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_10_0"
+    },
+    "pond/tile/11_Dawn_10_1": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_10_1"
+    },
+    "pond/tile/11_Dawn_10_2": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_10_2"
+    },
+    "pond/tile/11_Dawn_10_3": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_10_3"
+    },
+    "pond/tile/11_Dawn_10_4": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_10_4"
+    },
+    "pond/tile/11_Dawn_10_5": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_10_5"
+    },
+    "pond/tile/11_Dawn_10_6": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_10_6"
+    },
+    "pond/tile/11_Dawn_10_7": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_10_7"
+    },
+    "pond/tile/11_Dawn_10_8": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_10_8"
+    },
+    "pond/tile/11_Dawn_10_9": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_10_9"
+    },
+    "pond/tile/11_Dawn_10_10": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_10_10"
+    },
+    "pond/tile/11_Dawn_10_11": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_10_11"
+    },
+    "pond/tile/11_Dawn_10_12": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_10_12"
+    },
+    "pond/tile/11_Dawn_10_13": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_10_13"
+    },
+    "pond/tile/11_Dawn_10_14": {
+      "atlas_name": "pond.json",
+      "kind": "tile",
+      "source_name": "11_Dawn_10_14"
+    },
+    "pond/animated/wave": {
+      "atlas_name": "pond.json",
+      "kind": "animated",
+      "source_name": "wave"
+    },
+    "pond/animated/swirl": {
+      "atlas_name": "pond.json",
+      "kind": "animated",
+      "source_name": "swirl"
+    },
+    "pond/animated/blink": {
+      "atlas_name": "pond.json",
+      "kind": "animated",
+      "source_name": "blink"
+    },
+    "pond/animated/wave_night": {
+      "atlas_name": "pond.json",
+      "kind": "animated",
+      "source_name": "wave_night"
+    },
+    "pond/animated/swirl_night": {
+      "atlas_name": "pond.json",
+      "kind": "animated",
+      "source_name": "swirl_night"
+    },
+    "pond/animated/blink_night": {
+      "atlas_name": "pond.json",
+      "kind": "animated",
+      "source_name": "blink_night"
+    },
+    "pond/animated/wave_iris": {
+      "atlas_name": "pond.json",
+      "kind": "animated",
+      "source_name": "wave_iris"
+    },
+    "pond/animated/swirl_iris": {
+      "atlas_name": "pond.json",
+      "kind": "animated",
+      "source_name": "swirl_iris"
+    },
+    "pond/animated/blink_iris": {
+      "atlas_name": "pond.json",
+      "kind": "animated",
+      "source_name": "blink_iris"
+    },
+    "pond/animated/wave_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "animated",
+      "source_name": "wave_dawn"
+    },
+    "pond/animated/swirl_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "animated",
+      "source_name": "swirl_dawn"
+    },
+    "pond/animated/blink_dawn": {
+      "atlas_name": "pond.json",
+      "kind": "animated",
+      "source_name": "blink_dawn"
+    }
+  }
+}

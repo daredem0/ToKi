@@ -1,0 +1,40 @@
+{
+  "name": "11_Dawn",
+  "description": "Press E to start a new voyage.",
+  "maps": [
+    "11_Dawn"
+  ],
+  "background_music_track_id": "night_watch",
+  "anchors": [
+    {
+      "id": "dock",
+      "kind": "SpawnPoint",
+      "position": [
+        112,
+        112
+      ],
+      "facing": "Down"
+    }
+  ],
+  "player_entry": {
+    "entity_definition_name": "skipper",
+    "spawn_point_id": "dock"
+  },
+  "entities": [
+    {"id": 10, "position": [32, 80], "size": [16, 16], "entity_kind": "Item", "category": "star", "rendering": {"visible": true, "has_shadow": false, "render_layer": 0, "grounding": {"footprint": {"offset": [0, 0], "size": [16, 1]}}, "animation_controller": {"clips": {"Idle": {"state": "Idle", "atlas_name": "starlight.json", "frame_tile_names": ["glint0", "glint1", "glint2", "glint3"], "frame_duration_ms": 210, "loop_mode": "Loop"}}, "current_clip_state": "Idle", "current_frame_index": 2, "frame_timer": 0, "is_finished": false}}, "solid": false, "active": true},
+    {"id": 11, "position": [64, 80], "size": [16, 16], "entity_kind": "Item", "category": "star", "rendering": {"visible": true, "has_shadow": false, "render_layer": 0, "grounding": {"footprint": {"offset": [0, 0], "size": [16, 1]}}, "animation_controller": {"clips": {"Idle": {"state": "Idle", "atlas_name": "starlight.json", "frame_tile_names": ["glint0", "glint1", "glint2", "glint3"], "frame_duration_ms": 210, "loop_mode": "Loop"}}, "current_clip_state": "Idle", "current_frame_index": 3, "frame_timer": 0, "is_finished": false}}, "solid": false, "active": true},
+    {"id": 12, "position": [160, 80], "size": [16, 16], "entity_kind": "Item", "category": "star", "rendering": {"visible": true, "has_shadow": false, "render_layer": 0, "grounding": {"footprint": {"offset": [0, 0], "size": [16, 1]}}, "animation_controller": {"clips": {"Idle": {"state": "Idle", "atlas_name": "starlight.json", "frame_tile_names": ["glint0", "glint1", "glint2", "glint3"], "frame_duration_ms": 210, "loop_mode": "Loop"}}, "current_clip_state": "Idle", "current_frame_index": 0, "frame_timer": 0, "is_finished": false}}, "solid": false, "active": true},
+    {"id": 13, "position": [192, 80], "size": [16, 16], "entity_kind": "Item", "category": "star", "rendering": {"visible": true, "has_shadow": false, "render_layer": 0, "grounding": {"footprint": {"offset": [0, 0], "size": [16, 1]}}, "animation_controller": {"clips": {"Idle": {"state": "Idle", "atlas_name": "starlight.json", "frame_tile_names": ["glint0", "glint1", "glint2", "glint3"], "frame_duration_ms": 210, "loop_mode": "Loop"}}, "current_clip_state": "Idle", "current_frame_index": 1, "frame_timer": 0, "is_finished": false}}, "solid": false, "active": true},
+    {"id": 14, "position": [112, 64], "size": [16, 16], "entity_kind": "Item", "category": "star", "rendering": {"visible": true, "has_shadow": false, "render_layer": 0, "grounding": {"footprint": {"offset": [0, 0], "size": [16, 1]}}, "animation_controller": {"clips": {"Idle": {"state": "Idle", "atlas_name": "starlight.json", "frame_tile_names": ["glint0", "glint1", "glint2", "glint3"], "frame_duration_ms": 210, "loop_mode": "Loop"}}, "current_clip_state": "Idle", "current_frame_index": 2, "frame_timer": 0, "is_finished": false}}, "solid": false, "active": false},
+    {"id": 15, "position": [48, 48], "size": [144, 16], "entity_kind": "Item", "category": "perfect", "rendering": {"visible": true, "has_shadow": false, "render_layer": 0, "grounding": {"footprint": {"offset": [0, 0], "size": [16, 1]}}, "static_object_render": {"sheet": "badges", "object_name": "perfect"}}, "solid": false, "active": false},
+    {"id": 16, "position": [48, 48], "size": [144, 16], "entity_kind": "Item", "category": "again", "rendering": {"visible": true, "has_shadow": false, "render_layer": 0, "grounding": {"footprint": {"offset": [0, 0], "size": [16, 1]}}, "static_object_render": {"sheet": "badges", "object_name": "again"}}, "solid": false, "active": false}
+  ],
+  "rules": {
+    "rules": [
+      {"id": "next_voyage", "trigger": "OnStart", "conditions": [{"FlagGreaterThan": {"flag": "retries", "value": 0}}], "actions": [{"SetEntityActive": {"target": {"Entity": 16}, "active": true}}], "once": false},
+      {"id": "perfect_voyage", "trigger": "OnStart", "conditions": [{"FlagEquals": {"flag": "retries", "value": {"type": "int", "value": 0}}}], "actions": [{"SetEntityActive": {"target": {"Entity": 14}, "active": true}}, {"SetEntityActive": {"target": {"Entity": 15}, "active": true}}], "once": false},
+      {"id": "homecoming", "trigger": "OnStart", "conditions": [], "actions": [{"PlaySound": {"channel": "Movement", "sound_id": "arrival"}}], "once": false},
+      {"id": "embark", "trigger": {"OnKey": {"key": "Interact"}}, "conditions": [], "actions": [{"SetFlag": {"flag": "retries", "value": {"type": "int", "value": 0}}}, {"PlaySound": {"channel": "Movement", "sound_id": "depart"}}, {"SwitchScene": {"scene_name": "01_FirstLight", "spawn_point_id": "dock"}}], "once": false}
+    ]
+  }
+}

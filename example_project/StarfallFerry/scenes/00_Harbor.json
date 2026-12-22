@@ -1,0 +1,29 @@
+{
+  "name": "00_Harbor",
+  "description": "Press E to start a new voyage.",
+  "maps": [
+    "00_Harbor"
+  ],
+  "background_music_track_id": "night_watch",
+  "anchors": [
+    {
+      "id": "dock",
+      "kind": "SpawnPoint",
+      "position": [
+        112,
+        112
+      ],
+      "facing": "Down"
+    }
+  ],
+  "player_entry": {
+    "entity_definition_name": "skipper",
+    "spawn_point_id": "dock"
+  },
+  "entities": [],
+  "rules": {
+    "rules": [
+      {"id": "embark", "trigger": {"OnKey": {"key": "Interact"}}, "conditions": [], "actions": [{"SetFlag": {"flag": "retries", "value": {"type": "int", "value": 0}}}, {"PlaySound": {"channel": "Movement", "sound_id": "depart"}}, {"SwitchScene": {"scene_name": "01_FirstLight", "spawn_point_id": "dock"}}], "once": false}
+    ]
+  }
+}

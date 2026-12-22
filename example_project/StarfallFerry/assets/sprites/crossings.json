@@ -1,0 +1,60 @@
+{
+  "image": "crossings.png",
+  "tile_size": [
+    16,
+    16
+  ],
+  "sheet_type": "objects",
+  "objects": {
+    "lily": {
+      "position": [
+        0,
+        0
+      ],
+      "size_tiles": [
+        1,
+        1
+      ]
+    },
+    "boat": {
+      "position": [
+        1,
+        0
+      ],
+      "size_tiles": [
+        1,
+        1
+      ]
+    },
+    "sail": {
+      "position": [
+        2,
+        0
+      ],
+      "size_tiles": [
+        1,
+        1
+      ]
+    },
+    "lit": {
+      "position": [
+        3,
+        0
+      ],
+      "size_tiles": [
+        1,
+        1
+      ]
+    },
+    "rose": {
+      "position": [
+        4,
+        0
+      ],
+      "size_tiles": [
+        1,
+        1
+      ]
+    }
+  }
+}

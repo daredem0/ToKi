@@ -1,0 +1,44 @@
+{
+  "name": "01_FirstLight",
+  "description": "Get every star then board.",
+  "maps": [
+    "01_FirstLight"
+  ],
+  "background_music_track_id": "night_watch",
+  "anchors": [
+    {
+      "id": "dock",
+      "kind": "SpawnPoint",
+      "position": [
+        16,
+        112
+      ],
+      "facing": "Down"
+    }
+  ],
+  "player_entry": {
+    "entity_definition_name": "skipper",
+    "spawn_point_id": "dock"
+  },
+  "entities": [
+    {"id": 10, "position": [80, 48], "size": [16, 16], "entity_kind": "Item", "category": "star", "rendering": {"visible": true, "has_shadow": false, "render_layer": 0, "grounding": {"footprint": {"offset": [0, 0], "size": [16, 1]}}, "animation_controller": {"clips": {"Idle": {"state": "Idle", "atlas_name": "starlight.json", "frame_tile_names": ["glint0", "glint1", "glint2", "glint3"], "frame_duration_ms": 210, "loop_mode": "Loop"}}, "current_clip_state": "Idle", "current_frame_index": 2, "frame_timer": 0, "is_finished": false}}, "solid": false, "active": true},
+    {"id": 11, "position": [192, 0], "size": [16, 16], "entity_kind": "Item", "category": "lit", "rendering": {"visible": true, "has_shadow": false, "render_layer": 0, "grounding": {"footprint": {"offset": [0, 0], "size": [16, 1]}}, "static_object_render": {"sheet": "crossings", "object_name": "lit"}}, "solid": false, "active": false},
+    {"id": 12, "position": [144, 112], "size": [16, 16], "entity_kind": "Item", "category": "star", "rendering": {"visible": true, "has_shadow": false, "render_layer": 0, "grounding": {"footprint": {"offset": [0, 0], "size": [16, 1]}}, "animation_controller": {"clips": {"Idle": {"state": "Idle", "atlas_name": "starlight.json", "frame_tile_names": ["glint0", "glint1", "glint2", "glint3"], "frame_duration_ms": 210, "loop_mode": "Loop"}}, "current_clip_state": "Idle", "current_frame_index": 0, "frame_timer": 0, "is_finished": false}}, "solid": false, "active": true},
+    {"id": 13, "position": [208, 0], "size": [16, 16], "entity_kind": "Item", "category": "lit", "rendering": {"visible": true, "has_shadow": false, "render_layer": 0, "grounding": {"footprint": {"offset": [0, 0], "size": [16, 1]}}, "static_object_render": {"sheet": "crossings", "object_name": "lit"}}, "solid": false, "active": false},
+    {"id": 14, "position": [208, 112], "size": [16, 16], "entity_kind": "Item", "category": "star", "rendering": {"visible": true, "has_shadow": false, "render_layer": 0, "grounding": {"footprint": {"offset": [0, 0], "size": [16, 1]}}, "animation_controller": {"clips": {"Idle": {"state": "Idle", "atlas_name": "starlight.json", "frame_tile_names": ["glint0", "glint1", "glint2", "glint3"], "frame_duration_ms": 210, "loop_mode": "Loop"}}, "current_clip_state": "Idle", "current_frame_index": 2, "frame_timer": 0, "is_finished": false}}, "solid": false, "active": true},
+    {"id": 15, "position": [224, 0], "size": [16, 16], "entity_kind": "Item", "category": "lit", "rendering": {"visible": true, "has_shadow": false, "render_layer": 0, "grounding": {"footprint": {"offset": [0, 0], "size": [16, 1]}}, "static_object_render": {"sheet": "crossings", "object_name": "lit"}}, "solid": false, "active": false},
+    {"id": 16, "position": [208, 48], "size": [16, 16], "entity_kind": "Item", "category": "boat", "rendering": {"visible": true, "has_shadow": false, "render_layer": 0, "grounding": {"footprint": {"offset": [0, 0], "size": [16, 1]}}, "static_object_render": {"sheet": "crossings", "object_name": "boat"}}, "solid": false, "active": true},
+    {"id": 17, "position": [208, 48], "size": [16, 16], "entity_kind": "Item", "category": "sail", "rendering": {"visible": true, "has_shadow": false, "render_layer": 0, "grounding": {"footprint": {"offset": [0, 0], "size": [16, 1]}}, "static_object_render": {"sheet": "crossings", "object_name": "sail"}}, "solid": false, "active": false}
+  ],
+  "rules": {
+    "rules": [
+      {"id": "retry", "trigger": {"OnKey": {"key": "Interact"}}, "conditions": [], "actions": [{"IncrementFlag": {"flag": "retries", "amount": 1}}, {"PlaySound": {"channel": "Movement", "sound_id": "splash"}}, {"SwitchScene": {"scene_name": "01_FirstLight", "spawn_point_id": "dock"}}], "once": true},
+      {"id": "star_1", "trigger": {"OnTileEnter": {"x": 5, "y": 3}}, "conditions": [], "actions": [{"SetEntityActive": {"target": {"Entity": 10}, "active": false}}, {"SetEntityActive": {"target": {"Entity": 11}, "active": true}}, {"PlaySound": {"channel": "Movement", "sound_id": "chime0"}}], "once": true},
+      {"id": "star_2", "trigger": {"OnTileEnter": {"x": 9, "y": 7}}, "conditions": [], "actions": [{"SetEntityActive": {"target": {"Entity": 12}, "active": false}}, {"SetEntityActive": {"target": {"Entity": 13}, "active": true}}, {"PlaySound": {"channel": "Movement", "sound_id": "chime1"}}], "once": true},
+      {"id": "star_3", "trigger": {"OnTileEnter": {"x": 13, "y": 7}}, "conditions": [], "actions": [{"SetEntityActive": {"target": {"Entity": 14}, "active": false}}, {"SetEntityActive": {"target": {"Entity": 15}, "active": true}}, {"PlaySound": {"channel": "Movement", "sound_id": "chime2"}}], "once": true},
+      {"id": "raise_sail", "trigger": "OnUpdate", "conditions": [{"EntityActive": {"target": {"Entity": 10}, "is_active": false}}, {"EntityActive": {"target": {"Entity": 12}, "is_active": false}}, {"EntityActive": {"target": {"Entity": 14}, "is_active": false}}], "actions": [{"SetEntityActive": {"target": {"Entity": 16}, "active": false}}, {"SetEntityActive": {"target": {"Entity": 17}, "active": true}}, {"PlaySound": {"channel": "Collision", "sound_id": "ready"}}], "once": true},
+      {"id": "wait_for_stars", "trigger": {"OnTileEnter": {"x": 13, "y": 3}}, "conditions": [{"EntityActive": {"target": {"Entity": 16}, "is_active": true}}], "actions": [{"PlaySound": {"channel": "Movement", "sound_id": "locked"}}], "once": false},
+      {"id": "all_aboard", "trigger": {"OnTileEnter": {"x": 13, "y": 3}}, "conditions": [{"EntityActive": {"target": {"Entity": 17}, "is_active": true}}], "actions": [{"PlaySound": {"channel": "Movement", "sound_id": "depart"}}, {"SwitchScene": {"scene_name": "02_LotusLane", "spawn_point_id": "dock"}}], "once": false}
+    ]
+  }
+}

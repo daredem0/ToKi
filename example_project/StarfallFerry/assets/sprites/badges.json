@@ -1,0 +1,30 @@
+{
+  "sheet_type": "objects",
+  "image": "badges.png",
+  "tile_size": [
+    16,
+    16
+  ],
+  "objects": {
+    "perfect": {
+      "position": [
+        0,
+        0
+      ],
+      "size_tiles": [
+        9,
+        1
+      ]
+    },
+    "again": {
+      "position": [
+        0,
+        1
+      ],
+      "size_tiles": [
+        9,
+        1
+      ]
+    }
+  }
+}

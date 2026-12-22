@@ -105,6 +105,12 @@ toki/
 
 ## Running & Testing
 
+### Play Starfall Ferry
+
+Run `just starfall` from the repository root. Guide a ferry fox through ten ponds, collect the fallen stars and reach the boat. Each lily pad sinks after one crossing.
+
+Press **E** to set sail, move with **WASD**, and press **E** during play to retry a pond. See the [game guide](example_project/StarfallFerry/README.md) for the Cargo command and editor notes.
+
 ### Using `just` (recommended)
 ```bash
 just help

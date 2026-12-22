@@ -1,0 +1,81 @@
+{
+  "image": "fox.png",
+  "tile_size": [
+    16,
+    16
+  ],
+  "tiles": {
+    "down0": {
+      "position": [
+        0,
+        0
+      ]
+    },
+    "down1": {
+      "position": [
+        1,
+        0
+      ]
+    },
+    "down2": {
+      "position": [
+        2,
+        0
+      ]
+    },
+    "down3": {
+      "position": [
+        3,
+        0
+      ]
+    },
+    "up0": {
+      "position": [
+        0,
+        1
+      ]
+    },
+    "up1": {
+      "position": [
+        1,
+        1
+      ]
+    },
+    "up2": {
+      "position": [
+        2,
+        1
+      ]
+    },
+    "up3": {
+      "position": [
+        3,
+        1
+      ]
+    },
+    "right0": {
+      "position": [
+        0,
+        2
+      ]
+    },
+    "right1": {
+      "position": [
+        1,
+        2
+      ]
+    },
+    "right2": {
+      "position": [
+        2,
+        2
+      ]
+    },
+    "right3": {
+      "position": [
+        3,
+        2
+      ]
+    }
+  }
+}

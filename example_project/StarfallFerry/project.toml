@@ -1,0 +1,94 @@
+[project]
+name = "Starfall Ferry"
+version = "1.0.0"
+created = "2026-12-23T00:00:00Z"
+modified = "2026-12-23T00:00:00Z"
+toki_editor_version = "0.2.5"
+description = "Guide a ferry fox through ten moonlit ponds."
+
+[scenes]
+00_Harbor = "scenes/00_Harbor.json"
+01_FirstLight = "scenes/01_FirstLight.json"
+02_LotusLane = "scenes/02_LotusLane.json"
+03_TwoBells = "scenes/03_TwoBells.json"
+04_Undertow = "scenes/04_Undertow.json"
+05_Fireflies = "scenes/05_Fireflies.json"
+06_Rebloom = "scenes/06_Rebloom.json"
+07_TheNarrows = "scenes/07_TheNarrows.json"
+08_MoonMirror = "scenes/08_MoonMirror.json"
+09_StarGarden = "scenes/09_StarGarden.json"
+10_LastCrossing = "scenes/10_LastCrossing.json"
+11_Dawn = "scenes/11_Dawn.json"
+
+[assets]
+sprites = "assets/sprites/"
+tilemaps = "assets/tilemaps/"
+audio = "assets/audio/"
+
+[editor]
+last_scene = "00_Harbor"
+
+[runtime]
+scene_persistence = false
+
+[runtime.display]
+resolution_width = 240
+resolution_height = 176
+show_ground_shadows = false
+vsync = true
+timing_mode = "fixed"
+
+[runtime.display.viewport]
+mode = "integer_scale"
+factor = "auto"
+
+[runtime.scene_transitions]
+default_duration_ms = 180
+
+[runtime.audio]
+master_percent = 85
+music_percent = 65
+movement_percent = 75
+collision_percent = 75
+
+[[runtime.flags.declarations]]
+id = "retries"
+default_value = { type = "int", value = 0 }
+
+[runtime.menu]
+pause_root_screen_id = "pause"
+gate_gameplay_when_open = true
+
+[[runtime.menu.screens]]
+id = "pause"
+title = "Starfall Ferry"
+
+[[runtime.menu.screens.items]]
+kind = "button"
+text = "Resume"
+action = { kind = "close_ui" }
+
+[[runtime.menu.screens.items]]
+kind = "button"
+text = "Audio"
+action = { kind = "open_audio_settings" }
+
+[[runtime.menu.screens.items]]
+kind = "button"
+text = "Quit"
+action = { kind = "exit_runtime" }
+
+[runtime.menu.theme_override]
+opacity_percent = 97
+menu_width_percent = 60
+menu_height_percent = 40
+footer_spacing_px = 24
+footer_text = "Enter to select"
+
+[runtime.ui.theme]
+foreground_color = [255, 246, 205, 255]
+background_color = [16, 21, 54, 255]
+accent_color = [78, 53, 114, 255]
+menu_font_size_px = 40
+border_color = [135, 250, 204, 255]
+selection_color = [69, 65, 123, 255]

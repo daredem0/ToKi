@@ -19,6 +19,10 @@ run-editor:
 run-runtime:
     cargo run -p toki-runtime
 
+# Play the ten-pond Starfall Ferry adventure.
+starfall:
+    RUST_LOG=warn cargo run -p toki-runtime -- --project "{{justfile_directory()}}/example_project/StarfallFerry" --scene 00_Harbor --window-scale 4 --hide-stats
+
 # Run all workspace tests.
 test:
     cargo test --workspace

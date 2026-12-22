@@ -1,0 +1,148 @@
+{
+  "name": "skipper",
+  "display_name": "Skipper",
+  "description": "A little ferry fox on the night shift.",
+  "category": "creature",
+  "tags": [
+    "player"
+  ],
+  "solid": true,
+  "active": true,
+  "rendering": {
+    "size": [
+      16,
+      16
+    ],
+    "render_layer": 2,
+    "visible": true,
+    "has_shadow": false
+  },
+  "components": {
+    "movement": {
+      "speed": 1.0,
+      "movement_profile": "player_wasd",
+      "can_move": true
+    }
+  },
+  "collision": {
+    "enabled": true,
+    "offset": [
+      6,
+      6
+    ],
+    "size": [
+      4,
+      4
+    ],
+    "trigger": false
+  },
+  "audio": {
+    "footstep_trigger_distance": 16,
+    "hearing_radius": 0,
+    "movement_sound_trigger": "distance",
+    "movement_sound": "",
+    "collision_sound": null
+  },
+  "animations": {
+    "atlas_name": "fox.json",
+    "clips": [
+      {
+        "state": "idle_up",
+        "frame_tiles": [
+          "up2",
+          "up2",
+          "up2",
+          "up2",
+          "up0",
+          "up2"
+        ],
+        "frame_duration_ms": 370,
+        "loop_mode": "loop"
+      },
+      {
+        "state": "walk_up",
+        "frame_tiles": [
+          "up1",
+          "up2",
+          "up3",
+          "up2"
+        ],
+        "frame_duration_ms": 100,
+        "loop_mode": "loop"
+      },
+      {
+        "state": "idle_down",
+        "frame_tiles": [
+          "down2",
+          "down2",
+          "down2",
+          "down2",
+          "down0",
+          "down2"
+        ],
+        "frame_duration_ms": 370,
+        "loop_mode": "loop"
+      },
+      {
+        "state": "walk_down",
+        "frame_tiles": [
+          "down1",
+          "down2",
+          "down3",
+          "down2"
+        ],
+        "frame_duration_ms": 100,
+        "loop_mode": "loop"
+      },
+      {
+        "state": "idle_right",
+        "frame_tiles": [
+          "right2",
+          "right2",
+          "right2",
+          "right2",
+          "right0",
+          "right2"
+        ],
+        "frame_duration_ms": 370,
+        "loop_mode": "loop"
+      },
+      {
+        "state": "walk_right",
+        "frame_tiles": [
+          "right1",
+          "right2",
+          "right3",
+          "right2"
+        ],
+        "frame_duration_ms": 100,
+        "loop_mode": "loop"
+      },
+      {
+        "state": "idle_left",
+        "frame_tiles": [
+          "right2",
+          "right2",
+          "right2",
+          "right2",
+          "right0",
+          "right2"
+        ],
+        "frame_duration_ms": 370,
+        "loop_mode": "loop"
+      },
+      {
+        "state": "walk_left",
+        "frame_tiles": [
+          "right1",
+          "right2",
+          "right3",
+          "right2"
+        ],
+        "frame_duration_ms": 100,
+        "loop_mode": "loop"
+      }
+    ],
+    "default_state": "idle_down"
+  }
+}
