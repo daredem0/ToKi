@@ -105,7 +105,7 @@ impl AtlasMeta {
             .tiles
             .values()
             .map(|tile_info| tile_info.position)
-            .max_by_key(|v| (v.y, v.x))?;
+            .reduce(UVec2::max)?;
         Some((max_tile + UVec2::ONE) * self.tile_size)
     }
 

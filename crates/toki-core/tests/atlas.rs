@@ -326,3 +326,10 @@ fn create_test_atlas() -> AtlasMeta {
         imported_auto_tiles: Vec::new(),
     }
 }
+
+#[test]
+fn atlas_width_includes_full_rows_when_the_last_row_is_short() {
+    let mut atlas = AtlasMeta::new_grid("pond.png", UVec2::splat(16), 3, 2);
+    atlas.tiles.remove("tile_5");
+    assert_eq!(atlas.image_size(), Some(UVec2::new(48, 32)));
+}
