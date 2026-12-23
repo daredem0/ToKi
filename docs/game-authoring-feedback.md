@@ -1,5 +1,7 @@
 # Making two games in ToKi
 
+These notes describe the games at `b6e4eda`, before the tools in the [game authoring plan](game-authoring-plan.md). Follow the [creator guide](game-authoring.md) to try the changes in the editor.
+
 I built [Starfall Ferry](../example_project/StarfallFerry/README.md), a route puzzle, and [Bellwake](../example_project/Bellwake/README.md), an action RPG. I wrote project files, generated original pixel art and audio, and played the results in the runtime. I also ran the simulation with keyboard inputs. These are observations about authoring games and testing them. I didn't build either game entirely through the editor, so I can't judge how long an editor-only workflow would take.
 
 **Designing the next encounter was easy. Finding out why an encounter played differently from what I expected was hard.** I could change a reward, move an enemy or rewrite a conversation in the project data. When a sword missed, figuring out why meant reading Rust.

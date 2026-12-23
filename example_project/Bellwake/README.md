@@ -53,6 +53,7 @@ The bronze **Bell** hits nearby monsters for five. **Echo** hits for seven and r
 
 Open this directory as a project and start with `00_Overture`. The twelve scenes use 20 × 15 maps of 16-pixel tiles. The project includes its sprites, effects, seven original music loops and sound cues. All game-specific behavior lives in project data.
 
+- [The status strip](ui/vitals.json) shares heart, charge and item art across all eight playable rooms. The [creator guide](../../docs/game-authoring.md) shows how to preview it, copy a loot drop and replay a purchase.
 - [Kip](entities/kip.json) defines the four-direction movement, attack animation, equipment bag, health and base damage.
 - [Flint's dialogue](dialogs/smith.json) checks what the player can afford. Follow the `forge` outcome to the `sunblade` rule in [Hushport](scenes/01_Hushport.json) to see how a purchase changes the inventory and combat.
 - [Mosswalk](scenes/02_Mosswalk.json) shows how a death rule positions an inactive pickup at the fallen enemy. [Glassworks](scenes/05_Glassworks.json) shows how to mark a tile first and test for damage later, so a player can dodge.
