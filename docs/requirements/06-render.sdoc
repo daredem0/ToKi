@@ -353,7 +353,7 @@ STATEMENT: The renderer shall treat zero window and base viewport dimensions as 
 COMMENT: >>>
 **Check**  Resolve a zero-sized and a narrow window for each mode and inspect positive logical sizes and balanced margins.
 
-**Source**  `crates/toki-runtime/src/viewport/layout.rs#sanitize_size`, `crates/toki-runtime/src/viewport/layout.rs#build_layout`
+**Source**  `crates/toki-core/src/viewport.rs#sanitize_size`, `crates/toki-core/src/viewport.rs#build_layout`
 
 **Related tests**  `crates/toki-runtime/src/viewport/layout.rs#aspect_fit_centers_in_wide_windows`, `crates/toki-runtime/src/viewport/layout.rs#aspect_fit_centers_in_tall_windows`, `crates/toki-runtime/src/viewport/layout.rs#tiny_window_sizes_are_sanitized`
 <<<
@@ -373,7 +373,7 @@ STATEMENT: The renderer shall scale the base view by the smaller of the two rati
 COMMENT: >>>
 **Check**  Fit a 160 by 144 view in 800 by 576 at 50 percent. Check a 320 by 288 rectangle with origin (240, 144). Repeat at zero and above 100 percent.
 
-**Source**  `crates/toki-runtime/src/viewport/layout.rs#compute_aspect_fit_layout`, `crates/toki-runtime/src/viewport/runtime_state.rs#world_viewport_size`
+**Source**  `crates/toki-core/src/viewport.rs#compute_aspect_fit_layout`, `crates/toki-runtime/src/viewport/runtime_state.rs#world_viewport_size`
 
 **Related tests**  `crates/toki-runtime/src/systems/rendering_tests.rs#calculate_projection_centers_the_viewport_in_wide_windows`, `crates/toki-runtime/src/systems/rendering_tests.rs#calculate_projection_centers_the_viewport_in_tall_windows`, `crates/toki-runtime/src/systems/rendering_tests.rs#aspect_fit_projection_fills_window_height_when_it_is_the_limiting_dimension`, `crates/toki-runtime/src/viewport/layout.rs#aspect_fit_centers_in_wide_windows`, `crates/toki-runtime/src/viewport/layout.rs#aspect_fit_centers_in_tall_windows`, `crates/toki-runtime/src/viewport/layout.rs#aspect_fit_respects_fit_percent`, `crates/toki-runtime/src/viewport/runtime_state.rs#fixed_modes_preserve_base_world_viewport_size`
 <<<
@@ -389,7 +389,7 @@ STATEMENT: The renderer shall choose the largest whole factor fitting both axes 
 COMMENT: >>>
 **Check**  Compare Auto and fixed 6x in 800 by 600 for a 160 by 144 image. Expect 4x in both cases and 0.5x in an 80 by 72 window.
 
-**Source**  `crates/toki-runtime/src/viewport/layout.rs#compute_integer_scale_layout`, `crates/toki-runtime/src/viewport/layout.rs#fractional_fit_scale`
+**Source**  `crates/toki-core/src/viewport.rs#compute_integer_scale_layout`, `crates/toki-core/src/viewport.rs#fractional_fit_scale`
 
 **Related tests**  `crates/toki-runtime/src/systems/rendering_tests.rs#integer_scale_auto_projection_uses_largest_whole_number_factor`, `crates/toki-runtime/src/systems/rendering_tests.rs#integer_scale_fixed_projection_uses_requested_factor_when_available`, `crates/toki-runtime/src/viewport/layout.rs#integer_scale_auto_picks_largest_factor_that_fits`, `crates/toki-runtime/src/viewport/layout.rs#integer_scale_fixed_uses_requested_factor_when_it_fits`, `crates/toki-runtime/src/viewport/layout.rs#integer_scale_fixed_clamps_down_when_requested_factor_does_not_fit`, `crates/toki-runtime/src/viewport/layout.rs#integer_scale_falls_back_to_fractional_fit_when_window_is_smaller_than_base`, `crates/toki-runtime/src/viewport/runtime_state.rs#fixed_modes_preserve_base_world_viewport_size`
 <<<
@@ -405,7 +405,7 @@ STATEMENT: The renderer shall divide the base dimensions by the fill zoom ratio 
 COMMENT: >>>
 **Check**  Use a 160 by 144 base in a 320 by 144 window at 100 and 200 percent. Verify logical views of 320 by 144 and 160 by 72. Repeat with a tall window and a nonintegral aspect.
 
-**Source**  `crates/toki-runtime/src/viewport/layout.rs#compute_window_fill_layout`, `crates/toki-runtime/src/viewport/runtime_state.rs#world_viewport_size`
+**Source**  `crates/toki-core/src/viewport.rs#compute_window_fill_layout`, `crates/toki-runtime/src/viewport/runtime_state.rs#world_viewport_size`
 
 **Related tests**  `crates/toki-runtime/src/systems/rendering_tests.rs#window_fill_projection_uses_full_window_without_letterbox`, `crates/toki-runtime/src/viewport/layout.rs#window_fill_uses_full_window_in_wide_windows`, `crates/toki-runtime/src/viewport/layout.rs#window_fill_uses_full_window_in_tall_windows`, `crates/toki-runtime/src/viewport/layout.rs#window_fill_zoom_percent_changes_visible_world_area`, `crates/toki-runtime/src/viewport/runtime_state.rs#window_fill_uses_dynamic_world_viewport_size`
 <<<

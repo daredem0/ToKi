@@ -3776,7 +3776,7 @@ STATEMENT: ToKi shall fit the base view inside a centered rectangle with preserv
 COMMENT: >>>
 **Check**  Compare equal, wide and tall window shapes at full and half fit. Check the visible world area and the margins on each side.
 
-**Source**  `crates/toki-runtime/src/viewport/layout.rs#compute_aspect_fit_layout`, `crates/toki-runtime/src/viewport/runtime_state.rs`
+**Source**  `crates/toki-core/src/viewport.rs#compute_aspect_fit_layout`, `crates/toki-runtime/src/viewport/runtime_state.rs`
 
 **Related tests**  `crates/toki-runtime/src/systems/rendering_tests.rs#calculate_projection_centers_the_viewport_in_wide_windows`, `crates/toki-runtime/src/systems/rendering_tests.rs#calculate_projection_centers_the_viewport_in_tall_windows`, `crates/toki-runtime/src/systems/rendering_tests.rs#aspect_fit_projection_fills_window_height_when_it_is_the_limiting_dimension`, `crates/toki-runtime/src/viewport/layout.rs#aspect_fit_centers_in_wide_windows`, `crates/toki-runtime/src/viewport/layout.rs#aspect_fit_centers_in_tall_windows`, `crates/toki-runtime/src/viewport/layout.rs#aspect_fit_respects_fit_percent`, `crates/toki-runtime/src/viewport/runtime_state.rs#fixed_modes_preserve_base_world_viewport_size`
 <<<
@@ -3794,7 +3794,7 @@ STATEMENT: ToKi shall support an automatic or requested integer multiple that fi
 COMMENT: >>>
 **Check**  Request 3x in windows fitting four, two and less than one copy. Compare with automatic scale and inspect the centered image.
 
-**Source**  `crates/toki-runtime/src/viewport/layout.rs#compute_integer_scale_layout`, `crates/toki-runtime/src/viewport/runtime_state.rs`
+**Source**  `crates/toki-core/src/viewport.rs#compute_integer_scale_layout`, `crates/toki-runtime/src/viewport/runtime_state.rs`
 
 **Related tests**  `crates/toki-runtime/src/systems/rendering_tests.rs#integer_scale_auto_projection_uses_largest_whole_number_factor`, `crates/toki-runtime/src/systems/rendering_tests.rs#integer_scale_fixed_projection_uses_requested_factor_when_available`, `crates/toki-runtime/src/viewport/layout.rs#integer_scale_auto_picks_largest_factor_that_fits`, `crates/toki-runtime/src/viewport/layout.rs#integer_scale_fixed_uses_requested_factor_when_it_fits`, `crates/toki-runtime/src/viewport/layout.rs#integer_scale_fixed_clamps_down_when_requested_factor_does_not_fit`, `crates/toki-runtime/src/viewport/layout.rs#integer_scale_falls_back_to_fractional_fit_when_window_is_smaller_than_base`, `crates/toki-runtime/src/viewport/runtime_state.rs#fixed_modes_preserve_base_world_viewport_size`
 <<<
@@ -3812,7 +3812,7 @@ STATEMENT: ToKi shall derive the visible logical dimensions from the window aspe
 COMMENT: >>>
 **Check**  Double the window width and then the height. Compare the visible area and repeat at 200 percent fill zoom with constant camera zoom.
 
-**Source**  `crates/toki-runtime/src/viewport/layout.rs#compute_window_fill_layout`, `crates/toki-runtime/src/viewport/runtime_state.rs`
+**Source**  `crates/toki-core/src/viewport.rs#compute_window_fill_layout`, `crates/toki-runtime/src/viewport/runtime_state.rs`
 
 **Related tests**  `crates/toki-runtime/src/systems/rendering_tests.rs#window_fill_projection_uses_full_window_without_letterbox`, `crates/toki-runtime/src/viewport/layout.rs#window_fill_uses_full_window_in_wide_windows`, `crates/toki-runtime/src/viewport/layout.rs#window_fill_uses_full_window_in_tall_windows`, `crates/toki-runtime/src/viewport/layout.rs#window_fill_zoom_percent_changes_visible_world_area`, `crates/toki-runtime/src/viewport/runtime_state.rs#window_fill_uses_dynamic_world_viewport_size`
 <<<

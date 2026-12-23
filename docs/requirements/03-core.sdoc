@@ -1330,7 +1330,7 @@ STATEMENT: The simulation shall accept only overlap for Overlap, accept a forwar
 COMMENT: >>>
 **Check**  Use three rules that record different effects for the same target. Check the subset that fires for overlapping, forward, sideways and distant targets.
 
-**Source**  `crates/toki-core/src/game/rules/collectors.rs#interaction_mode_matches`, `crates/toki-core/src/game/rules/collectors.rs#collect_rule_commands_for_interaction`
+**Source**  `crates/toki-core/src/game/interaction.rs#accepts`, `crates/toki-core/src/game/rules/collectors.rs#collect_rule_commands_for_interaction`
 
 **Related tests**  `crates/toki-core/tests/rules.rs#on_interact_fires_when_player_overlaps_interactable_and_presses_interact`, `crates/toki-core/tests/rules.rs#on_interact_does_not_fire_when_not_overlapping`, `crates/toki-core/tests/rules.rs#interaction_rules_respect_priority_ordering`
 <<<
@@ -1346,7 +1346,7 @@ STATEMENT: The simulation shall use an instance's collision rectangle at its wor
 COMMENT: >>>
 **Check**  Overlap only the artwork of two entities with small collision boxes. Compare pickup and hit results with the boxes present and removed.
 
-**Source**  `crates/toki-core/src/entity/model.rs#interaction_bounds`, `crates/toki-core/src/game/interaction.rs#collect_overlapping_pickups`, `crates/toki-core/src/game/combat.rs#primary_action_hitbox`
+**Source**  `crates/toki-core/src/entity/model.rs#interaction_bounds`, `crates/toki-core/src/game/interaction.rs#collect_overlapping_pickups`, `crates/toki-core/src/game/spatial.rs#melee_box`
 
 **Related tests**  `crates/toki-core/tests/entity.rs#test_entity_interaction_bounds_prefers_collision_box`, `crates/toki-core/tests/entity.rs#test_entity_interaction_bounds_falls_back_to_entity_rect_without_collision_box`
 <<<
@@ -1467,7 +1467,7 @@ STATEMENT: The simulation shall translate the attacker's interaction rectangle i
 COMMENT: >>>
 **Check**  Give a character a 12 by 4 foot box. Verify the four attack positions are offset 12 pixels on the corresponding axis and test the gap on a vertical strike.
 
-**Source**  `crates/toki-core/src/game/combat.rs#primary_action_hitbox`, `crates/toki-core/src/game/animation.rs#offset_bounds`
+**Source**  `crates/toki-core/src/game/spatial.rs#melee_box`, `crates/toki-core/src/game/animation.rs#offset_bounds`
 
 **Related tests**  `crates/toki-core/tests/game.rs#primary_action_damages_adjacent_target_once_per_press`, `crates/toki-core/tests/game.rs#primary_action_does_not_damage_out_of_range_target`
 <<<
