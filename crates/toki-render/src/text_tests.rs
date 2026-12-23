@@ -1,8 +1,9 @@
+use super::prepare::shape_text;
 use super::{
     apply_anchor, borrowed_buffer_key, estimate_text_size, make_buffer_key, measure_buffer_size,
     prune_cached_buffers, to_screen_position, CachedTextBuffer,
 };
-use glyphon::{Buffer, FontSystem, Metrics, Shaping};
+use glyphon::FontSystem;
 use toki_core::text::{TextAnchor, TextItem, TextSpace, TextStyle};
 
 #[test]
@@ -76,28 +77,17 @@ fn buffer_key_ignores_position_and_color_for_layout_reuse() {
 #[test]
 fn prune_cached_buffers_keeps_only_used_indices() {
     let style = TextStyle::default();
-    let buffer_style = style.clone();
     let mut font_system = FontSystem::new();
-
-    let make_buffer = |text: &str, font_system: &mut FontSystem| {
-        let mut buffer = Buffer::new(font_system, Metrics::new(16.0, 20.0));
-        buffer.set_size(font_system, Some(200.0), Some(100.0));
-        let attrs = super::attrs_for_style(&buffer_style);
-        buffer.set_text(font_system, text, &attrs, Shaping::Basic);
-        buffer.shape_until_scroll(font_system, false);
-        buffer
-    };
-
     let item_a = TextItem::new_screen("A", glam::Vec2::ZERO, style.clone());
     let item_b = TextItem::new_screen("B", glam::Vec2::ZERO, style);
     let mut cached_buffers = vec![
         CachedTextBuffer {
             key: make_buffer_key(&item_a, 180.0, 320.0),
-            buffer: make_buffer("A", &mut font_system),
+            buffer: shape_text(&mut font_system, &item_a, 180.0, 320.0),
         },
         CachedTextBuffer {
             key: make_buffer_key(&item_b, 180.0, 320.0),
-            buffer: make_buffer("B", &mut font_system),
+            buffer: shape_text(&mut font_system, &item_b, 180.0, 320.0),
         },
     ];
 
@@ -130,15 +120,8 @@ fn measure_buffer_size_uses_actual_shaped_line_width() {
         size_px: 16.0,
         ..TextStyle::default()
     };
-    let mut buffer = Buffer::new(
-        &mut font_system,
-        Metrics::new(style.size_px, style.size_px * 1.25),
-    );
-    buffer.set_size(&mut font_system, Some(200.0), Some(100.0));
-    let attrs = super::attrs_for_style(&style);
-    buffer.set_text(&mut font_system, "Powered by ToKi", &attrs, Shaping::Basic);
-    buffer.shape_until_scroll(&mut font_system, false);
-
+    let item = TextItem::new_screen("Powered by ToKi", glam::Vec2::ZERO, style.clone());
+    let buffer = shape_text(&mut font_system, &item, 200., 100.);
     let measured = measure_buffer_size(&buffer);
     assert!(measured.x > 1.0);
     assert!(measured.y >= style.size_px * 1.25);
@@ -173,4 +156,48 @@ fn preview_shares_runtime_shaping_wrapping_and_actual_anchors() {
     assert_eq!(rendered, wrapped);
     assert!(ink.len() > 20);
     assert!(ink.iter().any(|&(_, y)| y >= 60));
+}
+
+#[test]
+fn basic_and_advanced_text_render_without_any_installed_fonts() {
+    let mut fonts = FontSystem::new_with_locale_and_db("en-US".into(), Default::default());
+    let mut cache = glyphon::SwashCache::new();
+    assert!(fonts.db().is_empty());
+    for line in ["Buy a sword?", "Kip’s voyage"] {
+        let item = TextItem::new_screen(line, glam::Vec2::ZERO, TextStyle::default());
+        let buffer = shape_text(&mut fonts, &item, 320., 120.);
+        let mut ink = 0;
+        buffer.draw(
+            &mut fonts,
+            &mut cache,
+            glyphon::Color::rgb(255, 255, 255),
+            |_, _, _, _, color| {
+                if color.a() > 0 {
+                    ink += 1;
+                }
+            },
+        );
+        assert!(ink > 20, "no visible text for {line}");
+        assert_eq!(fonts.db().len(), 1, "loaded another fallback for {line}");
+    }
+}
+
+#[test]
+fn shaping_preserves_a_loaded_font_without_registering_the_fallback() {
+    let mut fonts = FontSystem::new_with_locale_and_db("en-US".into(), Default::default());
+    fonts
+        .db_mut()
+        .load_font_data(epaint_default_fonts::HACK_REGULAR.to_vec());
+    let face = fonts.db().faces().next().unwrap();
+    let expected = face.id;
+    let style = TextStyle {
+        font_family: face.families[0].0.clone(),
+        ..TextStyle::default()
+    };
+    let item = TextItem::new_screen("Kip", glam::Vec2::ZERO, style);
+    let buffer = shape_text(&mut fonts, &item, 320., 120.);
+    let glyphs = buffer.layout_runs().next().unwrap().glyphs;
+    assert!(!glyphs.is_empty());
+    assert!(glyphs.iter().all(|glyph| glyph.font_id == expected));
+    assert_eq!(fonts.db().len(), 1);
 }

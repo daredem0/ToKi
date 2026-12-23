@@ -162,12 +162,19 @@ fn layout_width(item: &TextItem, base_pos: glam::Vec2, surface_width: f32) -> f3
         .unwrap_or_else(|| (surface_width - estimated_anchored_pos.x).max(1.0))
 }
 
-fn shape_text(
+pub(super) fn shape_text(
     fonts: &mut FontSystem,
     item: &TextItem,
     max_width: f32,
     layout_height: f32,
 ) -> Buffer {
+    // Defer this until shaping so any project fonts have already been loaded.
+    if fonts.db().is_empty() {
+        tracing::warn!("No system or project fonts found. Using bundled Ubuntu Light.");
+        fonts
+            .db_mut()
+            .load_font_data(epaint_default_fonts::UBUNTU_LIGHT.to_vec());
+    }
     let mut buffer = Buffer::new(
         fonts,
         Metrics::new(item.style.size_px, item.style.size_px * 1.25),
