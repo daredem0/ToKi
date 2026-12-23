@@ -133,11 +133,13 @@ cargo run -p toki-runtime -- --project "$PWD/example_project/NewProject" --scene
 
 ### Git hooks
 
-Install Python's [pre-commit](https://pre-commit.com/) 4.4 or newer, [Gitleaks](https://github.com/gitleaks/gitleaks) with `git --staged` support, and the Rust components `rustfmt` and `clippy`. With Git LFS set up, run `just install-hooks` once per clone. This keeps the existing Git LFS pre-push hook.
+Install Python's [pre-commit](https://pre-commit.com/) 4.4 or newer, [Gitleaks](https://github.com/gitleaks/gitleaks) with `git --staged` support, `just`, Git LFS and the Rust components `rustfmt` and `clippy`. Run `just install-hooks` once per clone. This keeps the Git LFS pre-push hook and installs isolated environments for ShellCheck, shfmt, Ruff and markdownlint-cli2.
 
-Run `just check-hooks` to check staged changes. Gitleaks scans staged additions and redacts matches. The [hooks](.pre-commit-config.yaml) also detect private keys, validate JSON, TOML and YAML, and limit new files outside Git LFS to 5 MiB. Rust changes trigger a workspace formatting check. If a whitespace fix changes a file, review and stage the edit before retrying.
+Run `just check-hooks` to check staged changes. Gitleaks scans staged additions and redacts matches. The [hooks](.pre-commit-config.yaml) also detect private keys, validate JSON, TOML and YAML, check script permissions and limit new files outside Git LFS to 5 MiB. Shell, Python, Markdown and Justfile changes trigger their respective checks. Review and stage any whitespace or shell formatting fixes before retrying.
 
-On push, relevant changes trigger workspace Clippy and tests. Run both manually with `pre-commit run --hook-stage pre-push --all-files`.
+Rust changes trigger workspace formatting checks on commit and requirement reference checks on push. Changes to requirements and their tooling trigger the same reference checks on commit. Run `just check-requirements` to check references and verify frozen baselines by checksum. Automatic formatters skip those snapshots.
+
+On push, relevant changes also trigger workspace Clippy and tests. Run all push checks manually with `pre-commit run --hook-stage pre-push --all-files`.
 
 ### Quality & Important Targets
 ```bash
@@ -224,7 +226,7 @@ Commit Message Shape Rules:
 1. First line format: `<Prefix>: Brief summary` (no trailing period).
 2. Allowed prefixes: `Add:`, `Change:`, `Fix:`, `Refactor:`, `Doc:`, `chore:`.
 3. Leave exactly one blank line after the first line.
-4. Body uses dash bullets (`- `), one change per line, no extra blank lines between bullets.
+4. Start each body bullet with a dash and a space. Use one change per line with no blank lines between bullets.
 5. Keep bullets short and parallel in structure; wrap only if needed and indent continuation lines.
 6. Use bullets to state what changed and why; avoid long prose paragraphs.
 7. Only use more than 3 bullets for very large commits.
