@@ -408,7 +408,7 @@ impl RuleGraph {
             conditions: Vec::new(),
             actions: Vec::new(),
         });
-        *self = Self::from_rule_set(&rules);
+        self.replace_rules(&rules)?;
         Ok(rule_id)
     }
 
@@ -452,7 +452,7 @@ impl RuleGraph {
             });
         };
         rule.log_enabled = log_enabled;
-        *self = Self::from_rule_set(&rules);
+        self.replace_rules(&rules)?;
         Ok(())
     }
 
@@ -508,7 +508,7 @@ impl RuleGraph {
             .find(|rule| rule.id == rule_id)
             .ok_or(RuleGraphEditError::MissingChain { trigger_node_id })?;
         rule.trigger = trigger;
-        *self = Self::from_rule_set(&rules);
+        self.replace_rules(&rules)?;
         Ok(())
     }
 
@@ -578,7 +578,7 @@ impl RuleGraph {
             }
         }
 
-        *self = Self::from_rule_set(&rules);
+        self.replace_rules(&rules)?;
         Ok(())
     }
 
@@ -628,7 +628,7 @@ impl RuleGraph {
             return Err(RuleGraphEditError::MissingNode { node_id });
         }
         rule.conditions[node_position - 1] = condition;
-        *self = Self::from_rule_set(&rules);
+        self.replace_rules(&rules)?;
         Ok(())
     }
 
@@ -683,7 +683,7 @@ impl RuleGraph {
             return Err(RuleGraphEditError::MissingNode { node_id });
         }
         rule.actions[action_index] = action;
-        *self = Self::from_rule_set(&rules);
+        self.replace_rules(&rules)?;
         Ok(())
     }
 
@@ -866,109 +866,5 @@ impl RuleGraph {
 #[path = "rule_graph_tests.rs"]
 mod tests;
 
-impl RuleGraph {
-    /// Preserve unrelated nodes, shared suffixes, and editor positions when an
-    /// independent group of rules is appended or a linked rule changes.
-    pub(crate) fn apply_rule_edits(
-        &mut self,
-        before: &RuleSet,
-        after: &RuleSet,
-    ) -> Result<(), String> {
-        if self.to_rule_set().as_ref() != Ok(before) {
-            return Err(
-                "The graph has uncompiled edits. Finish them before placing a copy.".into(),
-            );
-        }
-        let mut next_id = self.next_node_id();
-        let mut bottom = self
-            .nodes
-            .iter()
-            .map(|n| n.position[1])
-            .fold(0.0_f32, f32::max);
-        let mut retired = HashSet::new();
-        for (index, rule) in after.rules.iter().enumerate() {
-            let previous = before.rules.get(index);
-            if previous == Some(rule) {
-                continue;
-            }
-            if let Some(prev) = previous {
-                if prev.id != rule.id {
-                    return Err("The rule order changed during placement".into());
-                }
-                if prev.actions == rule.actions && prev.conditions == rule.conditions {
-                    let chain = &mut self.chains[index];
-                    if let Some(trigger) = self
-                        .nodes
-                        .iter_mut()
-                        .find(|n| n.id == chain.trigger_node_id)
-                    {
-                        trigger.kind = RuleGraphNodeKind::Trigger(rule.trigger.clone());
-                        chain.enabled = rule.enabled;
-                        chain.priority = rule.priority;
-                        chain.once = rule.once;
-                        chain.log_enabled = rule.log_enabled;
-                        continue;
-                    }
-                }
-            }
-            // Detach edited branches so a shared action in an unrelated
-            // chain cannot inherit a new target or a different threshold.
-            let mut branch = Self::from_rule_set(&RuleSet {
-                rules: vec![rule.clone()],
-            });
-            let mut chain = branch.chains.remove(0);
-            let mut origin = [
-                Self::AUTO_LAYOUT_START_X,
-                bottom + Self::auto_layout_vertical_step(),
-            ];
-            if let Some(old) = self.chains.get(index) {
-                let ids = self
-                    .chain_node_sequence(old.trigger_node_id)
-                    .map_err(|e| format!("{e:?}"))?;
-                retired.extend(ids);
-                if let Some(node) = self.nodes.iter().find(|n| n.id == old.trigger_node_id) {
-                    origin = node.position;
-                }
-            }
-            bottom = bottom.max(origin[1]);
-            let delta = next_id - 1;
-            for mut n in branch.nodes {
-                n.id += delta;
-                n.position = [
-                    n.position[0] + origin[0] - Self::AUTO_LAYOUT_START_X,
-                    origin[1],
-                ];
-                next_id = next_id.max(n.id + 1);
-                self.nodes.push(n);
-            }
-            self.edges
-                .extend(branch.edges.into_iter().map(|e| RuleGraphEdge {
-                    from: e.from + delta,
-                    to: e.to + delta,
-                }));
-            chain.trigger_node_id += delta;
-            if index < self.chains.len() {
-                self.chains[index] = chain;
-            } else {
-                self.chains.push(chain);
-            }
-        }
-        if !retired.is_empty() {
-            for c in &self.chains {
-                for id in self
-                    .chain_node_sequence(c.trigger_node_id)
-                    .map_err(|e| format!("{e:?}"))?
-                {
-                    retired.remove(&id);
-                }
-            }
-            self.nodes.retain(|n| !retired.contains(&n.id));
-            self.edges
-                .retain(|e| !retired.contains(&e.from) && !retired.contains(&e.to));
-        }
-        if self.to_rule_set().as_ref() != Ok(after) {
-            return Err("Could not compile this placement".into());
-        }
-        Ok(())
-    }
-}
+#[path = "rule_graph_edits.rs"]
+mod edits;

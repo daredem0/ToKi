@@ -673,3 +673,101 @@ fn auto_layout_uses_minimum_spacing_between_nodes_and_chains() {
         );
     }
 }
+
+#[test]
+fn rule_reordering_insertion_and_removal_keep_surviving_origins() {
+    let before = sample_rules();
+    let mut graph = RuleGraph::from_rule_set(&before);
+    let detached = graph.add_condition_node(RuleCondition::Always).unwrap();
+    graph.set_node_position(detached, [77., 545.]).unwrap();
+    let kept = graph.chains[1].clone();
+    let sequence = graph.chain_node_sequence(kept.trigger_node_id).unwrap();
+    let mut after = before.clone();
+    after.rules.reverse();
+    let mut new = after.rules[1].clone();
+    new.id = "new".into();
+    after.rules.insert(1, new);
+    graph.apply_rule_edits(&before, &after).unwrap();
+    assert_eq!(graph.chains[0], kept);
+    let mut removed = after.clone();
+    removed.rules.remove(2);
+    removed.rules.remove(1);
+    graph.apply_rule_edits(&after, &removed).unwrap();
+    let mut origins = vec![];
+    let result = graph
+        .compile_with_origins(|_, id, _| origins.push(id))
+        .unwrap();
+    assert_eq!(result, removed);
+    assert_eq!(origins, sequence);
+    assert!(graph
+        .nodes
+        .iter()
+        .any(|n| n.id == detached && n.position == [77., 545.]));
+}
+
+#[test]
+fn editing_one_shared_action_splits_only_the_affected_path() {
+    let mut rules = sample_rules();
+    rules.rules[1].actions = rules.rules[0].actions.clone();
+    let mut graph = RuleGraph::from_rule_set(&rules);
+    let trigger = graph.chains[0].trigger_node_id;
+    graph.set_node_position(trigger, [12., 78.]).unwrap();
+    let shared = graph.chain_node_sequence(trigger).unwrap();
+    let other = graph
+        .chain_node_sequence(graph.chains[1].trigger_node_id)
+        .unwrap();
+    assert_eq!(other.last(), shared.last());
+    let mut edited = rules.clone();
+    edited.rules[0].actions[0] = RuleAction::ClearFlag {
+        flag: "gate_open".into(),
+    };
+    graph.apply_rule_edits(&rules, &edited).unwrap();
+    let actual = graph.chain_node_sequence(trigger).unwrap();
+    assert_eq!(actual[..3], shared[..3]);
+    assert_eq!(actual.last(), shared.last());
+    assert_eq!(
+        graph
+            .chain_node_sequence(graph.chains[1].trigger_node_id)
+            .unwrap(),
+        other
+    );
+    assert_eq!(graph.to_rule_set().unwrap(), edited);
+    assert!(graph
+        .nodes
+        .iter()
+        .any(|n| n.id == trigger && n.position == [12., 78.]));
+}
+
+#[test]
+fn graph_operations_do_not_rebuild_detached_work() {
+    let mut graph = RuleGraph::from_rule_set(&sample_rules());
+    let id = graph.add_condition_node(RuleCondition::Always).unwrap();
+    graph.set_node_position(id, [77., 545.]).unwrap();
+    let old = graph.nodes.last().unwrap().clone();
+    let trigger = graph.chains[0].trigger_node_id;
+    graph.set_logging_for_node(trigger, false).unwrap();
+    assert!(graph.nodes.contains(&old));
+    graph
+        .set_trigger_for_chain(trigger, RuleTrigger::OnUpdate)
+        .unwrap();
+    graph.add_trigger_chain().unwrap();
+    assert!(graph.nodes.contains(&old));
+    let chain = graph.chain_node_sequence(trigger).unwrap();
+    graph
+        .set_condition_for_node(chain[1], RuleCondition::Always)
+        .unwrap();
+    graph.remove_node(chain[2]).unwrap();
+    assert!(graph.nodes.contains(&old));
+}
+
+#[test]
+fn ambiguous_edits_leave_the_original_graph_byte_for_byte_intact() {
+    let before = sample_rules();
+    let mut graph = RuleGraph::from_rule_set(&before);
+    let snapshot = graph.clone();
+    let mut after = before.clone();
+    after.rules[0].priority = 332;
+    after.rules[1].id = after.rules[0].id.clone();
+    assert!(graph.apply_rule_edits(&before, &after).is_err());
+    assert_eq!(graph, snapshot);
+}
