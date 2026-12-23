@@ -72,7 +72,7 @@ install -m644 packaging/toki-editor.png "${APPDIR}/toki-editor.png"
 install -m644 LICENSE-TOKI.md "${APPDIR}/usr/share/licenses/LICENSE-TOKI.md"
 install -m644 THIRD_PARTY_LICENSES.md "${APPDIR}/usr/share/licenses/THIRD_PARTY_LICENSES.md"
 
-cat > "${APPDIR}/AppRun" <<'EOF'
+cat >"${APPDIR}/AppRun" <<'EOF'
 #!/usr/bin/env bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 exec "${HERE}/usr/bin/toki-editor" "$@"

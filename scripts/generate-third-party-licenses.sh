@@ -14,5 +14,5 @@ fi
 # contained in upstream source trees. Keep output clean by default.
 LOG_LEVEL="${CARGO_ABOUT_LOG_LEVEL:-off}"
 
-cargo about -L "${LOG_LEVEL}" generate --locked about.hbs > THIRD_PARTY_LICENSES.md
+cargo about -L "${LOG_LEVEL}" generate --locked about.hbs >THIRD_PARTY_LICENSES.md
 echo "Wrote THIRD_PARTY_LICENSES.md"
