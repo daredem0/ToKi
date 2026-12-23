@@ -128,7 +128,7 @@ just test
 
 To run the runtime directly against the sample project:
 ```bash
-cargo run -p toki-runtime -- --project example_project/NewProject --scene "Main Scene"
+cargo run -p toki-runtime -- --project "$PWD/example_project/NewProject" --scene "Main Scene"
 ```
 
 ### Git hooks
