@@ -1,6 +1,6 @@
 use std::path::Path;
 
-pub(crate) const DEFAULT_TEXT_FILE_SIZE_LIMIT: u64 = 8 * 1024 * 1024;
+pub(crate) use toki_core::project_assets::DEFAULT_TEXT_FILE_SIZE_LIMIT;
 
 pub(crate) fn read_text_file_with_limit(
     path: &Path,

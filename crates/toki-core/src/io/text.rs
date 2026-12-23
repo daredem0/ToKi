@@ -1,7 +1,7 @@
 use std::io;
 use std::path::Path;
 
-pub(crate) const DEFAULT_TEXT_FILE_SIZE_LIMIT: u64 = 8 * 1024 * 1024;
+pub const DEFAULT_TEXT_FILE_SIZE_LIMIT: u64 = 8 * 1024 * 1024;
 
 pub(crate) fn read_text_file_with_limit<E, F>(
     path: impl AsRef<Path>,

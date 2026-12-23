@@ -1179,3 +1179,21 @@ indexed_palette_override = "gb_default"
         .any(|path| path.ends_with("terrain.json")));
     assert!(resolved.sprite_texture_path.is_some());
 }
+
+#[test]
+fn runtime_settings_and_scene_discovery_accept_the_same_project_file_limit() {
+    use crate::project_assets::load_runtime_settings;
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let path = root.join("project.toml");
+    let limit = crate::io::text::DEFAULT_TEXT_FILE_SIZE_LIMIT as usize;
+    let header = "[runtime]\nscene_persistence = true\n[editor]\n#";
+    let at_limit = format!("{header}{}", "x".repeat(limit - header.len()));
+    fs::write(&path, &at_limit).unwrap();
+    discover_project_scene_paths(root).unwrap();
+    let settings = load_runtime_settings(root).unwrap().unwrap();
+    assert!(settings.scene_persistence);
+    fs::write(path, format!("{at_limit}x")).unwrap();
+    assert!(discover_project_scene_paths(root).is_err());
+    assert!(load_runtime_settings(root).is_err());
+}

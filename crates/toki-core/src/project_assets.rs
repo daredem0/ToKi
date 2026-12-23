@@ -3,9 +3,8 @@ use crate::assets::{
 };
 use crate::dialog::DialogTree;
 use crate::entity::{build_decoration_entity, DecorationSpec, EntityDefinition, EntityGrounding};
-use crate::io::text::{
-    read_text_file_with_limit, too_large_io_error, DEFAULT_TEXT_FILE_SIZE_LIMIT,
-};
+pub use crate::io::text::DEFAULT_TEXT_FILE_SIZE_LIMIT;
+use crate::io::text::{read_text_file_with_limit, too_large_io_error};
 use crate::palette::{load_palette_asset_from_path, Palette};
 use crate::scene::Scene;
 use crate::ui_layout::UiLayoutAsset;
@@ -59,17 +58,27 @@ pub enum ProjectAssetError {
     Validation(String),
 }
 
+// The scene index and runtime settings come from the same project.toml.
+// Authored graph drafts count toward this limit even during standalone play.
+fn read_project_file(path: &Path) -> Result<Option<String>, ProjectAssetError> {
+    if !path.try_exists()? {
+        return Ok(None);
+    }
+    let content =
+        read_text_file_with_limit(path, DEFAULT_TEXT_FILE_SIZE_LIMIT, |path, size, limit| {
+            too_large_io_error(path, size, limit, "project file")
+        })?;
+    Ok(Some(content))
+}
+
 /// Read the same project metadata from a project folder or a mounted export.
 pub fn load_runtime_settings(
     root: &Path,
 ) -> Result<Option<crate::project_runtime::RuntimeSettings>, ProjectAssetError> {
     let path = root.join("project.toml");
-    if !path.try_exists()? {
+    let Some(content) = read_project_file(&path)? else {
         return Ok(None);
-    }
-    let content = read_text_file_with_limit(&path, 1024 * 1024, |path, size, limit| {
-        too_large_io_error(path, size, limit, "project runtime settings")
-    })?;
+    };
     let metadata = toml::from_str::<crate::project_runtime::ProjectRuntimeMetadata>(&content)
         .map_err(|error| ProjectAssetError::Validation(format!("{}: {error}", path.display())))?;
     Ok(Some(metadata.runtime))
@@ -166,18 +175,9 @@ struct ProjectSceneManifest {
 fn load_project_scene_manifest(
     project_path: &Path,
 ) -> Result<ProjectSceneManifest, ProjectAssetError> {
-    let project_file = project_path.join("project.toml");
-    if !project_file.exists() {
+    let Some(content) = read_project_file(&project_path.join("project.toml"))? else {
         return Ok(ProjectSceneManifest::default());
-    }
-
-    let content = read_text_file_with_limit(
-        &project_file,
-        DEFAULT_TEXT_FILE_SIZE_LIMIT,
-        |path, size_bytes, max_bytes| {
-            too_large_io_error(path, size_bytes, max_bytes, "project scene manifest")
-        },
-    )?;
+    };
     Ok(toml::from_str(&content).unwrap_or_default())
 }
 
@@ -267,7 +267,12 @@ pub fn load_scene_from_path(path: &Path) -> Result<Scene, ProjectAssetError> {
         DEFAULT_TEXT_FILE_SIZE_LIMIT,
         |path, size_bytes, max_bytes| too_large_io_error(path, size_bytes, max_bytes, "scene file"),
     )?;
-    let mut scene = serde_json::from_str::<Scene>(&json).map_err(CoreError::from)?;
+    decode_scene(path, &json)
+}
+
+/// Decode one captured scene revision, resolving legacy map objects beside it.
+pub fn decode_scene(path: &Path, json: &str) -> Result<Scene, ProjectAssetError> {
+    let mut scene = serde_json::from_str::<Scene>(json).map_err(CoreError::from)?;
     migrate_legacy_tilemap_objects_into_scene(path, &mut scene)?;
     Ok(scene)
 }
@@ -293,7 +298,11 @@ pub fn load_dialog_from_path(path: &Path) -> Result<DialogTree, ProjectAssetErro
             too_large_io_error(path, size_bytes, max_bytes, "dialog file")
         },
     )?;
-    Ok(serde_json::from_str::<DialogTree>(&json).map_err(CoreError::from)?)
+    decode_dialog(&json)
+}
+
+pub fn decode_dialog(json: &str) -> Result<DialogTree, ProjectAssetError> {
+    Ok(serde_json::from_str::<DialogTree>(json).map_err(CoreError::from)?)
 }
 
 pub fn load_ui_layout_from_path(path: &Path) -> Result<UiLayoutAsset, ProjectAssetError> {
@@ -304,8 +313,13 @@ pub fn load_ui_layout_from_path(path: &Path) -> Result<UiLayoutAsset, ProjectAss
             too_large_io_error(path, size_bytes, max_bytes, "ui layout file")
         },
     )?;
-    let layout: UiLayoutAsset = serde_json::from_str(&json).map_err(|error| {
-        let detail = serde_json::from_str::<serde_json::Value>(&json)
+    decode_ui_layout(path, &json)
+}
+
+/// Apply the same widget checks to a file and to an editor's captured revision.
+pub fn decode_ui_layout(path: &Path, json: &str) -> Result<UiLayoutAsset, ProjectAssetError> {
+    let layout: UiLayoutAsset = serde_json::from_str(json).map_err(|error| {
+        let detail = serde_json::from_str::<serde_json::Value>(json)
             .ok()
             .and_then(|doc| invalid_widget(&doc["root"]))
             .unwrap_or_else(|| error.to_string());
