@@ -24,6 +24,9 @@ repos:
       - id: check-symlinks
       - id: check-executables-have-shebangs
         stages: [pre-commit]
+      - id: check-shebang-scripts-are-executable
+        # Rust inner attributes also start with #!.
+        exclude_types: [rust]
       - id: check-json
       - id: check-toml
         types: [file]
@@ -34,16 +37,54 @@ repos:
       - id: trailing-whitespace
         args: [--markdown-linebreak-ext=md]
         files: &editable '(^|/)(Cargo\.toml|Justfile)$|\.(sh|ya?ml)$|^(README|CHANGELOG|docs/.*)\.md$'
+        exclude: &preserve '^(docs/requirements/baselines/|THIRD_PARTY_LICENSES\.md$|target/|vendor/|generated/)'
         stages: [pre-commit]
       - id: end-of-file-fixer
         files: *editable
+        exclude: *preserve
         stages: [pre-commit]
       - id: mixed-line-ending
         args: [--fix=lf]
         files: *editable
+        exclude: *preserve
 
   - repo: local
     hooks:
+      - id: shellcheck
+        name: Lint shell scripts
+        entry: shellcheck --
+        language: python
+        additional_dependencies: [shellcheck-py==0.12.0.1]
+        types: [shell]
+        exclude: *preserve
+      - id: shfmt
+        name: Format shell scripts
+        entry: shfmt -i 2 -ci -w
+        language: python
+        additional_dependencies: [shfmt-py==4.3.0]
+        types: [shell]
+        exclude: *preserve
+      - id: justfmt
+        name: Check Justfile formatting
+        entry: just --unstable --fmt --check
+        language: unsupported
+        files: '^Justfile$'
+        pass_filenames: false
+
+      - id: check-requirements
+        name: Check requirements and baseline integrity
+        entry: python3 -B scripts/check_requirements.py
+        language: unsupported
+        files: '^(docs/requirements/|docs/strictdoc_config\.py$|scripts/check_requirements\.py$)'
+        pass_filenames: false
+      - id: check-requirements-rust
+        name: Check requirement references after Rust changes
+        entry: python3 -B scripts/check_requirements.py
+        language: unsupported
+        files: '\.rs$'
+        pass_filenames: false
+        stages: [pre-push]
+
       - id: cargo-fmt
         name: Check Rust formatting
         entry: cargo fmt --all -- --check
@@ -66,3 +107,19 @@ repos:
         files: '^(crates/|assets/|example_project/|\.cargo/|Cargo\.(toml|lock)$|rust-toolchain(\.toml)?$)'
         pass_filenames: false
         stages: [pre-push]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: 38633d9dcfcefeec97cfd6ca7d3466f08dd696d4  # v0.17.7
+    hooks:
+      - id: ruff-check
+        args: [--isolated, "--select=E9,F63,F7,F82"]
+        types_or: [python]
+        exclude: *preserve
+
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: f9ea9a3fc0aa417e7aa0eef0d2477acbc75278c3  # v0.25.0
+    hooks:
+      - id: markdownlint-cli2
+        args: [--no-globs, --no-modules, --]
+        exclude: *preserve
+        require_serial: true
