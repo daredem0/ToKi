@@ -1227,3 +1227,7 @@ impl EditorApp {
 #[cfg(test)]
 #[path = "editor_app_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "editor_app/session_tests.rs"]
+mod session_tests;

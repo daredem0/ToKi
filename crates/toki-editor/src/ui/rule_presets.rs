@@ -4,6 +4,71 @@ use toki_core::{rules::*, FlagValue};
 mod tests {
     use super::*;
     #[test]
+    fn guarded_visit_reset_keeps_shared_and_detached_nodes_after_save_and_reopen() {
+        use crate::{
+            editor_services::{commands, documents},
+            project::ProjectManager,
+            ui::{editor_ui, EditorUI},
+        };
+        let dir = crate::test_support::example("Bellwake");
+        let mut manager = ProjectManager::new();
+        manager.open_project(dir.path().to_owned()).unwrap();
+        let mut ui = EditorUI::new();
+        ui.scenes = manager.load_scenes().unwrap();
+        let room = "02_Mosswalk";
+        let scene = ui.scenes.iter_mut().find(|s| s.name == room).unwrap();
+        scene.rules = serde_json::from_str(
+            r#"{"rules":[
+            {"id":"timer","trigger":"OnUpdate","actions":[{"ClearFlag":{"flag":"won"}}]},
+            {"id":"other","trigger":"OnStart","actions":[{"ClearFlag":{"flag":"won"}}]}]}"#,
+        )
+        .unwrap();
+        let before = scene.rules.clone();
+        let mut graph = crate::rule_graph::RuleGraph::from_rule_set(&before);
+        let id = graph.add_condition_node(RuleCondition::Always).unwrap();
+        graph.set_node_position(id, [3., 77.]).unwrap();
+        editor_ui::set_rule_graph_for_scene(&mut ui, room.to_owned(), graph.clone());
+        let mut after = before.clone();
+        VisitReset {
+            values: vec![("won".into(), FlagValue::Int(0))],
+            guards: vec!["timer".into()],
+        }
+        .apply(&mut after)
+        .unwrap();
+        assert!(editor_ui::edit_scene_rules(
+            &mut ui,
+            room,
+            before,
+            after.clone()
+        ));
+        assert!(commands::undo(&mut ui, None));
+        assert_eq!(editor_ui::rule_graph_for_scene(&ui, room), Some(&graph));
+        assert!(commands::redo(&mut ui, None));
+        let docs = documents::working(&ui, manager.current_project.as_ref().unwrap()).unwrap();
+        manager.save_current_project(docs).unwrap();
+        manager.open_project(dir.path().to_owned()).unwrap();
+        let saved = &manager
+            .current_project
+            .as_ref()
+            .unwrap()
+            .metadata
+            .editor
+            .rule_graph_drafts[room];
+        assert_eq!(saved.to_rule_set().unwrap(), after);
+        assert!(saved
+            .nodes
+            .iter()
+            .any(|node| node.id == id && node.position == [3., 77.]));
+        let path = |graph: &crate::rule_graph::RuleGraph, index: usize| {
+            graph
+                .chain_node_sequence(graph.chains[index].trigger_node_id)
+                .unwrap()
+        };
+        assert_eq!(path(saved, 0).last(), path(&graph, 0).last());
+        assert_eq!(path(saved, 1), path(&graph, 1));
+    }
+
+    #[test]
     fn warn_when_a_return_resets_the_counter_but_keeps_defeated_monsters_gone() {
         let mut room: toki_core::Scene = serde_json::from_str(include_str!(
             "../../../../example_project/Bellwake/scenes/02_Mosswalk.json"
