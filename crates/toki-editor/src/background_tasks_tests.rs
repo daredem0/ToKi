@@ -126,3 +126,26 @@ fn task_manager_cancellation_requests_and_reports_cancelled() {
     );
     assert!(!manager.is_running(), "task should be finalized");
 }
+
+#[test]
+fn scan_completes_with_findings_and_reports_the_path_and_count() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::create_dir(dir.path().join("scenes")).unwrap();
+    std::fs::write(dir.path().join("scenes/bad.json"), "{").unwrap();
+    std::fs::create_dir(dir.path().join("ui")).unwrap();
+    std::fs::write(dir.path().join("ui/vitals.json"), r#"{"id":"vitals","root":{"id":"root","kind":{"kind":"grid_container","columns":1,"spacing":{}}}}"#).unwrap();
+    let result = super::run_validate_assets_job(
+        super::ValidateAssetsJob {
+            project_path: dir.path().to_owned(),
+        },
+        Default::default(),
+        std::sync::mpsc::channel().0,
+    );
+    let TaskResult::Completed(message) = result else {
+        panic!("expected completed scan, got {result:?}")
+    };
+    assert!(
+        message.contains("bad.json") && message.contains("JSON") && message.contains("1/2"),
+        "{message}"
+    );
+}

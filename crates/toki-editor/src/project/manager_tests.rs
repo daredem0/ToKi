@@ -749,3 +749,6 @@ fn invalid_scene_in_candidate_does_not_replace_a_usable_project() {
     assert_eq!(manager.current_project.as_ref().unwrap().name, "A");
     assert_eq!(manager.load_scenes().unwrap()[0].name, "main");
 }
+
+#[path = "validation_tests.rs"]
+mod validation;

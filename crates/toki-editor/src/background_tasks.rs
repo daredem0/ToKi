@@ -264,10 +264,11 @@ fn run_validate_assets_job(
         Ok(validator) => validator,
         Err(error) => return TaskResult::Failed(format!("Validator setup failed: {}", error)),
     };
-    match validator.validate_project_assets(&project_assets) {
-        Ok(()) => TaskResult::Completed("Asset validation finished successfully".to_string()),
-        Err(error) => TaskResult::Failed(format!("Asset validation failed: {}", error)),
+    let report = validator.validate_project_assets(&project_assets);
+    if cancel_flag.load(Ordering::SeqCst) {
+        return TaskResult::Cancelled;
     }
+    TaskResult::Completed(report.summary())
 }
 
 #[cfg(test)]

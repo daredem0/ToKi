@@ -1,195 +1,211 @@
+//! Validate a complete scan. Bad documents are findings, while failed setup
+//! (loading the project or compiling the schemas) prevents a scan.
 use anyhow::Result;
 use jsonschema::JSONSchema;
+use serde::de::DeserializeOwned;
 use serde_json::Value;
-use std::collections::HashMap;
-use std::path::Path;
+use std::{
+    collections::{BTreeMap, HashMap},
+    path::{Path, PathBuf},
+};
 
 use crate::io::{read_text_file_with_limit, DEFAULT_TEXT_FILE_SIZE_LIMIT};
 use crate::project::ProjectAssets;
-use toki_core::entity::validate_entity_definition_warnings;
-use toki_core::Scene;
+use toki_core::{
+    assets::{atlas::AtlasMeta, tilemap::TileMap},
+    entity::{
+        validate_entity_definition_warnings, validate_stored_entity_warnings, EntityDefinition,
+    },
+    ui_layout::UiLayoutAsset,
+    Scene,
+};
 
+#[path = "validation/icons.rs"]
+mod icons;
 pub(crate) mod layout;
 
 pub struct AssetValidator {
-    schemas: HashMap<String, JSONSchema>,
+    schemas: HashMap<&'static str, JSONSchema>,
+}
+
+#[derive(Default, Debug)]
+pub(crate) struct ValidationReport {
+    total: usize,
+    findings: BTreeMap<PathBuf, Vec<Finding>>,
+}
+
+#[derive(Debug)]
+enum Finding {
+    Read(String),
+    Json(String),
+    Schema(String, String),
+    Decode(String, String),
+    Reference(String, String),
+}
+
+impl std::fmt::Display for Finding {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Read(reason) => write!(f, "Read failed. {reason}"),
+            Self::Json(reason) => write!(f, "Invalid JSON. {reason}"),
+            Self::Schema(field, reason) => write!(f, "Schema {field} — {reason}"),
+            Self::Decode(field, reason) => write!(f, "Decode {field} — {reason}"),
+            Self::Reference(field, reason) => write!(f, "Reference {field} — {reason}"),
+        }
+    }
+}
+
+impl ValidationReport {
+    fn record(&mut self, path: &Path, issues: Vec<Finding>) {
+        self.total += 1;
+        if issues.is_empty() {
+            tracing::info!("{} passed validation", path.display());
+            return;
+        }
+        for issue in &issues {
+            tracing::error!("{} — {issue}", path.display());
+        }
+        self.findings.insert(path.to_owned(), issues);
+    }
+
+    pub(crate) fn summary(&self) -> String {
+        let valid = self.total - self.findings.len();
+        let counts = format!("{valid}/{} files valid", self.total);
+        let Some((file, issues)) = self.findings.first_key_value() else {
+            return counts;
+        };
+        let name = file.file_name().unwrap_or_default().to_string_lossy();
+        format!("{counts}. {name} — {}. See Console for details.", issues[0])
+    }
+
+    #[cfg(test)]
+    pub(crate) fn diagnostics(&self) -> Vec<String> {
+        self.findings
+            .iter()
+            .flat_map(|(file, issues)| {
+                issues
+                    .iter()
+                    .map(|issue| format!("{} — {issue}", file.display()))
+            })
+            .collect()
+    }
 }
 
 impl AssetValidator {
     pub fn new() -> Result<Self> {
         let mut schemas = HashMap::new();
-
-        for (schema_type, schema_content) in toki_schemas::SCHEMA_FILES {
-            let schema_value: Value = serde_json::from_str(schema_content)
-                .map_err(|e| anyhow::anyhow!("Failed to parse {} schema: {}", schema_type, e))?;
-
-            let compiled_schema = JSONSchema::compile(&schema_value)
-                .map_err(|e| anyhow::anyhow!("Failed to compile {} schema: {}", schema_type, e))?;
-
-            schemas.insert(schema_type.to_string(), compiled_schema);
+        for (kind, source) in toki_schemas::SCHEMA_FILES {
+            let value: Value = serde_json::from_str(source)?;
+            let schema = JSONSchema::compile(&value)
+                .map_err(|error| anyhow::anyhow!("Failed to compile {kind} schema. {error}"))?;
+            schemas.insert(kind, schema);
         }
-
-        tracing::info!("Loaded {} JSON schemas for validation", schemas.len());
         Ok(Self { schemas })
     }
 
-    pub fn validate_project_assets(&self, project_assets: &ProjectAssets) -> Result<()> {
-        tracing::info!("🔍 Starting project asset validation");
-
-        let mut total_files = 0;
-        let mut valid_files = 0;
-
-        // Validate scenes
-        for (scene_name, scene_asset) in &project_assets.scenes {
-            total_files += 1;
-            if self.validate_and_log_file(&scene_asset.path, "scene", scene_name) {
-                valid_files += 1;
-            }
+    pub(crate) fn validate_project_assets(&self, assets: &ProjectAssets) -> ValidationReport {
+        let mut report = ValidationReport::default();
+        for asset in assets.scenes.values() {
+            self.validate_and_log_file(&mut report, &asset.path, "scene", |scene: Scene, _| {
+                log_scene_warnings(&asset.path, &scene);
+            });
         }
-
-        // Validate entities
-        for (entity_name, entity_asset) in &project_assets.entities {
-            total_files += 1;
-            if self.validate_and_log_file(&entity_asset.path, "entity", entity_name) {
-                valid_files += 1;
-            }
+        for asset in assets.entities.values() {
+            self.validate_and_log_file(
+                &mut report,
+                &asset.path,
+                "entity",
+                |def: EntityDefinition, _| {
+                    for warning in validate_entity_definition_warnings(&def) {
+                        tracing::warn!("{} — {warning}", asset.path.display());
+                    }
+                },
+            );
         }
-
-        // Validate sprite atlases
-        for (atlas_name, atlas_asset) in &project_assets.sprite_atlases {
-            total_files += 1;
-            if self.validate_and_log_file(&atlas_asset.path, "atlas", atlas_name) {
-                valid_files += 1;
-            }
+        for asset in assets.tilemaps.values() {
+            self.validate_and_log_file(&mut report, &asset.path, "map", |_: TileMap, _| {});
         }
-
-        // Validate tilemaps
-        for (map_name, map_asset) in &project_assets.tilemaps {
-            total_files += 1;
-            if self.validate_and_log_file(&map_asset.path, "map", map_name) {
-                valid_files += 1;
-            }
+        let mut atlases = HashMap::new();
+        for (name, asset) in &assets.sprite_atlases {
+            self.validate_and_log_file(&mut report, &asset.path, "atlas", |atlas: AtlasMeta, _| {
+                atlases.insert(name.as_str(), atlas);
+            });
         }
-
-        // Validate authored UI layouts
-        for (layout_name, layout_asset) in &project_assets.ui_layouts {
-            total_files += 1;
-            if self.validate_and_log_file(&layout_asset.path, "ui_layout", layout_name) {
-                valid_files += 1;
-            }
+        for asset in assets.ui_layouts.values() {
+            self.validate_and_log_file(
+                &mut report,
+                &asset.path,
+                "ui_layout",
+                |layout: UiLayoutAsset, issues| {
+                    icons::check(&atlases, &layout.root, issues);
+                },
+            );
         }
-
-        tracing::info!(
-            "✅ Project validation complete: {}/{} files valid",
-            valid_files,
-            total_files
-        );
-
-        Ok(())
+        tracing::info!("Validation complete. {}", report.summary());
+        report
     }
 
-    fn validate_and_log_file(&self, file_path: &Path, schema_type: &str, asset_name: &str) -> bool {
-        let file_path_str = file_path.to_string_lossy();
-
-        // Read and parse JSON
-        let content = match read_text_file_with_limit(
-            file_path,
-            DEFAULT_TEXT_FILE_SIZE_LIMIT,
-            "validation asset",
-        ) {
-            Ok(content) => content,
-            Err(e) => {
-                tracing::error!(
-                    "❌ {} '{}': Failed to read file {}: {}",
-                    schema_type,
-                    asset_name,
-                    file_path_str,
-                    e
-                );
-                return false;
-            }
-        };
-
-        let json_value: Value = match serde_json::from_str(&content) {
-            Ok(value) => value,
-            Err(e) => {
-                tracing::error!(
-                    "❌ {} '{}': Invalid JSON in {}: {}",
-                    schema_type,
-                    asset_name,
-                    file_path_str,
-                    e
-                );
-                return false;
-            }
-        };
-
-        // Get schema
-        let schema = match self.schemas.get(schema_type) {
-            Some(schema) => schema,
-            None => {
-                tracing::error!(
-                    "❌ {} '{}': No schema found for type: {}",
-                    schema_type,
-                    asset_name,
-                    schema_type
-                );
-                return false;
-            }
-        };
-
-        // Validate
-        let validation_result = schema.validate(&json_value);
-        match validation_result {
-            Ok(_) => {
-                tracing::info!("✅ {} '{}': Valid", schema_type, asset_name);
-                self.log_phase7_warnings(schema_type, asset_name, &json_value);
-                true
-            }
-            Err(errors) => {
-                tracing::error!(
-                    "❌ {} '{}': Schema validation failed:",
-                    schema_type,
-                    asset_name
-                );
-                for error in errors {
-                    tracing::error!("   At '{}': {}", error.instance_path, error);
-                }
-                false
-            }
+    fn validate_and_log_file<T: DeserializeOwned>(
+        &self,
+        report: &mut ValidationReport,
+        path: &Path,
+        kind: &str,
+        inspect: impl FnOnce(T, &mut Vec<Finding>),
+    ) {
+        let mut issues = Vec::new();
+        match self.read_document(path, kind, &mut issues) {
+            Ok(document) if issues.is_empty() => inspect(document, &mut issues),
+            Ok(_) => {}
+            Err(issue) => issues.push(issue),
         }
+        report.record(path, issues);
     }
 
-    fn log_phase7_warnings(&self, schema_type: &str, asset_name: &str, json_value: &Value) {
-        match schema_type {
-            "entity" => {
-                if let Ok(definition) = serde_json::from_value::<toki_core::entity::EntityDefinition>(
-                    json_value.clone(),
-                ) {
-                    for warning in validate_entity_definition_warnings(&definition) {
-                        tracing::warn!("⚠ entity '{}': {}", asset_name, warning);
-                    }
-                }
-            }
-            "scene" => {
-                if let Ok(scene) = serde_json::from_value::<Scene>(json_value.clone()) {
-                    for entity in scene.entities() {
-                        let stored = toki_core::entity::StoredEntity::new(
-                            entity.clone(),
-                            scene.optional_components(entity.id),
-                        );
-                        for warning in toki_core::entity::validate_stored_entity_warnings(&stored) {
-                            tracing::warn!(
-                                "⚠ scene '{}' entity {}: {}",
-                                asset_name,
-                                stored.entity.id,
-                                warning
-                            );
-                        }
-                    }
-                }
-            }
-            _ => {}
+    fn read_document<T: DeserializeOwned>(
+        &self,
+        path: &Path,
+        kind: &str,
+        issues: &mut Vec<Finding>,
+    ) -> Result<T, Finding> {
+        let source =
+            read_text_file_with_limit(path, DEFAULT_TEXT_FILE_SIZE_LIMIT, "validation asset")
+                .map_err(|e| Finding::Read(e.to_string()))?;
+        let json: Value =
+            serde_json::from_str(&source).map_err(|e| Finding::Json(e.to_string()))?;
+        if let Err(errors) = self.schemas[kind].validate(&json) {
+            issues.extend(
+                errors.map(|error| {
+                    Finding::Schema(error.instance_path.to_string(), error.to_string())
+                }),
+            );
+        }
+        // Decode the original bytes so duplicate fields are visible to Serde.
+        let mut reader = serde_json::Deserializer::from_str(&source);
+        serde_path_to_error::deserialize(&mut reader)
+            .map_err(|error| Finding::Decode(json_pointer(error.path()), error.inner().to_string()))
+    }
+}
+
+fn json_pointer(path: &serde_path_to_error::Path) -> String {
+    use serde_path_to_error::Segment;
+    path.iter()
+        .map(|segment| match segment {
+            Segment::Seq { index } => format!("/{index}"),
+            _ => format!(
+                "/{}",
+                segment.to_string().replace('~', "~0").replace('/', "~1")
+            ),
+        })
+        .collect()
+}
+
+fn log_scene_warnings(path: &Path, scene: &Scene) {
+    for entity in scene.entities() {
+        let Some(stored) = scene.stored_entity(entity.id) else {
+            continue;
+        };
+        for warning in validate_stored_entity_warnings(&stored) {
+            tracing::warn!("{} entity {} — {warning}", path.display(), entity.id);
         }
     }
 }
