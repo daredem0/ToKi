@@ -1,0 +1,135 @@
+{
+  "id": "keeper",
+  "title": "Bellwake",
+  "entry_node_id": "start",
+  "allow_cancel": true,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "start",
+      "kind": "branch",
+      "branches": [
+        {
+          "conditions": [
+            {
+              "kind": "flag_equals",
+              "flag": "grove",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            },
+            {
+              "kind": "flag_equals",
+              "flag": "mine",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          ],
+          "next_node_id": "summit"
+        },
+        {
+          "conditions": [
+            {
+              "kind": "flag_equals",
+              "flag": "mine",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          ],
+          "next_node_id": "west"
+        },
+        {
+          "conditions": [
+            {
+              "kind": "flag_equals",
+              "flag": "grove",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          ],
+          "next_node_id": "east"
+        }
+      ],
+      "default_next_node_id": "hello"
+    },
+    {
+      "id": "hello",
+      "speaker_name": "Iona   /   Keeper of the tide",
+      "body": "See those boats, Kip? I painted a line at the water's edge last night. The tide hasn't moved an inch.",
+      "kind": "line",
+      "next_node_id": "voices"
+    },
+    {
+      "id": "voices",
+      "speaker_name": "Iona   /   Keeper of the tide",
+      "body": "Our sky whale lost both notes of her song. Two guardians are keeping them. Will you carry them home?",
+      "kind": "choice",
+      "choices": [
+        {
+          "id": "road",
+          "label": "Where do I go?",
+          "next_node_id": "road"
+        },
+        {
+          "id": "blade",
+          "label": "How do I fight?",
+          "next_node_id": "blade"
+        },
+        {
+          "id": "why",
+          "label": "Why a courier?",
+          "next_node_id": "why"
+        }
+      ]
+    },
+    {
+      "id": "road",
+      "speaker_name": "Iona   /   Keeper of the tide",
+      "body": "Through the grove on the left or the mine on the right. Beat the guardian and take its bright note. Bring both to the north gate.",
+      "kind": "end",
+      "outcome_id": "done"
+    },
+    {
+      "id": "blade",
+      "speaker_name": "Iona   /   Keeper of the tide",
+      "body": "Face a foe and tap Space to cut. In the wilds, E rings your bell in a circle. Wait for the blue bars to fill, then ring again.",
+      "kind": "end",
+      "outcome_id": "done"
+    },
+    {
+      "id": "why",
+      "speaker_name": "Iona   /   Keeper of the tide",
+      "body": "A song is just a letter you can hear. I trust the post.",
+      "kind": "end",
+      "outcome_id": "done"
+    },
+    {
+      "id": "west",
+      "speaker_name": "Iona   /   Keeper of the tide",
+      "body": "The glass note hums in your bag. Head left into the grove for its twin.",
+      "kind": "end",
+      "outcome_id": "done"
+    },
+    {
+      "id": "east",
+      "speaker_name": "Iona   /   Keeper of the tide",
+      "body": "That green note smells like rain. Head right to the mine. The other one shines pink.",
+      "kind": "end",
+      "outcome_id": "done"
+    },
+    {
+      "id": "summit",
+      "speaker_name": "Iona   /   Keeper of the tide",
+      "body": "Both notes! Walk north under the brass bell. When the whale wakes up, listen before you answer.",
+      "kind": "end",
+      "outcome_id": "done"
+    }
+  ]
+}

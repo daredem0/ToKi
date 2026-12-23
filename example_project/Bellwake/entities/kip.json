@@ -1,0 +1,215 @@
+{
+  "name": "kip",
+  "display_name": "Kip",
+  "description": "A tide courier with a reed blade and a little bronze bell.",
+  "category": "creature",
+  "tags": [
+    "player",
+    "courier"
+  ],
+  "solid": true,
+  "active": true,
+  "rendering": {
+    "size": [
+      32,
+      32
+    ],
+    "render_layer": 2,
+    "visible": true,
+    "has_shadow": false,
+    "grounding": {
+      "footprint": {
+        "offset": [
+          9,
+          9
+        ],
+        "size": [
+          14,
+          14
+        ]
+      }
+    }
+  },
+  "components": {
+    "movement": {
+      "speed": 1.5,
+      "movement_profile": "player_wasd",
+      "can_move": true
+    },
+    "combat": {
+      "health": 12,
+      "stats": {
+        "base": {
+          "health": 12,
+          "attack_power": 4
+        },
+        "current": {
+          "health": 12,
+          "attack_power": 4
+        }
+      }
+    },
+    "inventory": {}
+  },
+  "collision": {
+    "enabled": true,
+    "offset": [
+      9,
+      9
+    ],
+    "size": [
+      14,
+      14
+    ],
+    "trigger": false
+  },
+  "audio": {
+    "footstep_trigger_distance": 16,
+    "hearing_radius": 0,
+    "movement_sound_trigger": "distance",
+    "movement_sound": "",
+    "collision_sound": null
+  },
+  "animations": {
+    "atlas_name": "cast.json",
+    "clips": [
+      {
+        "state": "idle_down",
+        "frame_tiles": [
+          "kip_down0",
+          "kip_down0",
+          "kip_down0",
+          "kip_down0",
+          "kip_down0",
+          "kip_down4"
+        ],
+        "frame_duration_ms": 360,
+        "loop_mode": "loop"
+      },
+      {
+        "state": "walk_down",
+        "frame_tiles": [
+          "kip_down1",
+          "kip_down0",
+          "kip_down3",
+          "kip_down0"
+        ],
+        "frame_duration_ms": 90,
+        "loop_mode": "loop"
+      },
+      {
+        "state": "attack_down",
+        "frame_tiles": [
+          "cut_down1",
+          "cut_down2",
+          "cut_down3"
+        ],
+        "frame_duration_ms": 62,
+        "loop_mode": "once"
+      },
+      {
+        "state": "idle_right",
+        "frame_tiles": [
+          "kip_right0",
+          "kip_right0",
+          "kip_right0",
+          "kip_right0",
+          "kip_right0",
+          "kip_right4"
+        ],
+        "frame_duration_ms": 360,
+        "loop_mode": "loop"
+      },
+      {
+        "state": "walk_right",
+        "frame_tiles": [
+          "kip_right1",
+          "kip_right0",
+          "kip_right3",
+          "kip_right0"
+        ],
+        "frame_duration_ms": 90,
+        "loop_mode": "loop"
+      },
+      {
+        "state": "attack_right",
+        "frame_tiles": [
+          "cut_right1",
+          "cut_right2",
+          "cut_right3"
+        ],
+        "frame_duration_ms": 62,
+        "loop_mode": "once"
+      },
+      {
+        "state": "idle_up",
+        "frame_tiles": [
+          "kip_up0",
+          "kip_up0",
+          "kip_up0",
+          "kip_up0",
+          "kip_up0",
+          "kip_up4"
+        ],
+        "frame_duration_ms": 360,
+        "loop_mode": "loop"
+      },
+      {
+        "state": "walk_up",
+        "frame_tiles": [
+          "kip_up1",
+          "kip_up0",
+          "kip_up3",
+          "kip_up0"
+        ],
+        "frame_duration_ms": 90,
+        "loop_mode": "loop"
+      },
+      {
+        "state": "attack_up",
+        "frame_tiles": [
+          "cut_up1",
+          "cut_up2",
+          "cut_up3"
+        ],
+        "frame_duration_ms": 62,
+        "loop_mode": "once"
+      },
+      {
+        "state": "idle_left",
+        "frame_tiles": [
+          "kip_right0",
+          "kip_right0",
+          "kip_right0",
+          "kip_right0",
+          "kip_right0",
+          "kip_right4"
+        ],
+        "frame_duration_ms": 360,
+        "loop_mode": "loop"
+      },
+      {
+        "state": "walk_left",
+        "frame_tiles": [
+          "kip_right1",
+          "kip_right0",
+          "kip_right3",
+          "kip_right0"
+        ],
+        "frame_duration_ms": 90,
+        "loop_mode": "loop"
+      },
+      {
+        "state": "attack_left",
+        "frame_tiles": [
+          "cut_right1",
+          "cut_right2",
+          "cut_right3"
+        ],
+        "frame_duration_ms": 62,
+        "loop_mode": "once"
+      }
+    ],
+    "default_state": "idle_down"
+  }
+}

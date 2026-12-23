@@ -1,0 +1,131 @@
+{
+  "id": "post",
+  "title": "Bellwake",
+  "entry_node_id": "start",
+  "allow_cancel": true,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "start",
+      "kind": "branch",
+      "branches": [
+        {
+          "conditions": [
+            {
+              "kind": "flag_equals",
+              "flag": "vault",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          ],
+          "next_node_id": "weapons"
+        },
+        {
+          "conditions": [
+            {
+              "kind": "flag_equals",
+              "flag": "letter",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          ],
+          "next_node_id": "thanks"
+        },
+        {
+          "conditions": [
+            {
+              "kind": "has_inventory_item",
+              "target": "player",
+              "item_id": "Letter",
+              "min_count": 1
+            }
+          ],
+          "next_node_id": "deliver"
+        }
+      ],
+      "default_next_node_id": "missing"
+    },
+    {
+      "id": "missing",
+      "speaker_name": "Pip   /   Apprentice postie",
+      "body": "I lost a blue letter in the grove! Near the red mushrooms, I think. The sea was supposed to get it yesterday.",
+      "kind": "end",
+      "outcome_id": "done"
+    },
+    {
+      "id": "deliver",
+      "speaker_name": "Pip   /   Apprentice postie",
+      "body": "That's it! My first letter to the sea. Can I have it back?",
+      "kind": "choice",
+      "choices": [
+        {
+          "id": "give",
+          "label": "Hand over the blue letter",
+          "next_node_id": "give"
+        },
+        {
+          "id": "wait",
+          "label": "Not yet",
+          "next_node_id": "wait"
+        }
+      ]
+    },
+    {
+      "id": "give",
+      "speaker_name": "Pip   /   Apprentice postie",
+      "body": "It says 'please come back'. Take my Echo Bell. Twice as fast! And try the south pier. The post office is awake.",
+      "kind": "end",
+      "outcome_id": "deliver"
+    },
+    {
+      "id": "wait",
+      "speaker_name": "Pip   /   Apprentice postie",
+      "body": "Promise you won't read it? I spelled ocean wrong.",
+      "kind": "end",
+      "outcome_id": "done"
+    },
+    {
+      "id": "thanks",
+      "speaker_name": "Pip   /   Apprentice postie",
+      "body": "I left it under a shell. The sea knows where to look. Follow the south pier and play the stamps, in order.",
+      "kind": "end",
+      "outcome_id": "done"
+    },
+    {
+      "id": "weapons",
+      "speaker_name": "Pip   /   Apprentice postie",
+      "body": "The Echo Bell hits around you. The Starbow shoots along your row and column. What should I pack for E?",
+      "kind": "choice",
+      "choices": [
+        {
+          "id": "bell",
+          "label": "Echo Bell   /   Close and fast",
+          "next_node_id": "bell"
+        },
+        {
+          "id": "bow",
+          "label": "Starbow   /   Far and strong",
+          "next_node_id": "bow"
+        }
+      ]
+    },
+    {
+      "id": "bell",
+      "speaker_name": "Pip   /   Apprentice postie",
+      "body": "Echo Bell, loud and clear. The sea likes a good tune.",
+      "kind": "end",
+      "outcome_id": "bell"
+    },
+    {
+      "id": "bow",
+      "speaker_name": "Pip   /   Apprentice postie",
+      "body": "Stand in line with a monster. One shot could catch the whole school!",
+      "kind": "end",
+      "outcome_id": "bow"
+    }
+  ]
+}

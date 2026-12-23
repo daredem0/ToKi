@@ -214,14 +214,7 @@
                   "additionalProperties": false,
                   "properties": {
                     "key": {
-                      "type": "string",
-                      "enum": [
-                        "Up",
-                        "Down",
-                        "Left",
-                        "Right",
-                        "DebugToggle"
-                      ]
+                      "$ref": "#/definitions/ruleKey"
                     }
                   }
                 }
@@ -331,6 +324,22 @@
                         }
                       ]
                     }
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": ["OnDialogComplete"],
+              "additionalProperties": false,
+              "properties": {
+                "OnDialogComplete": {
+                  "type": "object",
+                  "required": ["dialog_id", "outcome_id"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "dialog_id": {"type": "string", "minLength": 1},
+                    "outcome_id": {"type": "string", "minLength": 1}
                   }
                 }
               }
@@ -464,14 +473,7 @@
                     "additionalProperties": false,
                     "properties": {
                       "key": {
-                        "type": "string",
-                        "enum": [
-                          "Up",
-                          "Down",
-                          "Left",
-                          "Right",
-                          "DebugToggle"
-                        ]
+                        "$ref": "#/definitions/ruleKey"
                       }
                     }
                   }
@@ -654,6 +656,38 @@
               },
               {
                 "type": "object",
+                "required": ["FlagEquals"],
+                "additionalProperties": false,
+                "properties": {
+                  "FlagEquals": {
+                    "type": "object",
+                    "required": ["flag", "value"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "flag": {"type": "string", "minLength": 1},
+                      "value": {"$ref": "#/definitions/flagValue"}
+                    }
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": ["FlagGreaterThan"],
+                "additionalProperties": false,
+                "properties": {
+                  "FlagGreaterThan": {
+                    "type": "object",
+                    "required": ["flag", "value"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "flag": {"type": "string", "minLength": 1},
+                      "value": {"type": "integer", "minimum": -2147483648, "maximum": 2147483647}
+                    }
+                  }
+                }
+              },
+              {
+                "type": "object",
                 "required": [
                   "HasInventoryItem"
                 ],
@@ -695,6 +729,13 @@
           "description": "Rule action payloads (externally-tagged enum encoding)"
         }
       }
+    },
+    "ruleKey": {
+      "type": "string",
+      "enum": [
+        "Up", "Down", "Left", "Right", "DebugToggle", "Interact",
+        "AttackPrimary", "AttackSecondary", "Inventory", "Pause"
+      ]
     },
     "ruleTarget": {
       "oneOf": [
@@ -917,6 +958,21 @@
                   "type": "string",
                   "minLength": 1
                 }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["StartDialog"],
+          "additionalProperties": false,
+          "properties": {
+            "StartDialog": {
+              "type": "object",
+              "required": ["dialog_id"],
+              "additionalProperties": false,
+              "properties": {
+                "dialog_id": {"type": "string", "minLength": 1}
               }
             }
           }
@@ -1191,8 +1247,23 @@
         }
       ]
     },
+    "flagValue": {
+      "type": "object",
+      "required": ["type", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {"enum": ["bool", "int", "string"]},
+        "value": {}
+      },
+      "oneOf": [
+        {"properties": {"type": {"const": "bool"}, "value": {"type": "boolean"}}},
+        {"properties": {"type": {"const": "int"}, "value": {"type": "integer", "minimum": -2147483648, "maximum": 2147483647}}},
+        {"properties": {"type": {"const": "string"}, "value": {"type": "string"}}}
+      ]
+    },
     "ruleFlagValueSource": {
       "oneOf": [
+        {"$ref": "#/definitions/flagValue"},
         {
           "oneOf": [
             {
@@ -1228,7 +1299,6 @@
         "position",
         "size",
         "rendering",
-        "collision_box",
         "solid",
         "active"
       ],
@@ -1281,7 +1351,10 @@
           "description": "Scene-level control role for this entity"
         },
         "collision_box": {
-          "$ref": "#/definitions/collisionBox"
+          "anyOf": [
+            {"type": "null"},
+            {"$ref": "#/definitions/collisionBox"}
+          ]
         },
         "footstep_distance_accumulator": {
           "type": "number",

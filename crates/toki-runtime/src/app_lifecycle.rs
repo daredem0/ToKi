@@ -250,6 +250,30 @@ impl PersistenceCoordinator {
         App::resolve_save_root_for_launch_options(launch_options)
     }
 
+    // Both slot operations write the live room into the scene manager. In a
+    // project with reset-on-entry rooms, keep that snapshot for the current
+    // visit only. The next transition must still start from the original room.
+    fn with_slot_snapshot<T>(
+        state: &mut toki_core::GameState,
+        scene_name: Option<&str>,
+        scene_persistence: bool,
+        operation: impl FnOnce(&mut toki_core::GameState) -> T,
+    ) -> T {
+        let template = scene_name
+            .filter(|_| !scene_persistence)
+            .and_then(|name| state.scene().scene_manager().get_scene(name))
+            .cloned();
+        let result = operation(state);
+        if let Some(mut scene) = template {
+            if let Some(snapshot) = state.scene().scene_manager().get_scene(&scene.name) {
+                scene.camera_position = snapshot.camera_position;
+                scene.camera_scale = snapshot.camera_scale;
+            }
+            SceneSystem::add_scene(state, scene);
+        }
+        result
+    }
+
     fn save_to_slot(
         &self,
         game_state: &mut toki_core::GameState,
@@ -258,7 +282,12 @@ impl PersistenceCoordinator {
         slot: u8,
     ) -> anyhow::Result<std::path::PathBuf> {
         let save_root = self.resolve_save_root(launch_options);
-        let path = save_game_to_slot(game_state, &save_root, slot)?;
+        let path = Self::with_slot_snapshot(
+            game_state,
+            active_scene_name,
+            launch_options.scene_persistence,
+            |state| save_game_to_slot(state, &save_root, slot),
+        )?;
         tracing::info!(
             "Saved slot {} to '{}' (scene='{}')",
             slot,
@@ -278,7 +307,12 @@ impl PersistenceCoordinator {
         let save_path = save_slot_file_path(&save_root, slot)?;
         let save_data = load_save_data_from_slot(&save_root, slot)?;
         let active_scene_name = save_data.active_scene_name.clone();
-        SceneSystem::restore_from_save_data(game_state, &save_data).map_err(anyhow::Error::from)?;
+        Self::with_slot_snapshot(
+            game_state,
+            Some(active_scene_name.as_str()),
+            launch_options.scene_persistence,
+            |state| SceneSystem::restore_from_save_data(state, &save_data),
+        )?;
         tracing::info!(
             "Loaded slot {} from '{}' (scene='{}')",
             slot,
@@ -504,8 +538,44 @@ impl ApplicationHandler for App {
 
 #[cfg(test)]
 mod tests {
-    use super::App;
+    use super::{App, PersistenceCoordinator, SceneSystem};
     use std::path::Path;
+    use toki_core::{load_save_data_from_slot, save_game_to_slot, GameState, Scene};
+
+    #[test]
+    fn slot_restores_a_visit_without_overriding_the_project_reentry_setting() {
+        for persist in [false, true] {
+            let mut state = GameState::new_empty();
+            SceneSystem::add_scene(&mut state, Scene::new("road".into()));
+            SceneSystem::add_scene(&mut state, Scene::new("town".into()));
+            SceneSystem::load(&mut state, "road").unwrap();
+            let npc = SceneSystem::spawn_player_like_npc(&mut state, glam::IVec2::ZERO);
+            SceneSystem::sync_entities_to_active_scene(&mut state);
+            state.world_mut().entity_manager_mut().despawn_entity(npc);
+
+            let root = tempfile::tempdir().unwrap();
+            PersistenceCoordinator::with_slot_snapshot(&mut state, Some("road"), persist, |s| {
+                save_game_to_slot(s, root.path(), 1)
+            })
+            .unwrap();
+            let room = SceneSystem::active_scene(&state).unwrap();
+            assert_eq!(room.get_entity(npc).is_some(), !persist);
+
+            SceneSystem::load(&mut state, "town").unwrap();
+            let save = load_save_data_from_slot(root.path(), 1).unwrap();
+            PersistenceCoordinator::with_slot_snapshot(&mut state, Some("road"), persist, |s| {
+                SceneSystem::restore_from_save_data(s, &save)
+            })
+            .unwrap();
+            assert!(state.world().entity_manager().get_entity(npc).is_none());
+            SceneSystem::load(&mut state, "town").unwrap();
+            SceneSystem::load(&mut state, "road").unwrap();
+            assert_eq!(
+                state.world().entity_manager().get_entity(npc).is_some(),
+                !persist
+            );
+        }
+    }
 
     #[test]
     fn resolve_save_root_from_base_uses_project_name_when_available() {

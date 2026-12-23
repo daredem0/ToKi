@@ -1,0 +1,16 @@
+{
+  "id": "quarry",
+  "title": "Bellwake",
+  "entry_node_id": "start",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "start",
+      "speaker_name": "The glass note",
+      "body": "A bright chime, like a spoon against a glass. Your bell carries you back to port.",
+      "kind": "end",
+      "outcome_id": "done"
+    }
+  ]
+}

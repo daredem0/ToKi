@@ -1,0 +1,23 @@
+{
+  "id": "opening",
+  "title": "Bellwake",
+  "entry_node_id": "start",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "start",
+      "speaker_name": "Iona   /   Keeper of the tide",
+      "body": "Kip! The sea has stopped. Our sky whale lost her song. Find the green note in the grove and the pink one in the mine.",
+      "kind": "line",
+      "next_node_id": "farewell"
+    },
+    {
+      "id": "farewell",
+      "speaker_name": "Iona   /   Keeper of the tide",
+      "body": "Bring both notes to the north gate. E talks to folks in town and rings your bell in a fight. Take a tonic, just in case.",
+      "kind": "end",
+      "outcome_id": "done"
+    }
+  ]
+}

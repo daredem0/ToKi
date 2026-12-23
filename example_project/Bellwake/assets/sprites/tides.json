@@ -1,0 +1,160 @@
+{
+  "sheet_type": "objects",
+  "image": "tides.png",
+  "tile_size": [
+    16,
+    16
+  ],
+  "objects": {
+    "peal": {
+      "position": [
+        0,
+        0
+      ],
+      "size_tiles": [
+        7,
+        7
+      ]
+    },
+    "echo": {
+      "position": [
+        7,
+        0
+      ],
+      "size_tiles": [
+        7,
+        7
+      ]
+    },
+    "seed0": {
+      "position": [
+        14,
+        0
+      ],
+      "size_tiles": [
+        3,
+        3
+      ]
+    },
+    "seed1": {
+      "position": [
+        17,
+        0
+      ],
+      "size_tiles": [
+        3,
+        3
+      ]
+    },
+    "smash0": {
+      "position": [
+        0,
+        7
+      ],
+      "size_tiles": [
+        5,
+        5
+      ]
+    },
+    "smash1": {
+      "position": [
+        5,
+        7
+      ],
+      "size_tiles": [
+        5,
+        5
+      ]
+    },
+    "row0": {
+      "position": [
+        0,
+        12
+      ],
+      "size_tiles": [
+        20,
+        1
+      ]
+    },
+    "row1": {
+      "position": [
+        0,
+        13
+      ],
+      "size_tiles": [
+        20,
+        1
+      ]
+    },
+    "col0": {
+      "position": [
+        0,
+        14
+      ],
+      "size_tiles": [
+        1,
+        15
+      ]
+    },
+    "col1": {
+      "position": [
+        1,
+        14
+      ],
+      "size_tiles": [
+        1,
+        15
+      ]
+    },
+    "beam_row": {
+      "position": [
+        0,
+        29
+      ],
+      "size_tiles": [
+        20,
+        1
+      ]
+    },
+    "beam_col": {
+      "position": [
+        0,
+        30
+      ],
+      "size_tiles": [
+        1,
+        15
+      ]
+    },
+    "damage": {
+      "position": [
+        1,
+        30
+      ],
+      "size_tiles": [
+        3,
+        3
+      ]
+    },
+    "cut": {
+      "position": [
+        4,
+        30
+      ],
+      "size_tiles": [
+        3,
+        3
+      ]
+    },
+    "healing": {
+      "position": [
+        7,
+        30
+      ],
+      "size_tiles": [
+        3,
+        3
+      ]
+    }
+  }
+}

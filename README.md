@@ -96,7 +96,7 @@ toki/
 │   ├── toki-render     # WGPU rendering backend and low-level GPU integration
 │   ├── toki-runtime    # Runtime app shell, input loop, audio, loading, pack startup
 │   └── toki-editor     # GUI editor, viewport tools, inspectors, project workflow
-├── example_project/    # Sample ToKi project used for manual/runtime testing
+├── example_project/    # Playable games and sample projects for testing
 ├── docs/               # Design and architecture documentation
 └── assets/             # Workspace assets such as logo and documentation images
 ```
@@ -110,6 +110,12 @@ toki/
 Run `just starfall` from the repository root. Guide a ferry fox through ten ponds, collect the fallen stars and reach the boat. Each lily pad sinks after one crossing.
 
 Press **E** to set sail, move with **WASD**, and press **E** during play to retry a pond. See the [game guide](example_project/StarfallFerry/README.md) for the Cargo command and editor notes.
+
+### Bellwake example
+
+[Bellwake](example_project/Bellwake/README.md) is an example action RPG with branching dialogue, equipment and boss fights. Its guide includes the Cargo command and controls.
+
+The [game authoring notes](docs/game-authoring-feedback.md) compare what worked well and what took extra effort while building these two examples.
 
 ### Using `just` (recommended)
 ```bash

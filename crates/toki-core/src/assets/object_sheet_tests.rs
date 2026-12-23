@@ -40,6 +40,28 @@ fn object_sheet_meta_loads_named_objects_and_rects() {
 }
 
 #[test]
+fn object_sheet_bounds_include_widest_and_tallest_objects_on_different_rows() {
+    let sheet: ObjectSheetMeta = serde_json::from_str(
+        r#"{
+            "sheet_type": "objects",
+            "image": "effects.png",
+            "tile_size": [16, 16],
+            "objects": {
+                "wave": {"position": [0, 0], "size_tiles": [20, 1]},
+                "beam": {"position": [1, 1], "size_tiles": [1, 15]}
+            }
+        }"#,
+    )
+    .unwrap();
+    let size = sheet.image_size().unwrap();
+    assert_eq!(size, UVec2::new(320, 256));
+    assert_eq!(
+        sheet.get_object_uvs("wave", size),
+        Some([0.0, 0.0, 1.0, 0.0625])
+    );
+}
+
+#[test]
 fn object_sheet_meta_reports_uvs_from_tile_bounds() {
     let object_sheet: ObjectSheetMeta = serde_json::from_str(
         r#"{

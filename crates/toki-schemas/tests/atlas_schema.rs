@@ -8,6 +8,22 @@ fn compile_atlas_schema() -> jsonschema::JSONSchema {
 }
 
 #[test]
+fn atlas_schema_matches_tile_property_defaults() {
+    let schema = compile_atlas_schema();
+    let mut doc = json!({
+        "image": "pond.png", "tile_size": [16, 16],
+        "tiles": {"pad": {"position": [0, 0]}}
+    });
+    assert_valid(&schema, &doc);
+    doc["tiles"]["pad"]["properties"] = json!({"solid": false});
+    assert_valid(&schema, &doc);
+    doc["tiles"]["pad"]["properties"] = json!({"trigger": true});
+    assert_invalid(&schema, &doc);
+    doc["tiles"]["pad"]["properties"] = json!({"solid": false, "trigger": 1});
+    assert_invalid(&schema, &doc);
+}
+
+#[test]
 fn atlas_schema_accepts_legacy_truecolor_documents_without_palette_fields() {
     let schema = compile_atlas_schema();
     let doc = json!({

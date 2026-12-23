@@ -1,0 +1,48 @@
+{
+  "id": "song",
+  "title": "Bellwake",
+  "entry_node_id": "start",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "start",
+      "speaker_name": "Vesper   /   The sky whale",
+      "body": "You brought my voice back. I've been holding the sea still so the little boats wouldn't get lost.",
+      "kind": "line",
+      "next_node_id": "reply"
+    },
+    {
+      "id": "reply",
+      "speaker_name": "Vesper   /   The sky whale",
+      "body": "What should I sing first, courier?",
+      "kind": "choice",
+      "choices": [
+        {
+          "id": "dawn",
+          "label": "A tide to carry the mail",
+          "next_node_id": "dawn"
+        },
+        {
+          "id": "night",
+          "label": "Stars to lead the boats home",
+          "next_node_id": "night"
+        }
+      ]
+    },
+    {
+      "id": "dawn",
+      "speaker_name": "Kip",
+      "body": "A wave, please. There's a letter waiting for the sea.",
+      "kind": "end",
+      "outcome_id": "tide"
+    },
+    {
+      "id": "night",
+      "speaker_name": "Kip",
+      "body": "Sing a light for each boat. Nobody sails alone tonight.",
+      "kind": "end",
+      "outcome_id": "stars"
+    }
+  ]
+}

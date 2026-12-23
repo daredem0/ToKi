@@ -63,7 +63,7 @@
   "definitions": {
     "tile": {
       "type": "object",
-      "required": ["position", "properties"],
+      "required": ["position"],
       "properties": {
         "position": {
           "type": "array",
@@ -79,7 +79,7 @@
     },
     "tileProperties": {
       "type": "object",
-      "required": ["solid", "trigger"],
+      "required": ["solid"],
       "properties": {
         "solid": {
           "type": "boolean",
@@ -87,6 +87,7 @@
         },
         "trigger": {
           "type": "boolean",
+          "default": false,
           "description": "Whether this tile acts as a trigger zone"
         }
       },

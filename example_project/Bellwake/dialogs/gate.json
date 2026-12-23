@@ -1,0 +1,16 @@
+{
+  "id": "gate",
+  "title": "Bellwake",
+  "entry_node_id": "start",
+  "allow_cancel": true,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "start",
+      "speaker_name": "The silent gate",
+      "body": "Two sockets in the bronze. One shaped like a leaf, one like a crystal. Find both notes to open the way north.",
+      "kind": "end",
+      "outcome_id": "done"
+    }
+  ]
+}

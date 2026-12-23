@@ -1,0 +1,38 @@
+{
+  "name": "00_Overture",
+  "description": "Press E to begin.",
+  "maps": [
+    "00_Overture"
+  ],
+  "background_music_track_id": "hushport",
+  "anchors": [
+    {
+      "id": "start",
+      "kind": "SpawnPoint",
+      "position": [
+        100,
+        154
+      ],
+      "facing": "Up"
+    }
+  ],
+  "player_entry": {
+    "entity_definition_name": "kip",
+    "spawn_point_id": "start"
+  },
+  "entities": [
+    {"id": 10, "position": [122, 104], "size": [16, 16], "entity_kind": "Item", "category": "glint", "rendering": {"visible": true, "has_shadow": false, "render_layer": 1, "grounding": {"footprint": {"offset": [0, 8], "size": [16, 1]}}, "animation_controller": {"clips": {"Idle": {"state": "Idle", "atlas_name": "relics.json", "frame_tile_names": ["glint0", "glint1", "glint2", "glint3"], "frame_duration_ms": 140, "loop_mode": "Loop"}}, "current_clip_state": "Idle", "current_frame_index": 0, "frame_timer": 0, "is_finished": false}}, "collision_box": null, "solid": false, "active": true},
+    {"id": 11, "position": [172, 127], "size": [16, 16], "entity_kind": "Item", "category": "ember", "rendering": {"visible": true, "has_shadow": false, "render_layer": 1, "grounding": {"footprint": {"offset": [0, 8], "size": [16, 1]}}, "animation_controller": {"clips": {"Idle": {"state": "Idle", "atlas_name": "relics.json", "frame_tile_names": ["ember0", "ember1", "ember2", "ember3"], "frame_duration_ms": 170, "loop_mode": "Loop"}}, "current_clip_state": "Idle", "current_frame_index": 0, "frame_timer": 0, "is_finished": false}}, "collision_box": null, "solid": false, "active": true},
+    {"id": 12, "position": [287, 48], "size": [16, 16], "entity_kind": "Item", "category": "glint", "rendering": {"visible": true, "has_shadow": false, "render_layer": 1, "grounding": {"footprint": {"offset": [0, 8], "size": [16, 1]}}, "animation_controller": {"clips": {"Idle": {"state": "Idle", "atlas_name": "relics.json", "frame_tile_names": ["glint0", "glint1", "glint2", "glint3"], "frame_duration_ms": 200, "loop_mode": "Loop"}}, "current_clip_state": "Idle", "current_frame_index": 0, "frame_timer": 0, "is_finished": false}}, "collision_box": null, "solid": false, "active": true},
+    {"id": 13, "position": [105, 76], "size": [16, 16], "entity_kind": "Item", "category": "ember", "rendering": {"visible": true, "has_shadow": false, "render_layer": 1, "grounding": {"footprint": {"offset": [0, 8], "size": [16, 1]}}, "animation_controller": {"clips": {"Idle": {"state": "Idle", "atlas_name": "relics.json", "frame_tile_names": ["ember0", "ember1", "ember2", "ember3"], "frame_duration_ms": 230, "loop_mode": "Loop"}}, "current_clip_state": "Idle", "current_frame_index": 0, "frame_timer": 0, "is_finished": false}}, "collision_box": null, "solid": false, "active": true},
+    {"id": 14, "position": [74, 118], "size": [16, 16], "entity_kind": "Item", "category": "glint", "rendering": {"visible": true, "has_shadow": false, "render_layer": 1, "grounding": {"footprint": {"offset": [0, 8], "size": [16, 1]}}, "animation_controller": {"clips": {"Idle": {"state": "Idle", "atlas_name": "relics.json", "frame_tile_names": ["glint0", "glint1", "glint2", "glint3"], "frame_duration_ms": 260, "loop_mode": "Loop"}}, "current_clip_state": "Idle", "current_frame_index": 0, "frame_timer": 0, "is_finished": false}}, "collision_box": null, "solid": false, "active": true},
+    {"id": 15, "position": [243, 145], "size": [16, 16], "entity_kind": "Item", "category": "ember", "rendering": {"visible": true, "has_shadow": false, "render_layer": 1, "grounding": {"footprint": {"offset": [0, 8], "size": [16, 1]}}, "animation_controller": {"clips": {"Idle": {"state": "Idle", "atlas_name": "relics.json", "frame_tile_names": ["ember0", "ember1", "ember2", "ember3"], "frame_duration_ms": 290, "loop_mode": "Loop"}}, "current_clip_state": "Idle", "current_frame_index": 0, "frame_timer": 0, "is_finished": false}}, "collision_box": null, "solid": false, "active": true},
+    {"id": 16, "position": [155, 161], "size": [16, 16], "entity_kind": "Item", "category": "glint", "rendering": {"visible": true, "has_shadow": false, "render_layer": 1, "grounding": {"footprint": {"offset": [0, 8], "size": [16, 1]}}, "animation_controller": {"clips": {"Idle": {"state": "Idle", "atlas_name": "relics.json", "frame_tile_names": ["glint0", "glint1", "glint2", "glint3"], "frame_duration_ms": 320, "loop_mode": "Loop"}}, "current_clip_state": "Idle", "current_frame_index": 0, "frame_timer": 0, "is_finished": false}}, "collision_box": null, "solid": false, "active": true}
+  ],
+  "rules": {
+    "rules": [
+      {"id": "illustration", "trigger": "OnStart", "actions": [{"SetEntityActive": {"target": "Player", "active": false}}]},
+      {"id": "sail", "trigger": {"OnKey": {"key": "Interact"}}, "actions": [{"SetFlag": {"flag": "started", "value": {"type": "int", "value": 0}}}, {"SetFlag": {"flag": "grove", "value": {"type": "int", "value": 0}}}, {"SetFlag": {"flag": "mine", "value": {"type": "int", "value": 0}}}, {"SetFlag": {"flag": "forged", "value": {"type": "int", "value": 0}}}, {"SetFlag": {"flag": "letter", "value": {"type": "int", "value": 0}}}, {"SetFlag": {"flag": "falls", "value": {"type": "int", "value": 0}}}, {"SetFlag": {"flag": "pulse", "value": {"type": "int", "value": 0}}}, {"SetFlag": {"flag": "guard", "value": {"type": "int", "value": 0}}}, {"SetFlag": {"flag": "charge", "value": {"type": "int", "value": 0}}}, {"SetFlag": {"flag": "flash", "value": {"type": "int", "value": 0}}}, {"SetFlag": {"flag": "burst", "value": {"type": "int", "value": 0}}}, {"SetFlag": {"flag": "welcome", "value": {"type": "int", "value": 0}}}, {"SetFlag": {"flag": "won", "value": {"type": "int", "value": 0}}}, {"SetFlag": {"flag": "chime", "value": {"type": "int", "value": 0}}}, {"SetFlag": {"flag": "phase", "value": {"type": "int", "value": 0}}}, {"SetFlag": {"flag": "fanfare", "value": {"type": "int", "value": 0}}}, {"SetFlag": {"flag": "vault", "value": {"type": "int", "value": 0}}}, {"SetFlag": {"flag": "bow", "value": {"type": "int", "value": 0}}}, {"SetFlag": {"flag": "seal", "value": {"type": "int", "value": 0}}}, {"SetFlag": {"flag": "mistake", "value": {"type": "int", "value": 0}}}, {"SetFlag": {"flag": "ward", "value": {"type": "int", "value": 0}}}, {"SetFlag": {"flag": "ember", "value": {"type": "int", "value": 0}}}, {"SetFlag": {"flag": "tea", "value": {"type": "int", "value": 0}}}, {"SetFlag": {"flag": "wound", "value": {"type": "int", "value": 0}}}, {"RemoveInventoryItem": {"target": "Player", "item_id": "Shell", "count": 999}}, {"RemoveInventoryItem": {"target": "Player", "item_id": "Letter", "count": 999}}, {"RemoveInventoryItem": {"target": "Player", "item_id": "Tonic", "count": 999}}, {"RemoveInventoryItem": {"target": "Player", "item_id": "Sunblade", "count": 999}}, {"RemoveInventoryItem": {"target": "Player", "item_id": "Echo", "count": 999}}, {"RemoveInventoryItem": {"target": "Player", "item_id": "Leaf", "count": 999}}, {"RemoveInventoryItem": {"target": "Player", "item_id": "Glass", "count": 999}}, {"RemoveInventoryItem": {"target": "Player", "item_id": "Reed", "count": 999}}, {"RemoveInventoryItem": {"target": "Player", "item_id": "Bell", "count": 999}}, {"RemoveInventoryItem": {"target": "Player", "item_id": "Starbow", "count": 999}}, {"RemoveInventoryItem": {"target": "Player", "item_id": "Ward", "count": 999}}, {"RemoveInventoryItem": {"target": "Player", "item_id": "Ember", "count": 999}}, {"HealEntity": {"target": "Player", "amount": 12}}, {"PlaySound": {"channel": "Movement", "sound_id": "sail"}}, {"SwitchScene": {"scene_name": "01_Hushport", "spawn_point_id": "start"}}], "once": true}
+    ]
+  }
+}

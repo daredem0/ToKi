@@ -1,0 +1,228 @@
+[project]
+name = "Bellwake"
+version = "1.0.0"
+created = "2026-12-23T00:00:00Z"
+modified = "2026-12-23T00:00:00Z"
+toki_editor_version = "0.2.5"
+description = "Carry the two lost notes of a sky whale across a sea that has forgotten how to move."
+
+[scenes]
+00_Overture = "scenes/00_Overture.json"
+01_Hushport = "scenes/01_Hushport.json"
+02_Mosswalk = "scenes/02_Mosswalk.json"
+03_BriarCourt = "scenes/03_BriarCourt.json"
+04_Glowmine = "scenes/04_Glowmine.json"
+05_Glassworks = "scenes/05_Glassworks.json"
+06_Skybridge = "scenes/06_Skybridge.json"
+07_Belfry = "scenes/07_Belfry.json"
+08_Daybreak = "scenes/08_Daybreak.json"
+09_StarTide = "scenes/09_StarTide.json"
+10_Lifeboat = "scenes/10_Lifeboat.json"
+11_SunkenPost = "scenes/11_SunkenPost.json"
+
+[assets]
+sprites = "assets/sprites/"
+tilemaps = "assets/tilemaps/"
+audio = "assets/audio/"
+
+[editor]
+last_scene = "00_Overture"
+
+[runtime]
+scene_persistence = false
+
+[runtime.display]
+resolution_width = 320
+resolution_height = 240
+show_ground_shadows = false
+vsync = true
+timing_mode = "fixed"
+
+[runtime.display.viewport]
+mode = "integer_scale"
+factor = "auto"
+
+[runtime.scene_transitions]
+default_duration_ms = 190
+
+[runtime.audio]
+master_percent = 85
+music_percent = 64
+movement_percent = 68
+collision_percent = 77
+
+[[runtime.flags.declarations]]
+id = "started"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "grove"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "mine"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "forged"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "letter"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "falls"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "pulse"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "guard"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "charge"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "flash"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "burst"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "welcome"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "won"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "chime"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "phase"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "fanfare"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "vault"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "bow"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "seal"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "mistake"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "ward"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "ember"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "tea"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "wound"
+default_value = { type = "int", value = 0 }
+
+[runtime.menu]
+pause_root_screen_id = "pause"
+gate_gameplay_when_open = true
+
+[[runtime.menu.screens]]
+id = "pause"
+title = "Bellwake"
+
+[[runtime.menu.screens.items]]
+kind = "button"
+text = "Resume"
+action = { kind = "close_ui" }
+
+[[runtime.menu.screens.items]]
+kind = "button"
+text = "Satchel"
+action = { kind = "open_surface", surface_id = "bag" }
+
+[[runtime.menu.screens.items]]
+kind = "button"
+text = "Save"
+action = { kind = "save_game", slot = 1 }
+
+[[runtime.menu.screens.items]]
+kind = "button"
+text = "Load"
+action = { kind = "load_game", slot = 1 }
+
+[[runtime.menu.screens.items]]
+kind = "button"
+text = "Audio"
+action = { kind = "open_audio_settings" }
+
+[[runtime.menu.screens.items]]
+kind = "button"
+text = "Quit"
+action = { kind = "exit_runtime" }
+
+[[runtime.menu.screens]]
+id = "bag"
+title = "Satchel"
+
+[[runtime.menu.screens.items]]
+kind = "dynamic_list"
+source = "player_inventory"
+empty_text = "No deliveries"
+heading = "On hand"
+
+[[runtime.menu.screens.items]]
+kind = "button"
+text = "Back"
+action = { kind = "back" }
+
+[runtime.menu.theme_override]
+opacity_percent = 98
+menu_width_percent = 56
+menu_height_percent = 70
+footer_spacing_px = 8
+footer_text = "Esc back    Enter choose"
+
+[runtime.dialog_theme_override]
+position = "bottom"
+width_percent = 88
+title_spacing_px = 6
+body_spacing_px = 6
+button_spacing_px = 6
+opacity_percent = 98
+
+[runtime.ui.theme]
+font_family = "Sans"
+base_font_size_px = 40
+menu_font_size_px = 46
+dialog_speaker_font_size_px = 53
+dialog_body_font_size_px = 42
+foreground_color = [255, 246, 213, 255]
+background_color = [4, 3, 14, 255]
+accent_color = [11, 12, 38, 255]
+border_color = [255, 149, 39, 255]
+selection_color = [12, 46, 65, 255]

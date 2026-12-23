@@ -1,0 +1,198 @@
+{
+  "id": "smith",
+  "title": "Bellwake",
+  "entry_node_id": "start",
+  "allow_cancel": true,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "start",
+      "kind": "branch",
+      "branches": [
+        {
+          "conditions": [
+            {
+              "kind": "flag_equals",
+              "flag": "ward",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          ],
+          "next_node_id": "switch"
+        },
+        {
+          "conditions": [
+            {
+              "kind": "flag_equals",
+              "flag": "ember",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          ],
+          "next_node_id": "switch"
+        },
+        {
+          "conditions": [
+            {
+              "kind": "flag_equals",
+              "flag": "forged",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            },
+            {
+              "kind": "has_inventory_item",
+              "target": "player",
+              "item_id": "Shell",
+              "min_count": 3
+            }
+          ],
+          "next_node_id": "pins"
+        },
+        {
+          "conditions": [
+            {
+              "kind": "flag_equals",
+              "flag": "forged",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          ],
+          "next_node_id": "forged"
+        },
+        {
+          "conditions": [
+            {
+              "kind": "has_inventory_item",
+              "target": "player",
+              "item_id": "Shell",
+              "min_count": 4
+            }
+          ],
+          "next_node_id": "offer"
+        }
+      ],
+      "default_next_node_id": "broke"
+    },
+    {
+      "id": "broke",
+      "speaker_name": "Flint   /   Dockside smith",
+      "body": "Four shells for a Sunblade. Same grip as your reed sword, nearly twice the bite. Scoop up the gold shells monsters drop.",
+      "kind": "end",
+      "outcome_id": "done"
+    },
+    {
+      "id": "offer",
+      "speaker_name": "Flint   /   Dockside smith",
+      "body": "Four shells and I'll fold sunlight into that reed blade. Careful, it cuts through the scabbard too.",
+      "kind": "choice",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Forge Sunblade   /   4 shells",
+          "next_node_id": "accept"
+        },
+        {
+          "id": "later",
+          "label": "Keep my shells",
+          "next_node_id": "later"
+        }
+      ]
+    },
+    {
+      "id": "accept",
+      "speaker_name": "Flint   /   Dockside smith",
+      "body": "Seven damage with every cut. If it whistles, it likes you. Come back with three shells for a charm.",
+      "kind": "end",
+      "outcome_id": "forge"
+    },
+    {
+      "id": "later",
+      "speaker_name": "Flint   /   Dockside smith",
+      "body": "Fair. A heavy purse is a fine club, too.",
+      "kind": "end",
+      "outcome_id": "done"
+    },
+    {
+      "id": "forged",
+      "speaker_name": "Flint   /   Dockside smith",
+      "body": "Hear that thin high note? Your blade is singing along with the tower. Bring three shells if you want a charm.",
+      "kind": "end",
+      "outcome_id": "done"
+    },
+    {
+      "id": "pins",
+      "speaker_name": "Flint   /   Dockside smith",
+      "body": "Three shells for a charm. Ward gives you more time to recover after a hit. Ember adds two damage to E.",
+      "kind": "choice",
+      "choices": [
+        {
+          "id": "ward",
+          "label": "Ward   /   Protection",
+          "next_node_id": "ward"
+        },
+        {
+          "id": "ember",
+          "label": "Ember   /   Power",
+          "next_node_id": "ember"
+        },
+        {
+          "id": "later",
+          "label": "Keep my shells",
+          "next_node_id": "later"
+        }
+      ]
+    },
+    {
+      "id": "switch",
+      "speaker_name": "Flint   /   Dockside smith",
+      "body": "Trade charms? No charge. I left a clasp on your scarf so I can switch them in a blink.",
+      "kind": "choice",
+      "choices": [
+        {
+          "id": "ward",
+          "label": "Ward   /   Protection",
+          "next_node_id": "ward"
+        },
+        {
+          "id": "ember",
+          "label": "Ember   /   Power",
+          "next_node_id": "ember"
+        },
+        {
+          "id": "stay",
+          "label": "Keep mine",
+          "next_node_id": "stay"
+        }
+      ]
+    },
+    {
+      "id": "ward",
+      "speaker_name": "Flint   /   Dockside smith",
+      "body": "Ward it is. A little more breathing room between hits. Come back to switch charms for free.",
+      "kind": "end",
+      "outcome_id": "ward"
+    },
+    {
+      "id": "ember",
+      "speaker_name": "Flint   /   Dockside smith",
+      "body": "Ember it is. Two more damage with your bell or bow. Come back to switch charms for free.",
+      "kind": "end",
+      "outcome_id": "ember"
+    },
+    {
+      "id": "stay",
+      "speaker_name": "Flint   /   Dockside smith",
+      "body": "A good fit, then.",
+      "kind": "end",
+      "outcome_id": "done"
+    }
+  ]
+}

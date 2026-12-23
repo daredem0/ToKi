@@ -52,6 +52,54 @@ fn scene_schema_accepts_all_rule_action_payload_variants() {
 }
 
 #[test]
+fn scene_schema_checks_interaction_dialog_outcomes_and_typed_flags() {
+    let schema = compile_scene_schema();
+    let mut scene = scene_with_actions(vec![json!({"StartDialog": {"dialog_id": "smith"}})]);
+    scene["entities"] = json!([{
+        "id": 1, "entity_kind": "Item", "position": [0, 0], "size": [16, 16],
+        "rendering": {"visible": true, "render_layer": 1},
+        "collision_box": null, "solid": false, "active": true
+    }]);
+    scene["rules"]["rules"][0]["trigger"] = json!({"OnKey": {"key": "Interact"}});
+    scene["rules"]["rules"].as_array_mut().unwrap().push(json!({
+        "id": "forge",
+        "trigger": {"OnDialogComplete": {"dialog_id": "smith", "outcome_id": "forge"}},
+        "conditions": [
+            {"FlagEquals": {"flag": "forged", "value": {"type": "bool", "value": false}}},
+            {"FlagGreaterThan": {"flag": "coins", "value": 3}}
+        ],
+        "actions": [
+            {"SetFlag": {"flag": "power", "value": {"type": "int", "value": 7}}},
+            {"SetFlag": {"flag": "blade", "value": {"type": "string", "value": "Sunblade"}}}
+        ]
+    }));
+    assert_valid(&schema, &scene);
+
+    for (pointer, invalid) in [
+        ("/entities/0/collision_box", json!({})),
+        ("/rules/rules/0/trigger/OnKey/key", json!("MissingKey")),
+        ("/rules/rules/0/actions/0/StartDialog/dialog_id", json!("")),
+        (
+            "/rules/rules/1/trigger/OnDialogComplete/outcome_id",
+            json!(""),
+        ),
+        (
+            "/rules/rules/1/conditions/0/FlagEquals/value/value",
+            json!(1),
+        ),
+        (
+            "/rules/rules/1/conditions/1/FlagGreaterThan/value",
+            json!(false),
+        ),
+        ("/rules/rules/1/actions/0/SetFlag/value/value", json!("7")),
+    ] {
+        let mut malformed = scene.clone();
+        *malformed.pointer_mut(pointer).unwrap() = invalid;
+        assert_invalid(&schema, &malformed);
+    }
+}
+
+#[test]
 fn scene_schema_rejects_invalid_rule_action_payload_combinations() {
     let schema = compile_scene_schema();
     let invalid_actions = vec![

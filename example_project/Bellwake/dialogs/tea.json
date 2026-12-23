@@ -1,0 +1,84 @@
+{
+  "id": "tea",
+  "title": "Bellwake",
+  "entry_node_id": "start",
+  "allow_cancel": true,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "start",
+      "kind": "branch",
+      "branches": [
+        {
+          "conditions": [
+            {
+              "kind": "has_inventory_item",
+              "target": "player",
+              "item_id": "Tonic",
+              "min_count": 1
+            }
+          ],
+          "next_node_id": "full"
+        },
+        {
+          "conditions": [
+            {
+              "kind": "has_inventory_item",
+              "target": "player",
+              "item_id": "Shell",
+              "min_count": 2
+            }
+          ],
+          "next_node_id": "shop"
+        }
+      ],
+      "default_next_node_id": "poor"
+    },
+    {
+      "id": "poor",
+      "speaker_name": "Dill   /   Kettle witch",
+      "body": "Cold paws? Drink up. Hot kelp tea restores all your hearts. Bring two shells next time and I can bottle some.",
+      "kind": "end",
+      "outcome_id": "rest"
+    },
+    {
+      "id": "full",
+      "speaker_name": "Dill   /   Kettle witch",
+      "body": "You still have a tonic. It opens itself when two hearts are left. Have some tea for the road, on me.",
+      "kind": "end",
+      "outcome_id": "rest"
+    },
+    {
+      "id": "shop",
+      "speaker_name": "Dill   /   Kettle witch",
+      "body": "Tea is free. Two shells buy a tonic too. It opens at two hearts and restores three.",
+      "kind": "choice",
+      "choices": [
+        {
+          "id": "brew",
+          "label": "Tea and tonic   /   2 shells",
+          "next_node_id": "brew"
+        },
+        {
+          "id": "sip",
+          "label": "Just tea   /   Free",
+          "next_node_id": "sip"
+        }
+      ]
+    },
+    {
+      "id": "brew",
+      "speaker_name": "Dill   /   Kettle witch",
+      "body": "A warm belly and a spare bottle. Keep it upright!",
+      "kind": "end",
+      "outcome_id": "brew"
+    },
+    {
+      "id": "sip",
+      "speaker_name": "Dill   /   Kettle witch",
+      "body": "All six hearts, good as new.",
+      "kind": "end",
+      "outcome_id": "rest"
+    }
+  ]
+}

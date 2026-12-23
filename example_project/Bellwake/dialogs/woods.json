@@ -1,0 +1,16 @@
+{
+  "id": "woods",
+  "title": "Bellwake",
+  "entry_node_id": "start",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "start",
+      "speaker_name": "The green note",
+      "body": "A deep, lazy hum. Somewhere a tree unfolds its first leaf. Your bell carries you back to port.",
+      "kind": "end",
+      "outcome_id": "done"
+    }
+  ]
+}

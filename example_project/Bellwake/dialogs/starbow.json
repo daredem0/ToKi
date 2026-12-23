@@ -1,0 +1,23 @@
+{
+  "id": "starbow",
+  "title": "Bellwake",
+  "entry_node_id": "start",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "start",
+      "speaker_name": "A reply from the sea",
+      "body": "For Pip, a wave. For the courier, a bow strung with a shooting star. With thanks, the sea.",
+      "kind": "line",
+      "next_node_id": "equip"
+    },
+    {
+      "id": "equip",
+      "speaker_name": "Starbow equipped",
+      "body": "In battle, E fires down your row and column. Visit Pip in port to switch between the Starbow and Echo Bell.",
+      "kind": "end",
+      "outcome_id": "equip"
+    }
+  ]
+}

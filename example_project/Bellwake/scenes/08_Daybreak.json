@@ -1,0 +1,39 @@
+{
+  "name": "08_Daybreak",
+  "description": "Press E to continue.",
+  "maps": [
+    "08_Daybreak"
+  ],
+  "background_music_track_id": "daybreak",
+  "anchors": [
+    {
+      "id": "start",
+      "kind": "SpawnPoint",
+      "position": [
+        100,
+        154
+      ],
+      "facing": "Up"
+    }
+  ],
+  "player_entry": {
+    "entity_definition_name": "kip",
+    "spawn_point_id": "start"
+  },
+  "entities": [
+    {"id": 10, "position": [122, 104], "size": [16, 16], "entity_kind": "Item", "category": "glint", "rendering": {"visible": true, "has_shadow": false, "render_layer": 1, "grounding": {"footprint": {"offset": [0, 8], "size": [16, 1]}}, "animation_controller": {"clips": {"Idle": {"state": "Idle", "atlas_name": "relics.json", "frame_tile_names": ["glint0", "glint1", "glint2", "glint3"], "frame_duration_ms": 140, "loop_mode": "Loop"}}, "current_clip_state": "Idle", "current_frame_index": 0, "frame_timer": 0, "is_finished": false}}, "collision_box": null, "solid": false, "active": true},
+    {"id": 11, "position": [172, 127], "size": [16, 16], "entity_kind": "Item", "category": "ember", "rendering": {"visible": true, "has_shadow": false, "render_layer": 1, "grounding": {"footprint": {"offset": [0, 8], "size": [16, 1]}}, "animation_controller": {"clips": {"Idle": {"state": "Idle", "atlas_name": "relics.json", "frame_tile_names": ["ember0", "ember1", "ember2", "ember3"], "frame_duration_ms": 170, "loop_mode": "Loop"}}, "current_clip_state": "Idle", "current_frame_index": 0, "frame_timer": 0, "is_finished": false}}, "collision_box": null, "solid": false, "active": true},
+    {"id": 12, "position": [287, 48], "size": [16, 16], "entity_kind": "Item", "category": "glint", "rendering": {"visible": true, "has_shadow": false, "render_layer": 1, "grounding": {"footprint": {"offset": [0, 8], "size": [16, 1]}}, "animation_controller": {"clips": {"Idle": {"state": "Idle", "atlas_name": "relics.json", "frame_tile_names": ["glint0", "glint1", "glint2", "glint3"], "frame_duration_ms": 200, "loop_mode": "Loop"}}, "current_clip_state": "Idle", "current_frame_index": 0, "frame_timer": 0, "is_finished": false}}, "collision_box": null, "solid": false, "active": true},
+    {"id": 13, "position": [105, 76], "size": [16, 16], "entity_kind": "Item", "category": "ember", "rendering": {"visible": true, "has_shadow": false, "render_layer": 1, "grounding": {"footprint": {"offset": [0, 8], "size": [16, 1]}}, "animation_controller": {"clips": {"Idle": {"state": "Idle", "atlas_name": "relics.json", "frame_tile_names": ["ember0", "ember1", "ember2", "ember3"], "frame_duration_ms": 230, "loop_mode": "Loop"}}, "current_clip_state": "Idle", "current_frame_index": 0, "frame_timer": 0, "is_finished": false}}, "collision_box": null, "solid": false, "active": true},
+    {"id": 14, "position": [74, 118], "size": [16, 16], "entity_kind": "Item", "category": "glint", "rendering": {"visible": true, "has_shadow": false, "render_layer": 1, "grounding": {"footprint": {"offset": [0, 8], "size": [16, 1]}}, "animation_controller": {"clips": {"Idle": {"state": "Idle", "atlas_name": "relics.json", "frame_tile_names": ["glint0", "glint1", "glint2", "glint3"], "frame_duration_ms": 260, "loop_mode": "Loop"}}, "current_clip_state": "Idle", "current_frame_index": 0, "frame_timer": 0, "is_finished": false}}, "collision_box": null, "solid": false, "active": true},
+    {"id": 15, "position": [243, 145], "size": [16, 16], "entity_kind": "Item", "category": "ember", "rendering": {"visible": true, "has_shadow": false, "render_layer": 1, "grounding": {"footprint": {"offset": [0, 8], "size": [16, 1]}}, "animation_controller": {"clips": {"Idle": {"state": "Idle", "atlas_name": "relics.json", "frame_tile_names": ["ember0", "ember1", "ember2", "ember3"], "frame_duration_ms": 290, "loop_mode": "Loop"}}, "current_clip_state": "Idle", "current_frame_index": 0, "frame_timer": 0, "is_finished": false}}, "collision_box": null, "solid": false, "active": true},
+    {"id": 16, "position": [155, 161], "size": [16, 16], "entity_kind": "Item", "category": "glint", "rendering": {"visible": true, "has_shadow": false, "render_layer": 1, "grounding": {"footprint": {"offset": [0, 8], "size": [16, 1]}}, "animation_controller": {"clips": {"Idle": {"state": "Idle", "atlas_name": "relics.json", "frame_tile_names": ["glint0", "glint1", "glint2", "glint3"], "frame_duration_ms": 320, "loop_mode": "Loop"}}, "current_clip_state": "Idle", "current_frame_index": 0, "frame_timer": 0, "is_finished": false}}, "collision_box": null, "solid": false, "active": true},
+    {"id": 17, "position": [66, 53], "size": [64, 64], "entity_kind": "Item", "category": "song", "rendering": {"visible": true, "has_shadow": false, "render_layer": 1, "grounding": {"footprint": {"offset": [0, 32], "size": [64, 1]}}, "animation_controller": {"clips": {"Idle": {"state": "Idle", "atlas_name": "guardians.json", "frame_tile_names": ["song0", "song1", "song2", "song3"], "frame_duration_ms": 245, "loop_mode": "Loop"}}, "current_clip_state": "Idle", "current_frame_index": 0, "frame_timer": 0, "is_finished": false}}, "collision_box": null, "solid": false, "active": true}
+  ],
+  "rules": {
+    "rules": [
+      {"id": "illustration", "trigger": "OnStart", "actions": [{"SetEntityActive": {"target": "Player", "active": false}}]},
+      {"id": "next_delivery", "trigger": {"OnKey": {"key": "Interact"}}, "actions": [{"SwitchScene": {"scene_name": "00_Overture", "spawn_point_id": "start"}}], "once": true}
+    ]
+  }
+}

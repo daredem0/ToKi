@@ -77,7 +77,7 @@ impl ObjectSheetMeta {
             .objects
             .values()
             .map(|object_info| object_info.position + object_info.size_tiles)
-            .max_by_key(|v| (v.y, v.x))?;
+            .reduce(UVec2::max)?;
         Some(max_object * self.tile_size)
     }
 

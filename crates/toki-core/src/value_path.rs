@@ -10,6 +10,8 @@ pub enum ValuePathRoot {
     Player,
     SelfEntity,
     Target,
+    /// An entity in the active scene, addressed as `entity.<id>`.
+    Entity(EntityId),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -19,6 +21,9 @@ pub enum ValuePathAccessor {
     MaxHealth,
     Active,
     Kind,
+    /// Sprite center in world pixels, using the same origin as tile events.
+    CenterX,
+    CenterY,
     Stat(String),
     InventoryCount(String),
 }
@@ -89,31 +94,36 @@ impl ValuePath {
         if trimmed.is_empty() {
             return Err(ValuePathError::Empty);
         }
-        let segments = trimmed.split('.').collect::<Vec<_>>();
-        if segments.is_empty() {
-            return Err(ValuePathError::Empty);
-        }
-        let root = match segments[0] {
+        let mut segments = trimmed.split('.');
+        let root = match segments.next().ok_or(ValuePathError::Empty)? {
             "flags" => ValuePathRoot::Flags,
             "player" => ValuePathRoot::Player,
             "self" => ValuePathRoot::SelfEntity,
             "target" => ValuePathRoot::Target,
+            "entity" => {
+                let id = segments
+                    .next()
+                    .filter(|id| id.bytes().all(|b| b.is_ascii_digit()))
+                    .and_then(|id| id.parse().ok())
+                    .ok_or_else(|| ValuePathError::InvalidStructure {
+                        path: trimmed.to_string(),
+                        reason: "expected 'entity.<numeric id>.<property>'".to_string(),
+                    })?;
+                ValuePathRoot::Entity(id)
+            }
             other => return Err(ValuePathError::UnknownRoot(other.to_string())),
         };
 
-        let accessor = match root {
-            ValuePathRoot::Flags => {
-                if segments.len() != 2 {
-                    return Err(ValuePathError::InvalidStructure {
-                        path: trimmed.to_string(),
-                        reason: "flags paths must be 'flags.<id>'".to_string(),
-                    });
-                }
-                ValuePathAccessor::Flag(segments[1].to_string())
+        let fields = segments.collect::<Vec<_>>();
+        let accessor = match (&root, fields.as_slice()) {
+            (ValuePathRoot::Flags, [flag]) => ValuePathAccessor::Flag((*flag).to_string()),
+            (ValuePathRoot::Flags, _) => {
+                return Err(ValuePathError::InvalidStructure {
+                    path: trimmed.to_string(),
+                    reason: "flags paths must be 'flags.<id>'".to_string(),
+                })
             }
-            ValuePathRoot::Player | ValuePathRoot::SelfEntity | ValuePathRoot::Target => {
-                parse_entity_accessor(trimmed, &segments)?
-            }
+            (_, fields) => parse_entity_accessor(trimmed, fields)?,
         };
 
         Ok(Self { root, accessor })
@@ -156,6 +166,7 @@ impl ValuePath {
                     ValuePathRoot::Player => context.player_id,
                     ValuePathRoot::SelfEntity => context.trigger_context.trigger_self,
                     ValuePathRoot::Target => context.trigger_context.trigger_other,
+                    ValuePathRoot::Entity(id) => Some(*id),
                     ValuePathRoot::Flags => None,
                 }
                 .ok_or_else(|| ValuePathError::Unresolved(self.to_string()))?;
@@ -183,6 +194,12 @@ impl ValuePath {
                         .map(ResolvedValueRef::Int)
                         .ok_or_else(|| ValuePathError::Unresolved(self.to_string())),
                     ValuePathAccessor::Active => Ok(ResolvedValueRef::Bool(entity.active)),
+                    ValuePathAccessor::CenterX => Ok(ResolvedValueRef::Int(
+                        entity.position.x.saturating_add((entity.size.x / 2) as i32),
+                    )),
+                    ValuePathAccessor::CenterY => Ok(ResolvedValueRef::Int(
+                        entity.position.y.saturating_add((entity.size.y / 2) as i32),
+                    )),
                     ValuePathAccessor::Kind => Ok(ResolvedValueRef::String(Cow::Owned(format!(
                         "{:?}",
                         entity.entity_kind
@@ -213,23 +230,17 @@ impl ValuePath {
 
 impl std::fmt::Display for ValuePath {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match (&self.root, &self.accessor) {
-            (ValuePathRoot::Flags, ValuePathAccessor::Flag(flag)) => write!(f, "flags.{flag}"),
-            (root, ValuePathAccessor::Health) => write!(f, "{}.health", entity_root_label(root)),
-            (root, ValuePathAccessor::MaxHealth) => {
-                write!(f, "{}.max_health", entity_root_label(root))
-            }
-            (root, ValuePathAccessor::Active) => write!(f, "{}.active", entity_root_label(root)),
-            (root, ValuePathAccessor::Kind) => write!(f, "{}.kind", entity_root_label(root)),
-            (root, ValuePathAccessor::Stat(stat)) => {
-                write!(f, "{}.stats.{stat}", entity_root_label(root))
-            }
-            (root, ValuePathAccessor::InventoryCount(item_id)) => {
-                write!(f, "{}.inventory.{item_id}", entity_root_label(root))
-            }
-            (_, ValuePathAccessor::Flag(flag)) => {
-                write!(f, "{}.flags.{flag}", entity_root_label(&self.root))
-            }
+        write!(f, "{}.", self.root)?;
+        match &self.accessor {
+            ValuePathAccessor::Flag(flag) => f.write_str(flag),
+            ValuePathAccessor::Health => f.write_str("health"),
+            ValuePathAccessor::MaxHealth => f.write_str("max_health"),
+            ValuePathAccessor::Active => f.write_str("active"),
+            ValuePathAccessor::Kind => f.write_str("kind"),
+            ValuePathAccessor::CenterX => f.write_str("center_x"),
+            ValuePathAccessor::CenterY => f.write_str("center_y"),
+            ValuePathAccessor::Stat(stat) => write!(f, "stats.{stat}"),
+            ValuePathAccessor::InventoryCount(item_id) => write!(f, "inventory.{item_id}"),
         }
     }
 }
@@ -239,29 +250,34 @@ fn parse_entity_accessor(
     segments: &[&str],
 ) -> Result<ValuePathAccessor, ValuePathError> {
     match segments {
-        [_, "health"] => Ok(ValuePathAccessor::Health),
-        [_, "max_health"] => Ok(ValuePathAccessor::MaxHealth),
-        [_, "active"] => Ok(ValuePathAccessor::Active),
-        [_, "kind"] => Ok(ValuePathAccessor::Kind),
-        [_, "stats", stat] if !stat.trim().is_empty() => {
+        ["health"] => Ok(ValuePathAccessor::Health),
+        ["max_health"] => Ok(ValuePathAccessor::MaxHealth),
+        ["active"] => Ok(ValuePathAccessor::Active),
+        ["kind"] => Ok(ValuePathAccessor::Kind),
+        ["center_x"] => Ok(ValuePathAccessor::CenterX),
+        ["center_y"] => Ok(ValuePathAccessor::CenterY),
+        ["stats", stat] if !stat.trim().is_empty() => {
             Ok(ValuePathAccessor::Stat((*stat).to_string()))
         }
-        [_, "inventory", item_id] if !item_id.trim().is_empty() => {
+        ["inventory", item_id] if !item_id.trim().is_empty() => {
             Ok(ValuePathAccessor::InventoryCount((*item_id).to_string()))
         }
         _ => Err(ValuePathError::InvalidStructure {
             path: path.to_string(),
-            reason: "entity paths must be '<root>.health', '<root>.max_health', '<root>.active', '<root>.kind', '<root>.stats.<id>', or '<root>.inventory.<item_id>'".to_string(),
+            reason: "expected health, max_health, active, kind, center_x, center_y, stats.<id> or inventory.<item_id> after the entity root".to_string(),
         }),
     }
 }
 
-fn entity_root_label(root: &ValuePathRoot) -> &'static str {
-    match root {
-        ValuePathRoot::Flags => "flags",
-        ValuePathRoot::Player => "player",
-        ValuePathRoot::SelfEntity => "self",
-        ValuePathRoot::Target => "target",
+impl std::fmt::Display for ValuePathRoot {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Flags => f.write_str("flags"),
+            Self::Player => f.write_str("player"),
+            Self::SelfEntity => f.write_str("self"),
+            Self::Target => f.write_str("target"),
+            Self::Entity(id) => write!(f, "entity.{id}"),
+        }
     }
 }
 
@@ -292,6 +308,60 @@ mod tests {
             path.accessor(),
             &ValuePathAccessor::Stat("attack".to_string())
         );
+    }
+
+    #[test]
+    fn entity_centers_resolve_by_scene_id_and_trigger_context() {
+        let mut state = crate::GameState::new_empty();
+        let hero = SceneSystem::spawn_player_at(&mut state, IVec2::new(0, 0));
+        let npc = SceneSystem::spawn_player_like_npc(&mut state, IVec2::new(21, -19));
+        let manager = state.world_mut().entity_manager_mut();
+        manager.get_entity_mut(npc).unwrap().size = glam::UVec2::new(17, 22);
+        let context = ValuePathContext {
+            entity_manager: manager,
+            game_flags: &GameFlags::default(),
+            player_id: Some(hero),
+            trigger_context: &TriggerContext::with_pair(hero, npc),
+        };
+        for (root, x, y) in [
+            ("target".to_string(), 29, -8),
+            (format!("entity.{npc}"), 29, -8),
+        ] {
+            for (field, expected) in [("center_x", x), ("center_y", y)] {
+                let path = format!("{root}.{field}");
+                let parsed = ValuePath::parse(&path).unwrap();
+                assert_eq!(parsed.to_string(), path);
+                assert_eq!(
+                    parsed.resolve(context).unwrap(),
+                    ResolvedValue::Int(expected)
+                );
+            }
+        }
+        let expr = crate::expression::Expression::parse(&format!(
+            "entity.{npc}.active && player.center_x == self.center_x"
+        ))
+        .unwrap();
+        assert_eq!(expr.evaluate(context).unwrap(), ResolvedValue::Bool(true));
+        assert!(ValuePath::parse("entity.9999.health")
+            .unwrap()
+            .resolve(context)
+            .is_err());
+    }
+
+    #[test]
+    fn reject_invalid_entity_addresses() {
+        for path in [
+            "entity",
+            "entity.",
+            "entity.1",
+            "entity.-1.health",
+            "entity.+1.health",
+            "entity.4294967296.health",
+            "entity.foo.center_x",
+            "entity.1.center_y.extra",
+        ] {
+            assert!(ValuePath::parse(path).is_err(), "{path}");
+        }
     }
 
     #[test]
