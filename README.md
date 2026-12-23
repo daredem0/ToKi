@@ -210,6 +210,8 @@ cargo release 0.2.5 --workspace --no-publish --execute
 
 ## Documentation
 
+- The [requirements guide](docs/requirements/README.md) connects user needs to current behavior, code and tests. Run `just check-requirements` to check the links. Run `just install-strictdoc` once and `just requirements` to build the HTML views.
+- [Implementation observations](docs/requirements/review.md) and [proposed changes for review](docs/requirements/approvals.md) are separate from the current requirements.
 - `just quality-docs` builds workspace rustdoc with Mermaid support.
 - The `toki_core` rustdoc landing page includes both `README.md` and `docs/SDD_SAD.md`.
 

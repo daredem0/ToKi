@@ -1,0 +1,3212 @@
+[DOCUMENT]
+TITLE: Runtime and distribution
+VERSION: 0.1
+PREFIX: RUN-
+OPTIONS:
+  MARKUP: Markdown
+
+[[SECTION]]
+TITLE: World resources and terrain
+
+[TEXT]
+STATEMENT: >>>
+RUN covers launching the game, coordinating the simulation with host services, handling player sessions and distributing runtime builds. File contracts shared by both applications are in DATA. Rendering requirements describe the image produced after resource resolution.
+<<<
+
+[REQUIREMENT]
+UID: RUN-001
+STATUS: Draft
+TITLE: Preload named project scenes
+STATEMENT: The runtime shall load the scenes found by shared project discovery and select the requested available start scene from the resulting game content.
+COMMENT: >>>
+**Check**  Start with a mapped main scene and an unlisted second scene. Inspect active scene, player entry and the availability of the second scene before transition.
+
+**Source**  `crates/toki-runtime/src/app_bootstrap.rs#build_from_content_root`, `crates/toki-core/src/project_assets.rs#discover_project_scene_paths`
+
+**Related tests**  `crates/toki-runtime/src/app_tests.rs#load_project_scene_uses_project_scene_mapping_from_project_toml`, `crates/toki-runtime/src/app_tests.rs#build_startup_state_uses_scene_player_entry_and_preloads_all_scenes`, `crates/toki-runtime/src/app_tests.rs#build_startup_state_tolerates_stale_scene_manifest_paths`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-018
+- TYPE: Parent
+  VALUE: SYS-019
+
+[REQUIREMENT]
+UID: RUN-002
+STATUS: Draft
+TITLE: Find terrain resources
+STATEMENT: The runtime shall look for a requested map under assets/tilemaps then assets/maps, validating the tilemap and resolving its tileset and atlas sources.
+COMMENT: >>>
+**Check**  Supply one named map, a missing map and a project without sprite atlases. Inspect resolved paths and initialization failures.
+
+**Source**  `crates/toki-core/src/project_assets.rs#resolve_project_resource_paths`, `crates/toki-runtime/src/systems/resources.rs`
+
+**Related tests**  `crates/toki-core/src/project_assets_tests.rs#resolve_project_resource_paths_discovers_project_assets`, `crates/toki-runtime/src/systems/resources_tests.rs#load_for_project_with_named_map_loads_resources`, `crates/toki-runtime/src/systems/resources_tests.rs#load_for_project_errors_when_no_sprite_atlas_exists`, `crates/toki-runtime/src/systems/resources_tests.rs#resolve_project_resource_paths_returns_expected_texture_paths`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-017
+- TYPE: Parent
+  VALUE: SYS-048
+
+[REQUIREMENT]
+UID: RUN-003
+STATUS: Draft
+TITLE: Choose an implicit map
+STATEMENT: The shared project resource search shall prefer new_town_map_64x64_crossings.json when no map name is supplied, otherwise selecting the first sorted JSON file from assets/tilemaps then assets/maps.
+COMMENT: >>>
+**Check**  Run the unnamed search with the preferred file present and absent. Compare returned paths with the sorted candidate lists.
+
+**Source**  `crates/toki-core/src/project_assets.rs#resolve_project_resource_paths`
+
+**Related tests**  `crates/toki-runtime/src/systems/resources_tests.rs#find_first_json_file_returns_sorted_first_json_entry`, `crates/toki-runtime/src/systems/resources_tests.rs#load_for_project_without_map_name_discovers_first_tilemap`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-017
+- TYPE: Parent
+  VALUE: SYS-019
+
+[REQUIREMENT]
+UID: RUN-004
+STATUS: Draft
+TITLE: Register visual resources
+STATEMENT: The runtime shall index sprite atlases and object sheets in their respective registries using filename and stem for lookup.
+COMMENT: >>>
+**Check**  Load one atlas and one sheet, resolve each by both names and check that the sheet is absent from the atlas registry.
+
+**Source**  `crates/toki-runtime/src/systems/resources.rs`, `crates/toki-runtime/src/systems/asset_loading.rs`
+
+**Related tests**  `crates/toki-runtime/src/systems/resources_tests.rs#load_for_project_registers_sprite_atlas_by_filename_and_stem`, `crates/toki-runtime/src/systems/resources_tests.rs#classify_sprite_metadata_file_distinguishes_object_sheets_from_atlases`, `crates/toki-runtime/src/systems/resources_tests.rs#resolve_project_resource_paths_ignores_object_sheets_in_sprite_registry`, `crates/toki-runtime/src/systems/resources_tests.rs#load_for_project_registers_object_sheet_by_filename_and_stem`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-010
+- TYPE: Parent
+  VALUE: SYS-039
+
+[REQUIREMENT]
+UID: RUN-005
+STATUS: Draft
+TITLE: Update the visible chunk set
+STATEMENT: The runtime shall rebuild terrain for a camera-induced change in the cached visible chunk list, using all-map batch generation when the supplied chunk list is empty.
+COMMENT: >>>
+**Check**  Pan across a chunk boundary, repeat the same position, then zoom out. Compare the list, change indicator and geometry from an empty list.
+
+**Source**  `crates/toki-runtime/src/systems/camera_manager.rs#update_chunk_cache`, `crates/toki-runtime/src/systems/resources.rs#build_runtime_tilemap_batches`, `crates/toki-runtime/src/app_tick.rs`
+
+**Related tests**  `crates/toki-runtime/src/systems/camera_manager_tests.rs#update_chunk_cache_reports_changes_then_stabilizes`, `crates/toki-runtime/src/systems/camera_manager_tests.rs#update_chunk_cache_uses_visible_world_size_when_zoomed_out`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-046
+- TYPE: Parent
+  VALUE: SYS-048
+
+[REQUIREMENT]
+UID: RUN-006
+STATUS: Draft
+TITLE: Advance synchronized terrain
+STATEMENT: The runtime shall synchronize named terrain definitions during a runtime scene change or restore and refresh tile geometry when the terrain clock reports an advance during GPU rendering.
+COMMENT: >>>
+**Check**  Transition into a map with a visible repeating tile. Hold the camera fixed, advance past the frame boundary and inspect the changed tile. Test direct startup separately.
+
+**Source**  `crates/toki-runtime/src/app_scene_runtime.rs#handle_runtime_scene_change`, `crates/toki-runtime/src/app_tick.rs#render_frame_if_ready`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-052
+
+[REQUIREMENT]
+UID: RUN-178
+STATUS: Draft
+TITLE: Load the palette preference
+STATEMENT: The runtime shall retain the palette mismatch strategy from readable project display metadata in project resources, defaulting to Lenient when no project file exists.
+COMMENT: >>>
+**Check**  Load a project with each mode and a third directory without a manifest. Read the stored resource preference and compare the palette selected for the same asset.
+
+**Source**  `crates/toki-runtime/src/systems/resources.rs#load_palette_settings`, `crates/toki-runtime/src/systems/resources.rs#palette_mismatch_strategy`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-287
+- TYPE: Parent
+  VALUE: SYS-034
+
+[REQUIREMENT]
+UID: RUN-179
+STATUS: Draft
+TITLE: Use the resolved palette directly
+STATEMENT: The runtime shall resolve indexed artwork using the chosen palette's existing size for both mismatch preferences without invoking automatic ramp expansion.
+COMMENT: >>>
+**Check**  Load four-slot Sepia for an eight-shade source under both modes. Resolve and recolor the source. Compare the same six invalid intermediate grays with the result of explicit expansion to eight slots.
+
+**Source**  `crates/toki-runtime/src/systems/resources.rs#indexed_presentation_settings`, `crates/toki-runtime/src/systems/resources.rs#resolve_indexed_palette_by_id`, `crates/toki-core/src/palette.rs#recolor_indexed_image`, `crates/toki-runtime/src/systems/rendering.rs`
+
+**Related tests**  `crates/toki-runtime/src/systems/resources_tests.rs#resolve_atlas_tile_uses_palette_indexed_material_for_indexed_atlases`, `crates/toki-runtime/src/systems/resources_tests.rs#resolve_indexed_palette_falls_back_when_entity_override_is_invalid`, `crates/toki-runtime/src/systems/resources_tests.rs#resolve_indexed_palette_falls_back_to_builtin_default_when_all_ids_are_invalid`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-287
+- TYPE: Parent
+  VALUE: SYS-034
+
+[REQUIREMENT]
+UID: RUN-180
+STATUS: Draft
+TITLE: Find conventional startup textures
+STATEMENT: The runtime shall choose the first existing terrain.png and creatures.png independently under assets/sprites then assets, leaving each missing choice unset.
+COMMENT: >>>
+**Check**  Place distinct copies at both levels, then remove the preferred copies one by one. Inspect the resulting pair and repeat without files.
+
+**Source**  `crates/toki-runtime/src/app_bootstrap.rs#project_texture_paths`, `crates/toki-core/src/project_assets.rs#first_existing_path`
+
+**Related tests**  `crates/toki-runtime/src/app_tests.rs#first_existing_path_returns_first_match`, `crates/toki-runtime/src/app_tests.rs#first_existing_path_returns_none_when_no_candidate_exists`, `crates/toki-runtime/src/app_tests.rs#project_texture_paths_prefers_assets_sprites_files`, `crates/toki-runtime/src/app_tests.rs#project_texture_paths_falls_back_to_assets_root`, `crates/toki-runtime/src/systems/resources_tests.rs#first_existing_path_picks_first_existing_candidate`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-017
+- TYPE: Parent
+  VALUE: SYS-019
+
+[REQUIREMENT]
+UID: RUN-181
+STATUS: Draft
+TITLE: Load one scene on request
+STATEMENT: The runtime shall return a decoded scene from the resolved project path through the project cache or report failure for a missing or invalid document.
+COMMENT: >>>
+**Check**  Read a valid scene, an invalid scene and a name with no matching path through the single-scene loader. Inspect the returned name and errors before any startup fallback.
+
+**Source**  `crates/toki-runtime/src/app_bootstrap.rs#load_project_scene_with_cache`, `crates/toki-core/src/project_assets.rs#resolve_project_scene_path`
+
+**Related tests**  `crates/toki-runtime/src/app_tests.rs#load_project_scene_reads_valid_scene_file`, `crates/toki-runtime/src/app_tests.rs#load_project_scene_uses_project_scene_mapping_from_project_toml`, `crates/toki-runtime/src/app_tests.rs#load_project_scene_returns_error_for_invalid_json`, `crates/toki-runtime/src/app_tests.rs#load_project_scene_returns_error_for_missing_scene_file`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-018
+
+[REQUIREMENT]
+UID: RUN-182
+STATUS: Draft
+TITLE: Expose current simulation render data
+STATEMENT: The runtime shall obtain player state, visible entities and sprite requests through game manager queries over the active core state, including static object-sheet visuals.
+COMMENT: >>>
+**Check**  Spawn a controlled actor and a sheet-backed pickup. Compare the game manager's view and sprite requests with the corresponding core queries.
+
+**Source**  `crates/toki-runtime/src/systems/game_manager.rs`, `crates/toki-core/src/game/render_queries.rs#sprite_render_requests`
+
+**Related tests**  `crates/toki-runtime/src/systems/game_manager_tests.rs#wrapper_methods_expose_core_entity_state`, `crates/toki-runtime/src/systems/game_manager_tests.rs#sprite_render_request_wrapper_exposes_object_sheet_backed_entities`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-266
+- TYPE: Parent
+  VALUE: SYS-269
+
+[REQUIREMENT]
+UID: RUN-183
+STATUS: Draft
+TITLE: Draw terrain before registration
+STATEMENT: The runtime shall start with an empty terrain animation clock and resolve an animated entry on the initial map by its source name until the clock has registered the sequence.
+COMMENT: >>>
+**Check**  Launch Starfall Ferry directly in 01_FirstLight. Compare wave tile (5, 1) over three seconds at rest, then after a retry. Expect one appearance at first and four across a complete loop after retry. Repeat without a same-named static tile and inspect the missing-source result.
+
+**Source**  `crates/toki-runtime/src/app.rs#AppBuilder`, `crates/toki-runtime/src/app_tick.rs#render_frame_if_ready`, `crates/toki-runtime/src/app_scene_runtime.rs#handle_runtime_scene_change`, `crates/toki-core/src/assets/tileset.rs#resolve_cell_on_layer`, `example_project/StarfallFerry/assets/sprites/pond.json`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-052
+- TYPE: Parent
+  VALUE: SYS-175
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Gameplay keyboard input
+
+[REQUIREMENT]
+UID: RUN-007
+STATUS: Draft
+TITLE: Translate gameplay keys
+STATEMENT: The runtime shall map physical W, A, S and D presses and releases to Up, Left, Down and Right on the PlayerWasd profile and E to the global Interact key, leaving the arrow keys unbound for ordinary gameplay movement.
+COMMENT: >>>
+**Check**  In unobstructed gameplay, test each press and release with a profile-controlled character and a nearby interactable. Compare the arrow keys and check held state after release.
+
+**Source**  `crates/toki-runtime/src/systems/game_manager.rs#handle_keyboard_input`, `crates/toki-runtime/src/systems/game_manager.rs#translate_keycode`, `crates/toki-core/src/game/input.rs`
+
+**Related tests**  `crates/toki-core/tests/rules.rs#on_key_interact_fires_when_interact_key_is_held`, `crates/toki-runtime/src/systems/game_manager_tests.rs#unsupported_key_does_not_change_debug_state`, `crates/toki-runtime/src/systems/game_manager_tests.rs#player_wasd_profile_ignores_arrow_keys_for_movement`, `crates/toki-runtime/src/systems/game_manager_tests.rs#player_wasd_profile_moves_from_wasd_keys`, `crates/toki-runtime/tests/starfall_ferry.rs#sail_from_harbor_to_dawn_and_replay`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-080
+- TYPE: Parent
+  VALUE: SYS-086
+
+[REQUIREMENT]
+UID: RUN-008
+STATUS: Draft
+TITLE: Route Space as a profile action
+STATEMENT: The runtime shall translate gameplay Space into press and release of the PlayerWasd primary action, independent of the global AttackPrimary key available to rules.
+COMMENT: >>>
+**Check**  Set up an attack clip and a rule observing the global attack key. Press Space, inspect the pending action and global held keys, then deliver AttackPrimary directly to the core and compare outcomes.
+
+**Source**  `crates/toki-runtime/src/systems/game_manager.rs#translate_keycode`, `crates/toki-core/src/game/input.rs#handle_profile_action_press`, `crates/toki-core/src/game/input_state.rs`
+
+**Related tests**  `crates/toki-core/src/game/input_state.rs#profile_action_press_is_edge_triggered_until_release`, `crates/toki-core/tests/rules.rs#on_key_attack_primary_fires_when_attack_primary_key_is_held`, `crates/toki-runtime/src/systems/game_manager_tests.rs#player_wasd_space_triggers_primary_action_attack_when_clip_exists`, `crates/toki-runtime/tests/bellwake.rs#both_notes_can_be_recovered_mine_first_with_the_starting_gear`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-089
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Requests and scene changes
+
+[REQUIREMENT]
+UID: RUN-009
+STATUS: Draft
+TITLE: Apply one step's effects
+STATEMENT: The runtime shall update the audio listener and handle emitted audio events, then process a dialog request, a scene switch request, a persistence request and queued UI commands in that order before advancing the transition.
+COMMENT: >>>
+**Check**  Emit all five classes together, instrument calls and inspect the scene recorded by a save issued during the initial request tick.
+
+**Source**  `crates/toki-runtime/src/app_tick.rs#apply_game_update_side_effects`, `crates/toki-runtime/src/app_tick.rs#tick_internal`, `crates/toki-core/src/events.rs#GameUpdateResult`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-115
+- TYPE: Parent
+  VALUE: SYS-120
+- TYPE: Parent
+  VALUE: SYS-125
+
+[REQUIREMENT]
+UID: RUN-010
+STATUS: Draft
+TITLE: Accept one scene change
+STATEMENT: The runtime shall start a fade only when idle, capturing the requested scene and spawn, its known destination track and the current music playback.
+COMMENT: >>>
+**Check**  Request a switch, send a second request during fade-out and a third during fade-in. Confirm that only the first target is visited.
+
+**Source**  `crates/toki-runtime/src/app_scene_runtime.rs#queue_scene_switch_request`, `crates/toki-runtime/src/app_transition.rs#request_scene_switch`
+
+**Related tests**  `crates/toki-runtime/src/app_transition.rs#transition_waits_for_fade_out_before_swap`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-120
+- TYPE: Parent
+  VALUE: SYS-121
+
+[REQUIREMENT]
+UID: RUN-011
+STATUS: Draft
+TITLE: Set transition timing
+STATEMENT: The runtime shall give each phase the request duration or the configured default of 250 ms when unspecified, clamping the chosen duration to at least 1 ms.
+COMMENT: >>>
+**Check**  Compare no override, an override of 50 and an override of zero. Measure each phase independently and include a nondefault project setting.
+
+**Source**  `crates/toki-core/src/project_runtime.rs#default_scene_transition_duration_ms`, `crates/toki-runtime/src/main.rs#apply_project_runtime_settings_from_project_file_if_present`, `crates/toki-runtime/src/app_transition.rs#request_scene_switch`
+
+**Related tests**  `crates/toki-core/src/project_runtime_tests.rs#runtime_metadata_supports_transition_defaults`, `crates/toki-runtime/src/app_transition.rs#transition_request_duration_overrides_controller_default`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_loads_flag_registry_and_transition_defaults`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-120
+
+[REQUIREMENT]
+UID: RUN-012
+STATUS: Draft
+TITLE: Advance a transition
+STATEMENT: The runtime shall accumulate nonnegative whole milliseconds during the transition, signal a swap once fade-out reaches its duration and begin the subsequent fade-in at elapsed time zero when completion succeeds.
+COMMENT: >>>
+**Check**  Pass a negative delta, fractional milliseconds and a delta larger than the duration. Inspect swap timing, progress after completion and the first subsequent idle tick.
+
+**Source**  `crates/toki-runtime/src/app_tick.rs#compute_game_update`, `crates/toki-runtime/src/app_transition.rs#advance`, `crates/toki-runtime/src/app_transition.rs#complete_scene_switch`
+
+**Related tests**  `crates/toki-runtime/src/app_transition.rs#transition_waits_for_fade_out_before_swap`, `crates/toki-runtime/src/app_transition.rs#transition_request_duration_overrides_controller_default`, `crates/toki-runtime/src/app_tests.rs#app_defers_scene_switch_until_fade_out_completes_then_fades_back_in`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-120
+- TYPE: Parent
+  VALUE: SYS-121
+
+[REQUIREMENT]
+UID: RUN-013
+STATUS: Draft
+TITLE: Gate simulation during a fade
+STATEMENT: The runtime shall return an empty game update during either phase while still advancing the transition, updating the camera and requesting a redraw.
+COMMENT: >>>
+**Check**  Record simulation steps, pending events, transition progress and redraw requests during both halves of a 100 ms transition.
+
+**Source**  `crates/toki-runtime/src/app_tick.rs#compute_game_update`, `crates/toki-runtime/src/app_tick.rs#tick_internal`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-121
+
+[REQUIREMENT]
+UID: RUN-014
+STATUS: Draft
+TITLE: Cover the old and new worlds
+STATEMENT: The runtime shall draw a black overlay across the projection with opacity increasing linearly from zero to one on fade-out and decreasing to zero on fade-in.
+COMMENT: >>>
+**Check**  Compare the rendered area and opacity at idle, halfway through each phase and at the swap. Include a viewport with margins.
+
+**Source**  `crates/toki-runtime/src/app_presenter.rs#render_scene_transition_overlay`, `crates/toki-runtime/src/app_transition.rs#fade_alpha`
+
+**Related tests**  `crates/toki-runtime/src/app_transition.rs#transition_waits_for_fade_out_before_swap`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-120
+- TYPE: Parent
+  VALUE: SYS-122
+
+[REQUIREMENT]
+UID: RUN-015
+STATUS: Draft
+TITLE: Save the departing room
+STATEMENT: The runtime shall synchronize tracked persistent entities before attempting a scene switch, additionally synchronizing the whole room when the project enables scene persistence, which defaults to false.
+COMMENT: >>>
+**Check**  Change one tracked and one untracked instance. Compare stored scene data immediately before transition with each setting and repeat with a failed destination.
+
+**Source**  `crates/toki-runtime/src/app_scene_runtime.rs#advance_scene_transition`, `crates/toki-core/src/project_runtime.rs#default_scene_persistence`, `crates/toki-core/src/game/scene.rs#sync_persistent_entities_to_active_scene`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-123
+- TYPE: Parent
+  VALUE: SYS-124
+- TYPE: Parent
+  VALUE: SYS-120
+
+[REQUIREMENT]
+UID: RUN-016
+STATUS: Draft
+TITLE: Reload destination assets
+STATEMENT: The runtime shall request project resources for the activated scene and its first map, replacing the resource set and load plan and reapplying a palette override on success, logging a failure and retaining prior resources on reload error.
+COMMENT: >>>
+**Check**  Switch to a different first map with a palette override, then repeat with a missing required file. Compare the active simulation scene and the current terrain after each attempt.
+
+**Source**  `crates/toki-runtime/src/app_scene_runtime.rs#handle_runtime_scene_change`, `crates/toki-runtime/src/app_bootstrap.rs#load_project_resources_with_cache`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-120
+- TYPE: Parent
+  VALUE: SYS-127
+- TYPE: Parent
+  VALUE: SYS-048
+
+[REQUIREMENT]
+UID: RUN-017
+STATUS: Draft
+TITLE: Refresh the camera after activation
+STATEMENT: The runtime shall derive bounds from loaded terrain, apply the effective viewport, center and follow an available player or select free scroll, then clamp the camera to the world.
+COMMENT: >>>
+**Check**  Arrive near an edge, restore a camera recorded elsewhere and then enter a playerless room. Compare camera mode, center and visible chunks with the resulting world bounds.
+
+**Source**  `crates/toki-runtime/src/app_scene_runtime.rs#handle_runtime_scene_change`, `crates/toki-runtime/src/app_scene_runtime.rs#refresh_runtime_after_scene_restore`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-120
+- TYPE: Parent
+  VALUE: SYS-127
+
+[REQUIREMENT]
+UID: RUN-018
+STATUS: Draft
+TITLE: Prime and maintain music
+STATEMENT: The runtime shall initialize both scene music channels at zero, starting a supplied track on music_a at gain 0.3 with the configured music percentage and retaining it on subsequent idle requests for the same track.
+COMMENT: >>>
+**Check**  Observe channel commands with no track and with a track. Change the base percentage and ensure the same track again. Count play calls.
+
+**Source**  `crates/toki-runtime/src/app_transition.rs#prime_scene_music`, `crates/toki-runtime/src/app_transition.rs#ensure_scene_music`
+
+**Related tests**  `crates/toki-runtime/src/app_transition.rs#ensure_scene_music_starts_track_when_none_is_active`, `crates/toki-runtime/src/app_transition.rs#ensure_scene_music_does_not_restart_same_track`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-122
+
+[REQUIREMENT]
+UID: RUN-019
+STATUS: Draft
+TITLE: Handle music across a swap
+STATEMENT: The runtime shall keep the same track playing unchanged or fade down the outgoing channel, start a different destination track on the alternate channel at zero channel volume and fade it to the base level after success.
+COMMENT: >>>
+**Check**  Switch A to A, A to B and B to silence. Inspect plays, stops and rounded levels at the start, halfway point and end of both phases.
+
+**Source**  `crates/toki-runtime/src/app_transition.rs#advance`, `crates/toki-runtime/src/app_transition.rs#complete_scene_switch`, `crates/toki-runtime/src/app_transition.rs#scaled_percent`
+
+**Related tests**  `crates/toki-runtime/src/app_transition.rs#same_track_transition_continues_without_restarting_music`, `crates/toki-runtime/src/app_transition.rs#different_track_transition_starts_new_music_on_alternate_channel`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-122
+- TYPE: Parent
+  VALUE: SYS-120
+
+[REQUIREMENT]
+UID: RUN-020
+STATUS: Draft
+TITLE: Handle a rejected swap
+STATEMENT: The runtime shall report a failed simulation switch and attempt a fade back to the original scene using the outgoing track as the fallback.
+COMMENT: >>>
+**Check**  Request a nonexistent destination and advance past the fade. Check that the original scene remains active, the error is reported and the fade completes with a working audio sink.
+
+**Source**  `crates/toki-runtime/src/app_scene_runtime.rs#advance_scene_transition`, `crates/toki-runtime/src/app_transition.rs#complete_scene_switch`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-120
+- TYPE: Parent
+  VALUE: SYS-079
+
+[REQUIREMENT]
+UID: RUN-021
+STATUS: Draft
+TITLE: Handle a music start error during a swap
+STATEMENT: The runtime shall report a failed attempt to start the incoming channel while leaving the controller in its completed fade-out phase if the audio sink returns an error before phase replacement.
+COMMENT: >>>
+**Check**  Use a sink that fails every incoming track start. Call advance again and inspect the fully opaque overlay, active status and repeated swap request.
+
+**Source**  `crates/toki-runtime/src/app_transition.rs#complete_scene_switch`, `crates/toki-runtime/src/app_transition.rs#advance`, `crates/toki-runtime/src/app_scene_runtime.rs#advance_scene_transition`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-120
+- TYPE: Parent
+  VALUE: SYS-122
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Slot operations and play settings
+
+[REQUIREMENT]
+UID: RUN-022
+STATUS: Draft
+TITLE: Resolve a local save root
+STATEMENT: The runtime shall append toki, the UTF-8 project folder name or default, and saves to the local data directory for the toki application, falling back to the working directory then the relative current directory.
+COMMENT: >>>
+**Check**  Supply fixed directory inputs, a path without a final component, no project, duplicate project names and missing base directories. Verify the resulting paths.
+
+**Source**  `crates/toki-runtime/src/app_lifecycle.rs#resolve_save_root_from_base`, `crates/toki-runtime/src/app_lifecycle.rs#resolve_save_root_for_launch_options`
+
+**Related tests**  `crates/toki-runtime/src/app_lifecycle.rs#resolve_save_root_from_base_uses_project_name_when_available`, `crates/toki-runtime/src/app_lifecycle.rs#resolve_save_root_from_base_falls_back_to_current_dir_and_default_project`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-132
+- TYPE: Parent
+  VALUE: SYS-015
+
+[REQUIREMENT]
+UID: RUN-023
+STATUS: Draft
+TITLE: Process a menu slot command
+STATEMENT: The runtime shall close the runtime menu on a successful save or load and log an error while leaving the menu open when the operation fails.
+COMMENT: >>>
+**Check**  Try both commands on a writable populated slot, load an empty slot and attempt a save under an unwritable root. Compare menu state and logs.
+
+**Source**  `crates/toki-runtime/src/runtime_menu.rs#apply_menu_command`, `crates/toki-runtime/src/app_lifecycle.rs#save_to_slot`, `crates/toki-runtime/src/app_lifecycle.rs#load_from_slot`
+
+**Related tests**  `crates/toki-core/src/menu_tests.rs#menu_controller_returns_save_and_load_commands_for_slot_actions`, `crates/toki-runtime/src/runtime_menu.rs#save_and_load_menu_commands_are_ignored_by_the_pure_overlay_helper`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-125
+- TYPE: Parent
+  VALUE: SYS-127
+- TYPE: Parent
+  VALUE: SYS-130
+
+[REQUIREMENT]
+UID: RUN-024
+STATUS: Draft
+TITLE: Process a rule slot request
+STATEMENT: The runtime shall dispatch a simulation save or load request through the same slot services and log a failed request while continuing the tick.
+COMMENT: >>>
+**Check**  Emit a save, then a load of a missing slot alongside a UI request. Check the save path, load error and resulting UI state.
+
+**Source**  `crates/toki-runtime/src/app_tick.rs#apply_game_update_side_effects`, `crates/toki-runtime/src/app_lifecycle.rs#load_from_slot`
+
+**Related tests**  `crates/toki-core/tests/rules.rs#save_game_action_emits_persistence_request`, `crates/toki-core/tests/rules.rs#load_game_action_emits_persistence_request`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-125
+- TYPE: Parent
+  VALUE: SYS-115
+- TYPE: Parent
+  VALUE: SYS-130
+
+[REQUIREMENT]
+UID: RUN-025
+STATUS: Draft
+TITLE: Protect reset-on-entry room templates
+STATEMENT: The runtime shall retain the named stored room before a slot operation with scene persistence disabled and put it back afterward with the snapshot's camera fields, leaving the live visit in place.
+COMMENT: >>>
+**Check**  Save and reload after removing an NPC and changing the camera. Compare the stored room and live visit immediately, then after departure and re-entry. Repeat with persistence on.
+
+**Source**  `crates/toki-runtime/src/app_lifecycle.rs#with_slot_snapshot`, `crates/toki-core/src/game/scene.rs#add_scene`
+
+**Related tests**  `crates/toki-runtime/src/app_lifecycle.rs#slot_restores_a_visit_without_overriding_the_project_reentry_setting`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-126
+- TYPE: Parent
+  VALUE: SYS-127
+- TYPE: Parent
+  VALUE: SYS-128
+
+[REQUIREMENT]
+UID: RUN-026
+STATUS: Draft
+TITLE: Refresh after successful load
+STATEMENT: The runtime shall read the slot, restore it into the existing game state and invoke scene-change resource and camera setup only on success.
+COMMENT: >>>
+**Check**  Compare the load sequence for a valid save, invalid version and invalid entry definition. Count resource refreshes and inspect resulting live entities.
+
+**Source**  `crates/toki-runtime/src/app_lifecycle.rs#load_from_slot`, `crates/toki-runtime/src/app_scene_runtime.rs#refresh_runtime_after_scene_restore`, `crates/toki-core/src/game/scene_restore.rs#restore_from_save_data`
+
+**Related tests**  `crates/toki-core/tests/serialization.rs#save_slot_round_trip_restores_removed_items_and_entity_health_in_non_main_scene`, `crates/toki-core/tests/serialization.rs#load_save_data_rejects_unsupported_version`, `crates/toki-core/tests/serialization.rs#restore_from_save_data_rehydrates_existing_project_state`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-127
+- TYPE: Parent
+  VALUE: SYS-130
+
+[REQUIREMENT]
+UID: RUN-027
+STATUS: Draft
+TITLE: Apply saved player preferences
+STATEMENT: The runtime shall replace launch audio mix and display with their local settings snapshot before building startup state, keeping launch values when the file is absent or unreadable.
+COMMENT: >>>
+**Check**  Give the launch options and settings file conflicting audio and display values and different unrelated options. Inspect effective settings, remove the file and try malformed JSON.
+
+**Source**  `crates/toki-runtime/src/app.rs#apply_persisted_runtime_settings`, `crates/toki-runtime/src/app_runtime_persistence.rs#apply_runtime_settings_snapshot`, `crates/toki-runtime/src/app_runtime_persistence.rs#apply_persisted_runtime_settings_from_disk`
+
+**Related tests**  `crates/toki-runtime/src/app_runtime_persistence.rs#missing_runtime_settings_snapshot_is_treated_as_optional`, `crates/toki-runtime/src/app_runtime_persistence.rs#applying_runtime_settings_snapshot_overwrites_audio_and_display_options`, `crates/toki-runtime/src/app_runtime_persistence.rs#loading_persisted_runtime_settings_from_root_updates_launch_options`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-131
+- TYPE: Parent
+  VALUE: SYS-016
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Narrative dialog integration
+
+[REQUIREMENT]
+UID: RUN-028
+STATUS: Draft
+TITLE: Discover conversations
+STATEMENT: The runtime shall load discovered dialog JSON files through the decoded project cache, sorting the successfully loaded group by dialog ID before constructing the controller.
+COMMENT: >>>
+**Check**  Supply filenames ordered differently from their IDs. Inspect registration and request each conversation. Repeat with an undecodable file to exercise the startup error policy.
+
+**Source**  `crates/toki-runtime/src/app_bootstrap.rs#load_project_dialogs_with_cache`, `crates/toki-runtime/src/app_bootstrap.rs#preload_project_content`, `crates/toki-runtime/src/app.rs`, `crates/toki-core/src/project_assets.rs#discover_project_dialog_paths`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-137
+- TYPE: Parent
+  VALUE: SYS-133
+
+[REQUIREMENT]
+UID: RUN-029
+STATUS: Draft
+TITLE: Begin conversation input
+STATEMENT: The runtime shall pass a start request and its context to the dialog controller, clearing the settings overlay and runtime inputs on success and reporting failures.
+COMMENT: >>>
+**Check**  Begin while a direction is held. Inspect the overlay and held input after opening, then try an absent dialog. Compare accepted and rejected starts.
+
+**Source**  `crates/toki-runtime/src/runtime_menu.rs#apply_dialog_start_request`, `crates/toki-core/src/dialog_runtime.rs#start_dialog`
+
+**Related tests**  `crates/toki-core/src/dialog_runtime.rs#dialog_controller_returns_structured_validation_report_for_invalid_dialog`, `crates/toki-core/tests/rules.rs#start_dialog_action_emits_dialog_start_request`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-137
+- TYPE: Parent
+  VALUE: SYS-141
+
+[REQUIREMENT]
+UID: RUN-030
+STATUS: Draft
+TITLE: Give narrative dialogs keyboard and display priority
+STATEMENT: The runtime shall route menu input first to an open narrative dialog and use its dedicated theme and dialog composition in place of the ordinary menu overlay for that frame.
+COMMENT: >>>
+**Check**  Show a conversation with a different theme from the menu, navigate and inspect selection, title and draw output. Verify the menu behind it did not receive confirmation.
+
+**Source**  `crates/toki-runtime/src/runtime_menu.rs#handle_menu_input`, `crates/toki-runtime/src/runtime_menu.rs#render_runtime_menu_overlay`, `crates/toki-runtime/src/runtime_menu.rs#resolved_runtime_dialog_appearance`
+
+**Related tests**  `crates/toki-runtime/src/runtime_menu.rs#narrative_dialogs_use_dedicated_dialog_appearance`, `crates/toki-core/src/menu_tests.rs#dialog_appearance_keeps_smaller_dialog_scale_than_menu`, `crates/toki-core/src/menu_tests.rs#build_dialog_layout_uses_speaker_and_body_font_sizes`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-139
+- TYPE: Parent
+  VALUE: SYS-140
+
+[REQUIREMENT]
+UID: RUN-031
+STATUS: Draft
+TITLE: Point at a conversation entry
+STATEMENT: The runtime shall map a window point into the menu viewport and use enabled hitboxes from the dialog composition for hover selection and click activation when no settings overlay is active.
+COMMENT: >>>
+**Check**  Hover, then click at the center and boundary of a rendered entry. Repeat outside the viewport with a scaled presentation.
+
+**Source**  `crates/toki-runtime/src/runtime_menu.rs#dialog_entry_at_position`, `crates/toki-runtime/src/runtime_menu.rs#handle_menu_pointer_hover`, `crates/toki-runtime/src/runtime_menu.rs#handle_menu_pointer_click`
+
+**Related tests**  `crates/toki-runtime/src/runtime_menu.rs#dialog_entry_hit_testing_uses_rendered_entry_rects`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-140
+- TYPE: Parent
+  VALUE: SYS-139
+
+[REQUIREMENT]
+UID: RUN-032
+STATUS: Draft
+TITLE: Combine gameplay gates
+STATEMENT: The runtime shall suppress gameplay when either an open conversation gates gameplay or an open menu gates gameplay, independently of the other setting.
+COMMENT: >>>
+**Check**  Exercise all combinations of open and gate flags, including closed components with a true gate flag. Check simulation time and input.
+
+**Source**  `crates/toki-runtime/src/runtime_menu.rs#should_gate_gameplay`, `crates/toki-runtime/src/runtime_menu.rs#should_gate_gameplay_for_menu`, `crates/toki-runtime/src/app_tick.rs#compute_game_update`
+
+**Related tests**  `crates/toki-core/src/dialog_runtime.rs#dialog_controller_reports_active_gate_gameplay_flag`, `crates/toki-runtime/src/runtime_menu.rs#gameplay_gate_requires_active_system_and_enabled_flag`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-141
+
+[REQUIREMENT]
+UID: RUN-033
+STATUS: Draft
+TITLE: Forward story outcomes
+STATEMENT: The runtime shall record a dialog completion for gameplay rules only when the controller returns a closed result with an outcome ID.
+COMMENT: >>>
+**Check**  Use a named end, an unnamed end, an explicit cancellation and a failed condition. Compare follow-up rules on the next ungated simulation step.
+
+**Source**  `crates/toki-runtime/src/runtime_menu.rs#apply_dialog_advance_result`, `crates/toki-core/src/game/rules/mod.rs#record_dialog_completion`
+
+**Related tests**  `crates/toki-core/tests/game_state_decomposition.rs#rule_system_dialog_completion_path_uses_subsystem_api`, `crates/toki-core/tests/rules.rs#dialog_completion_trigger_can_drive_follow_up_rules`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-142
+- TYPE: Parent
+  VALUE: SYS-105
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Pause and menu controls
+
+[REQUIREMENT]
+UID: RUN-034
+STATUS: Draft
+TITLE: Route Escape
+STATEMENT: The runtime shall map a physical Escape press to Back while a narrative dialog or menu is open and otherwise open the pause root, clear any settings overlay and clear runtime inputs.
+COMMENT: >>>
+**Check**  Press Escape during motion, on a submenu, on a menu confirmation and on a narrative line. Compare active surfaces and gameplay inputs.
+
+**Source**  `crates/toki-runtime/src/app_lifecycle.rs#handle_keyboard_input_event`, `crates/toki-runtime/src/runtime_menu.rs#open_pause_menu`, `crates/toki-runtime/src/runtime_menu.rs#handle_menu_input`
+
+**Related tests**  `crates/toki-core/src/menu_tests.rs#menu_controller_opens_pause_root_and_renders_default_selection`, `crates/toki-core/src/menu_tests.rs#menu_controller_back_on_root_closes_menu`, `crates/toki-core/src/menu_tests.rs#menu_controller_opens_dialog_and_back_dismisses_it`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-147
+- TYPE: Parent
+  VALUE: SYS-140
+
+[REQUIREMENT]
+UID: RUN-035
+STATUS: Draft
+TITLE: Route directions and confirmation
+STATEMENT: The runtime shall send arrow and WASD presses as directions and Enter or Space as Confirm while a dialog or menu is open, withholding ordinary gameplay key presses and releases during that time even when gameplay continues.
+COMMENT: >>>
+**Check**  With gating off, move through a menu using both key sets, release a direction and confirm. Inspect menu focus, gameplay key state and ongoing simulation.
+
+**Source**  `crates/toki-runtime/src/app_lifecycle.rs#handle_keyboard_input_event`, `crates/toki-runtime/src/runtime_menu.rs#handle_menu_input`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-150
+- TYPE: Parent
+  VALUE: SYS-140
+- TYPE: Parent
+  VALUE: SYS-147
+
+[REQUIREMENT]
+UID: RUN-036
+STATUS: Draft
+TITLE: Map menu pointer targets
+STATEMENT: The runtime shall map a window point to the presented viewport, prefer a settings overlay then narrative dialog then menu confirmation then screen for menu pointer handling and activate a clicked enabled entry using the current inventory expansion.
+COMMENT: >>>
+**Check**  Hover and click across the same position in successive overlays and at a button after a populated list. Repeat in the viewport margin.
+
+**Source**  `crates/toki-runtime/src/runtime_menu.rs#handle_menu_pointer_click`, `crates/toki-runtime/src/runtime_menu.rs#handle_menu_pointer_hover`, `crates/toki-runtime/src/runtime_menu.rs#menu_entry_at_position`, `crates/toki-core/src/menu/controller.rs#select_screen_view_entry`
+
+**Related tests**  `crates/toki-core/src/menu_tests.rs#menu_controller_select_screen_view_entry_maps_rendered_entries_to_buttons`, `crates/toki-core/src/menu_tests.rs#menu_dialog_activation_by_entry_index_triggers_matching_action`, `crates/toki-runtime/src/runtime_menu.rs#dialog_entry_hit_testing_uses_rendered_entry_rects`, `crates/toki-runtime/src/runtime_menu.rs#menu_entry_hit_testing_uses_rendered_entry_rects`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-150
+- TYPE: Parent
+  VALUE: SYS-149
+
+[REQUIREMENT]
+UID: RUN-037
+STATUS: Draft
+TITLE: Layer confirmations
+STATEMENT: The runtime shall render a menu confirmation with the resolved menu appearance, omitting the underlying menu when the confirmation sets hide_main_menu.
+COMMENT: >>>
+**Check**  Compare drawing order, theme and visible text with the hide option enabled and disabled. Check pointer input remains directed to the confirmation.
+
+**Source**  `crates/toki-runtime/src/runtime_menu.rs#render_runtime_menu_overlay`, `crates/toki-runtime/src/runtime_menu.rs#resolved_runtime_menu_appearance`
+
+**Related tests**  `crates/toki-core/src/menu_tests.rs#menu_controller_opens_dialog_and_back_dismisses_it`, `crates/toki-core/src/menu_tests.rs#compose_dialog_ui_builds_generic_blocks_for_dialog_overlay`, `crates/toki-runtime/src/runtime_menu.rs#runtime_menu_layout_uses_shared_geometry`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-145
+- TYPE: Parent
+  VALUE: SYS-146
+
+[REQUIREMENT]
+UID: RUN-038
+STATUS: Draft
+TITLE: Apply host commands
+STATEMENT: The runtime shall set the exit-request flag for ExitRuntime, select the corresponding overlay for an audio, display or graphics command and append the event ID for EmitEvent.
+COMMENT: >>>
+**Check**  Run each command with the menu open. Inspect the exit flag, overlay state and event queue for unrelated changes.
+
+**Source**  `crates/toki-runtime/src/runtime_menu.rs#apply_menu_command`, `crates/toki-runtime/src/app_runtime_settings/overlay.rs#RuntimeMenuOverlay`
+
+**Related tests**  `crates/toki-runtime/src/runtime_menu.rs#exit_runtime_menu_command_sets_exit_requested_flag`, `crates/toki-runtime/src/runtime_menu.rs#emit_event_menu_command_is_queued_for_runtime_consumers`, `crates/toki-runtime/src/runtime_menu.rs#open_graphics_settings_menu_command_activates_overlay`, `crates/toki-runtime/src/runtime_menu.rs#open_display_settings_menu_command_activates_overlay`, `crates/toki-runtime/src/runtime_menu.rs#save_and_load_menu_commands_are_ignored_by_the_pure_overlay_helper`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-151
+- TYPE: Parent
+  VALUE: SYS-152
+
+[REQUIREMENT]
+UID: RUN-039
+STATUS: Draft
+TITLE: Quick-save and quick-load
+STATEMENT: The runtime shall process F5 and F6 presses as save and load of slot 1 before ordinary screen or dialog key handling, logging failed operations.
+COMMENT: >>>
+**Check**  Use F5 in play and F6 during an open menu. Inspect the selected slot, active room and input handling and repeat with a missing slot.
+
+**Source**  `crates/toki-runtime/src/app_lifecycle.rs#handle_keyboard_input_event`, `crates/toki-runtime/src/app_lifecycle.rs#event_matches_key`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-125
+- TYPE: Parent
+  VALUE: SYS-127
+- TYPE: Parent
+  VALUE: SYS-130
+
+[REQUIREMENT]
+UID: RUN-040
+STATUS: Draft
+TITLE: Scale menu measurements
+STATEMENT: The runtime shall scale menu and dialog text sizes, title, button and footer spacing and border thickness by the presentation UI factor with rounding and minima of 3 pixels for text, 2 for spacing and 1 for borders.
+COMMENT: >>>
+**Check**  Compare a GPU-backed scaled presentation and an unscaled fallback. Include zero border thickness and zero spacing and inspect resulting values.
+
+**Source**  `crates/toki-runtime/src/runtime_menu.rs#scaled_runtime_menu_appearance`, `crates/toki-runtime/src/runtime_menu.rs#runtime_ui_scale_factor`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-146
+- TYPE: Parent
+  VALUE: SYS-153
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: In-game interface
+
+[REQUIREMENT]
+UID: RUN-041
+STATUS: Draft
+TITLE: Initialize the UI controller
+STATEMENT: The runtime shall load layouts through the decoded project cache in the startup content group, sort them by ID and create a UI controller from them for the session.
+COMMENT: >>>
+**Check**  Start with two differently named layout files and opposite startup visibility. Change rooms and inspect whether prior UI state persists.
+
+**Source**  `crates/toki-runtime/src/app_bootstrap.rs#load_project_ui_layouts_with_cache`, `crates/toki-runtime/src/app.rs`, `crates/toki-runtime/src/app_scene_runtime.rs#handle_runtime_scene_change`
+
+**Related tests**  `crates/toki-core/tests/ui_layout.rs#ui_controller_handles_visibility_binding_updates_and_click_events`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-154
+- TYPE: Parent
+  VALUE: SYS-167
+
+[REQUIREMENT]
+UID: RUN-042
+STATUS: Draft
+TITLE: Supply live UI data
+STATEMENT: The runtime shall compose visible layouts with the configured project UI theme and the live player ID, entities, flags and declarations, supplying an empty rule trigger context.
+COMMENT: >>>
+**Check**  Show expressions for a player property, game flag and trigger participant alongside a literal. Compare resolved output after a rule event.
+
+**Source**  `crates/toki-runtime/src/runtime_menu.rs#authored_ui_binding_context`, `crates/toki-runtime/src/runtime_menu.rs#render_authored_ui`, `crates/toki-core/src/ui_layout.rs#render_visible_surfaces`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-160
+- TYPE: Parent
+  VALUE: SYS-162
+- TYPE: Parent
+  VALUE: SYS-163
+
+[REQUIREMENT]
+UID: RUN-043
+STATUS: Draft
+TITLE: Present authored UI in logical units
+STATEMENT: The runtime shall compose the visible authored surfaces at logical viewport size and submit them after the world and before the menu and transition layers.
+COMMENT: >>>
+**Check**  Compare UI element positions while resizing a fixed-resolution viewport and opening a pause confirmation. Inspect submission order and the menu's separate viewport size.
+
+**Source**  `crates/toki-runtime/src/runtime_menu.rs#authored_ui_viewport`, `crates/toki-runtime/src/runtime_menu.rs#render_authored_ui`, `crates/toki-runtime/src/app_tick.rs#render_frame_if_ready`
+
+**Related tests**  `crates/toki-runtime/src/viewport/presentation.rs#surface_text_and_ui_are_offset_into_the_letterboxed_viewport`, `crates/toki-runtime/src/viewport/presentation.rs#logical_text_and_ui_are_scaled_and_offset_into_the_presented_viewport`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-163
+- TYPE: Parent
+  VALUE: SYS-158
+
+[REQUIREMENT]
+UID: RUN-044
+STATUS: Draft
+TITLE: Dispatch display requests
+STATEMENT: The runtime shall drain the simulation's UI requests in their returned order after processing any persistence request, applying them to the session UI controller.
+COMMENT: >>>
+**Check**  Request a binding update, hide and show in the same step. Compare the final display and focus with the reversed sequence.
+
+**Source**  `crates/toki-runtime/src/app_tick.rs#apply_game_update_side_effects`, `crates/toki-core/src/ui_layout.rs#apply_request`
+
+**Related tests**  `crates/toki-core/tests/ui_layout.rs#ui_controller_handles_visibility_binding_updates_and_click_events`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-164
+- TYPE: Parent
+  VALUE: SYS-115
+
+[REQUIREMENT]
+UID: RUN-045
+STATUS: Draft
+TITLE: Route widget keyboard controls
+STATEMENT: The runtime shall offer Tab to UI focus and Enter or Space to focused UI activation before forwarding an unhandled press to gameplay when no menu or narrative dialog is open.
+COMMENT: >>>
+**Check**  Use layouts with and without focusable widgets. Compare keyboard events reaching the game manager for consumed and unhandled presses.
+
+**Source**  `crates/toki-runtime/src/app_lifecycle.rs#handle_keyboard_input_event`, `crates/toki-runtime/src/runtime_menu.rs#focus_next_authored_ui_widget`, `crates/toki-runtime/src/runtime_menu.rs#activate_focused_authored_ui_widget`
+
+**Related tests**  `crates/toki-core/src/ui_layout.rs#controller_can_focus_and_emit_widget_events`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-165
+- TYPE: Parent
+  VALUE: SYS-026
+
+[REQUIREMENT]
+UID: RUN-046
+STATUS: Draft
+TITLE: Map a click into an authored layout
+STATEMENT: The runtime shall convert a surface click to a viewport-local menu point, then pass that point through the surface-to-logical conversion for an authored UI click, rejecting a point outside either viewport check.
+COMMENT: >>>
+**Check**  Use automatic integer scaling for a 160 by 144 game in an 800 by 600 window. Compare window points (112, 44) and (280, 212) against both conversions and try a viewport at origin zero.
+
+**Source**  `crates/toki-runtime/src/runtime_menu.rs#handle_menu_pointer_click`, `crates/toki-runtime/src/runtime_menu.rs#authored_ui_position`, `crates/toki-runtime/src/viewport/presentation.rs#surface_to_logical_viewport_position`
+
+**Related tests**  `crates/toki-runtime/src/viewport/presentation.rs#viewport_positions_are_scaled_and_centered_into_surface_space`, `crates/toki-runtime/src/viewport/presentation.rs#surface_positions_outside_viewport_are_rejected`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-165
+
+[REQUIREMENT]
+UID: RUN-047
+STATUS: Draft
+TITLE: Collect UI signals
+STATEMENT: The runtime shall append drained widget events to the same pending list used for menu events after UI input, preserving duplicate IDs and order.
+COMMENT: >>>
+**Check**  Emit IDs via a menu, a widget click and keyboard activation. Inspect pending events after a simulation tick and compare with the available gameplay triggers.
+
+**Source**  `crates/toki-runtime/src/runtime_menu.rs#activate_focused_authored_ui_widget`, `crates/toki-runtime/src/runtime_menu.rs#handle_authored_ui_pointer_click`, `crates/toki-runtime/src/runtime_menu.rs#apply_menu_command`, `crates/toki-runtime/src/app.rs#pending_ui_events`
+
+**Related tests**  `crates/toki-core/src/ui_layout.rs#controller_can_focus_and_emit_widget_events`, `crates/toki-core/tests/ui_layout.rs#ui_controller_handles_visibility_binding_updates_and_click_events`, `crates/toki-runtime/src/runtime_menu.rs#emit_event_menu_command_is_queued_for_runtime_consumers`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-152
+- TYPE: Parent
+  VALUE: SYS-166
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Command-line and launch precedence
+
+[REQUIREMENT]
+UID: RUN-048
+STATUS: Draft
+TITLE: Read path and name arguments
+STATEMENT: The runtime shall parse --project, --pack, --scene and --map as separate option and value tokens, ignoring unrecognized tokens and skipping missing values including a following token beginning with two hyphens.
+COMMENT: >>>
+**Check**  Supply all four values including names with spaces. Omit a value before another option, include an unknown option and repeat a known option. Inspect retained values.
+
+**Source**  `crates/toki-runtime/src/main.rs#parse_launch_options`, `crates/toki-runtime/src/main.rs#option_value`
+
+**Related tests**  `crates/toki-runtime/src/main_tests.rs#parse_launch_options_reads_project_scene_and_map`, `crates/toki-runtime/src/main_tests.rs#parse_launch_options_ignores_missing_values`, `crates/toki-runtime/src/main_tests.rs#parse_launch_options_ignores_unknown_flags`, `crates/toki-runtime/src/main_tests.rs#parse_launch_options_reads_pack_flag`, `crates/toki-runtime/src/main_tests.rs#option_value_rejects_next_flag`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-171
+
+[REQUIREMENT]
+UID: RUN-049
+STATUS: Draft
+TITLE: Read presentation arguments
+STATEMENT: The runtime shall accept --window-scale with an integer from 1 through 8 and --hide-stats without changing the configured logical resolution, ignoring an invalid scale.
+COMMENT: >>>
+**Check**  Compare scales 0, 1, 8, 9 and nonnumeric input and toggle the statistics option. Inspect the launch display dimensions.
+
+**Source**  `crates/toki-runtime/src/main.rs#parse_launch_options`, `crates/toki-runtime/src/app.rs#RuntimeLaunchOptions`
+
+**Related tests**  `crates/toki-runtime/src/main_tests.rs#presentation_flags_leave_logical_resolution_and_defaults_alone`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-171
+
+[REQUIREMENT]
+UID: RUN-050
+STATUS: Draft
+TITLE: Read splash arguments
+STATEMENT: The runtime shall parse --splash-duration-ms as unsigned 64-bit milliseconds and --splash-hide-branding as a false branding request, retaining previous values after a duration parse error.
+COMMENT: >>>
+**Check**  Compare defaults, zero, a valid duration, missing and malformed values and the hide request before later configuration and splash policy.
+
+**Source**  `crates/toki-runtime/src/main.rs#parse_launch_options`, `crates/toki-runtime/src/app.rs#RuntimeSplashOptions`
+
+**Related tests**  `crates/toki-runtime/src/main_tests.rs#parse_launch_options_reads_project_scene_and_map`, `crates/toki-runtime/src/main_tests.rs#parse_launch_options_reads_splash_flags`, `crates/toki-runtime/src/main_tests.rs#parse_launch_options_ignores_invalid_splash_duration`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-171
+
+[REQUIREMENT]
+UID: RUN-051
+STATUS: Draft
+TITLE: Choose a launch configuration
+STATEMENT: The runtime shall skip automatic bundle configuration when --project supplied a path and otherwise try the executable directory before the working directory, continuing after a missing, unreadable, oversized or malformed candidate.
+COMMENT: >>>
+**Check**  Place two distinct valid configurations, damage the first and then pass an explicit project. Verify the selected configuration and its parent directory in each case.
+
+**Source**  `crates/toki-runtime/src/main.rs#main`, `crates/toki-runtime/src/main.rs#load_runtime_config`, `crates/toki-runtime/src/main.rs#load_runtime_config_from_candidates`
+
+**Related tests**  `crates/toki-runtime/src/main_tests.rs#load_runtime_config_returns_none_without_file`, `crates/toki-runtime/src/main_tests.rs#load_runtime_config_skips_invalid_candidate_and_uses_next`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-172
+
+[REQUIREMENT]
+UID: RUN-052
+STATUS: Draft
+TITLE: Bound bundle reads
+STATEMENT: The runtime shall read a candidate runtime_config.json as UTF-8 only when its file size is at most 256 KiB and accept a successfully decoded version field without a supported-version comparison.
+COMMENT: >>>
+**Check**  Try a valid candidate padded to the limit and one byte over. Use a valid non-1 unsigned version and compare the startup result with the versioned player preferences reader.
+
+**Source**  `crates/toki-runtime/src/main.rs#read_text_file_with_limit`, `crates/toki-runtime/src/main.rs#load_runtime_config_from_candidates`, `crates/toki-core/src/project_runtime.rs#RuntimeConfigFile`
+
+**Related tests**  `crates/toki-runtime/src/main_tests.rs#load_runtime_config_skips_invalid_candidate_and_uses_next`, `crates/toki-core/src/project_runtime_tests.rs#runtime_config_file_roundtrips_optional_sections`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-172
+- TYPE: Parent
+  VALUE: SYS-184
+
+[REQUIREMENT]
+UID: RUN-053
+STATUS: Draft
+TITLE: Apply pack and scene fields
+STATEMENT: The runtime shall use the configuration directory for an absent project path, fill an unset scene from startup and resolve an enabled pack relative to that directory only when there is no explicit pack path.
+COMMENT: >>>
+**Check**  Give the command line and startup file conflicting scenes and pack paths. Compare a disabled pack and missing startup section.
+
+**Source**  `crates/toki-runtime/src/main.rs#apply_runtime_config`, `crates/toki-runtime/src/main.rs#apply_pack_config`
+
+**Related tests**  `crates/toki-runtime/src/main_tests.rs#apply_runtime_config_if_present_populates_pack_and_startup_scene`, `crates/toki-runtime/src/main_tests.rs#apply_runtime_config_keeps_existing_paths_and_scene_but_updates_splash_duration`, `crates/toki-runtime/src/main_tests.rs#apply_runtime_config_ignores_disabled_pack_entry`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-172
+- TYPE: Parent
+  VALUE: SYS-175
+- TYPE: Parent
+  VALUE: SYS-184
+
+[REQUIREMENT]
+UID: RUN-054
+STATUS: Draft
+TITLE: Apply other bundle fields
+STATEMENT: The runtime shall replace a supplied splash duration even after a CLI duration, apply individual supplied audio and display values, cap audio at 100 and replace the menu when present.
+COMMENT: >>>
+**Check**  Apply a partial configuration containing one audio value above 100, a viewport, a new duration and a custom menu. Inspect retained settings and overrides.
+
+**Source**  `crates/toki-runtime/src/main.rs#apply_runtime_config`, `crates/toki-runtime/src/main.rs#apply_audio_config`, `crates/toki-runtime/src/main.rs#apply_display_config`, `crates/toki-runtime/src/main.rs#apply_splash_config`
+
+**Related tests**  `crates/toki-runtime/src/main_tests.rs#apply_runtime_config_keeps_existing_paths_and_scene_but_updates_splash_duration`, `crates/toki-runtime/src/main_tests.rs#apply_runtime_config_updates_display_viewport_mode`, `crates/toki-runtime/src/main_tests.rs#apply_runtime_config_updates_display_window_fill_viewport_mode`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-174
+- TYPE: Parent
+  VALUE: SYS-184
+
+[REQUIREMENT]
+UID: RUN-055
+STATUS: Draft
+TITLE: Detect a startup scene
+STATEMENT: The runtime shall choose the first sorted filename stem among regular JSON files directly in scenes only when automatically detecting a working-directory project without an explicit scene.
+COMMENT: >>>
+**Check**  Use mixed-case extensions, a subdirectory, two files and an editor last-scene value that differs from the first filename. Compare automatic detection, explicit --project and explicit --scene.
+
+**Source**  `crates/toki-runtime/src/main.rs#main`, `crates/toki-runtime/src/main.rs#auto_detect_project_launch_options`, `crates/toki-runtime/src/main.rs#detect_first_scene_name`
+
+**Related tests**  `crates/toki-runtime/src/main_tests.rs#detect_first_scene_name_reads_sorted_scene_stem`, `crates/toki-runtime/src/main_tests.rs#auto_detect_project_launch_options_sets_project_and_scene_when_bundle_layout_exists`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-173
+- TYPE: Parent
+  VALUE: SYS-175
+
+[REQUIREMENT]
+UID: RUN-056
+STATUS: Draft
+TITLE: Read local project metadata
+STATEMENT: The runtime shall attempt project.toml runtime metadata up to 1 MiB from the selected project path before mounting game content when any of audio, display, menu, dialog override or UI settings still equals its default, retaining launch settings on read or parse failure.
+COMMENT: >>>
+**Check**  Compare valid, oversized and invalid metadata and a package with project.toml only inside its archive. Observe which flags and settings reach startup.
+
+**Source**  `crates/toki-runtime/src/main.rs#apply_project_runtime_settings_from_project_file_if_present`, `crates/toki-runtime/src/main.rs#main`
+
+**Related tests**  `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_from_project_file_reads_audio_and_display_settings`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_do_not_override_existing_launch_audio_mix`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_loads_dialog_theme_override`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_loads_flag_registry_and_transition_defaults`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-174
+- TYPE: Parent
+  VALUE: SYS-168
+
+[REQUIREMENT]
+UID: RUN-057
+STATUS: Draft
+TITLE: Apply group defaults
+STATEMENT: The runtime shall copy audio, display, menu, dialog theme override and UI settings from parsed project metadata independently for each group equal to its complete launch default before local settings are loaded.
+COMMENT: >>>
+**Check**  Set only music to a nondefault value in the launch options and customize all project audio values. Compare audio and display with a second run using defaults and a third with a player snapshot.
+
+**Source**  `crates/toki-runtime/src/main.rs#apply_project_runtime_settings_from_project_file_if_present`, `crates/toki-runtime/src/app.rs#apply_persisted_runtime_settings`
+
+**Related tests**  `crates/toki-runtime/src/app_runtime_persistence.rs#applying_runtime_settings_snapshot_overwrites_audio_and_display_options`, `crates/toki-runtime/src/app_runtime_persistence.rs#loading_persisted_runtime_settings_from_root_updates_launch_options`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_from_project_file_reads_audio_and_display_settings`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_do_not_override_existing_launch_audio_mix`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_updates_display_viewport_mode`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_updates_display_window_fill_viewport_mode`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_loads_dialog_theme_override`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-174
+- TYPE: Parent
+  VALUE: SYS-016
+- TYPE: Parent
+  VALUE: SYS-131
+
+[REQUIREMENT]
+UID: RUN-058
+STATUS: Draft
+TITLE: Apply project state policy
+STATEMENT: The runtime shall copy scene persistence, flag declarations and transition duration with a minimum duration of one millisecond on successful application of project metadata.
+COMMENT: >>>
+**Check**  Use a zero project transition duration, scene persistence on and one flag. Compare with a launch that reads only the exported JSON and lacks a loose project file.
+
+**Source**  `crates/toki-runtime/src/main.rs#apply_project_runtime_settings_from_project_file_if_present`, `crates/toki-core/src/project_runtime.rs#RuntimeSettings`
+
+**Related tests**  `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_loads_flag_registry_and_transition_defaults`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-174
+- TYPE: Parent
+  VALUE: SYS-168
+- TYPE: Parent
+  VALUE: SYS-124
+- TYPE: Parent
+  VALUE: SYS-120
+
+[REQUIREMENT]
+UID: RUN-059
+STATUS: Draft
+TITLE: Set the working directory
+STATEMENT: The runtime shall attempt to change the process working directory to the project path after resolving metadata, warning and continuing when the directory change fails.
+COMMENT: >>>
+**Check**  Compare an absolute project path, a path relative to the original working directory and an absent path. Inspect the new working directory and paths passed to resource loading.
+
+**Source**  `crates/toki-runtime/src/main.rs#main`, `crates/toki-runtime/src/app_bootstrap.rs#build`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-174
+- TYPE: Parent
+  VALUE: SYS-175
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Selecting the initial world
+
+[REQUIREMENT]
+UID: RUN-060
+STATUS: Draft
+TITLE: Select the content root
+STATEMENT: The runtime shall use the extracted pack when a pack path is set, otherwise attempt the selected loose project, retaining the chosen root for later resource changes.
+COMMENT: >>>
+**Check**  Supply both paths with distinct scenes. Compare the active scene, texture and audio roots and the result of a later room transition.
+
+**Source**  `crates/toki-runtime/src/app_bootstrap.rs#build`, `crates/toki-runtime/src/app_bootstrap.rs#build_from_pack`, `crates/toki-runtime/src/app.rs#resolve_audio_root`
+
+**Related tests**  `crates/toki-runtime/src/app_tests.rs#resolve_post_splash_sprite_texture_path_prefers_content_root_over_project_path`, `crates/toki-runtime/src/app_tests.rs#build_startup_state_loads_resources_and_scene_from_pack_mount`, `crates/toki-runtime/src/app_tests.rs#build_startup_state_uses_scene_player_entry_and_preloads_all_scenes`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-175
+- TYPE: Parent
+  VALUE: SYS-185
+
+[REQUIREMENT]
+UID: RUN-061
+STATUS: Draft
+TITLE: Resolve the startup map
+STATEMENT: The runtime shall match the requested scene by its document name and prefer the explicit map argument over that scene's first map and then implicit map selection.
+COMMENT: >>>
+**Check**  Give a scene a filename different from its name and two maps. Compare name and filename requests with and without --map and inspect the asset plan.
+
+**Source**  `crates/toki-runtime/src/app_bootstrap.rs#resolve_startup_scene`, `crates/toki-runtime/src/app_bootstrap.rs#resolve_startup_map_name`, `crates/toki-runtime/src/app_bootstrap.rs#build_from_content_root`
+
+**Related tests**  `crates/toki-runtime/src/app_tests.rs#build_startup_state_loads_resources_and_scene_from_pack_mount`, `crates/toki-runtime/src/app_tests.rs#build_startup_state_uses_scene_player_entry_and_preloads_all_scenes`, `crates/toki-runtime/src/app_tests.rs#build_startup_state_tolerates_stale_scene_manifest_paths`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-175
+- TYPE: Parent
+  VALUE: SYS-018
+
+[REQUIREMENT]
+UID: RUN-062
+STATUS: Draft
+TITLE: Load groups of project documents
+STATEMENT: The runtime shall load scenes, entity definitions, dialogs and UI layouts as separate groups, sorting successful groups by scene or definition name or by dialog or layout ID.
+COMMENT: >>>
+**Check**  Vary filesystem order and compare resulting group order. Place a single broken file alongside valid files in each group in turn.
+
+**Source**  `crates/toki-runtime/src/app_bootstrap.rs#preload_project_content`, `crates/toki-runtime/src/app_bootstrap.rs#load_all_project_scenes_with_cache`, `crates/toki-runtime/src/app_bootstrap.rs#load_project_entity_definitions_with_cache`, `crates/toki-runtime/src/app_bootstrap.rs#load_project_dialogs_with_cache`, `crates/toki-runtime/src/app_bootstrap.rs#load_project_ui_layouts_with_cache`
+
+**Related tests**  `crates/toki-runtime/src/app_bootstrap.rs#preload_project_content_is_lenient_for_unpacked_projects`, `crates/toki-runtime/src/app_bootstrap.rs#preload_project_content_is_strict_for_pack_like_startup`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-176
+
+[REQUIREMENT]
+UID: RUN-063
+STATUS: Draft
+TITLE: Handle a failed group
+STATEMENT: The runtime shall log and replace an entire failed group with an empty list for loose content but return the failure from strict pack preloading.
+COMMENT: >>>
+**Check**  Use a valid and invalid dialog alongside a valid scene. Compare scene and dialog counts from loose preload with the pack startup error.
+
+**Source**  `crates/toki-runtime/src/app_bootstrap.rs#load_with_policy`, `crates/toki-runtime/src/app_bootstrap.rs#build_from_pack`
+
+**Related tests**  `crates/toki-runtime/src/app_bootstrap.rs#preload_project_content_is_lenient_for_unpacked_projects`, `crates/toki-runtime/src/app_bootstrap.rs#preload_project_content_is_strict_for_pack_like_startup`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-176
+- TYPE: Parent
+  VALUE: SYS-177
+
+[REQUIREMENT]
+UID: RUN-064
+STATUS: Draft
+TITLE: Construct a project world
+STATEMENT: The runtime shall register the supplied definitions and scenes in an empty game, activate the requested scene and apply project flag defaults after successful construction, retaining the lack of a player in a valid playerless scene.
+COMMENT: >>>
+**Check**  Start a playerless scene with another room and a flag default, then a scene requiring a definition. Check the registry, active entities and flags before the first tick.
+
+**Source**  `crates/toki-runtime/src/app_bootstrap.rs#game_state_from_project_content`, `crates/toki-core/src/project_content.rs#build_game_state_from_project_content`, `crates/toki-core/src/game/mod.rs#apply_flag_defaults`
+
+**Related tests**  `crates/toki-core/src/project_content.rs#build_game_state_from_scene_uses_supplied_entity_definitions`, `crates/toki-core/src/project_content.rs#build_game_state_from_scene_errors_when_required_definition_is_missing`, `crates/toki-runtime/src/app_bootstrap.rs#game_state_from_project_content_applies_flag_defaults`, `crates/toki-runtime/src/app_tests.rs#game_state_from_scene_uses_scene_data_without_fallback_entities`, `crates/toki-runtime/src/app_tests.rs#build_startup_state_uses_scene_player_entry_and_preloads_all_scenes`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-175
+- TYPE: Parent
+  VALUE: SYS-177
+- TYPE: Parent
+  VALUE: SYS-168
+
+[REQUIREMENT]
+UID: RUN-065
+STATUS: Draft
+TITLE: Provide fallback actors
+STATEMENT: The runtime shall create a player at (80, 72) and a player-like NPC at (120, 72) in an empty state when no startup scene name was provided or construction of the requested world returns an error.
+COMMENT: >>>
+**Check**  Compare both cases with a valid empty named scene. Check entity kinds, positions, active scene and flag state.
+
+**Source**  `crates/toki-runtime/src/app_bootstrap.rs#fallback_game_state`, `crates/toki-runtime/src/app_bootstrap.rs#build_from_content_root`, `crates/toki-runtime/src/app_bootstrap.rs#game_state_from_project_content`
+
+**Related tests**  `crates/toki-runtime/src/app_tests.rs#game_state_from_scene_uses_scene_data_without_fallback_entities`, `crates/toki-runtime/src/app_tests.rs#fallback_game_state_spawns_player_and_npc`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-177
+
+[REQUIREMENT]
+UID: RUN-066
+STATUS: Draft
+TITLE: Handle required resource failures
+STATEMENT: The runtime shall attempt the fixed fallback assets and world when no loose project can be built, terminating initialization on fallback-resource failure or a failed pack build.
+COMMENT: >>>
+**Check**  Run a loose project with missing terrain in a controlled working directory with and without the legacy map, tileset and creature assets. Compare with a failed pack containing the same scene.
+
+**Source**  `crates/toki-runtime/src/app_bootstrap.rs#build`, `crates/toki-runtime/src/systems/resources.rs#load_all`
+
+**Related tests**  `crates/toki-runtime/src/app_tests.rs#fallback_game_state_spawns_player_and_npc`, `crates/toki-runtime/src/app_tests.rs#build_startup_state_from_pack_returns_error_when_required_assets_are_missing`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-176
+- TYPE: Parent
+  VALUE: SYS-177
+
+[REQUIREMENT]
+UID: RUN-067
+STATUS: Draft
+TITLE: Reuse path-keyed decodes
+STATEMENT: The runtime shall keep separate path-keyed caches for scenes, tilemaps, tilesets, atlases, object sheets, definitions, dialogs and UI layouts, returning cloned values on hits and storing only successful loads.
+COMMENT: >>>
+**Check**  Request the same path twice with a removed file, mutate the returned clone and reread it, then create a previously missing file and retry. Compare values and loader counts.
+
+**Source**  `crates/toki-runtime/src/systems/asset_loading.rs#DecodedProjectCache`, `crates/toki-core/src/asset_cache.rs#get_or_load`
+
+**Related tests**  `crates/toki-core/src/asset_cache_tests.rs#new_cache_is_empty`, `crates/toki-core/src/asset_cache_tests.rs#get_returns_none_for_missing_key`, `crates/toki-core/src/asset_cache_tests.rs#insert_adds_item_to_cache`, `crates/toki-core/src/asset_cache_tests.rs#get_or_load_returns_cached_value_without_calling_loader`, `crates/toki-core/src/asset_cache_tests.rs#get_or_load_calls_loader_and_caches_result_on_miss`, `crates/toki-core/src/asset_cache_tests.rs#get_or_load_propagates_loader_error`, `crates/toki-core/src/asset_cache_tests.rs#get_or_load_does_not_cache_on_error`, `crates/toki-core/src/asset_cache_tests.rs#clear_removes_all_items`, `crates/toki-core/src/asset_cache_tests.rs#works_with_pathbuf_keys`, `crates/toki-core/src/asset_cache_tests.rs#second_get_or_load_uses_cache`, `crates/toki-runtime/src/systems/asset_loading_tests.rs#decoded_project_cache_reuses_cached_scene_after_file_is_removed`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-178
+- TYPE: Parent
+  VALUE: SYS-175
+
+[REQUIREMENT]
+UID: RUN-068
+STATUS: Draft
+TITLE: Describe selected resources
+STATEMENT: The runtime shall create a startup plan containing the supplied scene and resolved map names, optional sprite texture, common preload sound names and a music streaming indication.
+COMMENT: >>>
+**Check**  Inspect a project with an explicit creature texture and a second with a different default. Compare names, texture path and preload list with the resource resolution result.
+
+**Source**  `crates/toki-runtime/src/systems/asset_loading.rs#RuntimeAssetLoadPlan`, `crates/toki-runtime/src/app_bootstrap.rs#load_project_resources_with_cache`
+
+**Related tests**  `crates/toki-runtime/src/systems/asset_loading_tests.rs#load_plan_prefers_hot_textures_and_preloads_common_sfx`, `crates/toki-runtime/src/systems/asset_loading_tests.rs#common_preloaded_sfx_names_match_hot_sfx_policy`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-175
+- TYPE: Parent
+  VALUE: SYS-178
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Package reader
+
+[REQUIREMENT]
+UID: RUN-069
+STATUS: Draft
+TITLE: Locate the package directory index
+STATEMENT: The runtime shall read the TOKIPAK1 marker and little-endian offset and size, reject a zero-length index and decode the indicated JSON manifest without a separate version check.
+COMMENT: >>>
+**Check**  Compare valid data, an incorrect magic marker, a zero length, truncated data, malformed JSON and another manifest version in isolated fixtures.
+
+**Source**  `crates/toki-runtime/src/pack.rs#extract_pak_to_tempdir`, `crates/toki-core/src/pack.rs#PakManifest`
+
+**Related tests**  `crates/toki-runtime/src/pack_tests.rs#extract_pak_to_tempdir_restores_files`, `crates/toki-runtime/src/pack_tests.rs#extract_pak_to_tempdir_rejects_invalid_magic`, `crates/toki-runtime/src/pack_tests.rs#extract_pak_to_tempdir_rejects_zero_index_size`, `crates/toki-runtime/src/pack_tests.rs#extract_pak_to_tempdir_rejects_malformed_manifest`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-185
+- TYPE: Parent
+  VALUE: SYS-186
+
+[REQUIREMENT]
+UID: RUN-070
+STATUS: Draft
+TITLE: Decode package files
+STATEMENT: The runtime shall read each entry at its declared offset and effective stored length, apply the specified decompressor and verify decoded length and any supplied digest before writing the extracted file.
+COMMENT: >>>
+**Check**  Extract stored and compressed payloads, then vary the decoded size, truncate a payload and use an incorrect digest. Verify success or the corresponding error.
+
+**Source**  `crates/toki-runtime/src/pack.rs#extract_pak_to_tempdir`, `crates/toki-core/src/pack.rs#decompress`, `crates/toki-core/src/pack.rs#hash_bytes`
+
+**Related tests**  `crates/toki-runtime/src/pack_tests.rs#extract_pak_to_tempdir_restores_files`, `crates/toki-runtime/src/pack_tests.rs#extract_pak_to_tempdir_rejects_out_of_bounds_payload_entry`, `crates/toki-runtime/src/pack_tests.rs#extract_pak_to_tempdir_decompresses_zstd_entries_and_verifies_hashes`, `crates/toki-runtime/src/pack_tests.rs#extract_pak_to_tempdir_rejects_hash_mismatches`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-185
+- TYPE: Parent
+  VALUE: SYS-186
+
+[REQUIREMENT]
+UID: RUN-071
+STATUS: Draft
+TITLE: Retain extracted content
+STATEMENT: The runtime shall create a temporary mount directory and necessary subdirectories for entries, keeping its owner in runtime state while the loaded project is in use.
+COMMENT: >>>
+**Check**  Read nested project content after the startup coordinator returns. Verify the temporary files exist for later scene changes and the temporary directory is released on ordinary shutdown.
+
+**Source**  `crates/toki-runtime/src/pack.rs#extract_pak_to_tempdir`, `crates/toki-runtime/src/app_bootstrap.rs#ResolvedStartupRoot`, `crates/toki-runtime/src/app_bootstrap.rs#build_from_pack`, `crates/toki-runtime/src/app.rs`
+
+**Related tests**  `crates/toki-runtime/src/app_tests.rs#build_startup_state_loads_resources_and_scene_from_pack_mount`, `crates/toki-runtime/src/pack_tests.rs#extract_pak_to_tempdir_restores_files`, `crates/toki-runtime/src/pack_tests.rs#extract_pak_to_tempdir_decompresses_zstd_entries_and_verifies_hashes`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-185
+- TYPE: Parent
+  VALUE: SYS-175
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Desktop events and community splash
+
+[REQUIREMENT]
+UID: RUN-072
+STATUS: Draft
+TITLE: Request the initial window size
+STATEMENT: The runtime shall multiply each logical resolution axis by the requested integer window scale or one using saturating arithmetic and ask the desktop for that logical inner size on resume.
+COMMENT: >>>
+**Check**  Compare a default launch and a doubled window at desktop scale factors one and two. Inspect the logical request before any desktop adjustment.
+
+**Source**  `crates/toki-runtime/src/app_lifecycle.rs#resumed`, `crates/toki-runtime/src/systems/platform.rs#initialize_window`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-187
+
+[REQUIREMENT]
+UID: RUN-073
+STATUS: Draft
+TITLE: Handle window creation failure
+STATEMENT: The runtime shall log a failed creation attempt and leave a new platform instance without a window, permitting redraw and presentation notifications on that empty instance.
+COMMENT: >>>
+**Check**  Simulate a window creation error, inspect the log, call both notification methods and query size and scale.
+
+**Source**  `crates/toki-runtime/src/systems/platform.rs#initialize_window`, `crates/toki-runtime/src/systems/platform.rs#request_redraw`, `crates/toki-runtime/src/systems/platform.rs#pre_present_notify`
+
+**Related tests**  `crates/toki-runtime/src/systems/platform_tests.rs#new_system_has_no_window`, `crates/toki-runtime/src/systems/platform_tests.rs#no_window_operations_are_noops`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-187
+- TYPE: Parent
+  VALUE: SYS-196
+
+[REQUIREMENT]
+UID: RUN-074
+STATUS: Draft
+TITLE: Retry device initialization
+STATEMENT: The runtime shall attempt graphics initialization with the planned sprite path and vertical synchronization setting, then try the default textures after a failure, logging both failures when applicable.
+COMMENT: >>>
+**Check**  Fail only the first initialization, then both. Check selected settings, whether the renderer has a device and which diagnostics were emitted.
+
+**Source**  `crates/toki-runtime/src/app_lifecycle.rs#resumed`, `crates/toki-runtime/src/systems/rendering.rs#initialize_gpu_with_textures`, `crates/toki-runtime/src/systems/rendering.rs#initialize_gpu`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-187
+- TYPE: Parent
+  VALUE: SYS-196
+
+[REQUIREMENT]
+UID: RUN-075
+STATUS: Draft
+TITLE: Resolve the community splash
+STATEMENT: The runtime shall default to 3,000 ms, clamp the requested duration to 3,000 through 10,000 ms and force branding on even when the launch request disables it.
+COMMENT: >>>
+**Check**  Request 0, 3,000, 6,500 and 10,001 ms with branding hidden. Verify the resolved duration and branding for each.
+
+**Source**  `crates/toki-runtime/src/app.rs#RuntimeSplashOptions`, `crates/toki-runtime/src/app_splash.rs#resolve`
+
+**Related tests**  `crates/toki-runtime/src/app_tests.rs#community_splash_policy_forces_branding_on`, `crates/toki-runtime/src/app_tests.rs#community_splash_policy_clamps_duration_bounds`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-188
+- TYPE: Parent
+  VALUE: SYS-171
+
+[REQUIREMENT]
+UID: RUN-076
+STATUS: Draft
+TITLE: Prepare the startup logo
+STATEMENT: The runtime shall decode the embedded logo, use a centered 128 by 108 logical pixel sprite on successful upload and continue with branding text alone after decode or upload failure.
+COMMENT: >>>
+**Check**  Compare the logo center with the logical viewport center in wide and tall windows. Fail the upload and inspect the resulting splash.
+
+**Source**  `crates/toki-runtime/src/app.rs#COMMUNITY_SPLASH_LOGO_PNG`, `crates/toki-runtime/src/app_splash.rs#initialize_splash_resources`, `crates/toki-runtime/src/app_splash.rs#centered_logo_origin_for_view`, `crates/toki-runtime/src/app_splash.rs#render_startup_splash`
+
+**Related tests**  `crates/toki-runtime/src/app_tests.rs#centered_logo_origin_matches_previous_default_layout`, `crates/toki-runtime/src/app_tests.rs#centered_logo_origin_is_centered_for_wide_window`, `crates/toki-runtime/src/app_tests.rs#centered_logo_origin_is_centered_for_tall_window`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-188
+
+[REQUIREMENT]
+UID: RUN-077
+STATUS: Draft
+TITLE: Fit the splash text
+STATEMENT: The runtime shall center Powered by ToKi and the build version in the surface viewport, fitting the version style to available width and positioning the two lines below the logo subject to a bottom limit.
+COMMENT: >>>
+**Check**  Compare short and long versions in the default view and a letterboxed view. Inspect line order, viewport offset, width limit and placement without a logo.
+
+**Source**  `crates/toki-runtime/src/app_splash.rs#splash_branding_positions`, `crates/toki-runtime/src/app_splash.rs#fitted_splash_version_style`, `crates/toki-runtime/src/app_splash.rs#render_startup_splash`
+
+**Related tests**  `crates/toki-runtime/src/app_tests.rs#splash_version_text_is_positioned_below_branding_text`, `crates/toki-runtime/src/app_tests.rs#splash_branding_block_fits_in_default_runtime_view`, `crates/toki-runtime/src/app_tests.rs#splash_version_style_shrinks_long_version_to_fit_default_view_width`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-188
+
+[REQUIREMENT]
+UID: RUN-078
+STATUS: Draft
+TITLE: Time visible branding
+STATEMENT: The runtime shall start timing on the first splash redraw with a device, suppress the tilemap and normal game step loop during branding and request continued redraws until the duration elapses.
+COMMENT: >>>
+**Check**  Delay the first redraw and count game steps and redraw requests during the following interval. Verify the initial delay is excluded.
+
+**Source**  `crates/toki-runtime/src/app_lifecycle.rs#handle_redraw_request_event`, `crates/toki-runtime/src/app_lifecycle.rs#about_to_wait`, `crates/toki-runtime/src/app_splash.rs#render_startup_splash`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-189
+- TYPE: Parent
+  VALUE: SYS-188
+
+[REQUIREMENT]
+UID: RUN-079
+STATUS: Draft
+TITLE: Choose the restored sprite image
+STATEMENT: The runtime shall retain the planned post-splash sprite path when available, otherwise search content-root textures, project textures and finally the two conventional creatures.png locations.
+COMMENT: >>>
+**Check**  Supply distinct textures under each root, remove each higher-priority one in turn and check the chosen texture after branding.
+
+**Source**  `crates/toki-runtime/src/app_lifecycle.rs#resumed`, `crates/toki-runtime/src/app_splash.rs#resolve_post_splash_sprite_texture_path`, `crates/toki-runtime/src/app_splash.rs#restore_runtime_sprite_texture_after_splash`
+
+**Related tests**  `crates/toki-runtime/src/app_tests.rs#resolve_post_splash_sprite_texture_path_prefers_project_creatures_texture`, `crates/toki-runtime/src/app_tests.rs#resolve_post_splash_sprite_texture_path_prefers_content_root_over_project_path`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-189
+
+[REQUIREMENT]
+UID: RUN-080
+STATUS: Draft
+TITLE: Leave the startup image
+STATEMENT: The runtime shall enable terrain drawing, attempt to restore the sprite texture, synchronize the viewport, rebuild terrain, call one fixed tick and reset the fixed clock at splash completion.
+COMMENT: >>>
+**Check**  Launch in both timing modes, delay during the splash and inspect the first game image, first tick type and time remaining on the fixed clock.
+
+**Source**  `crates/toki-runtime/src/app_lifecycle.rs#handle_redraw_request_event`, `crates/toki-runtime/src/app_tick.rs#tick`, `crates/toki-core/src/timing.rs#reset`
+
+**Related tests**  `crates/toki-core/tests/timing.rs#timing_system_reset_clears_accumulator`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-189
+- TYPE: Parent
+  VALUE: SYS-198
+
+[REQUIREMENT]
+UID: RUN-081
+STATUS: Draft
+TITLE: Dispatch pointer state
+STATEMENT: The runtime shall retain the latest cursor location, process drag before hover during held left-button moves, send a press at the known cursor location and clear the drag on release.
+COMMENT: >>>
+**Check**  Press once before any move, then move, press, drag across another target and release. Inspect click, drag and hover calls in order.
+
+**Source**  `crates/toki-runtime/src/app_lifecycle.rs#window_event`, `crates/toki-runtime/src/runtime_menu.rs`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-197
+- TYPE: Parent
+  VALUE: SYS-150
+
+[REQUIREMENT]
+UID: RUN-082
+STATUS: Draft
+TITLE: End a play session
+STATEMENT: The runtime shall request event-loop exit on a window close, or after a keyboard or left-button press handler sets the menu exit flag.
+COMMENT: >>>
+**Check**  Use window close, keyboard confirmation and a menu click in independent sessions. Cancel the exit confirmation in a fourth session and verify play continues.
+
+**Source**  `crates/toki-runtime/src/app_lifecycle.rs#window_event`, `crates/toki-runtime/src/runtime_menu.rs`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-197
+- TYPE: Parent
+  VALUE: SYS-151
+
+[REQUIREMENT]
+UID: RUN-083
+STATUS: Draft
+TITLE: Present a game redraw
+STATEMENT: The runtime shall synchronize the viewport, notify the window before presentation, draw the prepared frame on an available device and log a returned draw error without requesting exit.
+COMMENT: >>>
+**Check**  Resize and redraw with an active device, then induce a returned draw error. Inspect the next event and the subsequent successful redraw.
+
+**Source**  `crates/toki-runtime/src/app_lifecycle.rs#handle_redraw_request_event`, `crates/toki-runtime/src/app_lifecycle.rs#handle_resize_event`, `crates/toki-runtime/src/app_splash.rs#render_startup_splash`, `crates/toki-runtime/src/systems/platform.rs#pre_present_notify`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-198
+- TYPE: Parent
+  VALUE: SYS-199
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Timing and simulation orchestration
+
+[REQUIREMENT]
+UID: RUN-084
+STATUS: Draft
+TITLE: Limit a fixed-step catch-up pass
+STATEMENT: The runtime shall poll and consume whole fixed intervals before waiting, ending a pass after at most eleven updates while retaining any unconsumed backlog.
+COMMENT: >>>
+**Check**  Supply accumulated time for twelve steps in a controlled loop. Count calls before the first wait and verify that the remaining step is eligible in the next pass.
+
+**Source**  `crates/toki-runtime/src/app_lifecycle.rs#about_to_wait`, `crates/toki-core/src/timing.rs#should_tick`, `crates/toki-core/src/timing.rs#consume_timestep`
+
+**Related tests**  `crates/toki-core/tests/timing.rs#timing_system_should_tick_with_short_timestep`, `crates/toki-core/tests/timing.rs#timing_system_consume_timestep_reduces_accumulator`, `crates/toki-core/tests/timing.rs#timing_system_multiple_consume_timestep`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-190
+
+[REQUIREMENT]
+UID: RUN-085
+STATUS: Draft
+TITLE: Measure an elapsed step
+STATEMENT: The runtime shall use 16.667 ms for the first delta update and the elapsed milliseconds since the preceding delta sample for subsequent updates.
+COMMENT: >>>
+**Check**  Feed timestamps separated by 8 ms and 90 ms to a fresh coordinator. Expect 16.667, 8 and 90 ms to floating-point precision.
+
+**Source**  `crates/toki-runtime/src/app.rs#next_delta_ms`, `crates/toki-runtime/src/app_lifecycle.rs#about_to_wait`, `crates/toki-core/src/game/mod.rs#DEFAULT_TIMESTEP_MS`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-190
+
+[REQUIREMENT]
+UID: RUN-086
+STATUS: Draft
+TITLE: Skip a blocked world update
+STATEMENT: The runtime shall produce an empty game update in place of a simulation step while gameplay is gated or a transition is active, still passing elapsed time to transitions and to registered tile animations on a graphics device.
+COMMENT: >>>
+**Check**  Record player, actor, play-time, fade and terrain values through a blocking menu and then through a scene change. Compare with a menu configured to allow gameplay.
+
+**Source**  `crates/toki-runtime/src/app_tick.rs#compute_game_update`, `crates/toki-runtime/src/app_tick.rs#tick_internal`, `crates/toki-runtime/src/app_tick.rs#render_frame_if_ready`, `crates/toki-runtime/src/runtime_menu.rs#should_gate_gameplay_for_menu`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-192
+- TYPE: Parent
+  VALUE: SYS-191
+
+[REQUIREMENT]
+UID: RUN-087
+STATUS: Draft
+TITLE: Deliver game requests
+STATEMENT: The runtime shall update the audio listener, dispatch the step's sound events in order, then handle its conversation, transition and persistence requests followed by all UI requests in their original order.
+COMMENT: >>>
+**Check**  Trace a step with multiple sounds, two UI requests and an unsuccessful load. Verify the listener position at delivery and final UI state.
+
+**Source**  `crates/toki-runtime/src/app_tick.rs#apply_game_update_side_effects`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-193
+
+[REQUIREMENT]
+UID: RUN-088
+STATUS: Draft
+TITLE: Finish a runtime tick
+STATEMENT: The runtime shall advance the scene transition after delivering game requests, update the camera against the resulting world bounds, prepare the scene and overlays with a device and request redraw.
+COMMENT: >>>
+**Check**  Trace a step spanning the swap to a differently sized scene. Check the camera limits and first image against the destination map.
+
+**Source**  `crates/toki-runtime/src/app_tick.rs#advance_scene_runtime`, `crates/toki-runtime/src/app_tick.rs#update_camera_and_projection`, `crates/toki-runtime/src/app_tick.rs#render_frame_if_ready`, `crates/toki-runtime/src/app_tick.rs#tick_internal`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-193
+- TYPE: Parent
+  VALUE: SYS-198
+
+[REQUIREMENT]
+UID: RUN-089
+STATUS: Draft
+TITLE: Choose software pacing
+STATEMENT: The runtime shall disable software limiting for vertical synchronization or a zero target and otherwise use an interval of one billion divided by the target frames per second in whole nanoseconds.
+COMMENT: >>>
+**Check**  Compare 0, 30, 60 and 144 frames per second and toggle synchronization with a positive target. Check the selected interval after each change.
+
+**Source**  `crates/toki-runtime/src/app.rs#build_frame_limiter`, `crates/toki-runtime/src/app_runtime_settings/mod.rs`, `crates/toki-runtime/src/systems/frame_limiter.rs#new_with_target_fps`
+
+**Related tests**  `crates/toki-runtime/src/systems/frame_limiter.rs#unlimited_limiter_returns_zero_wait`, `crates/toki-runtime/src/systems/frame_limiter.rs#unlimited_limiter_is_unlimited`, `crates/toki-runtime/src/systems/frame_limiter.rs#target_fps_creates_limited_limiter`, `crates/toki-runtime/src/systems/frame_limiter.rs#target_fps_zero_creates_unlimited`, `crates/toki-runtime/src/systems/frame_limiter.rs#various_fps_values_produce_correct_durations`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-194
+
+[REQUIREMENT]
+UID: RUN-090
+STATUS: Draft
+TITLE: Schedule the next redraw
+STATEMENT: The runtime shall wait only for the remaining frame budget, using zero delay for the first or late frame and advancing from the scheduled time when early or from the current time when late.
+COMMENT: >>>
+**Check**  Use simulated timestamps for first, early, exact and late frames. Inspect the wait and following scheduled time including two successive early frames.
+
+**Source**  `crates/toki-runtime/src/systems/frame_limiter.rs#calculate_wait_duration`, `crates/toki-runtime/src/systems/frame_limiter.rs#next_frame`, `crates/toki-runtime/src/app_lifecycle.rs#about_to_wait`
+
+**Related tests**  `crates/toki-runtime/src/systems/frame_limiter.rs#first_frame_returns_zero_wait`, `crates/toki-runtime/src/systems/frame_limiter.rs#frame_within_budget_returns_remaining_time`, `crates/toki-runtime/src/systems/frame_limiter.rs#frame_past_budget_returns_zero`, `crates/toki-runtime/src/systems/frame_limiter.rs#exactly_on_budget_returns_zero`, `crates/toki-runtime/src/systems/frame_limiter.rs#next_frame_advances_time_correctly_when_on_schedule`, `crates/toki-runtime/src/systems/frame_limiter.rs#next_frame_snaps_to_now_when_behind_schedule`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-194
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Runtime diagnostics
+
+[REQUIREMENT]
+UID: RUN-091
+STATUS: Draft
+TITLE: Select performance output
+STATEMENT: The runtime shall enable both performance displays by default, apply the launch hide setting only to the HUD and toggle HUD and console independently on F3 and F7 presses before menu navigation.
+COMMENT: >>>
+**Check**  Launch with and without --hide-stats. Toggle each key while playing and with a menu open. Check that the other display keeps its state.
+
+**Source**  `crates/toki-runtime/src/app.rs#build`, `crates/toki-runtime/src/app_lifecycle.rs#handle_keyboard_input_event`, `crates/toki-runtime/src/systems/performance.rs#new`
+
+**Related tests**  `crates/toki-runtime/src/systems/performance_tests.rs#toggle_hud_display_flips_state`, `crates/toki-runtime/src/systems/performance_tests.rs#toggle_console_display_flips_state`, `crates/toki-runtime/src/systems/performance_tests.rs#print_stats_is_skipped_when_disabled`, `crates/toki-runtime/src/systems/performance_tests.rs#stats_line_is_none_when_display_disabled`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-195
+- TYPE: Parent
+  VALUE: SYS-171
+
+[REQUIREMENT]
+UID: RUN-092
+STATUS: Draft
+TITLE: Collect timing samples
+STATEMENT: The runtime shall retain the most recent 60 values separately for redraw intervals, simulation tick durations, CPU work before draw, draw calls and total frame handling time.
+COMMENT: >>>
+**Check**  Record 61 distinguishable samples for each series, including several ticks in one frame. Inspect the retained range and independent averages.
+
+**Source**  `crates/toki-runtime/src/systems/performance.rs#update_collection`, `crates/toki-runtime/src/systems/performance.rs#record_performance_breakdown`, `crates/toki-runtime/src/app_lifecycle.rs#about_to_wait`, `crates/toki-runtime/src/app_lifecycle.rs#handle_redraw_request_event`
+
+**Related tests**  `crates/toki-runtime/src/systems/performance_tests.rs#recording_timings_does_not_panic`, `crates/toki-runtime/src/systems/performance_tests.rs#update_collection_keeps_last_sixty_samples`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-195
+
+[REQUIREMENT]
+UID: RUN-093
+STATUS: Draft
+TITLE: Compute the diagnostics line
+STATEMENT: The runtime shall derive FPS from the mean redraw interval and show average frame, tick, draw and CPU milliseconds plus nonnegative average frame time remaining after CPU and draw, appending viewport scale when available.
+COMMENT: >>>
+**Check**  Supply uniform 20 ms intervals, known durations and a scale. Check 50 FPS, the averages and the residual. Repeat with zero duration and without an interval sample.
+
+**Source**  `crates/toki-runtime/src/systems/performance.rs#current_stats`, `crates/toki-runtime/src/systems/performance.rs#format_line`, `crates/toki-runtime/src/systems/performance.rs#stats_line`
+
+**Related tests**  `crates/toki-runtime/src/systems/performance_tests.rs#stats_line_is_available_with_data_and_enabled`, `crates/toki-runtime/src/systems/performance_tests.rs#stats_line_includes_scale_factor_when_available`, `crates/toki-runtime/src/systems/performance_tests.rs#stats_line_is_none_when_display_disabled`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-195
+
+[REQUIREMENT]
+UID: RUN-094
+STATUS: Draft
+TITLE: Present performance measurements
+STATEMENT: The runtime shall place an enabled statistics line near the top left of the game viewport once frame data exists and emit enabled console reports at intervals of at least one second on frame samples.
+COMMENT: >>>
+**Check**  Compare a new session before and after the first sample, resize the window and record console timestamps while frames are arriving.
+
+**Source**  `crates/toki-runtime/src/app_presenter.rs#render_world_frame`, `crates/toki-runtime/src/systems/performance.rs#print_stats_if_needed`, `crates/toki-runtime/src/app_tick.rs#render_frame_if_ready`
+
+**Related tests**  `crates/toki-runtime/src/systems/performance_tests.rs#print_stats_updates_last_print_after_interval`, `crates/toki-runtime/src/systems/performance_tests.rs#print_stats_is_skipped_when_disabled`, `crates/toki-runtime/src/systems/performance_tests.rs#stats_line_is_available_with_data_and_enabled`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-195
+
+[REQUIREMENT]
+UID: RUN-095
+STATUS: Draft
+TITLE: Set up runtime logging
+STATEMENT: The runtime shall use the environment log filter with a debug fallback, add info directives for cosmic_text and glyphon, and log the version before resolving the launch arguments.
+COMMENT: >>>
+**Check**  Launch with an unset, invalid and restrictive RUST_LOG value. Compare startup version visibility, target and line-number output.
+
+**Source**  `crates/toki-runtime/src/main.rs#main`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-196
+
+[REQUIREMENT]
+UID: RUN-096
+STATUS: Draft
+TITLE: Return from a failed event loop
+STATEMENT: The runtime shall log an error returned by the window runner and then return success from the main function.
+COMMENT: >>>
+**Check**  Force event-loop creation to return an error in a test environment and inspect both the fatal diagnostic and the process status.
+
+**Source**  `crates/toki-runtime/src/main.rs#main`, `crates/toki-runtime/src/app.rs#run_minimal_window_with_options`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-196
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Active camera
+
+[REQUIREMENT]
+UID: RUN-097
+STATUS: Draft
+TITLE: Build a game camera
+STATEMENT: The runtime shall use the display resolution and camera zoom percentage to construct the initial camera, center it on half the base resolution and select FollowEntity for a known player or FreeScroll otherwise.
+COMMENT: >>>
+**Check**  Start with and without a player at a nondefault resolution and zoom. Inspect the controller and camera before the first simulation update.
+
+**Source**  `crates/toki-runtime/src/app.rs#build_camera_system`, `crates/toki-runtime/src/app.rs#zoom_factor`, `crates/toki-core/src/camera.rs#with_resolution_and_zoom`, `crates/toki-runtime/src/app.rs#build_rendering_system`
+
+**Related tests**  `crates/toki-core/tests/camera.rs#camera_new_has_correct_defaults`, `crates/toki-core/tests/camera.rs#camera_center_on_positions_correctly`, `crates/toki-core/tests/camera.rs#camera_controller_follow_entity_updates_position`, `crates/toki-core/tests/camera.rs#camera_zoom_in_shows_less_world`, `crates/toki-runtime/src/app_tests.rs#app_builder_build_rendering_system_uses_display_resolution_and_viewport_mode`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-200
+- TYPE: Parent
+  VALUE: SYS-204
+
+[REQUIREMENT]
+UID: RUN-098
+STATUS: Draft
+TITLE: Retarget after changing the world
+STATEMENT: The runtime shall center on a present player after a scene change or successful restore, select the matching follow or free mode and clamp to the current map size.
+COMMENT: >>>
+**Check**  Restore a player away from the previous location and enter a playerless map. Check the game camera separately from the camera fields stored in scene metadata.
+
+**Source**  `crates/toki-runtime/src/app_scene_runtime.rs#handle_runtime_scene_change`, `crates/toki-runtime/src/app_scene_runtime.rs#refresh_runtime_after_scene_restore`, `crates/toki-core/src/game/scene_restore.rs`
+
+**Related tests**  `crates/toki-core/tests/camera.rs#camera_controller_free_scroll_does_nothing`, `crates/toki-core/tests/camera.rs#camera_controller_follow_entity_updates_position`, `crates/toki-core/tests/camera.rs#camera_clamp_to_world_bounds_basic`, `crates/toki-core/tests/camera.rs#camera_clamp_to_world_bounds_small_world`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-204
+- TYPE: Parent
+  VALUE: SYS-127
+
+[REQUIREMENT]
+UID: RUN-099
+STATUS: Draft
+TITLE: Resize the camera
+STATEMENT: The runtime shall apply the effective logical viewport size to the camera with dimensions of at least one, clamping the origin when the size changes and reporting whether it changed.
+COMMENT: >>>
+**Check**  Resize an integer-scaled window and a window in fill mode. Compare camera dimensions, the change flag and behavior at the far map edge.
+
+**Source**  `crates/toki-runtime/src/app_tick.rs#sync_runtime_viewport_to_window`, `crates/toki-runtime/src/systems/camera_manager.rs#apply_runtime_viewport`, `crates/toki-runtime/src/viewport/runtime_state.rs`
+
+**Related tests**  `crates/toki-runtime/src/systems/camera_manager_tests.rs#apply_runtime_viewport_updates_camera_viewport_size`, `crates/toki-runtime/src/viewport/runtime_state.rs#fixed_modes_preserve_base_world_viewport_size`, `crates/toki-runtime/src/viewport/runtime_state.rs#window_fill_uses_dynamic_world_viewport_size`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-204
+- TYPE: Parent
+  VALUE: SYS-198
+- TYPE: Parent
+  VALUE: SYS-203
+
+[REQUIREMENT]
+UID: RUN-100
+STATUS: Draft
+TITLE: Refresh visible chunks
+STATEMENT: The runtime shall calculate visible chunks from the camera origin and the ceiling of the zoom-adjusted visible dimensions, each at least one, replacing the cached list when it differs.
+COMMENT: >>>
+**Check**  Move within and across a chunk boundary, repeat without moving and zoom out. Compare the list, reported change and terrain refreshes.
+
+**Source**  `crates/toki-runtime/src/systems/camera_manager.rs#update_chunk_cache`, `crates/toki-runtime/src/app_tick.rs#render_frame_if_ready`
+
+**Related tests**  `crates/toki-runtime/src/systems/camera_manager_tests.rs#update_chunk_cache_reports_changes_then_stabilizes`, `crates/toki-runtime/src/systems/camera_manager_tests.rs#update_chunk_cache_uses_visible_world_size_when_zoomed_out`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-204
+- TYPE: Parent
+  VALUE: SYS-046
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Player settings overlays
+
+[REQUIREMENT]
+UID: RUN-101
+STATUS: Draft
+TITLE: Open a settings overlay
+STATEMENT: The runtime shall open the requested audio, display or graphics overlay on its first entry and compose its controls with the active menu appearance and a final Back entry.
+COMMENT: >>>
+**Check**  Open all three from the same styled screen. Compare headings, selection, last entry and resulting control positions.
+
+**Source**  `crates/toki-runtime/src/app_runtime_settings/overlay.rs#RuntimeMenuOverlay`, `crates/toki-runtime/src/app_runtime_settings/presentation.rs#runtime_overlay_presentation`, `crates/toki-runtime/src/app_runtime_display_settings.rs#display_entries_with_keys`
+
+**Related tests**  `crates/toki-runtime/src/app_runtime_settings/mod.rs#overlay_constructors_start_on_first_entry`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-207
+- TYPE: Parent
+  VALUE: SYS-151
+
+[REQUIREMENT]
+UID: RUN-102
+STATUS: Draft
+TITLE: Navigate overlay rows
+STATEMENT: The runtime shall move one entry up or down within the current overlay without wrapping, closing it on Back or confirmation of the Back entry.
+COMMENT: >>>
+**Check**  Try both navigation limits in each overlay and use each return path. Check which screen remains visible and which control is selected.
+
+**Source**  `crates/toki-runtime/src/app_runtime_settings/input.rs#handle_audio_overlay_input`, `crates/toki-runtime/src/app_runtime_settings/input.rs#handle_graphics_overlay_input`, `crates/toki-runtime/src/app_runtime_display_settings.rs#handle_display_overlay_input`, `crates/toki-runtime/src/app_runtime_settings/mod.rs#handle_runtime_overlay_input`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-207
+
+[REQUIREMENT]
+UID: RUN-103
+STATUS: Draft
+TITLE: Activate overlay rows
+STATEMENT: The runtime shall select a hovered row and confirm a clicked row, adjusting display and graphics choices as for Right and leaving an ordinary audio row unchanged on confirmation.
+COMMENT: >>>
+**Check**  Hover and click a setting label and the return entry in each overlay. Compare with Right and Confirm for the same selected row.
+
+**Source**  `crates/toki-runtime/src/app_runtime_settings/mod.rs#handle_runtime_overlay_pointer_hover`, `crates/toki-runtime/src/app_runtime_settings/mod.rs#handle_runtime_overlay_pointer_click`, `crates/toki-runtime/src/app_runtime_settings/input.rs`, `crates/toki-runtime/src/app_runtime_display_settings.rs#handle_display_overlay_input`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-207
+
+[REQUIREMENT]
+UID: RUN-104
+STATUS: Draft
+TITLE: Drag a setting
+STATEMENT: The runtime shall use the slider hit target ahead of the surrounding entry at a slider press, convert horizontal position to a rounded percentage between 0 and 100 and retain the drag for that entry until release or loss of the slider.
+COMMENT: >>>
+**Check**  Press on the slider inside an entry and drag past both ends within the viewport. Inspect value, selected entry and drag state after release.
+
+**Source**  `crates/toki-runtime/src/app_runtime_settings/presentation.rs#runtime_overlay_hit_target_at_position`, `crates/toki-runtime/src/app_runtime_settings/presentation.rs#slider_percent_from_position`, `crates/toki-runtime/src/app_runtime_settings/mod.rs#handle_runtime_overlay_pointer_drag`, `crates/toki-runtime/src/app_lifecycle.rs#window_event`
+
+**Related tests**  `crates/toki-runtime/src/app_runtime_settings/mod.rs#slider_rect_and_hit_target_detect_slider_before_entry_body`, `crates/toki-runtime/src/app_runtime_settings/mod.rs#slider_percent_from_position_clamps_to_bounds`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-207
+- TYPE: Parent
+  VALUE: SYS-206
+
+[REQUIREMENT]
+UID: RUN-105
+STATUS: Draft
+TITLE: Cycle the viewport mode
+STATEMENT: The runtime shall cycle in either direction through Aspect Fit, Integer Scale and Window Fill, initializing each selected mode to 100 percent, Auto or 100 percent respectively.
+COMMENT: >>>
+**Check**  Change fit to 70 percent, traverse all three modes and return to it. Check the new value and the mode-specific row displayed at every stop.
+
+**Source**  `crates/toki-runtime/src/app_runtime_display_settings.rs#cycle_viewport_mode`, `crates/toki-runtime/src/app_runtime_display_settings.rs#display_entries_with_keys`
+
+**Related tests**  `crates/toki-runtime/src/app_runtime_display_settings.rs#viewport_mode_cycle_wraps_in_both_directions`, `crates/toki-runtime/src/app_runtime_display_settings.rs#viewport_labels_are_human_readable`, `crates/toki-runtime/src/app_runtime_display_settings.rs#display_overlay_adjustment_cycles_viewport_mode`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-208
+- TYPE: Parent
+  VALUE: SYS-201
+- TYPE: Parent
+  VALUE: SYS-202
+- TYPE: Parent
+  VALUE: SYS-203
+
+[REQUIREMENT]
+UID: RUN-106
+STATUS: Draft
+TITLE: Adjust fixed viewport parameters
+STATEMENT: The runtime shall change fit by five percentage points within 1 through 100 or set it from a slider with a minimum of 1, and cycle integer scale through Auto and factors 1 through 8 in both directions.
+COMMENT: >>>
+**Check**  Try a zero slider position and adjustments at both fit limits. Step beyond 8x and below Auto, checking the resulting choices.
+
+**Source**  `crates/toki-runtime/src/app_runtime_display_settings.rs#adjusted_display_viewport`, `crates/toki-runtime/src/app_runtime_display_settings.rs#slider_adjusted_display_viewport`, `crates/toki-runtime/src/app_runtime_display_settings.rs#cycle_integer_scale_factor`
+
+**Related tests**  `crates/toki-runtime/src/app_runtime_display_settings.rs#integer_scale_factor_cycle_wraps_in_both_directions`, `crates/toki-runtime/src/app_runtime_display_settings.rs#display_overlay_adjustment_updates_mode_specific_values`, `crates/toki-runtime/src/app_runtime_display_settings.rs#display_overlay_slider_updates_supported_viewport_values`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-208
+- TYPE: Parent
+  VALUE: SYS-201
+- TYPE: Parent
+  VALUE: SYS-202
+
+[REQUIREMENT]
+UID: RUN-107
+STATUS: Draft
+TITLE: Adjust window fill
+STATEMENT: The runtime shall step fill zoom by ten percentage points between 50 and 200 and map full slider travel linearly to that interval with whole-percentage rounding.
+COMMENT: >>>
+**Check**  Adjust at both endpoints and compare slider positions 0, 50 and 100 with zoom values 50, 125 and 200 percent.
+
+**Source**  `crates/toki-runtime/src/app_runtime_display_settings.rs#adjusted_display_viewport`, `crates/toki-runtime/src/app_runtime_display_settings.rs#window_fill_zoom_to_slider`, `crates/toki-runtime/src/app_runtime_display_settings.rs#slider_to_window_fill_zoom`
+
+**Related tests**  `crates/toki-runtime/src/app_runtime_display_settings.rs#window_fill_zoom_slider_round_trips_common_values`, `crates/toki-runtime/src/app_runtime_display_settings.rs#display_overlay_adjustment_updates_mode_specific_values`, `crates/toki-runtime/src/app_runtime_display_settings.rs#display_overlay_slider_updates_supported_viewport_values`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-208
+- TYPE: Parent
+  VALUE: SYS-203
+
+[REQUIREMENT]
+UID: RUN-108
+STATUS: Draft
+TITLE: Apply display changes immediately
+STATEMENT: The runtime shall update resolution, viewport mode and camera zoom, synchronize the viewport, refresh terrain, request redraw and attempt to write the local settings snapshot after a supported adjustment.
+COMMENT: >>>
+**Check**  Change the viewport with a stationary player. Compare camera bounds and terrain before another movement event, then inspect the settings file and retry in an unwritable directory.
+
+**Source**  `crates/toki-runtime/src/app_runtime_display_settings.rs#apply_live_display_settings`, `crates/toki-runtime/src/app_runtime_persistence.rs#persist_runtime_settings_if_possible`
+
+**Related tests**  `crates/toki-runtime/src/app_runtime_persistence.rs#runtime_settings_snapshot_round_trips_audio_and_display_overrides`, `crates/toki-runtime/src/app_runtime_persistence.rs#loading_persisted_runtime_settings_from_root_updates_launch_options`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-208
+- TYPE: Parent
+  VALUE: SYS-131
+
+[REQUIREMENT]
+UID: RUN-109
+STATUS: Draft
+TITLE: Toggle vertical synchronization
+STATEMENT: The runtime shall toggle synchronization from the graphics overlay, rebuilding the software limiter and forwarding the new setting to the active renderer.
+COMMENT: >>>
+**Check**  Enable synchronization with a finite target and disable it again. Inspect the renderer and target interval on both changes.
+
+**Source**  `crates/toki-runtime/src/app_runtime_settings/adjustments.rs#adjust_graphics_setting`, `crates/toki-runtime/src/app_runtime_settings/mod.rs#rebuild_frame_timing_settings`, `crates/toki-runtime/src/systems/rendering.rs#set_vsync`
+
+**Related tests**  `crates/toki-runtime/src/app_runtime_settings/mod.rs#on_off_label_is_human_readable`, `crates/toki-runtime/src/systems/frame_limiter.rs#unlimited_limiter_is_unlimited`, `crates/toki-runtime/src/systems/frame_limiter.rs#target_fps_creates_limited_limiter`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-209
+- TYPE: Parent
+  VALUE: SYS-194
+
+[REQUIREMENT]
+UID: RUN-110
+STATUS: Draft
+TITLE: Select a frame-rate target
+STATEMENT: The runtime shall cycle between Unlimited, 30, 45, 60, 90, 120 and 144 frames per second, using the index of 60 as the starting point for unfamiliar targets and applying software pacing only with synchronization off.
+COMMENT: >>>
+**Check**  Cycle in both directions across the boundaries and from a project target of 75. Compare the selected value and active wait with synchronization enabled and disabled.
+
+**Source**  `crates/toki-runtime/src/app_runtime_settings/adjustments.rs#cycle_target_fps`, `crates/toki-runtime/src/app_runtime_settings/adjustments.rs#adjust_graphics_setting`
+
+**Related tests**  `crates/toki-runtime/src/app_runtime_settings/mod.rs#target_fps_cycle_wraps_in_both_directions`, `crates/toki-runtime/src/app_runtime_settings/mod.rs#fps_label_formats_unlimited`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-209
+- TYPE: Parent
+  VALUE: SYS-194
+
+[REQUIREMENT]
+UID: RUN-111
+STATUS: Draft
+TITLE: Map the target slider
+STATEMENT: The runtime shall select a target from the seven choices by rounding six times the slider fraction to the nearest index and display the respective choices at 0, 17, 31, 42, 63, 83 and 100 percent.
+COMMENT: >>>
+**Check**  Drag to both ends and the midpoint. Set each target by keyboard, inspect its displayed slider position and reselect at that position.
+
+**Source**  `crates/toki-runtime/src/app_runtime_settings/adjustments.rs#target_fps_to_slider`, `crates/toki-runtime/src/app_runtime_settings/adjustments.rs#slider_to_target_fps`
+
+**Related tests**  `crates/toki-runtime/src/app_runtime_settings/mod.rs#target_fps_slider_maps_known_values`, `crates/toki-runtime/src/app_runtime_settings/mod.rs#slider_to_target_fps_maps_extremes_and_midpoints`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-209
+- TYPE: Parent
+  VALUE: SYS-207
+
+[REQUIREMENT]
+UID: RUN-112
+STATUS: Draft
+TITLE: Rebuild the graphics controls
+STATEMENT: The runtime shall cycle in either direction through None, Tint, Brightness and Saturation, Quantize 4, Dither Quantize, GB Preset and Vignette, showing only the active mode's extra controls after synchronization, target and effect rows.
+COMMENT: >>>
+**Check**  Compare the entry list at each mode and wrap in both directions. Check that the last entry still returns to the menu.
+
+**Source**  `crates/toki-runtime/src/app_runtime_settings/overlay.rs#graphics_entries_with_keys`, `crates/toki-runtime/src/app_runtime_settings/adjustments.rs#cycle_post_process_mode`
+
+**Related tests**  `crates/toki-runtime/src/app_runtime_settings/mod.rs#mode_cycle_wraps_in_both_directions`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-210
+- TYPE: Parent
+  VALUE: SYS-207
+
+[REQUIREMENT]
+UID: RUN-113
+STATUS: Draft
+TITLE: Adjust tint and vignette
+STATEMENT: The runtime shall step tint and vignette strengths by five percentage points within 0 through 100, and tint red, green and blue by 16 within 0 through 255, mapping slider percentages to channels by truncating the scaled value.
+COMMENT: >>>
+**Check**  Exercise each limit and midpoint, compare a 50 percent tint channel with 127 and verify that the alpha channel is unchanged.
+
+**Source**  `crates/toki-runtime/src/app_runtime_settings/adjustments.rs#adjust_graphics_setting`, `crates/toki-runtime/src/app_runtime_settings/adjustments.rs#set_graphics_slider_percent`, `crates/toki-runtime/src/app_runtime_settings/adjustments.rs#percent_to_channel`, `crates/toki-runtime/src/app_runtime_settings/mod.rs`
+
+**Related tests**  `crates/toki-runtime/src/app_runtime_settings/mod.rs#percent_adjustment_clamps_to_zero_and_hundred`, `crates/toki-runtime/src/app_runtime_settings/mod.rs#channel_adjustment_clamps_to_u8_bounds`, `crates/toki-runtime/src/app_runtime_settings/mod.rs#channel_to_percent_handles_full_u8_range_without_overflow`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-211
+- TYPE: Parent
+  VALUE: SYS-207
+
+[REQUIREMENT]
+UID: RUN-114
+STATUS: Draft
+TITLE: Adjust luminance controls
+STATEMENT: The runtime shall step brightness and GB contrast by five within -100 through 100 and saturation by ten within 0 through 200, mapping full slider travel across each interval.
+COMMENT: >>>
+**Check**  Step below and above each range, then set the sliders to 0, 50 and 100 percent. Inspect the signed and unsigned results.
+
+**Source**  `crates/toki-runtime/src/app_runtime_settings/adjustments.rs#adjust_graphics_setting`, `crates/toki-runtime/src/app_runtime_settings/adjustments.rs#set_graphics_slider_percent`, `crates/toki-runtime/src/app_runtime_settings/mod.rs`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-211
+- TYPE: Parent
+  VALUE: SYS-207
+
+[REQUIREMENT]
+UID: RUN-115
+STATUS: Draft
+TITLE: Cycle palette controls
+STATEMENT: The runtime shall offer luminance and RGB distance for Quantize 4 and the GB preset and cycle a sorted, deduplicated union of built-in and project palette IDs for Quantize 4 and Dither Quantize.
+COMMENT: >>>
+**Check**  Include a project palette with a built-in ID. Cycle both directions through palette and strategy choices, checking for duplicates and mode-specific availability.
+
+**Source**  `crates/toki-runtime/src/app_runtime_settings/overlay.rs#graphics_entries_with_keys`, `crates/toki-runtime/src/app_runtime_settings/adjustments.rs#available_palette_ids`, `crates/toki-runtime/src/app_runtime_settings/adjustments.rs#cycle_string`, `crates/toki-runtime/src/app_runtime_settings/adjustments.rs#cycle_quantize_strategy`
+
+**Related tests**  `crates/toki-runtime/src/app_runtime_settings/mod.rs#quantize_strategy_cycle_wraps_in_both_directions`, `crates/toki-runtime/src/app_runtime_settings/mod.rs#quantize_strategy_label_matches_ui_text`, `crates/toki-runtime/src/app_runtime_settings/mod.rs#string_cycle_wraps`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-211
+- TYPE: Parent
+  VALUE: SYS-207
+
+[REQUIREMENT]
+UID: RUN-116
+STATUS: Draft
+TITLE: Keep live graphics adjustments
+STATEMENT: The runtime shall send resolved post-processing settings to rendering and attempt to persist player settings after a supported graphics adjustment, retaining live choices after a reported write failure.
+COMMENT: >>>
+**Check**  Select an effect, change its strength, inspect the backend and restart. Repeat with an unwritable save root and compare the current session with the next launch.
+
+**Source**  `crates/toki-runtime/src/app_runtime_settings/adjustments.rs#adjust_graphics_setting`, `crates/toki-runtime/src/app_runtime_settings/adjustments.rs#set_graphics_slider_percent`, `crates/toki-runtime/src/app_runtime_persistence.rs#persist_runtime_settings_if_possible`
+
+**Related tests**  `crates/toki-runtime/src/app_runtime_persistence.rs#runtime_settings_snapshot_round_trips_audio_and_display_overrides`, `crates/toki-runtime/src/app_runtime_persistence.rs#loading_persisted_runtime_settings_from_root_updates_launch_options`, `crates/toki-runtime/src/systems/rendering_tests.rs#rendering_system_forwards_post_process_settings_to_backend`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-210
+- TYPE: Parent
+  VALUE: SYS-211
+- TYPE: Parent
+  VALUE: SYS-209
+- TYPE: Parent
+  VALUE: SYS-131
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Loading and playing audio
+
+[REQUIREMENT]
+UID: RUN-117
+STATUS: Draft
+TITLE: Initialize the mixer
+STATEMENT: The runtime shall select the mounted package, project directory or current directory in that order as audio root and require successful audio manager construction before the window resumes.
+COMMENT: >>>
+**Check**  Compare identical sound IDs in different roots. Inspect which cache is populated, then supply an unavailable audio backend and verify construction fails before resume.
+
+**Source**  `crates/toki-runtime/src/app.rs#build`, `crates/toki-runtime/src/app.rs#resolve_audio_root`, `crates/toki-runtime/src/app.rs#build_audio_system`, `crates/toki-runtime/src/systems/audio_manager.rs#new_with_assets_root_and_preload_names`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-219
+- TYPE: Parent
+  VALUE: SYS-175
+
+[REQUIREMENT]
+UID: RUN-118
+STATUS: Draft
+TITLE: Index sound paths
+STATEMENT: The runtime shall index the direct children of assets/audio/sfx and assets/audio/music by file stem in separate tables, warning and continuing when either directory is missing.
+COMMENT: >>>
+**Check**  Place a top-level and a nested effect, a same-named music file and a non-audio file. Inspect both tables, then remove one directory and start again.
+
+**Source**  `crates/toki-runtime/src/systems/audio_manager.rs#scan_and_preload_sfx`, `crates/toki-runtime/src/systems/audio_manager.rs#scan_music_files`, `crates/toki-core/src/project_assets.rs#discover_audio_files`
+
+**Related tests**  `crates/toki-core/src/project_assets_tests.rs#discover_audio_files_returns_supported_formats_sorted`, `crates/toki-runtime/src/systems/audio_manager_tests.rs#discover_supported_audio_assets_returns_sorted_stems_and_paths`, `crates/toki-runtime/src/systems/audio_manager_tests.rs#discover_supported_audio_assets_ignores_non_audio_extensions`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-214
+- TYPE: Parent
+  VALUE: SYS-219
+
+[REQUIREMENT]
+UID: RUN-119
+STATUS: Draft
+TITLE: Resolve duplicate audio names
+STATEMENT: The runtime shall retain the last path encountered for each stem in each sorted discovery list, with the most recently successful preload for a cached effect.
+COMMENT: >>>
+**Check**  Use same-stem OGG and WAV files. Inspect both path tables, then make the second preload fail and check the cached data separately from its indexed path.
+
+**Source**  `crates/toki-core/src/project_assets.rs#discover_audio_files`, `crates/toki-runtime/src/systems/audio_manager.rs#scan_and_preload_sfx`, `crates/toki-runtime/src/systems/audio_manager.rs#preload_sound`, `crates/toki-runtime/src/systems/audio_manager.rs#scan_music_files`
+
+**Related tests**  `crates/toki-core/src/project_assets_tests.rs#discover_audio_files_returns_supported_formats_sorted`, `crates/toki-runtime/src/systems/audio_manager_tests.rs#discover_supported_audio_assets_returns_sorted_stems_and_paths`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-214
+
+[REQUIREMENT]
+UID: RUN-120
+STATUS: Draft
+TITLE: Preload common effects
+STATEMENT: The runtime shall attempt static decoding for discovered effects named Jump 1, sfx_bump_soft, sfx_coin, sfx_hit, sfx_hit2, sfx_jump, sfx_powerup, sfx_select, sfx_slime_bounce or sfx_step, continuing after a preload error.
+COMMENT: >>>
+**Check**  Include one valid and one damaged common file and a custom file. Compare the discovery table, preload cache and log before any playback.
+
+**Source**  `crates/toki-runtime/src/systems/asset_loading.rs#COMMON_SFX_NAMES`, `crates/toki-runtime/src/systems/asset_loading.rs#from_resolved_paths`, `crates/toki-runtime/src/systems/audio_manager.rs#scan_and_preload_sfx`, `crates/toki-runtime/src/systems/audio_manager.rs#classify_sfx_inventory`
+
+**Related tests**  `crates/toki-runtime/src/systems/asset_loading_tests.rs#load_plan_prefers_hot_textures_and_preloads_common_sfx`, `crates/toki-runtime/src/systems/asset_loading_tests.rs#common_preloaded_sfx_names_match_hot_sfx_policy`, `crates/toki-runtime/src/systems/audio_manager_tests.rs#classify_sfx_inventory_only_marks_hot_sounds_for_preload`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-219
+- TYPE: Parent
+  VALUE: SYS-225
+
+[REQUIREMENT]
+UID: RUN-121
+STATUS: Draft
+TITLE: Load a one-shot effect
+STATEMENT: The runtime shall reuse a decoded effect when cached and otherwise decode the indexed effect on demand and cache it before attempting static playback.
+COMMENT: >>>
+**Check**  Request a custom effect twice. Count decodes and plays, then try a damaged file with a different ID and check the error and cache.
+
+**Source**  `crates/toki-runtime/src/systems/audio_manager.rs#play_sound_in_channel_with_gain`, `crates/toki-runtime/src/systems/audio_manager.rs#insert_preloaded_sound`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-219
+- TYPE: Parent
+  VALUE: SYS-221
+- TYPE: Parent
+  VALUE: SYS-225
+
+[REQUIREMENT]
+UID: RUN-122
+STATUS: Draft
+TITLE: Position the listener
+STATEMENT: The runtime shall use the active player's queried position as listener before dispatching a step's sounds, with no listener when no player ID is assigned.
+COMMENT: >>>
+**Check**  Move while emitting sound, inspect the sampled position and repeat in a playerless scene.
+
+**Source**  `crates/toki-runtime/src/app_tick.rs#apply_game_update_side_effects`, `crates/toki-core/src/game/render_queries.rs#player_position`, `crates/toki-runtime/src/systems/audio_manager.rs#set_listener_position`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-220
+- TYPE: Parent
+  VALUE: SYS-193
+
+[REQUIREMENT]
+UID: RUN-123
+STATUS: Draft
+TITLE: Calculate distance attenuation
+STATEMENT: The runtime shall use unity for incomplete spatial data, suppress a complete request with zero radius or distance at least the radius, and otherwise apply gain 1 minus t squared times (3 minus 2t), where t is Euclidean distance divided by radius.
+COMMENT: >>>
+**Check**  Use a radius of ten and distances zero, five and ten. Expect gains of one and one half and then no request. Repeat without listener and with zero radius.
+
+**Source**  `crates/toki-runtime/src/systems/audio_manager.rs#spatial_attenuation`, `crates/toki-runtime/src/systems/audio_manager.rs#handle`
+
+**Related tests**  `crates/toki-runtime/src/systems/audio_manager_tests.rs#spatial_attenuation_is_full_at_listener_and_zero_outside_radius`, `crates/toki-runtime/src/systems/audio_manager_tests.rs#spatial_attenuation_falls_off_smoothly_inside_radius`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-220
+
+[REQUIREMENT]
+UID: RUN-124
+STATUS: Draft
+TITLE: Apply effect channel defaults
+STATEMENT: The runtime shall create the movement channel with overlap and the collision channel with exclusive playback for incoming game events when those channels are absent.
+COMMENT: >>>
+**Check**  Send paired requests to each channel with long clips. Compare retained handles, then submit an effect outside hearing range and verify the current cue continues.
+
+**Source**  `crates/toki-runtime/src/systems/audio_manager.rs#handle`, `crates/toki-runtime/src/systems/audio_manager.rs#play_sound_in_channel_with_gain`
+
+**Related tests**  `crates/toki-core/tests/events.rs#audio_event_implements_game_event`, `crates/toki-core/tests/game.rs#movement_and_collision_audio_events_use_entity_audio_configuration`, `crates/toki-runtime/src/systems/audio_manager_tests.rs#spatial_attenuation_is_full_at_listener_and_zero_outside_radius`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-221
+
+[REQUIREMENT]
+UID: RUN-125
+STATUS: Draft
+TITLE: Honor explicit channel policy
+STATEMENT: The runtime shall remove stopped handles, stop both tracked sound kinds in an exclusive channel before a new eligible request and ignore a request on an occupied IgnoreIfPlaying channel.
+COMMENT: >>>
+**Check**  Configure overlap, exclusive and ignore policies in separate tests. Issue consecutive static and streaming requests, repeat after stopping and inspect handle counts.
+
+**Source**  `crates/toki-runtime/src/systems/audio_manager.rs#cleanup_finished_sounds`, `crates/toki-runtime/src/systems/audio_manager.rs#play_sound_in_channel_with_gain`, `crates/toki-runtime/src/systems/audio_manager.rs#play_background_music_in_channel`, `crates/toki-runtime/src/systems/audio_manager.rs#stop_channel`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-221
+
+[REQUIREMENT]
+UID: RUN-126
+STATUS: Draft
+TITLE: Limit repeated effects when configured
+STATEMENT: The runtime shall skip a static effect on a channel with an unexpired cooldown since its last successful start and update the timestamp on the next successful start.
+COMMENT: >>>
+**Check**  Configure a cooldown on a test channel, issue a second effect within the interval and a third after it. Compare with a channel without a cooldown.
+
+**Source**  `crates/toki-runtime/src/systems/audio_manager.rs#set_channel_cooldown`, `crates/toki-runtime/src/systems/audio_manager.rs#play_sound_in_channel_with_gain`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-221
+
+[REQUIREMENT]
+UID: RUN-127
+STATUS: Draft
+TITLE: Start scene music before presentation
+STATEMENT: The runtime shall prime a supplied initial scene track during application construction and ensure that track on resume without restarting an unchanged active track.
+COMMENT: >>>
+**Check**  Inspect channel requests for a scene with and without a track during construction and the first window resume. Compare start time with splash display.
+
+**Source**  `crates/toki-runtime/src/app.rs#prime_initial_scene_music`, `crates/toki-runtime/src/app_lifecycle.rs#resumed`, `crates/toki-runtime/src/app_transition.rs#ensure_scene_music`
+
+**Related tests**  `crates/toki-runtime/src/app_transition.rs#ensure_scene_music_starts_track_when_none_is_active`, `crates/toki-runtime/src/app_transition.rs#ensure_scene_music_does_not_restart_same_track`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-222
+- TYPE: Parent
+  VALUE: SYS-122
+
+[REQUIREMENT]
+UID: RUN-128
+STATUS: Draft
+TITLE: Play music from rules
+STATEMENT: The runtime shall route a background music event to the independent music channel with a linear gain of 0.3 and continuous streaming over the full track, using exclusive playback by default.
+COMMENT: >>>
+**Check**  Start music_a for a scene, emit two different rule tracks and inspect stream handles on both channels after each action and after a loop.
+
+**Source**  `crates/toki-runtime/src/systems/audio_manager.rs#handle`, `crates/toki-runtime/src/systems/audio_manager.rs#play_background_music_in_channel`, `crates/toki-core/src/game/rules/commands.rs#apply_audio_command`
+
+**Related tests**  `crates/toki-core/tests/rules.rs#play_music_action_emits_background_music_event`, `crates/toki-runtime/src/systems/audio_manager_tests.rs#amplitude_to_decibels_matches_existing_music_baseline`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-222
+- TYPE: Parent
+  VALUE: SYS-114
+
+[REQUIREMENT]
+UID: RUN-129
+STATUS: Draft
+TITLE: Attempt fallback music
+STATEMENT: The runtime shall request lavandia on the music channel at amplitude -10.0 on resume when no scene option and no active scene track are supplied, converting the nonpositive amplitude to silence.
+COMMENT: >>>
+**Check**  Supply a valid lavandia file and no scene selection or track. Inspect the requested amplitude and resulting decibels, then supply an explicit scene.
+
+**Source**  `crates/toki-runtime/src/app_lifecycle.rs#resumed`, `crates/toki-runtime/src/systems/audio_manager.rs#play_background_music`, `crates/toki-runtime/src/systems/audio_manager.rs#amplitude_to_decibels`
+
+**Related tests**  `crates/toki-runtime/src/systems/audio_manager_tests.rs#amplitude_to_decibels_matches_existing_music_baseline`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-222
+- TYPE: Parent
+  VALUE: SYS-225
+
+[REQUIREMENT]
+UID: RUN-130
+STATUS: Draft
+TITLE: Report an unresolved ID
+STATEMENT: The runtime shall warn and return a successful playback result without a new handle for an unindexed effect or music ID after applying the eligible channel's replacement policy.
+COMMENT: >>>
+**Check**  Start an exclusive stream and request a nonexistent replacement. Inspect return status, log and handle count. Compare with a discovered file that fails to open.
+
+**Source**  `crates/toki-runtime/src/systems/audio_manager.rs#play_sound_in_channel_with_gain`, `crates/toki-runtime/src/systems/audio_manager.rs#play_background_music_in_channel`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-225
+- TYPE: Parent
+  VALUE: SYS-222
+- TYPE: Parent
+  VALUE: SYS-221
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Live mix
+
+[REQUIREMENT]
+UID: RUN-131
+STATUS: Draft
+TITLE: Change mixer levels
+STATEMENT: The runtime shall offer Master, Music, Movement and Collision in that order, adjusting by five percentage points on horizontal navigation and accepting slider percentages within 0 through 100.
+COMMENT: >>>
+**Check**  Adjust each value from both endpoints and use the slider midpoint. Check the four resulting percentages and that the Back row leaves them unchanged.
+
+**Source**  `crates/toki-runtime/src/app_runtime_settings/overlay.rs#audio_overlay_entries`, `crates/toki-runtime/src/app_runtime_settings/input.rs#handle_audio_overlay_input`, `crates/toki-runtime/src/app_runtime_settings/adjustments.rs#adjust_audio_setting`, `crates/toki-runtime/src/app_runtime_settings/adjustments.rs#set_audio_slider_percent`
+
+**Related tests**  `crates/toki-runtime/src/app_runtime_settings/mod.rs#percent_adjustment_clamps_to_zero_and_hundred`, `crates/toki-runtime/src/app_runtime_settings/mod.rs#overlay_constructors_start_on_first_entry`, `crates/toki-runtime/src/app_runtime_settings/mod.rs#slider_percent_from_position_clamps_to_bounds`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-223
+- TYPE: Parent
+  VALUE: SYS-207
+
+[REQUIREMENT]
+UID: RUN-132
+STATUS: Draft
+TITLE: Apply and save a changed mix
+STATEMENT: The runtime shall apply the master level followed by the music, music_a, music_b, movement and collision channel levels and attempt to persist the updated settings after an audio adjustment.
+COMMENT: >>>
+**Check**  Play a scene track and a rule track with an effect. Change master and then music and compare gains and saved values before and after restart.
+
+**Source**  `crates/toki-runtime/src/app_runtime_persistence.rs#apply_live_audio_mix_settings`, `crates/toki-runtime/src/app_runtime_settings/adjustments.rs#adjust_audio_setting`, `crates/toki-runtime/src/app_runtime_settings/adjustments.rs#set_audio_slider_percent`, `crates/toki-runtime/src/app.rs#build_audio_system`
+
+**Related tests**  `crates/toki-runtime/src/app_runtime_persistence.rs#runtime_settings_snapshot_round_trips_audio_and_display_overrides`, `crates/toki-runtime/src/app_runtime_persistence.rs#applying_runtime_settings_snapshot_overwrites_audio_and_display_options`, `crates/toki-runtime/src/systems/audio_manager_tests.rs#amplitude_to_decibels_combines_master_and_channel_gain_multiplicatively`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-223
+- TYPE: Parent
+  VALUE: SYS-224
+- TYPE: Parent
+  VALUE: SYS-131
+
+[REQUIREMENT]
+UID: RUN-133
+STATUS: Draft
+TITLE: Calculate mix gain
+STATEMENT: The runtime shall cap master and channel percentages at 100, assume 100 for an unset channel and add their decibel equivalents to the sound's base gain in decibels using 20 times the base-ten logarithm of positive amplitude with a silence floor.
+COMMENT: >>>
+**Check**  Compare full, half and zero levels, two half levels together and a music gain of 0.3. Check both the logarithmic values and silence handling.
+
+**Source**  `crates/toki-runtime/src/systems/audio_manager.rs#channel_volume_for`, `crates/toki-runtime/src/systems/audio_manager.rs#percent_to_decibels`, `crates/toki-runtime/src/systems/audio_manager.rs#amplitude_to_decibels`
+
+**Related tests**  `crates/toki-runtime/src/systems/audio_manager_tests.rs#percent_to_decibels_maps_full_half_and_muted_values`, `crates/toki-runtime/src/systems/audio_manager_tests.rs#amplitude_to_decibels_matches_existing_music_baseline`, `crates/toki-runtime/src/systems/audio_manager_tests.rs#amplitude_to_decibels_combines_master_and_channel_gain_multiplicatively`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-224
+
+[REQUIREMENT]
+UID: RUN-134
+STATUS: Draft
+TITLE: Retain individual sound gain
+STATEMENT: The runtime shall recalculate the volume of each tracked static and streaming handle on a channel-level update using the handle's original base gain and the current mix.
+COMMENT: >>>
+**Check**  Play two attenuated effects at different distances and a loop. Change the mix twice and compare each resulting level with its original gain to check for cumulative attenuation.
+
+**Source**  `crates/toki-runtime/src/systems/audio_manager.rs#set_channel_volume_percent`, `crates/toki-runtime/src/systems/audio_manager.rs#play_sound_in_channel_with_gain`, `crates/toki-runtime/src/systems/audio_manager.rs#play_background_music_in_channel`
+
+**Related tests**  `crates/toki-runtime/src/systems/audio_manager_tests.rs#amplitude_to_decibels_combines_master_and_channel_gain_multiplicatively`, `crates/toki-runtime/src/systems/audio_manager_tests.rs#spatial_attenuation_falls_off_smoothly_inside_radius`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-224
+- TYPE: Parent
+  VALUE: SYS-220
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: World frame submission
+
+[REQUIREMENT]
+UID: RUN-135
+STATUS: Draft
+TITLE: Toggle collision diagnostics
+STATEMENT: The runtime shall translate a gameplay F4 press to the immediate DebugToggle effect, leaving that key out of the global held-key set.
+COMMENT: >>>
+**Check**  Press F4 once, inspect the debug state and held inputs through a tick, then press again. Repeat during menu capture.
+
+**Source**  `crates/toki-runtime/src/systems/game_manager.rs#translate_keycode`, `crates/toki-core/src/game/input.rs#handle_key_press`, `crates/toki-core/src/game/input_state.rs#handle_key_press`
+
+**Related tests**  `crates/toki-core/src/game/input_state.rs#debug_toggle_returns_effect_instead_of_mutating_runtime_state_directly`, `crates/toki-runtime/src/systems/game_manager_tests.rs#debug_toggle_key_is_forwarded_to_core_input`, `crates/toki-runtime/src/systems/game_manager_tests.rs#debug_collision_wrappers_return_tiles_and_boxes_when_enabled`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-231
+- TYPE: Parent
+  VALUE: SYS-197
+
+[REQUIREMENT]
+UID: RUN-136
+STATUS: Draft
+TITLE: Submit the world
+STATEMENT: The runtime shall clear the preceding sprites, text and world underlays, prepare enabled ground shadows, submit drop shadows, then resolve and submit sorted ordinary sprites while warning for each failed ordinary request.
+COMMENT: >>>
+**Check**  Trace two frames with a missing sprite between valid ones. Check the warning, ordering, absence of stale draws and updated underlays.
+
+**Source**  `crates/toki-runtime/src/app_presenter.rs#render_world_frame`, `crates/toki-runtime/src/app_presenter.rs#render_world_sprites`, `crates/toki-runtime/src/app_presenter.rs#render_drop_shadow_sprites`
+
+**Related tests**  `crates/toki-core/src/sprite_render_tests.rs#batch_resolution_collects_failures_without_stopping`, `crates/toki-runtime/src/systems/rendering_tests.rs#resolved_sprite_instances_submit_through_the_shared_rendering_entrypoint`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-233
+- TYPE: Parent
+  VALUE: SYS-226
+- TYPE: Parent
+  VALUE: SYS-232
+
+[REQUIREMENT]
+UID: RUN-137
+STATUS: Draft
+TITLE: Queue successive interface layers
+STATEMENT: The runtime shall prepare world diagnostics and the statistics line before authored UI, menu content and the transition rectangle, finalizing UI shapes after the transition is submitted.
+COMMENT: >>>
+**Check**  Display a retained HUD, a menu and an active fade. Record the order of scene, shape and text submissions separately from the order of GPU passes.
+
+**Source**  `crates/toki-runtime/src/app_tick.rs#render_frame_if_ready`, `crates/toki-runtime/src/app_presenter.rs#render_world_frame`, `crates/toki-runtime/src/app_presenter.rs#render_scene_transition_overlay`
+
+**Related tests**  `crates/toki-runtime/src/systems/rendering_tests.rs#backend_seam_dispatches_runtime_render_commands`, `crates/toki-runtime/src/systems/rendering_tests.rs#render_ui_composition_dispatches_rectangles_and_text`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-233
+- TYPE: Parent
+  VALUE: SYS-206
+
+[REQUIREMENT]
+UID: RUN-138
+STATUS: Draft
+TITLE: Submit a sprite's material
+STATEMENT: The runtime shall use a file-backed draw for a true-color sprite with a path, an RGBA draw for a successfully recolored indexed path and the current default sprite source for a pathless request.
+COMMENT: >>>
+**Check**  Submit all three visual kinds to a recording backend. Compare the sampled path or image, source frame, position, size and flip.
+
+**Source**  `crates/toki-runtime/src/systems/rendering.rs#add_resolved_sprite`, `crates/toki-runtime/src/systems/resources.rs#resolve_atlas_tile`, `crates/toki-runtime/src/systems/resources.rs#resolve_object_sheet_object`
+
+**Related tests**  `crates/toki-runtime/src/systems/rendering_tests.rs#resolved_sprite_instances_submit_through_the_shared_rendering_entrypoint`, `crates/toki-runtime/src/systems/rendering_tests.rs#palette_indexed_resolved_sprites_use_rgba8_backend_path`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-238
+- TYPE: Parent
+  VALUE: SYS-239
+- TYPE: Parent
+  VALUE: SYS-034
+
+[REQUIREMENT]
+UID: RUN-139
+STATUS: Draft
+TITLE: Cache recolored sprites
+STATEMENT: The runtime shall cache decoded sprite images by path and recolored images by path and palette ID, logging and skipping the draw on decoding or indexed-color validation failure.
+COMMENT: >>>
+**Check**  Repeat an indexed draw, switch palette ID at the same path and supply an invalid image. Inspect decode count, recolored entries and skipped submission.
+
+**Source**  `crates/toki-runtime/src/systems/rendering.rs#add_resolved_sprite`, `crates/toki-runtime/src/systems/rendering.rs#palette_texture_key`
+
+**Related tests**  `crates/toki-runtime/src/systems/rendering_tests.rs#palette_indexed_resolved_sprites_use_rgba8_backend_path`, `crates/toki-runtime/src/systems/rendering_tests.rs#texture_loads_are_cached_by_path`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-239
+- TYPE: Parent
+  VALUE: SYS-232
+- TYPE: Parent
+  VALUE: SYS-034
+
+[REQUIREMENT]
+UID: RUN-140
+STATUS: Draft
+TITLE: Remember the last loaded path
+STATEMENT: The runtime shall skip repeat loads of the same sprite or map texture path after success and clear the respective remembered path following a successful embedded image upload.
+COMMENT: >>>
+**Check**  Load the same file twice, upload RGBA data and request the same file again. Count backend calls independently for terrain and sprites.
+
+**Source**  `crates/toki-runtime/src/systems/rendering.rs#load_sprite_texture`, `crates/toki-runtime/src/systems/rendering.rs#load_tilemap_texture`, `crates/toki-runtime/src/systems/rendering.rs#load_sprite_texture_rgba8`, `crates/toki-runtime/src/systems/rendering.rs#load_tilemap_texture_rgba8`
+
+**Related tests**  `crates/toki-runtime/src/systems/rendering_tests.rs#texture_loads_are_cached_by_path`, `crates/toki-runtime/src/systems/rendering_tests.rs#loading_embedded_sprite_texture_invalidates_path_cache`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-238
+- TYPE: Parent
+  VALUE: SYS-239
+
+[REQUIREMENT]
+UID: RUN-141
+STATUS: Draft
+TITLE: Load conventional resources on resume
+STATEMENT: The runtime shall reload scene batches and the planned sprite path when there is an active scene, otherwise attempt conventional project textures and sorted font files when a content root and device are available.
+COMMENT: >>>
+**Check**  Compare resource calls on resume for a named scene and a project without an active scene, including absent textures and a custom font. Check which path calls the font loader.
+
+**Source**  `crates/toki-runtime/src/app_lifecycle.rs#resumed`, `crates/toki-runtime/src/app_scene_runtime.rs#reload_runtime_render_textures`, `crates/toki-runtime/src/systems/rendering.rs#load_project_textures`, `crates/toki-core/src/fonts.rs#find_font_files`
+
+**Related tests**  `crates/toki-runtime/src/systems/rendering_tests.rs#atlas_discovery_helpers_find_json_and_matching_image`, `crates/toki-runtime/src/systems/rendering_tests.rs#load_project_textures_returns_ok_when_assets_missing`, `crates/toki-runtime/src/systems/rendering_tests.rs#find_font_files_only_returns_supported_extensions_sorted`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-238
+- TYPE: Parent
+  VALUE: SYS-243
+- TYPE: Parent
+  VALUE: SYS-175
+
+[REQUIREMENT]
+UID: RUN-142
+STATUS: Draft
+TITLE: Pair conventional textures
+STATEMENT: The runtime shall look for creatures.json under sprites and terrain.json under tilemaps then sprites and try the same stem with png, jpg and jpeg extensions in order for conventional texture loading.
+COMMENT: >>>
+**Check**  Place two terrain metadata files and several image extensions in a temporary project. Compare the chosen sources after successive removals.
+
+**Source**  `crates/toki-runtime/src/systems/rendering.rs#load_project_textures`, `crates/toki-runtime/src/systems/rendering.rs#find_atlas_file`, `crates/toki-runtime/src/systems/rendering.rs#find_image_for_atlas`
+
+**Related tests**  `crates/toki-runtime/src/systems/rendering_tests.rs#atlas_discovery_helpers_find_json_and_matching_image`, `crates/toki-runtime/src/systems/rendering_tests.rs#load_project_textures_returns_ok_when_assets_missing`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-238
+- TYPE: Parent
+  VALUE: SYS-175
+
+[REQUIREMENT]
+UID: RUN-143
+STATUS: Draft
+TITLE: Submit interface blocks
+STATEMENT: The runtime shall traverse composition blocks in order and submit any fill, successive one-pixel-inset border outlines and text, rounding border thickness to at least one pass and stopping at an empty rectangle.
+COMMENT: >>>
+**Check**  Use a narrow block with a thick border and a block with text and no fill. Compare submitted shapes, insets and text items with the composition.
+
+**Source**  `crates/toki-runtime/src/systems/rendering.rs#render_ui_composition`, `crates/toki-core/src/ui.rs#UiComposition`
+
+**Related tests**  `crates/toki-core/src/ui_tests.rs#ui_text_block_converts_to_screen_text_item`, `crates/toki-core/src/ui_tests.rs#ui_composition_preserves_block_order`, `crates/toki-runtime/src/systems/rendering_tests.rs#render_ui_composition_dispatches_rectangles_and_text`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-246
+- TYPE: Parent
+  VALUE: SYS-206
+
+[REQUIREMENT]
+UID: RUN-144
+STATUS: Draft
+TITLE: Distinguish unavailable drawing from failed drawing
+STATEMENT: The runtime shall accept draw as an empty operation without a backend, return a device error for an attempted texture load in that state and propagate errors returned by an installed backend.
+COMMENT: >>>
+**Check**  Call draw and both texture loaders before initialization, then draw with a recording backend that returns an error. Verify error identity and the safe behavior of optional shape submissions without a device.
+
+**Source**  `crates/toki-runtime/src/systems/rendering.rs#backend_mut`, `crates/toki-runtime/src/systems/rendering.rs#draw`
+
+**Related tests**  `crates/toki-runtime/src/systems/rendering_tests.rs#rendering_system_defaults_and_no_gpu_error_paths`, `crates/toki-runtime/src/systems/rendering_tests.rs#backend_seam_dispatches_runtime_render_commands`, `crates/toki-runtime/src/systems/rendering_tests.rs#rendering_system_draw_propagates_backend_errors`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-199
+- TYPE: Parent
+  VALUE: SYS-235
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Host interfaces
+
+[REQUIREMENT]
+UID: RUN-145
+STATUS: Draft
+TITLE: Launch through the runtime library
+STATEMENT: The runtime shall expose a default launch and an explicit-options launch through the runtime library, running an application on a new event loop and propagating event loop errors to the caller.
+COMMENT: >>>
+**Check**  Compare default launch options with the no-argument entry point, then force event-loop creation failure and inspect the returned rendering error.
+
+**Source**  `crates/toki-runtime/src/lib.rs`, `crates/toki-runtime/src/app.rs#run_minimal_window`, `crates/toki-runtime/src/app.rs#run_minimal_window_with_options`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-265
+- TYPE: Parent
+  VALUE: SYS-267
+
+[REQUIREMENT]
+UID: RUN-146
+STATUS: Draft
+TITLE: Apply one simulation result at a time
+STATEMENT: The runtime shall compute the game update before applying its side effects and advancing scene runtime for the same tick, using the current world's bounds and terrain.
+COMMENT: >>>
+**Check**  Trace a step that requests a scene switch and a second step in the new scene. Inspect bound and terrain references supplied to each and verify when transition work starts.
+
+**Source**  `crates/toki-runtime/src/app_tick.rs#compute_game_update`, `crates/toki-runtime/src/app_tick.rs#tick_internal`, `crates/toki-core/src/game/simulation.rs#tick`
+
+**Related tests**  `crates/toki-core/tests/game_state_decomposition.rs#game_simulation_fixed_and_delta_ticks_match_for_default_timestep`, `crates/toki-core/tests/game_state_decomposition.rs#input_system_held_key_behavior_matches_runtime_movement_expectations`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-266
+- TYPE: Parent
+  VALUE: SYS-267
+- TYPE: Parent
+  VALUE: SYS-268
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Building and identifying the applications
+
+[REQUIREMENT]
+UID: RUN-147
+STATUS: Draft
+TITLE: Share workspace metadata
+STATEMENT: The build shall use the workspace version and Rust edition for toki-core, toki-schemas, toki-render, toki-editor and toki-runtime, producing executable targets for the editor and runtime.
+COMMENT: >>>
+**Check**  Inspect Cargo metadata for the five members, shared package fields and application targets. Confirm that the separate test-fixtures directory is outside this member list.
+
+**Source**  `Cargo.toml`, `crates/toki-runtime/Cargo.toml`, `crates/toki-editor/Cargo.toml`, `crates/toki-test-fixtures/Cargo.toml`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-275
+
+[REQUIREMENT]
+UID: RUN-148
+STATUS: Draft
+TITLE: Select the embedded build identifier
+STATEMENT: Each application build script shall set TOKI_VERSION to the trimmed nonempty TOKI_VERSION_OVERRIDE or the normalized nonempty output of git describe with tags, dirty and always enabled, falling back to the Cargo package version.
+COMMENT: >>>
+**Check**  Compare a whitespace-padded override, a blank override with a tagged description and a build without available Git output. Check both scripts' emitted values.
+
+**Source**  `crates/toki-runtime/build.rs#resolve_version`, `crates/toki-editor/build.rs#resolve_version`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-276
+
+[REQUIREMENT]
+UID: RUN-149
+STATUS: Draft
+TITLE: Normalize a Git version prefix
+STATEMENT: The version resolver shall strip one leading lowercase v from a Git description only when the next character is an ASCII digit.
+COMMENT: >>>
+**Check**  Compare v1.2.3, v1.2.3-dirty, versionA, V2 and a verbatim override starting with v. Inspect emitted identifiers.
+
+**Source**  `crates/toki-runtime/build.rs#normalize_tag_prefix`, `crates/toki-editor/build.rs#normalize_tag_prefix`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-276
+
+[REQUIREMENT]
+UID: RUN-150
+STATUS: Draft
+TITLE: Show the embedded runtime version
+STATEMENT: The runtime shall include the build-provided version in the startup log and community splash version text.
+COMMENT: >>>
+**Check**  Launch with informational logging enabled. Compare the log line and displayed string with the embedded version.
+
+**Source**  `crates/toki-runtime/src/main.rs#main`, `crates/toki-runtime/src/app.rs#COMMUNITY_SPLASH_VERSION_TEXT`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-276
+- TYPE: Parent
+  VALUE: SYS-188
+
+[REQUIREMENT]
+UID: RUN-151
+STATUS: Draft
+TITLE: Gate exact tags
+STATEMENT: The version check shall report success when no exact tag is found, remove a leading v from a detected tag and fail if the workspace version is missing or differs.
+COMMENT: >>>
+**Check**  Provide matching, mismatched and unavailable tag responses for an isolated copy of the script, then omit the workspace version and inspect the failure.
+
+**Source**  `scripts/verify-tag-version.sh`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-277
+
+[REQUIREMENT]
+UID: RUN-152
+STATUS: Draft
+TITLE: Supply the release version to Cargo
+STATEMENT: The Linux and Windows release build jobs shall pass the exact tag with a leading v removed through TOKI_VERSION_OVERRIDE when git describe reports an exact tag and otherwise invoke the locked release build without that assignment.
+COMMENT: >>>
+**Check**  Inspect both CI build branches with and without a version tag and compare the arguments and environment for both application packages.
+
+**Source**  `.github/workflows/ci.yml`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-277
+- TYPE: Parent
+  VALUE: SYS-276
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Maintainer checks
+
+[REQUIREMENT]
+UID: RUN-153
+STATUS: Draft
+TITLE: Define local check groups
+STATEMENT: The local important recipe shall combine build, formatting check, all-target Clippy with warnings denied and workspace tests, with ci-local selecting that group and llm selecting the three checks without the build recipe.
+COMMENT: >>>
+**Check**  List or dry-run the three recipes and compare the invoked commands and target selection.
+
+**Source**  `Justfile`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-278
+
+[REQUIREMENT]
+UID: RUN-154
+STATUS: Draft
+TITLE: Select coverage and public API reports
+STATEMENT: The local recipes shall provide a core coverage view, workspace summaries with default or all features and locked workspace documentation without dependencies using the Mermaid header.
+COMMENT: >>>
+**Check**  Compare the arguments of coverage-open, coverage-summary, coverage and quality-docs, then inspect the local HTML root of a generated crate.
+
+**Source**  `Justfile`, `docs/mermaid-header.html`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-278
+- TYPE: Parent
+  VALUE: SYS-281
+
+[REQUIREMENT]
+UID: RUN-155
+STATUS: Draft
+TITLE: Install the configured Git checks
+STATEMENT: The hook configuration shall select pre-commit and pre-push installation and run the local Gitleaks staged scan with redaction at commit time.
+COMMENT: >>>
+**Check**  Inspect the installation recipe and selected stages in an isolated clone. Stage a synthetic scanner fixture and check the redacted finding before discarding the fixture.
+
+**Source**  `.pre-commit-config.yaml`, `Justfile`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-279
+
+[REQUIREMENT]
+UID: RUN-156
+STATUS: Draft
+TITLE: Validate source documents before commit
+STATEMENT: The configured file hooks shall check case conflicts, merge markers, symlink targets, executable headers, large additions, private keys, JSON, YAML and TOML including Cargo.lock, limiting whitespace fixes to the configured editable files.
+COMMENT: >>>
+**Check**  Use one disposable fixture for each failure type and compare the selected fixers for a source document, an editor save and an asset file.
+
+**Source**  `.pre-commit-config.yaml`, `.gitattributes`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-279
+
+[REQUIREMENT]
+UID: RUN-157
+STATUS: Draft
+TITLE: Scope Rust hooks to changed inputs
+STATEMENT: The Rust hooks shall select workspace formatting on matching commit inputs and locked all-target Clippy and tests on their respective pre-push inputs, including example projects in the test selection.
+COMMENT: >>>
+**Check**  Evaluate the filename filters for a Rust source, Cargo.lock, an example scene and a standalone Markdown edit at each stage. Inspect the commands for selected hooks.
+
+**Source**  `.pre-commit-config.yaml`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-279
+
+[REQUIREMENT]
+UID: RUN-158
+STATUS: Draft
+TITLE: Build both application profiles
+STATEMENT: The desktop CI build jobs shall build both application packages with the lockfile in debug and release profiles and collect both platform executables for each active job.
+COMMENT: >>>
+**Check**  Check artifact path lists for Linux names and Windows .exe names in both profiles and the missing-file behavior.
+
+**Source**  `.github/workflows/ci.yml`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-280
+
+[REQUIREMENT]
+UID: RUN-159
+STATUS: Draft
+TITLE: Select cross-platform tests
+STATEMENT: CI shall run locked workspace tests for all targets on Linux and apply the Windows test and build selection to tags, main, develop and pull requests targeting main or develop.
+COMMENT: >>>
+**Check**  Compare the CI conditions on feature, main, develop and tag refs and both base branches. Verify the cargo test flags on each platform.
+
+**Source**  `.github/workflows/ci.yml`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-280
+- TYPE: Parent
+  VALUE: SYS-281
+
+[REQUIREMENT]
+UID: RUN-160
+STATUS: Draft
+TITLE: Check style and lint
+STATEMENT: CI shall check formatting across the workspace and run locked all-target workspace Clippy with warnings treated as errors.
+COMMENT: >>>
+**Check**  Inspect both jobs and reproduce their commands in a checkout with a known formatting or lint failure.
+
+**Source**  `.github/workflows/ci.yml`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-281
+
+[REQUIREMENT]
+UID: RUN-161
+STATUS: Draft
+TITLE: Collect coverage
+STATEMENT: The coverage job shall generate all-feature workspace LCOV at target/coverage/lcov.info, attempt upload with Codecov errors configured as nonfatal and require the file for its artifact upload.
+COMMENT: >>>
+**Check**  Inspect both upload policies and compare a failed remote upload with an absent local report in a test run.
+
+**Source**  `.github/workflows/ci.yml`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-281
+
+[REQUIREMENT]
+UID: RUN-162
+STATUS: Draft
+TITLE: Build the Rust documentation tree
+STATEMENT: The documentation job shall generate locked workspace Rust documentation including private items and the Mermaid header, upload the Pages tree and archive it for the release job.
+COMMENT: >>>
+**Check**  Inspect the generated project landing page, the README and design content in toki_core, a private item and the archived files.
+
+**Source**  `.github/workflows/ci.yml`, `crates/toki-core/src/lib.rs`, `docs/mermaid-header.html`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-281
+
+[REQUIREMENT]
+UID: RUN-163
+STATUS: Draft
+TITLE: Run the configured dependency check
+STATEMENT: The license-check script shall test for cargo-deny availability and invoke its licenses check from the repository root or report a missing tool and exit unsuccessfully.
+COMMENT: >>>
+**Check**  Run the script in a test environment with and without the cargo-deny subcommand. Inspect its exit status and the applied policy file.
+
+**Source**  `scripts/check-licenses.sh`, `deny.toml`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-285
+
+[REQUIREMENT]
+UID: RUN-164
+STATUS: Draft
+TITLE: Generate the dependency inventory
+STATEMENT: The inventory script shall use cargo-about with the lockfile and repository template to write THIRD_PARTY_LICENSES.md, using the configured diagnostic level or off and failing for an unavailable tool.
+COMMENT: >>>
+**Check**  Invoke the script in a disposable copy with and without cargo-about. Inspect output, template inputs and diagnostic-level selection.
+
+**Source**  `scripts/generate-third-party-licenses.sh`, `about.toml`, `about.hbs`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-285
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Tool packages and publication
+
+[REQUIREMENT]
+UID: RUN-165
+STATUS: Draft
+TITLE: Choose Linux package inputs
+STATEMENT: The Debian, Arch and AppImage scripts shall check for both release executables, desktop entry, icon and two notice files in prebuilt mode and otherwise request a locked release build of both applications.
+COMMENT: >>>
+**Check**  In a disposable staging tree set TOKI_USE_PREBUILT to 1, omit one input at a time and inspect the failed path. Compare the build commands when it is unset.
+
+**Source**  `scripts/build-deb.sh`, `scripts/build-arch.sh`, `scripts/build-appimage.sh`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-282
+
+[REQUIREMENT]
+UID: RUN-166
+STATUS: Draft
+TITLE: Name distribution packages
+STATEMENT: The Debian and Arch packaging scripts shall append a sanitized package suffix derived from TOKI_PACKAGE_SUFFIX when set and nonempty, otherwise from libc detection using getconf then ldd, and reject an empty sanitized value.
+COMMENT: >>>
+**Check**  Try a suffix containing spaces and punctuation, a punctuation-only suffix and no override. Check the names and failure with neither detection command available.
+
+**Source**  `scripts/build-deb.sh`, `scripts/build-arch.sh`, `scripts/detect-libc-suffix.sh`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-282
+
+[REQUIREMENT]
+UID: RUN-167
+STATUS: Draft
+TITLE: Install the Linux applications
+STATEMENT: The Debian and Arch package descriptions shall place the two executables in /usr/bin, include the desktop entry, icon and notices and declare the respective ALSA library dependency.
+COMMENT: >>>
+**Check**  Inspect package metadata and compare executable modes, desktop entry command, icon name and notice locations with the manifests.
+
+**Source**  `crates/toki-editor/Cargo.toml`, `packaging/arch/PKGBUILD`, `packaging/toki-editor.desktop`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-282
+
+[REQUIREMENT]
+UID: RUN-168
+STATUS: Draft
+TITLE: Stage the AppImage
+STATEMENT: The AppImage script shall stage both binaries, desktop entry, icon and notices, provide an AppRun launcher forwarding arguments to the editor and name the x86_64 image using the workspace version.
+COMMENT: >>>
+**Check**  Inspect the staged AppDir and the generated launcher. Use a harmless test executable to observe the forwarded argument vector.
+
+**Source**  `scripts/build-appimage.sh`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-282
+
+[REQUIREMENT]
+UID: RUN-169
+STATUS: Draft
+TITLE: Create the portable Linux archive
+STATEMENT: The Linux portable job shall copy both release executables and the two notices into the generated versioned directory and archive that directory as a gzip-compressed tar file using the copied modes.
+RATIONALE: With the current Cargo.toml the untagged extraction expression returns an empty version. The archive step does not set execute bits on the staged files.
+COMMENT: >>>
+**Check**  Inspect a tagged and untagged tar listing for the file names, enclosing directory and executable modes. Compare the output version segment with the job variable.
+
+**Source**  `.github/workflows/ci.yml`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-282
+
+[REQUIREMENT]
+UID: RUN-170
+STATUS: Draft
+TITLE: Choose a Windows package version
+STATEMENT: The Windows installer and portable jobs shall use the tag text after its first character for a tag build and extract the workspace package version from the root manifest otherwise.
+COMMENT: >>>
+**Check**  Evaluate version selection for v0.2.5, 0.2.5 and a branch build. Check the first character removed for each tag and the normal three-part version for the branch.
+
+**Source**  `.github/workflows/ci.yml`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-283
+
+[REQUIREMENT]
+UID: RUN-171
+STATUS: Draft
+TITLE: Install the Windows applications
+STATEMENT: The installer recipe shall place both executables and notices in the application folder, present the application license and register a program-group shortcut and selectable desktop shortcut for the editor.
+COMMENT: >>>
+**Check**  Compare the installer definition and a test installation with the desktop option enabled and disabled.
+
+**Source**  `packaging/windows/toki-editor.iss`, `.github/workflows/ci.yml`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-283
+
+[REQUIREMENT]
+UID: RUN-172
+STATUS: Draft
+TITLE: Archive a portable Windows pair
+STATEMENT: The Windows portable job shall compress the two .exe files and both notices from the staging directory into a versioned windows-x86_64 ZIP.
+COMMENT: >>>
+**Check**  List the archive and check that all four files can be extracted together and the file name contains the derived version.
+
+**Source**  `.github/workflows/ci.yml`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-283
+
+[REQUIREMENT]
+UID: RUN-173
+STATUS: Draft
+TITLE: Prepare Rust crate archives
+STATEMENT: The selected crate-package job shall run locked workspace packaging with verification disabled and upload the resulting crate files.
+COMMENT: >>>
+**Check**  Inspect the selected job command for a release tag, package the workspace in a clean checkout and list the resulting archives.
+
+**Source**  `.github/workflows/ci.yml`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-284
+
+[REQUIREMENT]
+UID: RUN-174
+STATUS: Draft
+TITLE: Derive release notes
+STATEMENT: The tag release job shall select the changelog section for the tag or its version without a leading v and fail before publication if no nonblank section is extracted.
+COMMENT: >>>
+**Check**  Use a versioned changelog with surrounding sections. Verify the selected heading and body with each tag form and the failure for an absent version.
+
+**Source**  `.github/workflows/ci.yml`, `CHANGELOG.md`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-284
+
+[REQUIREMENT]
+UID: RUN-175
+STATUS: Draft
+TITLE: Collect release files
+STATEMENT: The release job shall stage debug binaries followed by release binaries in the same directory, then add package, documentation and coverage outputs for upload after its prerequisite jobs succeed.
+COMMENT: >>>
+**Check**  Stage distinguishable same-named debug and release files in a disposable tree and inspect which remains. Verify both platform names and additional artifacts in the final directory.
+
+**Source**  `.github/workflows/ci.yml`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-284
+
+[REQUIREMENT]
+UID: RUN-176
+STATUS: Draft
+TITLE: Limit publication to tags
+STATEMENT: The release and Pages deployment jobs shall require a tag ref, with Pages depending on release builds, tests, lint, formatting, coverage and docs and release additionally depending on debug builds and packaging.
+COMMENT: >>>
+**Check**  Evaluate job eligibility on a branch, a pull request and a tag. Compare the dependency lists when a packaging job fails.
+
+**Source**  `.github/workflows/ci.yml`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-284
+- TYPE: Parent
+  VALUE: SYS-281
+
+[REQUIREMENT]
+UID: RUN-177
+STATUS: Draft
+TITLE: Configure workspace release execution
+STATEMENT: The release metadata shall select shared versions and consolidated commits on main or develop, v-prefixed tags, push enabled and crate publication disabled, with the local execute recipe passing --execute and --no-publish.
+COMMENT: >>>
+**Check**  Inspect the Cargo release settings and dry-run the Justfile expansion without executing any Git operations. Compare the explicit publish and push options.
+
+**Source**  `Cargo.toml`, `Justfile`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-275
+- TYPE: Parent
+  VALUE: SYS-277
+
+[[/SECTION]]

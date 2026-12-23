@@ -1,0 +1,551 @@
+[DOCUMENT]
+TITLE: User needs
+VERSION: 0.1
+PREFIX: NEED-
+OPTIONS:
+  MARKUP: Markdown
+
+[[SECTION]]
+TITLE: Scope and actors
+
+[TEXT]
+STATEMENT: >>>
+ToKi is a desktop toolchain for making and playing data-driven, top-down pixel-art games. A creator edits a local project, a player runs the game and a maintainer builds or distributes the tools. One person can fill all three roles. The editor, shared simulation, renderer, runtime, project formats and supplied packaging tools are inside the boundary. The operating system, GPU driver, audio device, file system and third-party artwork are external.
+<<<
+
+[TEXT]
+STATEMENT: >>>
+The needs are inferred from the current implementation. Draft marks a statement awaiting owner review. Each check describes an observable outcome. Related tests may cover only part of that outcome. Acceptance of a statement and verification of the software are separate decisions.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Starting and maintaining a game
+
+[REQUIREMENT]
+UID: NEED-001
+STATUS: Draft
+TITLE: Start a local project
+STATEMENT: The creator shall be able to start a top-down game in a directory of their choice.
+COMMENT: >>>
+**Check**  Create a named project in a temporary directory, then open its initial scene.
+
+**Source**  `crates/toki-editor/src/project/manager.rs#create_new_project_with_template`
+
+**Related tests**  `crates/toki-editor/src/ui/editor_ui_tests.rs#submit_new_project_request_creates_request_and_closes_dialog`
+<<<
+
+[REQUIREMENT]
+UID: NEED-002
+STATUS: Draft
+TITLE: Learn from a playable example
+STATEMENT: The creator shall be able to explore how a working game is assembled before making original content.
+COMMENT: >>>
+**Check**  Open the starter village and identify the map, the player and a villager in the supplied assets.
+
+**Source**  `crates/toki-editor/src/project/templates.rs`, `example_project/StarfallFerry/README.md`
+<<<
+
+[REQUIREMENT]
+UID: NEED-003
+STATUS: Draft
+TITLE: Resume editing
+STATEMENT: The creator shall be able to continue work on a saved project after closing the editor.
+COMMENT: >>>
+**Check**  Change a scene and its project settings, save, reopen and inspect both changes.
+
+**Source**  `crates/toki-editor/src/project/manager.rs`, `docs/SDD_SAD.md`
+<<<
+
+[REQUIREMENT]
+UID: NEED-004
+STATUS: Draft
+TITLE: Find reusable content
+STATEMENT: The creator shall be able to find a project asset by its kind and name when building a scene.
+COMMENT: >>>
+**Check**  Locate a map, character definition and sprite source in a project containing several of each.
+
+**Source**  `crates/toki-editor/src/project/assets.rs`, `crates/toki-editor/src/ui/editor_ui_asset_palette.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-005
+STATUS: Draft
+TITLE: Correct an editing mistake
+STATEMENT: The creator shall be able to undo a supported editing operation and reinstate the result.
+COMMENT: >>>
+**Check**  Move a selection, undo the move and redo it. Compare each position with the two recorded states.
+
+**Source**  `crates/toki-editor/src/ui/interactions/selection.rs`, `crates/toki-editor/src/ui/editor_ui.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-006
+STATUS: Draft
+TITLE: Identify invalid content
+STATEMENT: The creator shall be able to identify problems in authored content before distributing a game.
+COMMENT: >>>
+**Check**  Introduce an invalid rule graph and inspect the feedback that identifies the problem.
+
+**Source**  `crates/toki-editor/src/ui/panels/scene_graph_validation.rs`
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Drawing the world
+
+[REQUIREMENT]
+UID: NEED-007
+STATUS: Draft
+TITLE: Draw pixel art
+STATEMENT: The creator shall be able to create and revise pixel artwork within the editor.
+COMMENT: >>>
+**Check**  Make an image, draw a tile, change part of it and compare the saved pixels after reopening.
+
+**Source**  `crates/toki-editor/src/ui/editor_ui_sprite_editor.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-008
+STATUS: Draft
+TITLE: Reuse a color scheme
+STATEMENT: The creator shall be able to give several pieces of artwork a consistent palette.
+COMMENT: >>>
+**Check**  Select a palette shared by two indexed assets. Check that the same index resolves to the same color in both.
+
+**Source**  `crates/toki-core/src/palette.rs`, `crates/toki-core/src/indexed_presentation.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-009
+STATUS: Draft
+TITLE: Animate a character
+STATEMENT: The creator shall be able to preview the order and pacing of a character animation before play.
+COMMENT: >>>
+**Check**  Arrange three distinct frames with different durations and compare preview order and holds with the saved clip.
+
+**Source**  `crates/toki-editor/src/ui/editor_ui_animation_editor.rs`, `crates/toki-core/src/animation.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-010
+STATUS: Draft
+TITLE: Construct a layered map
+STATEMENT: The creator shall be able to paint terrain and foreground details independently.
+COMMENT: >>>
+**Check**  Paint one tile under a foreground tile, hide the foreground and check that the lower tile remains.
+
+**Source**  `crates/toki-editor/src/ui/editor_ui_map_editor.rs`, `crates/toki-core/src/assets/tilemap.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-011
+STATUS: Draft
+TITLE: Reuse terrain patterns
+STATEMENT: The creator shall be able to paint connected terrain without picking each adjoining edge by hand.
+COMMENT: >>>
+**Check**  Paint an isolated terrain cell and connect it to a second one. Compare the variants with the group's edge patterns.
+
+**Source**  `crates/toki-core/src/assets/autotile.rs`, `crates/toki-editor/src/ui/interactions/map_paint.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-012
+STATUS: Draft
+TITLE: Animate scenery
+STATEMENT: The creator shall be able to give a map a repeating visual effect without moving a character.
+COMMENT: >>>
+**Check**  Place a looping animated tile and observe its frame sequence while the player stands still.
+
+**Source**  `crates/toki-core/src/assets/animated_tile.rs`, `crates/toki-core/src/assets/tile_animation.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-013
+STATUS: Draft
+TITLE: Define reusable characters and props
+STATEMENT: The creator shall be able to assign behavior and appearance to a reusable type of game object.
+COMMENT: >>>
+**Check**  Create a character definition and place two instances at different positions with the same visual and capabilities.
+
+**Source**  `crates/toki-editor/src/ui/editor_ui_entity_editor.rs`, `crates/toki-core/src/entity/definition.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-014
+STATUS: Draft
+TITLE: Arrange a scene
+STATEMENT: The creator shall be able to position characters, items and scenery relative to the map.
+COMMENT: >>>
+**Check**  Place a character, a pickup and a decoration. Check their positions after saving and reopening the scene.
+
+**Source**  `crates/toki-editor/src/ui/inspector/scene_viewport_toolbox.rs`, `crates/toki-editor/src/scene/viewport.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-015
+STATUS: Draft
+TITLE: Control where a journey begins
+STATEMENT: The creator shall be able to specify where a player enters a scene.
+COMMENT: >>>
+**Check**  Set an entry at a named spawn point, then compare the preview and the player's initial game position.
+
+**Source**  `crates/toki-editor/src/ui/inspector/domain_inspectors/scene_player_entry.rs`, `crates/toki-core/src/scene.rs`
+
+**Related tests**  `crates/toki-editor/src/editor_app_tests.rs#build_scene_player_overlay_sprites_uses_scene_player_entry_spawn_point`
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Designing play without engine code
+
+[REQUIREMENT]
+UID: NEED-016
+STATUS: Draft
+TITLE: Author events and consequences
+STATEMENT: The creator shall be able to make the world respond to player actions using authored rules.
+COMMENT: >>>
+**Check**  Build a rule for entering one tile and watch its effect occur on entry, then repeat with the triggering action absent.
+
+**Source**  `crates/toki-editor/src/ui/inspector/rules.rs`, `crates/toki-core/src/rules.rs`, `example_project/StarfallFerry/README.md`
+<<<
+
+[REQUIREMENT]
+UID: NEED-017
+STATUS: Draft
+TITLE: Remember decisions
+STATEMENT: The creator shall be able to change later gameplay based on an earlier decision in another scene.
+COMMENT: >>>
+**Check**  Set a quest flag, change scenes and check that a condition observes the earlier choice.
+
+**Source**  `crates/toki-core/src/flags.rs`, `crates/toki-core/src/game/rules/evaluation.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-018
+STATUS: Draft
+TITLE: Calculate game values
+STATEMENT: The creator shall be able to derive a rule outcome from changing game values.
+COMMENT: >>>
+**Check**  Run the same expression with two flag values and compare the resulting action parameters with hand calculations.
+
+**Source**  `crates/toki-core/src/expression.rs`, `crates/toki-core/src/value_path.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-019
+STATUS: Draft
+TITLE: Write branching conversations
+STATEMENT: The creator shall be able to write conversations whose path depends on progress.
+COMMENT: >>>
+**Check**  Run one conversation with an automatic branch that tests a flag. Clear and set the flag in separate runs and inspect the resulting messages.
+
+**Source**  `crates/toki-editor/src/ui/editor_ui_dialog_editor.rs`, `crates/toki-core/src/dialog_runtime.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-020
+STATUS: Draft
+TITLE: Design an in-game display
+STATEMENT: The creator shall be able to show changing game information in a custom layout.
+COMMENT: >>>
+**Check**  Bind a widget to a game value, change the value during play and observe the updated display.
+
+**Source**  `crates/toki-editor/src/ui/editor_ui_ui_editor.rs`, `crates/toki-core/src/ui_layout.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-021
+STATUS: Draft
+TITLE: Design game menus
+STATEMENT: The creator shall be able to define how a player navigates the game's menus.
+COMMENT: >>>
+**Check**  Create a screen with a link to a second screen and a return action, then navigate both ways.
+
+**Source**  `crates/toki-editor/src/ui/editor_ui_menu_editor.rs`, `crates/toki-core/src/menu/mod.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-022
+STATUS: Draft
+TITLE: Set the visual style
+STATEMENT: The creator shall be able to choose how the pixel-art game is framed and colored during play.
+COMMENT: >>>
+**Check**  Change the authored game resolution and a display effect, launch and inspect the frame and colors.
+
+**Source**  `crates/toki-editor/src/ui/inspector/project/display.rs`, `crates/toki-core/src/project_runtime.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-023
+STATUS: Draft
+TITLE: Add sound to events
+STATEMENT: The creator shall be able to associate recorded sounds with gameplay events.
+COMMENT: >>>
+**Check**  Assign a distinct clip to an action and trigger that action in an audio-enabled run. Listen for the intended cue.
+
+**Source**  `crates/toki-core/src/rules.rs`, `crates/toki-runtime/src/systems/audio_manager.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-024
+STATUS: Draft
+TITLE: Playtest a scene
+STATEMENT: The creator shall be able to try a saved scene from the editor without modifying engine code.
+COMMENT: >>>
+**Check**  Launch a selected scene from the editor, exercise an authored rule, then return to the project.
+
+**Source**  `crates/toki-editor/src/editor_app/runtime.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-025
+STATUS: Draft
+TITLE: Distribute a game
+STATEMENT: The creator shall be able to hand a player a desktop game that runs without the editor or the source project directory.
+COMMENT: >>>
+**Check**  Export a valid project, transfer the complete bundle to a clean directory and start it with the original project unavailable.
+
+**Source**  `crates/toki-editor/src/project/export.rs`, `crates/toki-runtime/src/app_bootstrap.rs`
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Playing the game
+
+[REQUIREMENT]
+UID: NEED-026
+STATUS: Draft
+TITLE: Control the player character
+STATEMENT: The player shall be able to direct the controlled character through traversable parts of a map.
+COMMENT: >>>
+**Check**  Walk toward an unblocked tile and then into a solid obstacle. Observe movement and the stopping point.
+
+**Source**  `crates/toki-core/src/game/input.rs`, `crates/toki-core/src/game/movement.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-027
+STATUS: Draft
+TITLE: Explore connected scenes
+STATEMENT: The player shall be able to travel between scenes with their character's continuing progress.
+COMMENT: >>>
+**Check**  Use a scene exit with a valid destination and compare the arriving character's inventory and health with their departing state.
+
+**Source**  `crates/toki-core/src/game/transition.rs`, `crates/toki-core/tests/scene_transition.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-028
+STATUS: Draft
+TITLE: Interact with nearby objects
+STATEMENT: The player shall be able to interact with nearby objects according to the game's rules.
+COMMENT: >>>
+**Check**  Approach an interactable object, trigger its action, then repeat outside its reach and compare outcomes.
+
+**Source**  `crates/toki-core/src/game/interaction.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-029
+STATUS: Draft
+TITLE: Collect and use items
+STATEMENT: The player shall be able to acquire items and use them when the game permits.
+COMMENT: >>>
+**Check**  Collect a pickup and exercise its authored use. Inspect the item count and effect before and after.
+
+**Source**  `crates/toki-core/src/game/inventory.rs`, `crates/toki-core/src/menu/mod.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-030
+STATUS: Draft
+TITLE: Encounter autonomous actors
+STATEMENT: The player shall be able to encounter characters that react to their proximity.
+COMMENT: >>>
+**Check**  Cross an actor's detection boundary and compare its direction of travel with the configured chase or escape behavior.
+
+**Source**  `crates/toki-core/src/ai/system.rs`, `crates/toki-core/src/ai/behaviors.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-031
+STATUS: Draft
+TITLE: Fight and take damage
+STATEMENT: The player shall be able to participate in combat with visible consequences for the target.
+COMMENT: >>>
+**Check**  Hit a damageable actor and inspect the change in health and the result of a lethal hit.
+
+**Source**  `crates/toki-core/src/game/combat.rs`, `crates/toki-core/src/game/stat_effects.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-032
+STATUS: Draft
+TITLE: Follow a conversation
+STATEMENT: The player shall be able to follow dialog and select an available reply.
+COMMENT: >>>
+**Check**  Advance to a choice, select one reply and observe the corresponding branch until the dialog ends.
+
+**Source**  `crates/toki-core/src/dialog_runtime.rs`, `crates/toki-runtime/src/systems/game_manager.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-033
+STATUS: Draft
+TITLE: Read play information
+STATEMENT: The player shall be able to see status information and prompts while playing.
+COMMENT: >>>
+**Check**  Change health or a bound counter and compare the displayed value with the current game state.
+
+**Source**  `crates/toki-core/src/ui_layout.rs`, `crates/toki-core/src/game/render_queries.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-034
+STATUS: Draft
+TITLE: Pause and resume
+STATEMENT: The player shall be able to suspend play to use a menu and continue from the interrupted situation.
+COMMENT: >>>
+**Check**  Open the pause menu during motion, wait, resume and inspect the position and movement of game actors.
+
+**Source**  `crates/toki-runtime/src/runtime_menu.rs`, `crates/toki-runtime/src/app_tick.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-035
+STATUS: Draft
+TITLE: Return to saved progress
+STATEMENT: The player shall be able to resume a saved game after ending a play session.
+COMMENT: >>>
+**Check**  Save in a chosen slot, quit, relaunch and load that slot. Compare scene, character state and progress flags.
+
+**Source**  `crates/toki-core/src/serialization.rs`, `crates/toki-runtime/src/app_runtime_persistence.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-036
+STATUS: Draft
+TITLE: Choose a comfortable display
+STATEMENT: The player shall be able to adjust how the game image fits the available window.
+COMMENT: >>>
+**Check**  Resize a window with a different aspect ratio and compare the available presentation modes.
+
+**Source**  `crates/toki-runtime/src/viewport/layout.rs`, `crates/toki-runtime/src/app_runtime_display_settings.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-037
+STATUS: Draft
+TITLE: Balance sound
+STATEMENT: The player shall be able to adjust music and effects to suit their listening environment.
+COMMENT: >>>
+**Check**  Play music and an effect together, vary one control at a time and listen for the expected relative levels.
+
+**Source**  `crates/toki-runtime/src/systems/audio_manager.rs`, `crates/toki-runtime/src/app_runtime_settings/adjustments.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-038
+STATUS: Draft
+TITLE: Read depth in a small playfield
+STATEMENT: The player shall be able to distinguish what passes in front of or behind a character.
+COMMENT: >>>
+**Check**  Walk above and below a tall prop, then under a foreground tile and inspect occlusion in each position.
+
+**Source**  `crates/toki-core/src/game/render_queries.rs`, `crates/toki-core/src/sprite_render.rs`
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Compatibility and operation
+
+[REQUIREMENT]
+UID: NEED-039
+STATUS: Draft
+TITLE: Open earlier project content
+STATEMENT: The creator shall be able to reuse supported legacy assets when revising an existing game.
+COMMENT: >>>
+**Check**  Load an older single-layer map and compare tile positions and collision properties with the original.
+
+**Source**  `crates/toki-core/src/assets/tilemap.rs`, `crates/toki-core/src/assets/tileset.rs`
+<<<
+
+[REQUIREMENT]
+UID: NEED-040
+STATUS: Draft
+TITLE: Diagnose a running game
+STATEMENT: The creator shall be able to inspect the running game's behavior without changing its authored content.
+COMMENT: >>>
+**Check**  Show the performance display during a game, hide it again and compare the project files before and after.
+
+**Source**  `crates/toki-runtime/src/systems/performance.rs`, `crates/toki-runtime/src/main.rs`, `example_project/StarfallFerry/README.md`
+<<<
+
+[REQUIREMENT]
+UID: NEED-041
+STATUS: Draft
+TITLE: Provide desktop releases
+STATEMENT: The maintainer shall be able to prepare versioned desktop distributions for Linux and Windows.
+COMMENT: >>>
+**Check**  Inspect release artifacts for the expected platform executables, version information and accompanying license files.
+
+**Source**  `.github/workflows/ci.yml`, `scripts/verify-tag-version.sh`
+<<<
+
+[REQUIREMENT]
+UID: NEED-042
+STATUS: Draft
+TITLE: Arrange an editing workspace
+STATEMENT: The creator shall be able to change tools and inspect several parts of a project without starting another editor session.
+COMMENT: >>>
+**Check**  Begin an unfinished sprite, visit a scene and a map, hide one panel, then return to the sprite. Check that the edit is still available.
+
+**Source**  `crates/toki-editor/src/ui/editor_ui.rs`, `crates/toki-editor/src/ui/editor_context.rs`, `crates/toki-editor/src/ui/panels.rs`
+
+**Related tests**  `crates/toki-editor/src/ui/editor_ui_tests.rs#switching_tabs_preserves_sprite_map_and_graph_state`, `crates/toki-editor/src/ui/editor_ui_tests.rs#scene_editor_sub_view_state_persists_when_switching_tabs`, `crates/toki-editor/src/ui/editor_ui_tests.rs#apply_config_sets_visibility_flags`
+<<<
+
+[REQUIREMENT]
+UID: NEED-043
+STATUS: Draft
+TITLE: Test gameplay independently
+STATEMENT: The maintainer shall be able to exercise the simulation with controlled input and content without opening a desktop window or initializing a GPU.
+COMMENT: >>>
+**Check**  Build the core library alone, run scene and tick tests and inspect the resulting movement, state and events in memory.
+
+**Source**  `docs/SDD_SAD.md`, `crates/toki-core/Cargo.toml`, `crates/toki-core/src/game/simulation.rs`
+
+**Related tests**  `crates/toki-core/tests/game_state_decomposition.rs#game_simulation_fixed_and_delta_ticks_match_for_default_timestep`, `crates/toki-core/tests/game_state_decomposition.rs#scene_system_transition_preserves_player_inventory_and_stats`, `crates/toki-core/tests/game_state_decomposition.rs#render_query_service_matches_legacy_render_query_outputs`, `crates/toki-core/tests/game_state_decomposition.rs#input_system_held_key_behavior_matches_runtime_movement_expectations`, `crates/toki-core/tests/game_state_decomposition.rs#rule_system_dialog_completion_path_uses_subsystem_api`
+<<<
+
+[REQUIREMENT]
+UID: NEED-044
+STATUS: Draft
+TITLE: Trace a failed operation
+STATEMENT: The maintainer shall be able to distinguish a bad asset, invalid game state and a presentation failure from the reported error context.
+COMMENT: >>>
+**Check**  Supply a broken asset path and a mismatched layer, then simulate an unavailable adapter. Identify the failing stage for each result.
+
+**Source**  `crates/toki-core/src/errors.rs`, `crates/toki-core/src/resources.rs`, `crates/toki-render/src/errors.rs`
+
+**Related tests**  `crates/toki-core/tests/errors.rs#error_file_load_displays_correctly`, `crates/toki-core/tests/errors.rs#error_invalid_map_size_displays_correctly`, `crates/toki-core/tests/resources.rs#test_resource_error_display`, `crates/toki-render/tests/errors.rs#render_error_from_core_error`
+<<<
+
+[REQUIREMENT]
+UID: NEED-045
+STATUS: Draft
+TITLE: Check a change before release
+STATEMENT: The maintainer shall be able to run the repository's build, formatting, lint and test checks locally and inspect automated build results before distributing a release.
+COMMENT: >>>
+**Check**  List the local quality commands and compare their workspace and target coverage with the CI jobs. Locate tests, coverage and documentation outputs.
+
+**Source**  `Justfile`, `.github/workflows/ci.yml`, `.pre-commit-config.yaml`
+<<<
+
+[[/SECTION]]

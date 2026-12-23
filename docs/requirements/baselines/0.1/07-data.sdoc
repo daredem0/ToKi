@@ -1,0 +1,2732 @@
+[DOCUMENT]
+TITLE: Project formats and persistence
+VERSION: 0.1
+PREFIX: DATA-
+OPTIONS:
+  MARKUP: Markdown
+
+[[SECTION]]
+TITLE: Project documents and discovery
+
+[TEXT]
+STATEMENT: >>>
+DATA covers the serialized contracts and file handling shared by the applications. The editor reads a complete project manifest. Runtime metadata readers can read just the sections they need. The schema registry specifies JSON shapes. Parsing a document, validating its schema, resolving its references and executing its contents are distinct checks.
+<<<
+
+[REQUIREMENT]
+UID: DATA-001
+STATUS: Draft
+TITLE: Initialize project identity
+STATEMENT: New project metadata shall carry the chosen name, version 1.0.0, creation and modification times, the build's editor version and a main mapping to scenes/main.json.
+COMMENT: >>>
+**Check**  Read both templates immediately after creation. Compare the version with the editor build and the initial timestamps with the creation interval.
+
+**Source**  `crates/toki-editor/src/project/project_data.rs#new`
+
+**Related tests**  `crates/toki-editor/src/project/project_data_tests.rs#new_project_uses_derived_editor_version`, `crates/toki-editor/src/project/manager_tests.rs#create_top_down_starter_project_populates_template_content`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-001
+- TYPE: Parent
+  VALUE: SYS-004
+
+[REQUIREMENT]
+UID: DATA-002
+STATUS: Draft
+TITLE: Decode the editor manifest
+STATEMENT: The editor manifest reader shall require project, scenes and assets sections and supply defaults for missing runtime and editor sections.
+COMMENT: >>>
+**Check**  Remove each required section separately and check for a parse error. Omit only the optional sections and inspect the resulting defaults.
+
+**Source**  `crates/toki-editor/src/project/project_data.rs#ProjectMetadata`
+
+**Related tests**  `crates/toki-editor/src/project/project_data_tests.rs#project_metadata_deserialization_defaults_runtime_settings`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-004
+- TYPE: Parent
+  VALUE: SYS-005
+- TYPE: Parent
+  VALUE: SYS-006
+
+[REQUIREMENT]
+UID: DATA-003
+STATUS: Draft
+TITLE: Separate editing metadata
+STATEMENT: The project format shall store per-scene graph layouts and rule drafts, dialog graph layouts and UI layout views under editor metadata apart from the executable scene rules.
+COMMENT: >>>
+**Check**  Save a project with an unconnected graph draft and a working rule. Inspect the manifest editor section and compare the emitted scene rules with the executable rule set.
+
+**Source**  `crates/toki-editor/src/project/project_data.rs#ProjectEditorMetadata`, `crates/toki-editor/src/editor_services/graph_metadata.rs#copy_ui_into_project`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-008
+
+[REQUIREMENT]
+UID: DATA-004
+STATUS: Draft
+TITLE: Default missing runtime metadata
+STATEMENT: The runtime metadata reader shall accept a missing runtime section and populate its default settings, including a 3,000 ms splash, four 100 percent mixer controls and disabled scene persistence.
+COMMENT: >>>
+**Check**  Parse a project containing no runtime section. Compare its settings with a default instance and repeat with a single audio override.
+
+**Source**  `crates/toki-core/src/project_runtime.rs#RuntimeSettings`, `crates/toki-editor/src/project/project_data.rs`
+
+**Related tests**  `crates/toki-core/src/project_runtime_tests.rs#runtime_settings_defaults_match_engine_baseline`, `crates/toki-core/src/project_runtime_tests.rs#project_runtime_metadata_defaults_runtime_section`, `crates/toki-editor/src/project/project_data_tests.rs#runtime_settings_default_to_community_splash_duration`, `crates/toki-editor/src/project/project_data_tests.rs#project_metadata_deserialization_reads_runtime_audio_mix_settings`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-016
+- TYPE: Parent
+  VALUE: SYS-019
+
+[REQUIREMENT]
+UID: DATA-005
+STATUS: Draft
+TITLE: Bound text reads
+STATEMENT: The shared and editor text readers shall reject files larger than 8 MiB when called with the default text limit before parsing their UTF-8 content.
+COMMENT: >>>
+**Check**  Read valid text of exactly 8,388,608 bytes and then one byte more using both readers. Expect a size error only for the larger input.
+
+**Source**  `crates/toki-core/src/io/text.rs#read_text_file_with_limit`, `crates/toki-editor/src/io.rs#read_text_file_with_limit`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-005
+- TYPE: Parent
+  VALUE: SYS-012
+
+[REQUIREMENT]
+UID: DATA-006
+STATUS: Draft
+TITLE: Order JSON discovery
+STATEMENT: The shared JSON discovery routine shall return a sorted list of regular files with case-insensitive JSON extension immediately inside the selected directory, or an empty list for an absent directory.
+COMMENT: >>>
+**Check**  Mix .JSON, .json, PNG and a nested JSON document. Compare the two direct JSON paths in sorted order and repeat with an absent directory.
+
+**Source**  `crates/toki-core/src/project_assets.rs#find_json_files`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-010
+- TYPE: Parent
+  VALUE: SYS-017
+
+[REQUIREMENT]
+UID: DATA-007
+STATUS: Draft
+TITLE: Normalize asset references
+STATEMENT: The name normalizer shall strip at most one final lowercase .json suffix from an asset name.
+COMMENT: >>>
+**Check**  Compare normalized names for terrain, terrain.json, terrain.json.json, terrain.JSON and the empty string.
+
+**Source**  `crates/toki-core/src/project_assets.rs#normalize_asset_name`
+
+**Related tests**  `crates/toki-core/src/project_assets_tests.rs#normalize_asset_name_strips_json_suffix`, `crates/toki-core/src/project_assets_tests.rs#normalize_asset_name_only_strips_final_json_suffix`, `crates/toki-core/src/project_assets_tests.rs#normalize_asset_name_handles_empty_string`, `crates/toki-core/src/project_assets_tests.rs#normalize_asset_name_case_sensitive`, `crates/toki-core/src/project_assets_tests.rs#normalize_asset_name_preserves_name_without_suffix`, `crates/toki-core/src/project_assets_tests.rs#normalize_asset_name_handles_just_json`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-010
+- TYPE: Parent
+  VALUE: SYS-017
+
+[REQUIREMENT]
+UID: DATA-008
+STATUS: Draft
+TITLE: Recognize the sprite document type
+STATEMENT: The sprite classifier shall select object sheets marked as objects before attempting atlas decoding and classify readable files matching neither shape as unknown.
+COMMENT: >>>
+**Check**  Supply a valid object sheet, two atlas color modes and unrelated metadata. Check each resulting kind and absence of unknown files from the atlas list.
+
+**Source**  `crates/toki-core/src/project_assets.rs#classify_sprite_metadata_file`
+
+**Related tests**  `crates/toki-core/src/project_assets_tests.rs#classify_sprite_metadata_file_distinguishes_atlases_and_object_sheets`, `crates/toki-core/src/project_assets_tests.rs#classify_sprite_metadata_file_accepts_palette_indexed_atlas_metadata`, `crates/toki-editor/src/project/assets_tests.rs#scan_assets_skips_unknown_sprite_metadata_files`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-010
+- TYPE: Parent
+  VALUE: SYS-017
+
+[REQUIREMENT]
+UID: DATA-009
+STATUS: Draft
+TITLE: Discover sound files
+STATEMENT: The sound finder shall enumerate regular OGG, WAV and MP3 files in a supplied directory, matching extensions without regard to case and sorting by stem then path.
+COMMENT: >>>
+**Check**  Use equal stems with different audio extensions, a mixed-case extension and one unsupported file. Compare names, formats and ordering.
+
+**Source**  `crates/toki-core/src/project_assets.rs#discover_audio_files`
+
+**Related tests**  `crates/toki-core/src/project_assets_tests.rs#discover_audio_files_returns_supported_formats_sorted`, `crates/toki-editor/src/project/assets_tests.rs#discover_project_audio_names_reads_supported_audio_files`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-010
+- TYPE: Parent
+  VALUE: SYS-017
+
+[REQUIREMENT]
+UID: DATA-010
+STATUS: Draft
+TITLE: Resolve an individual scene
+STATEMENT: The scene resolver shall prefer an existing mapped path to scenes/{name}.json, returning no path if neither file is available.
+COMMENT: >>>
+**Check**  Give the files distinguishable map names. Test both present, only the canonical path present and neither present.
+
+**Source**  `crates/toki-core/src/project_assets.rs#resolve_project_scene_path`
+
+**Related tests**  `crates/toki-runtime/src/app_tests.rs#load_project_scene_uses_project_scene_mapping_from_project_toml`, `crates/toki-runtime/src/app_tests.rs#build_startup_state_tolerates_stale_scene_manifest_paths`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-018
+
+[REQUIREMENT]
+UID: DATA-011
+STATUS: Draft
+TITLE: Enumerate launchable scenes
+STATEMENT: The runtime project index shall combine resolved manifest entries with unlisted conventional scenes, skipping discovered files whose name or path is already represented and sorting by name.
+COMMENT: >>>
+**Check**  Combine a custom mapping, a stale entry with a conventional fallback and an extra file. Check one entry per resulting scene in name order.
+
+**Source**  `crates/toki-core/src/project_assets.rs#discover_project_scene_paths`
+
+**Related tests**  `crates/toki-core/src/project_assets_tests.rs#discover_project_scene_paths_falls_back_when_manifest_paths_are_stale`, `crates/toki-core/src/project_assets_tests.rs#discover_project_scene_paths_includes_unlisted_scene_files_alongside_manifest_entries`, `crates/toki-runtime/src/app_tests.rs#build_startup_state_uses_scene_player_entry_and_preloads_all_scenes`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-017
+- TYPE: Parent
+  VALUE: SYS-018
+
+[REQUIREMENT]
+UID: DATA-012
+STATUS: Draft
+TITLE: Supply the canonical schemas
+STATEMENT: The schema registry shall expose named JSON schemas for scenes, entities, atlases, maps, tilesets, object sheets, palettes and UI layouts.
+COMMENT: >>>
+**Check**  Compile the eight embedded documents and run a representative accepted and rejected document for each type. Verify that dialog documents have no registry entry.
+
+**Source**  `crates/toki-schemas/src/lib.rs#SCHEMA_FILES`, `crates/toki-editor/src/validation.rs#new`
+
+**Related tests**  `crates/toki-schemas/tests/atlas_schema.rs#atlas_schema_accepts_legacy_truecolor_documents_without_palette_fields`, `crates/toki-schemas/tests/atlas_schema.rs#atlas_schema_rejects_unknown_color_mode`, `crates/toki-schemas/tests/entity_schema.rs#entity_schema_rejects_negative_authored_stats`, `crates/toki-schemas/tests/map_schema.rs#map_schema_accepts_map_objects_with_visibility_and_solidity`, `crates/toki-schemas/tests/object_sheet_schema.rs#object_sheet_schema_rejects_invalid_object_entries`, `crates/toki-schemas/tests/palette_schema.rs#palette_schema_rejects_color_channels_out_of_range`, `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_accepts_all_rule_action_payload_variants`, `crates/toki-schemas/tests/tileset_schema.rs#tileset_schema_accepts_source_linked_entries`, `crates/toki-schemas/tests/ui_layout_schema.rs#ui_layout_schema_rejects_invalid_layout_documents`, `crates/toki-schemas/tests/example_projects.rs#game_examples_match_the_asset_schemas`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-012
+- TYPE: Parent
+  VALUE: SYS-289
+
+[REQUIREMENT]
+UID: DATA-013
+STATUS: Draft
+TITLE: Migrate grid preferences
+STATEMENT: The editor configuration codec shall interpret an older scalar grid size as equal width and height and write both dimensions on serialization.
+COMMENT: >>>
+**Check**  Read a scalar size of 12, compare both dimensions with 12, change only the height and round-trip the pair.
+
+**Source**  `crates/toki-editor/src/config.rs#deserialize`
+
+**Related tests**  `crates/toki-editor/src/config_tests.rs#grid_settings_deserializes_legacy_scalar_grid_size`, `crates/toki-editor/src/config_tests.rs#grid_settings_serializes_as_2d_grid_size`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-259
+
+[REQUIREMENT]
+UID: DATA-014
+STATUS: Draft
+TITLE: Encode content identifiers
+STATEMENT: The project codecs shall represent scene, dialog, entity definition, UI layout and widget identifiers as strings on the wire.
+COMMENT: >>>
+**Check**  Serialize one value of each identifier type and deserialize the same string, including a name containing spaces. Compare exact contents.
+
+**Source**  `crates/toki-core/src/ids.rs`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-017
+- TYPE: Parent
+  VALUE: SYS-019
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Project directories
+
+[REQUIREMENT]
+UID: DATA-108
+STATUS: Draft
+TITLE: Resolve a conventional asset name
+STATEMENT: The canonical path builders shall append .json to the supplied base name under scenes, dialogs, ui or assets/tilemaps for a scene, conversation, UI layout or map respectively.
+COMMENT: >>>
+**Check**  Build the four paths for the same base name and compare their directory components and filenames. Verify the separate normalization helper is required to strip an existing suffix.
+
+**Source**  `crates/toki-core/src/project_assets.rs#scene_file_path`, `crates/toki-core/src/project_assets.rs#dialog_file_path`, `crates/toki-core/src/project_assets.rs#ui_layout_file_path`, `crates/toki-core/src/project_assets.rs#tilemap_file_path`
+
+**Related tests**  `crates/toki-core/src/project_assets_tests.rs#scene_file_path_returns_canonical_path`, `crates/toki-core/src/project_assets_tests.rs#tilemap_file_path_returns_canonical_path`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-010
+- TYPE: Parent
+  VALUE: SYS-017
+
+[REQUIREMENT]
+UID: DATA-109
+STATUS: Draft
+TITLE: Index palette documents
+STATEMENT: The shared palette finder shall return an empty list for an absent directory and load JSON files in the palettes directory by file stem, sorting by name then path and propagating palette decoding errors.
+COMMENT: >>>
+**Check**  Scan a missing directory, two valid palettes in reverse order and then one malformed palette. Inspect the returned names and error behavior.
+
+**Source**  `crates/toki-core/src/project_assets.rs#discover_palette_assets`, `crates/toki-core/src/project_assets.rs#load_project_palettes`, `crates/toki-core/src/palette.rs#load_palette_asset_from_path`
+
+**Related tests**  `crates/toki-core/src/project_assets_tests.rs#discover_palette_assets_loads_palette_json_files`, `crates/toki-core/src/project_assets_tests.rs#load_project_palettes_reads_palette_folder`, `crates/toki-core/src/project_assets_tests.rs#palette_demo_project_assets_parse_and_indexed_source_is_valid`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-010
+- TYPE: Parent
+  VALUE: SYS-017
+- TYPE: Parent
+  VALUE: SYS-032
+
+[REQUIREMENT]
+UID: DATA-110
+STATUS: Draft
+TITLE: Load a JSON asset from disk
+STATEMENT: The shared asset readers shall return a load error on an absent or undecodable atlas, map, definition or scene file and supply the decoded value on success.
+COMMENT: >>>
+**Check**  Read a valid file of each kind and compare its content. Then supply a missing path and malformed JSON, checking the result before validation or fallback.
+
+**Source**  `crates/toki-core/src/assets/atlas.rs#load_from_file`, `crates/toki-core/src/assets/tilemap.rs#load_from_file`, `crates/toki-core/src/project_assets.rs#load_entity_definition_from_path`, `crates/toki-core/src/project_assets.rs#load_scene_from_path`
+
+**Related tests**  `crates/toki-core/src/project_assets_tests.rs#load_scene_from_path_reads_scene_json`, `crates/toki-core/src/project_assets_tests.rs#load_entity_definition_from_path_reads_definition_json`, `crates/toki-core/tests/atlas.rs#test_load_atlas`, `crates/toki-core/tests/atlas.rs#atlas_load_nonexistent_file_returns_error`, `crates/toki-core/tests/tilemap.rs#tilemap_load_from_nonexistent_file_returns_error`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-017
+- TYPE: Parent
+  VALUE: SYS-039
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Artwork and clip formats
+
+[REQUIREMENT]
+UID: DATA-015
+STATUS: Draft
+TITLE: Decode palette sizes
+STATEMENT: The palette codec shall accept 4, 8, 16, 32, 64 and 256 as palette sizes and reject a channel outside the unsigned byte range.
+COMMENT: >>>
+**Check**  Read each valid palette, then use an unsupported size and a channel of 256. Check for rejection of both invalid inputs.
+
+**Source**  `crates/toki-core/src/palette.rs#PaletteSize`, `crates/toki-schemas/schemas/palette.json`
+
+**Related tests**  `crates/toki-core/src/palette.rs#palette_size_try_from_valid`, `crates/toki-core/src/palette.rs#palette_size_try_from_rejects_invalid`, `crates/toki-core/src/palette.rs#palette_size_roundtrips_u16`, `crates/toki-schemas/tests/palette_schema.rs#palette_schema_accepts_four_rgba_colors`, `crates/toki-schemas/tests/palette_schema.rs#palette_schema_rejects_color_channels_out_of_range`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-032
+
+[REQUIREMENT]
+UID: DATA-016
+STATUS: Draft
+TITLE: Resolve an omitted palette size
+STATEMENT: The palette decoder shall default an absent size to four, infer a different supported count from the entries when the initial size is four and otherwise require the count to match the effective size.
+COMMENT: >>>
+**Check**  Read four and eight colors with no size, eight colors with a declared size of four, and four colors with a declared size of eight. Only the last case should fail.
+
+**Source**  `crates/toki-core/src/palette.rs#infer_palette_size`, `crates/toki-core/src/palette.rs#PaletteWire`
+
+**Related tests**  `crates/toki-core/src/palette.rs#palette_new_rejects_mismatched_color_count`, `crates/toki-core/src/palette.rs#legacy_json_without_size_deserializes_as_pal4`, `crates/toki-core/src/palette.rs#new_json_with_size_roundtrips`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-032
+
+[REQUIREMENT]
+UID: DATA-017
+STATUS: Draft
+TITLE: Keep legacy artwork truecolor
+STATEMENT: Atlas and object-sheet metadata shall default to truecolor when the mode is absent and use four slots as the effective indexed size when no palette size is supplied.
+COMMENT: >>>
+**Check**  Parse legacy documents and explicit indexed documents of both kinds. Compare mode, palette reference and effective size.
+
+**Source**  `crates/toki-core/src/assets/atlas.rs#AtlasMeta`, `crates/toki-core/src/assets/object_sheet.rs#ObjectSheetMeta`
+
+**Related tests**  `crates/toki-core/tests/atlas.rs#atlas_deserialization_defaults_to_truecolor_when_color_fields_are_absent`, `crates/toki-core/tests/atlas.rs#atlas_deserialization_preserves_palette_indexed_metadata`, `crates/toki-schemas/tests/atlas_schema.rs#atlas_schema_accepts_legacy_truecolor_documents_without_palette_fields`, `crates/toki-schemas/tests/atlas_schema.rs#atlas_schema_accepts_palette_indexed_documents_with_palette_id`, `crates/toki-schemas/tests/atlas_schema.rs#atlas_schema_rejects_unknown_color_mode`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-033
+- TYPE: Parent
+  VALUE: SYS-039
+
+[REQUIREMENT]
+UID: DATA-018
+STATUS: Draft
+TITLE: Identify atlas cells
+STATEMENT: An atlas shall map case-sensitive names to grid positions and tile properties, supporting multiple names for one position.
+COMMENT: >>>
+**Check**  Resolve two aliases, a case variant and a missing name. Compare rectangles and solid and trigger properties for the two named entries.
+
+**Source**  `crates/toki-core/src/assets/atlas.rs#TileInfo`, `crates/toki-core/src/assets/atlas.rs#get_tile_rect`
+
+**Related tests**  `crates/toki-core/tests/atlas.rs#atlas_get_tile_rect_missing_tile_returns_none`, `crates/toki-core/tests/atlas.rs#atlas_case_sensitive_tile_names`, `crates/toki-core/tests/atlas.rs#atlas_tile_collision_properties`, `crates/toki-core/tests/atlas.rs#atlas_get_tile_properties`, `crates/toki-editor/src/ui/editor_ui_sprite_editor_tests.rs#sprite_editor_state_save_current_atlas_preserves_all_aliases_for_same_cell`, `crates/toki-core/tests/atlas.rs#atlas_with_special_characters_in_tile_names`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-030
+- TYPE: Parent
+  VALUE: SYS-039
+
+[REQUIREMENT]
+UID: DATA-019
+STATUS: Draft
+TITLE: Measure atlas extents
+STATEMENT: The atlas extent calculation shall use the independent maximum column and row plus one, scaled by tile dimensions, and return no extent for an empty atlas.
+COMMENT: >>>
+**Check**  Use an atlas with a wide first row and a single tile on its last row. Check both dimensions and repeat without tiles.
+
+**Source**  `crates/toki-core/src/assets/atlas.rs#image_size`
+
+**Related tests**  `crates/toki-core/tests/atlas.rs#atlas_image_size_calculation`, `crates/toki-core/tests/atlas.rs#atlas_image_size_with_scattered_tiles`, `crates/toki-core/tests/atlas.rs#atlas_image_size_empty_atlas`, `crates/toki-core/tests/atlas.rs#atlas_width_includes_full_rows_when_the_last_row_is_short`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-039
+
+[REQUIREMENT]
+UID: DATA-020
+STATUS: Draft
+TITLE: Describe a multi-cell object
+STATEMENT: A named object entry shall supply a grid position and size in tiles that resolve to a pixel rectangle through the sheet's tile size.
+COMMENT: >>>
+**Check**  Use a non-square grid and an object spanning multiple cells. Check the pixel origin, size, UVs and schema rejection of invalid entries.
+
+**Source**  `crates/toki-core/src/assets/object_sheet.rs#get_object_rect`, `crates/toki-schemas/schemas/object_sheet.json`
+
+**Related tests**  `crates/toki-core/src/assets/object_sheet_tests.rs#object_sheet_meta_loads_named_objects_and_rects`, `crates/toki-core/src/assets/object_sheet_tests.rs#object_sheet_meta_reports_uvs_from_tile_bounds`, `crates/toki-schemas/tests/object_sheet_schema.rs#object_sheet_schema_accepts_named_placeable_objects`, `crates/toki-schemas/tests/object_sheet_schema.rs#object_sheet_schema_rejects_invalid_object_entries`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-030
+- TYPE: Parent
+  VALUE: SYS-039
+
+[REQUIREMENT]
+UID: DATA-021
+STATUS: Draft
+TITLE: Represent clip states and sources
+STATEMENT: An entity animation definition shall encode state, source, ordered frame names or grid positions, duration data and a loop mode recognized as loop, once or ping_pong without regard to case.
+COMMENT: >>>
+**Check**  Build a controller with named frames and then with positions. Repeat with an unknown state and unknown mode and check for construction errors.
+
+**Source**  `crates/toki-core/src/entity/definition.rs#parse_loop_mode`, `crates/toki-core/src/animation.rs#AnimationClip`
+
+**Related tests**  `crates/toki-core/tests/entity_definition.rs#entity_definition_create_entity_builds_animation_controller`, `crates/toki-core/tests/entity_definition.rs#entity_definition_rejects_unknown_animation_state`, `crates/toki-core/tests/entity_definition.rs#entity_definition_accepts_optional_attack_animation_states`, `crates/toki-core/tests/entity_definition.rs#entity_definition_supports_position_based_animation_frames`, `crates/toki-core/tests/entity_definition.rs#entity_definition_rejects_unknown_loop_mode`, `crates/toki-core/tests/entity_definition.rs#entity_definition_accepts_directional_locomotion_states`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-035
+- TYPE: Parent
+  VALUE: SYS-037
+
+[REQUIREMENT]
+UID: DATA-022
+STATUS: Draft
+TITLE: Carry timing overrides
+STATEMENT: A clip shall use the duration at the current index when present and the uniform duration for an absent override, with grid positions taking precedence over names for frame count.
+COMMENT: >>>
+**Check**  Make a three-position clip with two names and one supplied duration. Check a count of three and the fallback duration for the second and third frames.
+
+**Source**  `crates/toki-core/src/animation.rs#frame_count`, `crates/toki-core/src/animation.rs#frame_duration_at`
+
+**Related tests**  `crates/toki-core/src/animation.rs#update_respects_per_frame_durations`, `crates/toki-editor/src/ui/editor_ui_animation_authoring_tests.rs#authored_clip_effective_duration_uses_override`, `crates/toki-editor/src/ui/editor_ui_animation_authoring_tests.rs#authored_clip_from_clip_def_with_per_frame_durations`, `crates/toki-core/tests/entity_definition.rs#entity_definition_supports_per_frame_durations`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-035
+- TYPE: Parent
+  VALUE: SYS-036
+
+[REQUIREMENT]
+UID: DATA-023
+STATUS: Draft
+TITLE: Encode palette indices
+STATEMENT: The indexed pixel convention shall represent slot i in an N-color palette by equal RGB components of floor(i × 255 / (N − 1)), retaining alpha separately.
+COMMENT: >>>
+**Check**  Compute the first, an intermediate and the last shade at each supported size. Check that four slots yield 0, 85, 170 and 255 and that 256 slots span every byte value.
+
+**Source**  `crates/toki-core/src/palette.rs#canonical_shades`
+
+**Related tests**  `crates/toki-core/src/palette.rs#canonical_shades_pal4_matches_legacy_values`, `crates/toki-core/src/palette.rs#canonical_shades_pal8_has_eight_entries`, `crates/toki-core/src/palette.rs#canonical_shades_pal256_covers_full_range`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-032
+- TYPE: Parent
+  VALUE: SYS-033
+
+[REQUIREMENT]
+UID: DATA-047
+STATUS: Draft
+TITLE: Measure object sheet extents
+STATEMENT: The object sheet extent calculation shall take the independent maxima of each object's grid origin plus span and multiply by the corresponding tile dimensions, returning no extent for an empty sheet.
+COMMENT: >>>
+**Check**  On a 16-pixel grid place a 20-cell-wide object on the first row and an object ending on row 16 farther left. Check the image extent of 320 by 256 and the wider object's UV range.
+
+**Source**  `crates/toki-core/src/assets/object_sheet.rs#image_size`
+
+**Related tests**  `crates/toki-core/src/assets/object_sheet_tests.rs#object_sheet_meta_loads_named_objects_and_rects`, `crates/toki-core/src/assets/object_sheet_tests.rs#object_sheet_bounds_include_widest_and_tallest_objects_on_different_rows`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-039
+
+[REQUIREMENT]
+UID: DATA-081
+STATUS: Draft
+TITLE: Handle omitted tile properties
+STATEMENT: The atlas reader and schema shall accept an omitted tile properties object, require solid when the object is present and allow trigger to be omitted, with the reader defaulting omitted properties to nonsolid and nontrigger.
+COMMENT: >>>
+**Check**  Decode and validate a position-only tile, a solid-only properties object, a trigger-only properties object and a non-Boolean trigger. Compare effective flags and failures.
+
+**Source**  `crates/toki-core/src/assets/atlas.rs#TileProperties`, `crates/toki-core/src/assets/atlas.rs#TileInfo`, `crates/toki-schemas/schemas/atlas.json`
+
+**Related tests**  `crates/toki-schemas/tests/atlas_schema.rs#atlas_schema_matches_tile_property_defaults`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-030
+- TYPE: Parent
+  VALUE: SYS-012
+- TYPE: Parent
+  VALUE: SYS-053
+- TYPE: Parent
+  VALUE: SYS-289
+
+[REQUIREMENT]
+UID: DATA-107
+STATUS: Draft
+TITLE: Encode the mismatch setting
+STATEMENT: The display settings codec shall encode palette_mismatch_strategy as lenient or interpolate, defaulting to lenient.
+COMMENT: >>>
+**Check**  Round-trip both choices in the project display settings and omit the field from a third project. Inspect the default and exported field names.
+
+**Source**  `crates/toki-core/src/palette.rs#PaletteMismatchStrategy`, `crates/toki-core/src/project_runtime.rs`, `crates/toki-editor/src/project/export.rs`
+
+**Related tests**  `crates/toki-core/src/palette.rs#palette_mismatch_strategy_serializes_as_lowercase`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-287
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Layered maps and shared tilesets
+
+[REQUIREMENT]
+UID: DATA-024
+STATUS: Draft
+TITLE: Decode map generations
+STATEMENT: A tilemap shall prefer layers over tiles and tileset over atlas, wrapping a lone flat array in a ground layer and rejecting missing layer data or missing source references.
+COMMENT: >>>
+**Check**  Parse examples with each field pair, with both representations and with each missing pair. Check precedence, errors and the new serialization containing size, tile_size, tileset and layers.
+
+**Source**  `crates/toki-core/src/assets/tilemap.rs#TileMapWire`, `crates/toki-core/src/assets/tilemap.rs#serialize`
+
+**Related tests**  `crates/toki-core/src/assets/tilemap_tests.rs#test_backward_compat_deserialize`, `crates/toki-core/src/assets/tilemap_tests.rs#test_serialize_round_trip`, `crates/toki-core/tests/tilemap.rs#tilemap_deserialization_ignores_legacy_object_storage`, `crates/toki-core/tests/tilemap.rs#tilemap_serialization_round_trips_without_object_storage`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-040
+- TYPE: Parent
+  VALUE: SYS-041
+- TYPE: Parent
+  VALUE: SYS-056
+
+[REQUIREMENT]
+UID: DATA-025
+STATUS: Draft
+TITLE: Check layer lengths
+STATEMENT: The tilemap size validator shall require at least one layer and exactly width times height entries per layer.
+COMMENT: >>>
+**Check**  Validate a short second layer, an extra cell, no layers and a zero-area map with one empty layer. The last case passes this length check.
+
+**Source**  `crates/toki-core/src/assets/tilemap.rs#validate`
+
+**Related tests**  `crates/toki-core/src/assets/tilemap_tests.rs#test_single_layer_validates`, `crates/toki-core/src/assets/tilemap_tests.rs#test_multi_layer_validates`, `crates/toki-core/src/assets/tilemap_tests.rs#test_layer_tile_count_mismatch_fails`, `crates/toki-core/src/assets/tilemap_tests.rs#test_empty_layers_fails`, `crates/toki-core/tests/tilemap.rs#tilemap_validate_empty_map_passes`, `crates/toki-core/tests/tilemap.rs#tilemap_validate_incorrect_size_fails`, `crates/toki-core/tests/tilemap.rs#tilemap_validate_too_few_tiles_fails`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-041
+- TYPE: Parent
+  VALUE: SYS-045
+
+[REQUIREMENT]
+UID: DATA-026
+STATUS: Draft
+TITLE: Represent layered cells
+STATEMENT: A layer shall store tile IDs in row-major order with the empty string denoting no tile and optional collision overrides keyed by the same zero-based linear index.
+COMMENT: >>>
+**Check**  Inspect the fourth sample of a three-column layer at (0,1). Round-trip explicit true and false overrides, empty cells and absent overrides.
+
+**Source**  `crates/toki-core/src/assets/tilemap.rs#TileLayer`, `crates/toki-core/src/assets/tilemap.rs#tile_name_in`
+
+**Related tests**  `crates/toki-core/src/assets/tilemap_tests.rs#test_get_tile_name_on_layer`, `crates/toki-core/src/assets/tilemap_tests.rs#test_get_tile_name_on_layer_out_of_bounds`, `crates/toki-core/src/assets/tilemap_tests.rs#test_collision_override_deserializes_empty_by_default`, `crates/toki-core/tests/tilemap.rs#tilemap_row_major_indexing`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-042
+- TYPE: Parent
+  VALUE: SYS-046
+- TYPE: Parent
+  VALUE: SYS-054
+
+[REQUIREMENT]
+UID: DATA-027
+STATUS: Draft
+TITLE: Default legacy layer flags
+STATEMENT: A decoded layer with omitted flags shall be visible, considered for collision and below entities, with no placement overrides.
+COMMENT: >>>
+**Check**  Decode a layer containing only name and tiles. Compare the defaults with a new empty editor layer and a layer explicitly placed above entities.
+
+**Source**  `crates/toki-core/src/assets/tilemap.rs#TileLayer`
+
+**Related tests**  `crates/toki-core/src/assets/tilemap_tests.rs#test_above_entities_defaults_false_on_deserialize`, `crates/toki-core/src/assets/tilemap_tests.rs#test_above_entities_round_trips`, `crates/toki-core/src/assets/tilemap_tests.rs#test_collision_override_deserializes_empty_by_default`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-045
+- TYPE: Parent
+  VALUE: SYS-046
+- TYPE: Parent
+  VALUE: SYS-053
+
+[REQUIREMENT]
+UID: DATA-028
+STATUS: Draft
+TITLE: Identify tileset sources
+STATEMENT: A tileset entry shall store atlas name, entry kind, source name and optional display name. Generated IDs use the normalized atlas stem, kind segment and source name separated by slashes.
+COMMENT: >>>
+**Check**  Generate IDs for a tile, an autotile and an animated entry from terrain.json. Compare with terrain/tile, terrain/autotile and terrain/animated prefixes and verify schema rejection of a missing source name.
+
+**Source**  `crates/toki-core/src/assets/tileset.rs#build_entry_id`, `crates/toki-schemas/schemas/tileset.json`
+
+**Related tests**  `crates/toki-core/src/assets/tileset.rs#from_atlas_creates_stable_entry_ids`, `crates/toki-schemas/tests/tileset_schema.rs#tileset_schema_accepts_source_linked_entries`, `crates/toki-schemas/tests/tileset_schema.rs#tileset_schema_rejects_missing_source_name`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-048
+- TYPE: Parent
+  VALUE: SYS-049
+
+[REQUIREMENT]
+UID: DATA-029
+STATUS: Draft
+TITLE: Find a map's tileset
+STATEMENT: The shared resolver shall accept an existing absolute tileset path or try a relative reference under assets/tilesets, the map directory, assets/tilemaps, assets/maps and assets in that order.
+COMMENT: >>>
+**Check**  Place different same-named tilesets beside the map and under assets/tilesets. Verify the latter wins, remove it and check fallback. Remove all candidates and check the missing result.
+
+**Source**  `crates/toki-core/src/project_assets.rs#resolve_tilemap_tileset_path`
+
+**Related tests**  `crates/toki-core/src/project_assets_tests.rs#resolve_tilemap_tileset_path_prefers_assets_tilesets_over_tilemap_dir_name_collision`, `crates/toki-runtime/src/systems/resources_tests.rs#resolve_tilemap_tileset_path_prefers_map_directory_relative_tileset`, `crates/toki-runtime/src/systems/resources_tests.rs#resolve_tilemap_tileset_path_falls_back_to_project_tilesets_dir`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-048
+- TYPE: Parent
+  VALUE: SYS-041
+
+[REQUIREMENT]
+UID: DATA-030
+STATUS: Draft
+TITLE: Check a terrain group
+STATEMENT: The autotile group validator shall report each missing slot and each unknown referenced tile across the expected 16 or 47 slots for the selected mode.
+COMMENT: >>>
+**Check**  Check a complete four-direction group, remove one slot and replace another with an unknown tile. Compare the resulting slot-specific findings. Repeat in eight-direction mode.
+
+**Source**  `crates/toki-core/src/assets/autotile.rs#validate_group`
+
+**Related tests**  `crates/toki-core/src/assets/autotile_tests.rs#validate_complete_4bit_group`, `crates/toki-core/src/assets/autotile_tests.rs#validate_incomplete_group_reports_missing`, `crates/toki-core/src/assets/autotile_tests.rs#validate_unknown_tile_detected`, `crates/toki-core/src/assets/autotile_tests.rs#expected_variant_count_matches_mode`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-050
+- TYPE: Parent
+  VALUE: SYS-051
+
+[REQUIREMENT]
+UID: DATA-031
+STATUS: Draft
+TITLE: Encode terrain timing
+STATEMENT: An animated tile definition shall carry ordered frame names, a default duration in milliseconds, optional indexed duration overrides and a loop mode defaulting to repeat with ping-pong available.
+COMMENT: >>>
+**Check**  Round-trip both modes and a shorter override list. Inspect the uniform fallback at an uncovered index and check that the atlas schema rejects holds below one millisecond.
+
+**Source**  `crates/toki-core/src/assets/animated_tile.rs`, `crates/toki-schemas/schemas/atlas.json`
+
+**Related tests**  `crates/toki-core/src/assets/animated_tile_tests.rs#frame_count_matches_frames_len`, `crates/toki-core/src/assets/animated_tile_tests.rs#frame_duration_uses_uniform_when_no_overrides`, `crates/toki-core/src/assets/animated_tile_tests.rs#frame_duration_uses_per_frame_overrides`, `crates/toki-core/src/assets/animated_tile_tests.rs#frame_duration_falls_back_for_missing_override`, `crates/toki-core/src/assets/animated_tile_tests.rs#serde_round_trip`, `crates/toki-core/src/assets/animated_tile_tests.rs#ping_pong_mode_round_trips`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-052
+
+[REQUIREMENT]
+UID: DATA-032
+STATUS: Draft
+TITLE: Migrate map objects into a scene
+STATEMENT: The scene loader shall create a decoration for each recoverable legacy object unless an existing decoration matches the normalized sheet and object, position, dimensions, visibility, solidity and grounding.
+COMMENT: >>>
+**Check**  Place two same-looking objects at different coordinates and an existing matching scene decoration. Reload the conventional scene and compare entity count, IDs and visual references.
+
+**Source**  `crates/toki-core/src/project_assets.rs#migrate_legacy_tilemap_objects_into_scene`
+
+**Related tests**  `crates/toki-core/src/project_assets_tests.rs#load_scene_from_path_migrates_legacy_tilemap_objects_into_decorations`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-057
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Definitions and placed instances
+
+[REQUIREMENT]
+UID: DATA-033
+STATUS: Draft
+TITLE: Decode a definition
+STATEMENT: The definition reader shall require name, display name, description, rendering, solid and active flags, collision, audio, animations, category and tags, accepting entity_type as an alias for category.
+COMMENT: >>>
+**Check**  Read a complete file, then remove description or tags and compare the reader result with the registered entity schema. Exercise the legacy category spelling separately.
+
+**Source**  `crates/toki-core/src/entity/definition.rs#EntityDefinition`, `crates/toki-schemas/schemas/entity.json`
+
+**Related tests**  `crates/toki-core/tests/entity_definition.rs#entity_definition_round_trip_serialization_uses_componentized_shape`, `crates/toki-core/src/project_assets_tests.rs#load_entity_definition_from_path_reads_definition_json`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-060
+- TYPE: Parent
+  VALUE: SYS-061
+- TYPE: Parent
+  VALUE: SYS-062
+
+[REQUIREMENT]
+UID: DATA-034
+STATUS: Draft
+TITLE: Default optional definition fields
+STATEMENT: The definition reader shall accept an omitted components block, empty grounding, no palette or static object, enabled ground shadow, disabled drop shadow and a default hearing radius of 192 when those fields are absent.
+COMMENT: >>>
+**Check**  Strip optional keys and inspect the parsed defaults and reserialized JSON. Verify that empty component data is omitted and no capability is synthesized by decoding.
+
+**Source**  `crates/toki-core/src/entity/definition.rs#RenderingDef`, `crates/toki-core/src/entity/definition.rs#ComponentsDef`, `crates/toki-core/src/entity/definition.rs#AudioDef`
+
+**Related tests**  `crates/toki-core/tests/entity_definition.rs#entity_definition_npc_can_use_ai_without_inventory_or_movement`, `crates/toki-core/tests/entity_definition.rs#entity_definition_round_trip_serialization_uses_componentized_shape`, `crates/toki-core/tests/entity_definition.rs#entity_definition_supports_static_object_rendering_without_shadow`, `crates/toki-core/tests/entity_definition.rs#entity_definition_rendering_defaults_has_shadow_to_true_when_missing`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-061
+- TYPE: Parent
+  VALUE: SYS-063
+
+[REQUIREMENT]
+UID: DATA-035
+STATUS: Draft
+TITLE: Encode an instance
+STATEMENT: A stored instance shall retain ID, position, size, kind, category, rendering, collision, flags, role, definition reference, tags, audio and its present capabilities in a single entity record.
+COMMENT: >>>
+**Check**  Serialize a placed entity with inventory and movement and another with neither. Inspect the nested components and verify the components return to the correct IDs on scene reload.
+
+**Source**  `crates/toki-core/src/entity/wire.rs#EntityWire`, `crates/toki-core/src/entity/storage/bundle.rs#OptionalEntityComponents`, `crates/toki-core/src/scene.rs#serialize`
+
+**Related tests**  `crates/toki-core/src/entity/storage/sparse_map.rs#sparse_component_map_serialization_round_trip`, `crates/toki-core/tests/scene.rs#test_scene_serialization`, `crates/toki-core/tests/scene.rs#test_scene_serialization_preserves_sparse_optional_components`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-061
+- TYPE: Parent
+  VALUE: SYS-066
+- TYPE: Parent
+  VALUE: SYS-075
+
+[REQUIREMENT]
+UID: DATA-036
+STATUS: Draft
+TITLE: Read an older instance
+STATEMENT: The instance reader shall accept entity_type for entity_kind, default missing category, tags and component data to empty, missing persistence to false and missing control role to legacy default, and reset fractional movement on decoding.
+COMMENT: >>>
+**Check**  Decode a legacy record and round-trip one with movement in progress. Inspect flags, role, category, tags, optional components and movement remainder.
+
+**Source**  `crates/toki-core/src/entity/wire.rs#EntityWire`, `crates/toki-core/src/entity/wire.rs#from`, `crates/toki-core/src/entity/model.rs#ControlRole`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-062
+- TYPE: Parent
+  VALUE: SYS-066
+- TYPE: Parent
+  VALUE: SYS-075
+
+[REQUIREMENT]
+UID: DATA-037
+STATUS: Draft
+TITLE: Rebuild the entity manager
+STATEMENT: The entity manager reader shall rebuild membership from stored instances, prefer an explicit player role over a saved player ID, recover missing audio state from entity settings and keep the higher of saved and reconstructed next IDs.
+COMMENT: >>>
+**Check**  Deserialize a manager with one explicit player, a conflicting stored player ID, missing audio and a next ID below a live ID. Spawn another instance and inspect its identity and audio.
+
+**Source**  `crates/toki-core/src/entity/manager.rs#deserialize`, `crates/toki-core/src/entity/storage/runtime.rs#insert_spawn_bundle`
+
+**Related tests**  `crates/toki-core/tests/entity.rs#test_add_existing_entity_tracks_explicit_player_character_role`, `crates/toki-core/tests/entity.rs#test_add_existing_entity_uses_scene_audio_settings_for_component`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-061
+- TYPE: Parent
+  VALUE: SYS-075
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Scenes and entry points
+
+[REQUIREMENT]
+UID: DATA-038
+STATUS: Draft
+TITLE: Decode a scene
+STATEMENT: A scene shall carry its name, ordered map references and stored instances, with optional description, camera position and scale, music, rules, anchors and player entry.
+COMMENT: >>>
+**Check**  Read a scene with just name, maps and entities and check for empty rules and anchors and an absent entry. Round-trip a scene with all fields, preserving order and camera values.
+
+**Source**  `crates/toki-core/src/scene.rs#SceneWire`, `crates/toki-core/src/scene.rs#deserialize`, `crates/toki-schemas/schemas/scene.json`
+
+**Related tests**  `crates/toki-core/tests/scene.rs#test_scene_new`, `crates/toki-core/tests/scene.rs#test_scene_with_maps`, `crates/toki-core/tests/scene.rs#test_scene_serialization`, `crates/toki-core/tests/scene.rs#test_scene_with_camera_settings`, `crates/toki-core/tests/scene.rs#test_scene_player_entry_is_optional`, `crates/toki-core/tests/scene.rs#test_scene_rules_serialization_roundtrip`, `crates/toki-core/src/project_assets_tests.rs#load_scene_from_path_reads_scene_json`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-064
+- TYPE: Parent
+  VALUE: SYS-073
+
+[REQUIREMENT]
+UID: DATA-039
+STATUS: Draft
+TITLE: Maintain scene membership
+STATEMENT: The scene model shall skip a repeated map name on addition, remove matching maps by name and remove instance components along with a deleted instance ID.
+COMMENT: >>>
+**Check**  Add a map twice, remove it and repeat removal. Delete an instance with AI, reuse its ID for a plain prop and check the new instance has no AI.
+
+**Source**  `crates/toki-core/src/scene.rs#add_map`, `crates/toki-core/src/scene.rs#remove_map`, `crates/toki-core/src/scene.rs#remove_entity`, `crates/toki-core/src/scene.rs#remove_entity_at`
+
+**Related tests**  `crates/toki-core/tests/scene.rs#test_scene_add_entity`, `crates/toki-core/tests/scene.rs#test_scene_add_multiple_entities`, `crates/toki-core/tests/scene.rs#test_scene_remove_entity`, `crates/toki-core/tests/scene.rs#test_scene_remove_nonexistent_entity`, `crates/toki-core/tests/scene.rs#test_scene_add_map`, `crates/toki-core/tests/scene.rs#test_scene_remove_map`, `crates/toki-core/tests/scene.rs#test_scene_remove_nonexistent_map`, `crates/toki-core/tests/scene.rs#test_scene_has_map`, `crates/toki-core/tests/scene.rs#test_scene_serialization_preserves_sparse_optional_components`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-064
+- TYPE: Parent
+  VALUE: SYS-066
+
+[REQUIREMENT]
+UID: DATA-040
+STATUS: Draft
+TITLE: Reference a spawn point
+STATEMENT: A spawn point shall carry a string ID, SpawnPoint kind, signed integer position and optional Up, Down, Left or Right facing, with a scene entry referring to an entity definition and an anchor by name.
+COMMENT: >>>
+**Check**  Read two entries in the anchor list and check the ID order. Test each facing and no facing. Verify that the entry retains its two references and first-match lookup resolves a repeated anchor ID.
+
+**Source**  `crates/toki-core/src/scene.rs#SceneAnchor`, `crates/toki-core/src/scene.rs#ScenePlayerEntry`, `crates/toki-core/src/scene.rs#get_anchor`, `crates/toki-core/src/scene.rs#spawn_point_ids`
+
+**Related tests**  `crates/toki-core/tests/scene.rs#test_scene_spawn_point_ids_returns_only_spawn_points_in_authored_order`, `crates/toki-core/tests/scene.rs#test_scene_anchor_management`, `crates/toki-core/tests/scene.rs#test_scene_player_entry_roundtrip`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-072
+- TYPE: Parent
+  VALUE: SYS-073
+- TYPE: Parent
+  VALUE: SYS-077
+
+[REQUIREMENT]
+UID: DATA-111
+STATUS: Draft
+TITLE: Edit stored scene entries
+STATEMENT: The scene model shall append stored entities in addition order, limit insertion indexes to the current length and return the first matching ID for shared and mutable lookups or no entity when absent.
+COMMENT: >>>
+**Check**  Insert a distinct entity past the end, mutate its position by ID and compare the stored order with a clone made before the mutation. Clear the entities and check for a miss.
+
+**Source**  `crates/toki-core/src/scene.rs#add_stored_entity`, `crates/toki-core/src/scene.rs#insert_stored_entity`, `crates/toki-core/src/scene.rs#entity`, `crates/toki-core/src/scene.rs#entity_mut`, `crates/toki-core/src/scene.rs#clear_entities`
+
+**Related tests**  `crates/toki-core/tests/scene.rs#test_scene_get_entity`, `crates/toki-core/tests/scene.rs#test_scene_get_entity_mut`, `crates/toki-core/tests/scene.rs#test_scene_clone`, `crates/toki-core/tests/scene.rs#test_scene_empty_operations`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-064
+- TYPE: Parent
+  VALUE: SYS-066
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Rule documents and expressions
+
+[REQUIREMENT]
+UID: DATA-041
+STATUS: Draft
+TITLE: Decode a scene rule
+STATEMENT: A rule shall carry an ID and trigger, default enabled to true, priority to zero, once and log_enabled to false and missing condition and action lists to empty.
+COMMENT: >>>
+**Check**  Decode a rule with only ID and trigger and compare the resulting fields. Round-trip a disabled negative-priority rule with logging, several conditions and ordered actions.
+
+**Source**  `crates/toki-core/src/rules.rs#Rule`, `crates/toki-core/src/rules.rs#RuleSet`, `crates/toki-schemas/schemas/scene.json`
+
+**Related tests**  `crates/toki-core/tests/rules.rs#rules_serialize_roundtrip`, `crates/toki-core/tests/scene.rs#test_scene_rules_serialization_roundtrip`, `crates/toki-editor/src/project/manager_tests.rs#scene_json_roundtrip_through_editor_persists_rules_and_executes_in_runtime`, `crates/toki-editor/src/project/manager_tests.rs#regression_fixtures_validate_schema_and_roundtrip_across_core_and_editor_graph`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-100
+- TYPE: Parent
+  VALUE: SYS-104
+
+[REQUIREMENT]
+UID: DATA-042
+STATUS: Draft
+TITLE: Represent trigger and target options
+STATEMENT: The scene reader shall decode collision, damage, death and interaction triggers with optional entity filters, default an omitted interaction mode to Adjacent and retain explicit event participant and numeric entity targets.
+COMMENT: >>>
+**Check**  Round-trip filtered and unfiltered triggers, omit the interaction mode and inspect the resulting target enum for each form.
+
+**Source**  `crates/toki-core/src/rules.rs#RuleTrigger`, `crates/toki-core/src/rules.rs#InteractionMode`, `crates/toki-core/src/rules.rs#RuleTarget`
+
+**Related tests**  `crates/toki-core/tests/rules.rs#rules_serialize_roundtrip`, `crates/toki-editor/src/project/manager_tests.rs#regression_fixtures_validate_schema_and_roundtrip_across_core_and_editor_graph`, `crates/toki-editor/src/project/manager_tests.rs#full_surface_fixture_covers_all_rule_trigger_and_action_variants`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-100
+- TYPE: Parent
+  VALUE: SYS-107
+
+[REQUIREMENT]
+UID: DATA-043
+STATUS: Draft
+TITLE: Store action payloads
+STATEMENT: The rule reader shall preserve optional scene effect and duration fields, unsigned 8-bit slot indices, unsigned item counts and the ordered action variants within each rule.
+COMMENT: >>>
+**Check**  Round-trip a full rule fixture. Test an omitted transition, slots 0 and 255, rejected slot 256 and a rejected negative item count against the reader separately from validation.
+
+**Source**  `crates/toki-core/src/rules.rs#RuleAction`, `crates/toki-schemas/schemas/scene.json`, `crates/toki-editor/tests/fixtures/scene_rules_full_surface.json`
+
+**Related tests**  `crates/toki-core/tests/rules.rs#rules_serialize_roundtrip`, `crates/toki-editor/src/project/manager_tests.rs#regression_fixtures_validate_schema_and_roundtrip_across_core_and_editor_graph`, `crates/toki-editor/src/project/manager_tests.rs#full_surface_fixture_covers_all_rule_trigger_and_action_variants`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-100
+- TYPE: Parent
+  VALUE: SYS-115
+
+[REQUIREMENT]
+UID: DATA-044
+STATUS: Draft
+TITLE: Encode state values
+STATEMENT: A literal flag value shall carry a lowercase type tag of bool, int or string with a value of the matching type, with integers represented as signed 32-bit values.
+COMMENT: >>>
+**Check**  Round-trip false, zero, a negative integer and a quoted digit. Reject a Boolean payload with the int tag.
+
+**Source**  `crates/toki-core/src/flags.rs#FlagValue`, `crates/toki-core/src/rules.rs#RuleFlagValueSource`, `crates/toki-schemas/schemas/scene.json`
+
+**Related tests**  `crates/toki-core/tests/rules.rs#flag_equals_condition_matches_current_flag_value`, `crates/toki-core/tests/rules.rs#rules_serialize_roundtrip`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-116
+- TYPE: Parent
+  VALUE: SYS-119
+
+[REQUIREMENT]
+UID: DATA-045
+STATUS: Draft
+TITLE: Encode calculable parameters
+STATEMENT: The rule reader shall accept an integer literal or an object with expr for a scalar source and a two-integer array or an object with x and y scalar sources for a vector.
+COMMENT: >>>
+**Check**  Round-trip literal and expression forms, a mixed coordinate pair and a flag expression. Omit one coordinate and check that vector decoding fails.
+
+**Source**  `crates/toki-core/src/rules.rs#RuleIntSource`, `crates/toki-core/src/rules.rs#RuleVec2IntSource`, `crates/toki-core/src/rules.rs#RuleFlagValueSource`
+
+**Related tests**  `crates/toki-core/tests/rules.rs#expression_damage_amount_resolves_against_flags`, `crates/toki-core/tests/rules.rs#expression_set_flag_value_can_read_player_state`, `crates/toki-core/tests/rules.rs#rules_serialize_roundtrip`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-119
+
+[REQUIREMENT]
+UID: DATA-046
+STATUS: Draft
+TITLE: Parse value paths
+STATEMENT: The path reader shall distinguish blank inputs, unknown roots and invalid structures, requiring exactly one segment after flags and a supported accessor after an entity root, with one additional nonblank ID for stats or inventory.
+COMMENT: >>>
+**Check**  Try valid and missing stat keys, an extra flag segment, an invalid addressed entity, and a valid path whose instance does not exist. Compare parse and resolution results.
+
+**Source**  `crates/toki-core/src/value_path.rs#parse`, `crates/toki-core/src/value_path.rs#parse_entity_accessor`
+
+**Related tests**  `crates/toki-core/src/value_path.rs#parse_flag_path`, `crates/toki-core/src/value_path.rs#parse_entity_stat_path`, `crates/toki-core/src/value_path.rs#reject_invalid_flag_shape`, `crates/toki-core/src/value_path.rs#unresolved_target_reports_error`, `crates/toki-core/src/value_path.rs#reject_invalid_entity_addresses`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-117
+
+[REQUIREMENT]
+UID: DATA-064
+STATUS: Draft
+TITLE: Check dialog and input rule payloads
+STATEMENT: The scene schema shall allow the ten named rule keys, require nonempty dialog and outcome identifiers on OnDialogComplete and require a nonempty dialog identifier on StartDialog.
+COMMENT: >>>
+**Check**  Validate Interact and all other known keys, then an unknown key. Check both dialog operations with valid IDs, missing fields and empty strings.
+
+**Source**  `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/rules.rs#RuleKey`
+
+**Related tests**  `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_checks_interaction_dialog_outcomes_and_typed_flags`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-012
+- TYPE: Parent
+  VALUE: SYS-100
+- TYPE: Parent
+  VALUE: SYS-104
+- TYPE: Parent
+  VALUE: SYS-142
+- TYPE: Parent
+  VALUE: SYS-289
+
+[REQUIREMENT]
+UID: DATA-065
+STATUS: Draft
+TITLE: Check flag rule payloads
+STATEMENT: The scene schema shall enforce matching types for tagged Boolean, integer and string values, accept integer thresholds for FlagGreaterThan, and also permit untagged scalar values for SetFlag that the rule reader rejects.
+COMMENT: >>>
+**Check**  Validate typed literals including integer bounds and type mismatches. Feed a raw integer value for SetFlag to both validation and the scene reader and compare the results.
+
+**Source**  `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/rules.rs#RuleFlagValueSource`, `crates/toki-core/src/flags.rs#FlagValue`
+
+**Related tests**  `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_checks_interaction_dialog_outcomes_and_typed_flags`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-012
+- TYPE: Parent
+  VALUE: SYS-116
+- TYPE: Parent
+  VALUE: SYS-119
+- TYPE: Parent
+  VALUE: SYS-289
+
+[REQUIREMENT]
+UID: DATA-066
+STATUS: Draft
+TITLE: Distinguish schema and engine rule sets
+STATEMENT: The scene schema shall reject the actions ShowUi, HideUi, UpdateUiBinding, ClearFlag, SaveGame and LoadGame and the condition FlagSet even when the scene reader can decode them.
+COMMENT: >>>
+**Check**  Put one otherwise valid example of each in an OnStart rule. Run the draft-07 schema and the Rust scene reader independently and compare each result.
+
+**Source**  `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/rules.rs#RuleAction`, `crates/toki-core/src/rules.rs#RuleCondition`, `crates/toki-core/src/scene.rs#deserialize`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-012
+- TYPE: Parent
+  VALUE: SYS-115
+- TYPE: Parent
+  VALUE: SYS-116
+- TYPE: Parent
+  VALUE: SYS-289
+
+[REQUIREMENT]
+UID: DATA-067
+STATUS: Draft
+TITLE: Validate optional entity data in a scene
+STATEMENT: The scene schema shall accept omission of collision_box and an explicit null, while requiring an object for an included rendering.animation_controller field.
+COMMENT: >>>
+**Check**  Compare an omitted collision box, explicit null, an empty object and a valid box. Try an omitted and a null animation controller. Run the same files through the reader.
+
+**Source**  `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/entity/wire.rs`
+
+**Related tests**  `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_checks_interaction_dialog_outcomes_and_typed_flags`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-012
+- TYPE: Parent
+  VALUE: SYS-064
+- TYPE: Parent
+  VALUE: SYS-289
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Versioned progress and local settings
+
+[REQUIREMENT]
+UID: DATA-048
+STATUS: Draft
+TITLE: Name a slot file
+STATEMENT: The slot path resolver shall map integers 1, 2 and 3 to slot_1.json, slot_2.json and slot_3.json in the supplied save directory and return InvalidSaveSlot for other byte values.
+COMMENT: >>>
+**Check**  Check 0, each allowed slot, 4 and 255. Verify invalid requests create no directories or files.
+
+**Source**  `crates/toki-core/src/serialization.rs#save_slot_file_path`, `crates/toki-core/src/serialization.rs#validate_save_slot`
+
+**Related tests**  `crates/toki-core/tests/serialization.rs#save_slot_metadata_lists_existing_slots_and_empty_slots`, `crates/toki-core/tests/serialization.rs#save_slot_helpers_reject_invalid_slot_numbers`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-125
+- TYPE: Parent
+  VALUE: SYS-015
+
+[REQUIREMENT]
+UID: DATA-049
+STATUS: Draft
+TITLE: Describe a visit
+STATEMENT: A version 1 save shall include metadata with slot, scene name, elapsed milliseconds and whole Unix seconds at capture, recording zero seconds if the system clock predates the epoch.
+COMMENT: >>>
+**Check**  Capture a named scene, compare elapsed time, bracket the timestamp with the host clock and inspect the fallback for a pre-epoch clock.
+
+**Source**  `crates/toki-core/src/serialization.rs#SaveSlotMetadata`, `crates/toki-core/src/serialization.rs#capture`
+
+**Related tests**  `crates/toki-core/tests/serialization.rs#save_data_round_trips_with_versioned_metadata`, `crates/toki-core/tests/serialization.rs#restore_from_save_data_rehydrates_existing_project_state`, `crates/toki-core/tests/serialization.rs#save_slot_metadata_lists_existing_slots_and_empty_slots`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-126
+- TYPE: Parent
+  VALUE: SYS-125
+
+[REQUIREMENT]
+UID: DATA-050
+STATUS: Draft
+TITLE: Represent game state
+STATEMENT: A captured save shall identify the active scene, store the player instance and components when present, copy game flags and record the active scene's optional camera position and scale.
+COMMENT: >>>
+**Check**  Capture with and without a player, camera fields and flags. Compare the JSON and the decoded state against the active scene and live world.
+
+**Source**  `crates/toki-core/src/serialization.rs#SaveData`, `crates/toki-core/src/serialization.rs#SavedCameraState`, `crates/toki-core/src/serialization.rs#capture`
+
+**Related tests**  `crates/toki-core/tests/serialization.rs#restore_from_save_data_preserves_saved_player_in_scene_without_player_entry`, `crates/toki-core/tests/serialization.rs#save_data_round_trips_with_versioned_metadata`, `crates/toki-core/tests/serialization.rs#restore_from_save_data_rehydrates_existing_project_state`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-126
+- TYPE: Parent
+  VALUE: SYS-127
+
+[REQUIREMENT]
+UID: DATA-051
+STATUS: Draft
+TITLE: Represent scenes and removals
+STATEMENT: A captured save shall contain copies of all registered scenes in ascending name order and a record for each tracked scene and ID, omitting the entity value for a missing instance.
+COMMENT: >>>
+**Check**  Register scenes in reverse order. Remove a tracked pickup, synchronize and inspect the scene order and deletion record alongside an ordinary NPC.
+
+**Source**  `crates/toki-core/src/serialization.rs#PersistedSceneEntityState`, `crates/toki-core/src/serialization.rs#capture`
+
+**Related tests**  `crates/toki-core/tests/serialization.rs#save_data_capture_persists_only_persistent_scene_entities`, `crates/toki-core/tests/serialization.rs#restore_from_save_data_reapplies_removed_persistent_entities_as_missing`, `crates/toki-core/tests/serialization.rs#save_slot_round_trip_restores_removed_items_and_entity_health_in_non_main_scene`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-126
+- TYPE: Parent
+  VALUE: SYS-129
+
+[REQUIREMENT]
+UID: DATA-052
+STATUS: Draft
+TITLE: Default optional save fields
+STATEMENT: The version 1 reader shall accept omitted player, flags, camera, scene snapshots and persisted entities as an absent player, empty flags, absent camera values and empty collections respectively.
+COMMENT: >>>
+**Check**  Omit each field and then all five from a valid slot. Verify defaults and repeat without required metadata or active scene name and expect a decoding error.
+
+**Source**  `crates/toki-core/src/serialization.rs#SaveData`, `crates/toki-core/src/serialization.rs#SavedCameraState`
+
+**Related tests**  `crates/toki-core/tests/serialization.rs#save_data_round_trips_with_versioned_metadata`, `crates/toki-core/tests/serialization.rs#load_save_data_accepts_min_supported_version`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-129
+
+[REQUIREMENT]
+UID: DATA-053
+STATUS: Draft
+TITLE: Write slot contents
+STATEMENT: The slot writer shall create missing parent directories and write pretty-printed JSON directly to the chosen path, returning the file operation result without a size comparison.
+COMMENT: >>>
+**Check**  Overwrite a slot in a temporary directory, then save content larger than the reader limit. Compare the write result and subsequent read result.
+
+**Source**  `crates/toki-core/src/serialization.rs#save_game_to_slot`, `crates/toki-core/src/serialization.rs#save_save_data`
+
+**Related tests**  `crates/toki-core/tests/serialization.rs#save_slot_round_trip_restores_removed_items_and_entity_health_in_non_main_scene`, `crates/toki-core/tests/serialization.rs#save_data_round_trips_with_versioned_metadata`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-126
+- TYPE: Parent
+  VALUE: SYS-130
+
+[REQUIREMENT]
+UID: DATA-054
+STATUS: Draft
+TITLE: Validate a save file
+STATEMENT: The save reader shall reject files larger than 8 MiB by file metadata, read UTF-8 text and accept only version 1 before decoding the full structure.
+COMMENT: >>>
+**Check**  Read valid JSON padded to exactly 8 MiB, one extra byte, invalid UTF-8, invalid JSON and versions 0, 1 and 2. Compare size, I/O, decoding and version errors.
+
+**Source**  `crates/toki-core/src/serialization.rs#load_save_data`, `crates/toki-core/src/serialization.rs#validate_version`, `crates/toki-core/src/io/text.rs#read_text_file_with_limit`
+
+**Related tests**  `crates/toki-core/tests/serialization.rs#load_save_data_rejects_unsupported_version`, `crates/toki-core/tests/serialization.rs#load_save_data_accepts_min_supported_version`, `crates/toki-core/tests/serialization.rs#load_save_data_rejects_oversized_files`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-130
+- TYPE: Parent
+  VALUE: SYS-129
+
+[REQUIREMENT]
+UID: DATA-055
+STATUS: Draft
+TITLE: Read slot metadata
+STATEMENT: The metadata API shall return an empty entry for a missing slot, decode a present save to retrieve its metadata and propagate the first error when listing slots in numeric order.
+COMMENT: >>>
+**Check**  Leave slot 2 empty between valid slots. Then place an invalid save there. Compare individual reads with the complete list in both cases.
+
+**Source**  `crates/toki-core/src/serialization.rs#read_save_slot_metadata`, `crates/toki-core/src/serialization.rs#list_save_slot_metadata`
+
+**Related tests**  `crates/toki-core/tests/serialization.rs#save_slot_metadata_lists_existing_slots_and_empty_slots`, `crates/toki-core/tests/serialization.rs#save_slot_helpers_reject_invalid_slot_numbers`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-130
+- TYPE: Parent
+  VALUE: SYS-125
+
+[REQUIREMENT]
+UID: DATA-056
+STATUS: Draft
+TITLE: Read standalone entity and manager files
+STATEMENT: The standalone serialization helpers shall round-trip an entity through its wire representation or a scene entity manager through JSON, applying the 8 MiB read limit to each.
+COMMENT: >>>
+**Check**  Write and read an entity, an empty manager and a populated manager. Compare core entity properties and try an oversized input and a missing file.
+
+**Source**  `crates/toki-core/src/serialization.rs#save_entity_to_file`, `crates/toki-core/src/serialization.rs#load_entity_from_file`, `crates/toki-core/src/serialization.rs#save_scene`, `crates/toki-core/src/serialization.rs#load_scene`
+
+**Related tests**  `crates/toki-core/tests/serialization.rs#test_entity_roundtrip_serialization`, `crates/toki-core/tests/serialization.rs#test_entity_minimal_fields`, `crates/toki-core/tests/serialization.rs#test_entity_manager_roundtrip`, `crates/toki-core/tests/serialization.rs#test_empty_entity_manager`, `crates/toki-core/tests/serialization.rs#test_save_load_entity_to_file`, `crates/toki-core/tests/serialization.rs#test_save_load_scene`, `crates/toki-core/tests/serialization.rs#test_json_structure`, `crates/toki-core/tests/serialization.rs#test_entity_deserialization_ignores_legacy_audio_fields`, `crates/toki-core/tests/serialization.rs#test_stored_entity_deserializes_componentized_shape`, `crates/toki-core/tests/serialization.rs#test_invalid_json_handling`, `crates/toki-core/tests/serialization.rs#test_file_error_handling`, `crates/toki-core/tests/serialization.rs#test_entity_kind_serialization`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-127
+- TYPE: Parent
+  VALUE: SYS-064
+
+[REQUIREMENT]
+UID: DATA-057
+STATUS: Draft
+TITLE: Store runtime overrides
+STATEMENT: The local settings writer shall store version 1, audio_mix and display as pretty-printed JSON in runtime_config.json inside the save directory.
+COMMENT: >>>
+**Check**  Persist settings in a new directory, inspect the fields and verify numbered slot files are unchanged.
+
+**Source**  `crates/toki-runtime/src/app_runtime_persistence.rs#RuntimeSettingsSnapshot`, `crates/toki-runtime/src/app_runtime_persistence.rs#save_runtime_settings_snapshot`
+
+**Related tests**  `crates/toki-runtime/src/app_runtime_persistence.rs#runtime_settings_file_path_uses_global_runtime_config_name`, `crates/toki-runtime/src/app_runtime_persistence.rs#runtime_settings_snapshot_round_trips_audio_and_display_overrides`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-131
+- TYPE: Parent
+  VALUE: SYS-132
+
+[REQUIREMENT]
+UID: DATA-058
+STATUS: Draft
+TITLE: Validate runtime overrides
+STATEMENT: The local settings reader shall return no snapshot for an absent file and reject files larger than 256 KiB, malformed content and versions other than 1.
+COMMENT: >>>
+**Check**  Compare missing, valid, padded, oversized, malformed and version 2 settings files. Check the boundary with UTF-8 byte lengths.
+
+**Source**  `crates/toki-runtime/src/app_runtime_persistence.rs#load_runtime_settings_snapshot`
+
+**Related tests**  `crates/toki-runtime/src/app_runtime_persistence.rs#runtime_settings_snapshot_round_trips_audio_and_display_overrides`, `crates/toki-runtime/src/app_runtime_persistence.rs#missing_runtime_settings_snapshot_is_treated_as_optional`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-131
+
+[REQUIREMENT]
+UID: DATA-112
+STATUS: Draft
+TITLE: Encode direct game-state snapshots
+STATEMENT: Direct GameState serialization shall include the world, scene, progress and runtime sections with global held keys and debug state, omitting tracked persistence keys, fractional play time, profiled input, AI, rule and effect bookkeeping.
+RATIONALE: The slot writer uses the separate SaveData representation in DATA-049 through DATA-052.
+COMMENT: >>>
+**Check**  Round-trip a live state with a player, global and profiled input and a partial millisecond. Inspect the encoded fields, player identity and rebuilt defaults, then compare with a versioned slot file.
+
+**Source**  `crates/toki-core/src/game/mod.rs#GameState`, `crates/toki-core/src/game/mod.rs#RuntimeState`, `crates/toki-core/src/game/input_state.rs#InputRuntimeState`
+
+**Related tests**  `crates/toki-core/tests/serialization.rs#test_game_state_roundtrip`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-266
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Narrative dialog files
+
+[REQUIREMENT]
+UID: DATA-059
+STATUS: Draft
+TITLE: Store a dialog
+STATEMENT: The dialog file service shall use the dialogs directory, write pretty-printed JSON named from the dialog ID and read dialog files under the shared 8 MiB text limit.
+COMMENT: >>>
+**Check**  Save a conversation, inspect its directory and filename, then read a valid and oversized file. Compare decoding success with subsequent structural validation.
+
+**Source**  `crates/toki-core/src/project_assets.rs#dialog_file_path`, `crates/toki-core/src/project_assets.rs#load_dialog_from_path`, `crates/toki-core/src/project_assets.rs#save_dialog_to_path`, `crates/toki-editor/src/project/assets.rs#save_dialog`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-133
+- TYPE: Parent
+  VALUE: SYS-137
+
+[REQUIREMENT]
+UID: DATA-060
+STATUS: Draft
+TITLE: Default a conversation
+STATEMENT: A dialog document shall contain id and entry_node_id, default an omitted title and node list to empty and default allow_cancel and gate_gameplay to true.
+COMMENT: >>>
+**Check**  Decode a document with only the required fields. Inspect the defaults and verify that the empty graph subsequently fails validation.
+
+**Source**  `crates/toki-core/src/dialog.rs#DialogTree`, `crates/toki-core/src/dialog.rs#default_allow_cancel`, `crates/toki-core/src/dialog.rs#default_gate_gameplay`
+
+**Related tests**  `crates/toki-core/src/dialog.rs#dialog_validation_accepts_reachable_linear_dialog`, `crates/toki-core/src/dialog_runtime.rs#dialog_controller_reports_active_gate_gameplay_flag`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-133
+- TYPE: Parent
+  VALUE: SYS-141
+- TYPE: Parent
+  VALUE: SYS-140
+
+[REQUIREMENT]
+UID: DATA-061
+STATUS: Draft
+TITLE: Represent visible messages
+STATEMENT: A dialog node shall carry an ID, optional speaker, optional conditions and a flattened kind, using line or choice with a required body, or end with a default empty body and optional outcome_id.
+COMMENT: >>>
+**Check**  Round-trip one of each. Omit body for all three and compare the reader result. Check that an absent next_node_id is allowed on a line.
+
+**Source**  `crates/toki-core/src/dialog.rs#DialogNode`, `crates/toki-core/src/dialog.rs#DialogNodeKind`
+
+**Related tests**  `crates/toki-core/src/dialog.rs#dialog_validation_accepts_reachable_linear_dialog`, `crates/toki-editor/src/ui/dialog_graph.rs#dialog_tree_round_trips_through_graph_document`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-133
+- TYPE: Parent
+  VALUE: SYS-139
+
+[REQUIREMENT]
+UID: DATA-062
+STATUS: Draft
+TITLE: Represent conversation links
+STATEMENT: A choice shall store id, label and next_node_id.
+COMMENT: >>>
+**Check**  Round-trip two choices with distinct destinations. Check their order and the three required fields.
+
+**Source**  `crates/toki-core/src/dialog.rs#DialogChoice`, `crates/toki-core/src/dialog.rs#DialogBranch`, `crates/toki-core/src/dialog.rs#DialogNodeKind`
+
+**Related tests**  `crates/toki-core/src/dialog_runtime.rs#dialog_controller_choice_navigation_selects_branch`, `crates/toki-core/src/dialog_runtime.rs#dialog_controller_resolves_branch_nodes_from_game_flags`, `crates/toki-editor/src/ui/dialog_graph.rs#dialog_tree_round_trips_through_graph_document`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-133
+- TYPE: Parent
+  VALUE: SYS-138
+
+[REQUIREMENT]
+UID: DATA-063
+STATUS: Draft
+TITLE: Encode conversation conditions
+STATEMENT: The dialog format shall serialize a condition with a snake-case kind and its parameters, supporting player, interactor and speaker as entity targets and defaulting omitted condition lists to empty.
+COMMENT: >>>
+**Check**  Round-trip health_below, health_above, has_inventory_item, entity_has_tag, entity_is_kind, flag_equals, flag_set and flag_greater_than. Verify missing required parameters and unknown targets fail decoding.
+
+**Source**  `crates/toki-core/src/dialog.rs#DialogCondition`, `crates/toki-core/src/dialog.rs#DialogConditionTarget`, `crates/toki-core/src/dialog.rs#DialogChoice`, `crates/toki-core/src/dialog.rs#DialogBranch`
+
+**Related tests**  `crates/toki-core/src/dialog_runtime.rs#dialog_controller_resolves_branch_nodes_from_game_flags`, `crates/toki-core/src/dialog_runtime.rs#dialog_controller_skips_conditioned_line_nodes_until_it_finds_a_match`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-136
+- TYPE: Parent
+  VALUE: SYS-138
+
+[REQUIREMENT]
+UID: DATA-143
+STATUS: Draft
+TITLE: Encode automatic branches
+STATEMENT: A branch node shall store ordered alternatives with next_node_id and an optional default_next_node_id on the node.
+COMMENT: >>>
+**Check**  Round-trip two alternatives and a default destination. Omit the default, then omit a required destination and compare the results.
+
+**Source**  `crates/toki-core/src/dialog.rs#DialogBranch`, `crates/toki-core/src/dialog.rs#DialogNodeKind`
+
+**Related tests**  `crates/toki-core/src/dialog_runtime.rs#dialog_controller_choice_navigation_selects_branch`, `crates/toki-core/src/dialog_runtime.rs#dialog_controller_resolves_branch_nodes_from_game_flags`, `crates/toki-editor/src/ui/dialog_graph.rs#dialog_tree_round_trips_through_graph_document`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-133
+- TYPE: Parent
+  VALUE: SYS-138
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Menu configuration
+
+[REQUIREMENT]
+UID: DATA-068
+STATUS: Draft
+TITLE: Default the pause menu
+STATEMENT: An omitted menu configuration shall supply a gating pause_menu with Resume and Inventory buttons, a linked inventory_menu containing a player inventory list and Back button and no confirmation dialogs.
+COMMENT: >>>
+**Check**  Decode a project with an omitted menu and compare the two screens, root and gate. Repeat with an explicitly empty screen list and verify it remains empty.
+
+**Source**  `crates/toki-core/src/menu/constants.rs#default_menu_screens`, `crates/toki-core/src/menu/constants.rs#default_pause_root_screen_id`, `crates/toki-core/src/menu/types.rs#MenuSettings`, `crates/toki-core/src/project_runtime.rs`
+
+**Related tests**  `crates/toki-core/src/menu_tests.rs#menu_controller_opens_pause_root_and_renders_default_selection`, `crates/toki-core/src/menu_tests.rs#dynamic_inventory_list_is_rendered_as_non_selectable_entries`, `crates/toki-core/src/menu_tests.rs#menu_settings_default_includes_appearance_defaults`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-143
+- TYPE: Parent
+  VALUE: SYS-147
+- TYPE: Parent
+  VALUE: SYS-149
+
+[REQUIREMENT]
+UID: DATA-069
+STATUS: Draft
+TITLE: Represent menu surfaces
+STATEMENT: A menu screen shall have an ID, title, optional title border and ordered items.
+COMMENT: >>>
+**Check**  Round-trip a screen containing a label and two buttons. Omit the title border and check the title and item order.
+
+**Source**  `crates/toki-core/src/menu/types.rs#MenuScreenDefinition`, `crates/toki-core/src/menu/types.rs#MenuDialogDefinition`
+
+**Related tests**  `crates/toki-core/src/menu_tests.rs#menu_controller_opens_dialog_and_back_dismisses_it`, `crates/toki-core/src/menu_tests.rs#menu_controller_dialog_confirm_returns_runtime_command`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-143
+- TYPE: Parent
+  VALUE: SYS-145
+
+[REQUIREMENT]
+UID: DATA-070
+STATUS: Draft
+TITLE: Decode menu items
+STATEMENT: A menu item shall use a snake-case kind of label, button or dynamic_list with optional border override, requiring an action for a button and player_inventory source and empty text for a list.
+COMMENT: >>>
+**Check**  Decode one of each kind with missing, none and square border settings. Omit a button action or use an unsupported list source and check for decoding errors.
+
+**Source**  `crates/toki-core/src/menu/types.rs#MenuItemDefinition`, `crates/toki-core/src/menu/types.rs#MenuListSource`
+
+**Related tests**  `crates/toki-core/src/menu_tests.rs#dynamic_inventory_list_is_rendered_as_non_selectable_entries`, `crates/toki-core/src/menu_tests.rs#navigation_skips_non_selectable_items`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-143
+- TYPE: Parent
+  VALUE: SYS-149
+
+[REQUIREMENT]
+UID: DATA-071
+STATUS: Draft
+TITLE: Read menu actions
+STATEMENT: A UI action shall use a snake-case kind and retain legacy close_menu, close_dialog, open_screen, open_dialog and exit_game action names and screen_id or dialog_id target aliases on read.
+COMMENT: >>>
+**Check**  Decode each legacy spelling, compare the action and serialize using close_ui, close_surface, open_surface with surface_id or exit_runtime. Verify slot and event payloads round-trip.
+
+**Source**  `crates/toki-core/src/ui.rs#UiAction`
+
+**Related tests**  `crates/toki-core/src/menu_tests.rs#menu_controller_returns_exit_runtime_command_for_exit_game_action`, `crates/toki-core/src/menu_tests.rs#menu_controller_returns_emit_event_command_for_generic_ui_event_action`, `crates/toki-core/src/menu_tests.rs#menu_controller_returns_runtime_settings_commands_for_builtin_settings_actions`, `crates/toki-core/src/menu_tests.rs#menu_controller_returns_save_and_load_commands_for_slot_actions`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-148
+- TYPE: Parent
+  VALUE: SYS-151
+- TYPE: Parent
+  VALUE: SYS-152
+
+[REQUIREMENT]
+UID: DATA-072
+STATUS: Draft
+TITLE: Default menu appearance
+STATEMENT: A menu theme override shall default to width 65%, height 85%, opacity 50%, title spacing 32 pixels, button spacing 12 pixels, footer spacing 128 pixels and the built-in navigation hint.
+COMMENT: >>>
+**Check**  Leave override fields absent and inspect the resolved settings. Set only opacity and verify the other defaults remain.
+
+**Source**  `crates/toki-core/src/menu/types.rs#MenuThemeOverride`, `crates/toki-core/src/menu/constants.rs`
+
+**Related tests**  `crates/toki-core/src/menu_tests.rs#menu_settings_default_includes_appearance_defaults`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-146
+- TYPE: Parent
+  VALUE: SYS-153
+
+[REQUIREMENT]
+UID: DATA-073
+STATUS: Draft
+TITLE: Default narrative dialog appearance
+STATEMENT: A narrative dialog override shall default to bottom placement, width 60%, opacity 70% and 6 pixels each of title, body and button spacing.
+COMMENT: >>>
+**Check**  Load an omitted override and a partial one. Compare defaults and round-trip top, bottom, left and right placement.
+
+**Source**  `crates/toki-core/src/menu/types.rs#DialogThemeOverride`, `crates/toki-core/src/menu/constants.rs`, `crates/toki-core/src/project_runtime.rs`
+
+**Related tests**  `crates/toki-core/src/menu_tests.rs#dialog_appearance_keeps_smaller_dialog_scale_than_menu`, `crates/toki-core/src/project_runtime_tests.rs#runtime_metadata_supports_dialog_theme_override`, `crates/toki-core/src/project_runtime_tests.rs#runtime_metadata_supports_dialog_theme_override_defaults`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-153
+
+[REQUIREMENT]
+UID: DATA-144
+STATUS: Draft
+TITLE: Represent menu confirmations
+STATEMENT: A menu confirmation shall have an ID, title, body, confirm and cancel texts and corresponding actions, defaulting hide_main_menu to false.
+COMMENT: >>>
+**Check**  Round-trip a confirmation with distinct button actions. Check each label and action and compare omitted and explicit hide_main_menu values.
+
+**Source**  `crates/toki-core/src/menu/types.rs#MenuDialogDefinition`
+
+**Related tests**  `crates/toki-core/src/menu_tests.rs#menu_controller_opens_dialog_and_back_dismisses_it`, `crates/toki-core/src/menu_tests.rs#menu_controller_dialog_confirm_returns_runtime_command`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-143
+- TYPE: Parent
+  VALUE: SYS-145
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Authored UI documents and theme
+
+[REQUIREMENT]
+UID: DATA-074
+STATUS: Draft
+TITLE: Store interface layouts
+STATEMENT: The layout service shall discover JSON files in the project's ui directory, read through the shared 8 MiB text limit and save a layout as pretty-printed JSON named from its ID.
+COMMENT: >>>
+**Check**  Save a named layout in a new project and compare the cached and reopened tree. Try a missing directory, an oversized file and malformed JSON.
+
+**Source**  `crates/toki-core/src/project_assets.rs#discover_project_ui_paths`, `crates/toki-core/src/project_assets.rs#load_ui_layout_from_path`, `crates/toki-core/src/project_assets.rs#save_ui_layout_to_path`, `crates/toki-editor/src/project/assets.rs#save_ui_layout`
+
+**Related tests**  `crates/toki-core/src/ui_layout.rs#ui_layout_asset_round_trips_through_json`, `crates/toki-core/tests/ui_layout.rs#ui_layout_asset_json_roundtrips`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-154
+- TYPE: Parent
+  VALUE: SYS-167
+
+[REQUIREMENT]
+UID: DATA-075
+STATUS: Draft
+TITLE: Decode layout defaults
+STATEMENT: A UI layout shall require an ID in the Rust reader and default absent title, startup_visible, z_order and root to empty text, hidden, zero and a stretch grid named root respectively.
+COMMENT: >>>
+**Check**  Decode an ID-only document and inspect the resulting root. Compare an explicit root with an omitted kind and verify its default label kind.
+
+**Source**  `crates/toki-core/src/ui_layout.rs#UiLayoutAsset`, `crates/toki-core/src/ui_layout.rs#UiWidgetNode`, `crates/toki-core/src/ui_layout.rs#UiWidgetKind`
+
+**Related tests**  `crates/toki-core/src/ui_layout.rs#ui_layout_asset_round_trips_through_json`, `crates/toki-core/tests/ui_layout.rs#ui_layout_asset_json_roundtrips`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-154
+- TYPE: Parent
+  VALUE: SYS-163
+
+[REQUIREMENT]
+UID: DATA-076
+STATUS: Draft
+TITLE: Represent a widget tree
+STATEMENT: The layout reader shall preserve ordered children and each widget's ID, title, layout, style, optional event ID, focus flag, visibility and enablement expressions and nested kind object.
+COMMENT: >>>
+**Check**  Round-trip a nested grid with all four leaf types, expression gates and a custom event. Check default empty child lists and disabled explicit focusability.
+
+**Source**  `crates/toki-core/src/ui_layout.rs#UiWidgetNode`, `crates/toki-core/src/ui_layout.rs#UiWidgetKind`
+
+**Related tests**  `crates/toki-core/src/ui_layout.rs#ui_layout_asset_round_trips_through_json`, `crates/toki-core/tests/ui_layout.rs#ui_layout_asset_json_roundtrips`, `crates/toki-core/tests/ui_layout.rs#ui_controller_handles_visibility_binding_updates_and_click_events`, `crates/toki-core/tests/ui_layout.rs#slider_widget_quantizes_and_reports_interactive_hitbox`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-154
+- TYPE: Parent
+  VALUE: SYS-162
+- TYPE: Parent
+  VALUE: SYS-165
+
+[REQUIREMENT]
+UID: DATA-077
+STATUS: Draft
+TITLE: Default layout geometry
+STATEMENT: A default widget layout specification shall use the top-left anchor, zero offset, size 96 by 24 and four units per side of margin and padding, with omitted sides in an explicit spacing object defaulting to zero.
+COMMENT: >>>
+**Check**  Decode both an omitted spacing object and an explicit left-only spacing object. Compare all four sides and the resulting frames.
+
+**Source**  `crates/toki-core/src/ui_layout.rs#UiLayoutSpec`, `crates/toki-core/src/ui_layout.rs#UiSpacing`, `crates/toki-core/src/ui_layout.rs#default_widget_size`
+
+**Related tests**  `crates/toki-core/src/ui_layout.rs#layout_engine_positions_widgets_using_anchor_padding_and_progress_fill`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-158
+
+[REQUIREMENT]
+UID: DATA-078
+STATUS: Draft
+TITLE: Encode UI bindings
+STATEMENT: A template shall consist of ordered literal and binding segments, using nested value_path or expression bindings with an optional key and using current_max or percent mode for progress values.
+COMMENT: >>>
+**Check**  Round-trip mixed text and both progress modes with distinct override keys. Omit a required maximum in current_max mode and inspect the read error.
+
+**Source**  `crates/toki-core/src/ui_layout.rs#UiTextSegment`, `crates/toki-core/src/ui_layout.rs#UiBinding`, `crates/toki-core/src/ui_layout.rs#UiProgressBinding`
+
+**Related tests**  `crates/toki-core/src/ui_layout.rs#ui_layout_asset_round_trips_through_json`, `crates/toki-core/tests/ui_layout.rs#ui_layout_asset_json_roundtrips`, `crates/toki-core/tests/ui_layout.rs#ui_layout_engine_composes_bindings_progress_and_frames`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-160
+- TYPE: Parent
+  VALUE: SYS-161
+- TYPE: Parent
+  VALUE: SYS-164
+
+[REQUIREMENT]
+UID: DATA-079
+STATUS: Draft
+TITLE: Default shared UI typography
+STATEMENT: The project UI theme shall default to Sans with base, menu, dialog speaker and dialog body sizes of 14, 30, 18 and 16 pixels respectively and two-pixel borders.
+COMMENT: >>>
+**Check**  Load a theme without overrides and compare the widget, menu and conversation font requests and border widths. Supply a partial override and check retained defaults.
+
+**Source**  `crates/toki-core/src/ui_layout.rs#UiTheme`, `crates/toki-core/src/ui_layout.rs#default_ui_menu_font_size_px`, `crates/toki-core/src/menu/types.rs#resolve_menu_appearance`
+
+**Related tests**  `crates/toki-core/src/menu_tests.rs#menu_settings_default_includes_appearance_defaults`, `crates/toki-core/src/menu_tests.rs#dialog_appearance_keeps_smaller_dialog_scale_than_menu`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-159
+- TYPE: Parent
+  VALUE: SYS-153
+
+[REQUIREMENT]
+UID: DATA-080
+STATUS: Draft
+TITLE: Check UI widget kinds
+STATEMENT: The UI layout schema shall require an ID and root, accepting label, image, progress_bar, grid_container and scroll_list kind structures while the Rust widget enum accepts label, button, progress_bar, slider and grid_container.
+COMMENT: >>>
+**Check**  Use minimal valid payloads for all seven kinds. Compare schema validation, reader acceptance and the result of validating a serialized widget with default style settings.
+
+**Source**  `crates/toki-schemas/schemas/ui_layout.json`, `crates/toki-core/src/ui_layout.rs#UiWidgetKind`, `crates/toki-core/src/ui_layout.rs#UiWidgetStyle`
+
+**Related tests**  `crates/toki-schemas/tests/ui_layout_schema.rs#ui_layout_schema_accepts_valid_layout_documents`, `crates/toki-schemas/tests/ui_layout_schema.rs#ui_layout_schema_rejects_invalid_layout_documents`, `crates/toki-core/tests/ui_layout.rs#slider_widget_quantizes_and_reports_interactive_hitbox`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-157
+- TYPE: Parent
+  VALUE: SYS-154
+- TYPE: Parent
+  VALUE: SYS-012
+- TYPE: Parent
+  VALUE: SYS-289
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Startup and package files
+
+[REQUIREMENT]
+UID: DATA-082
+STATUS: Draft
+TITLE: Decode a bundle configuration
+STATEMENT: A startup runtime_config.json document shall carry an unsigned 32-bit version and allow optional bundle_name, pack, startup, splash, audio, display and menu sections.
+COMMENT: >>>
+**Check**  Decode a version-only document and a complete export. Omit the version, use a negative value and try another unsigned version to distinguish parsing from version enforcement.
+
+**Source**  `crates/toki-core/src/project_runtime.rs#RuntimeConfigFile`, `crates/toki-runtime/src/main.rs#load_runtime_config_from_candidates`
+
+**Related tests**  `crates/toki-core/src/project_runtime_tests.rs#runtime_config_file_roundtrips_optional_sections`, `crates/toki-runtime/src/main_tests.rs#apply_runtime_config_if_present_populates_pack_and_startup_scene`, `crates/toki-runtime/src/main_tests.rs#load_runtime_config_skips_invalid_candidate_and_uses_next`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-172
+- TYPE: Parent
+  VALUE: SYS-184
+
+[REQUIREMENT]
+UID: DATA-083
+STATUS: Draft
+TITLE: Decode a launch selection
+STATEMENT: The configuration reader shall require path and enabled inside a supplied pack section and allow missing scene, duration_ms and individual audio or display values in their respective sections.
+COMMENT: >>>
+**Check**  Compare a disabled pack, a malformed pack object, empty startup and splash sections and a partial audio and display configuration.
+
+**Source**  `crates/toki-core/src/project_runtime.rs#RuntimeConfigPack`, `crates/toki-core/src/project_runtime.rs#RuntimeConfigStartup`, `crates/toki-core/src/project_runtime.rs#RuntimeConfigSplash`, `crates/toki-core/src/project_runtime.rs#RuntimeConfigAudio`, `crates/toki-core/src/project_runtime.rs#RuntimeConfigDisplay`
+
+**Related tests**  `crates/toki-core/src/project_runtime_tests.rs#runtime_config_file_roundtrips_optional_sections`, `crates/toki-runtime/src/main_tests.rs#apply_runtime_config_keeps_existing_paths_and_scene_but_updates_splash_duration`, `crates/toki-runtime/src/main_tests.rs#apply_runtime_config_ignores_disabled_pack_entry`, `crates/toki-runtime/src/main_tests.rs#apply_runtime_config_updates_display_viewport_mode`, `crates/toki-runtime/src/main_tests.rs#apply_runtime_config_updates_display_window_fill_viewport_mode`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-172
+- TYPE: Parent
+  VALUE: SYS-174
+- TYPE: Parent
+  VALUE: SYS-184
+
+[REQUIREMENT]
+UID: DATA-084
+STATUS: Draft
+TITLE: Frame a package
+STATEMENT: A newly written game.toki.pak shall start with the eight ASCII bytes TOKIPAK1 followed by little-endian 64-bit index offset and size, concatenated payloads and a trailing JSON manifest stamped version 2.
+COMMENT: >>>
+**Check**  Read the 24-byte header, seek to the recorded offset, read the recorded length and compare the manifest version and payload boundaries with the exported file.
+
+**Source**  `crates/toki-core/src/pack.rs#PAK_MAGIC`, `crates/toki-core/src/pack.rs#PAK_VERSION`, `crates/toki-editor/src/project/export.rs#write_project_pak`
+
+**Related tests**  `crates/toki-editor/src/project/export_tests.rs#export_hybrid_bundle_writes_runtime_and_pak_manifest`, `crates/toki-editor/src/project/export_tests.rs#export_hybrid_bundle_compresses_text_assets_and_stores_already_compressed_assets`, `crates/toki-runtime/src/pack_tests.rs#extract_pak_to_tempdir_restores_files`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-183
+- TYPE: Parent
+  VALUE: SYS-185
+
+[REQUIREMENT]
+UID: DATA-085
+STATUS: Draft
+TITLE: Index package entries
+STATEMENT: Each exported index entry shall describe a slash-separated relative path, byte offset, decoded size, stored size, compression, asset type and hexadecimal BLAKE3 digest of the original bytes.
+COMMENT: >>>
+**Check**  Read the index for a project with nested paths, stored and compressed payloads. Compare paths and lengths with the project files and verify digest values using the shared helper.
+
+**Source**  `crates/toki-core/src/pack.rs#PakEntry`, `crates/toki-core/src/pack.rs#hash_bytes`, `crates/toki-editor/src/project/export.rs#write_project_pak`
+
+**Related tests**  `crates/toki-core/src/pack_tests.rs#hashing_is_stable_and_hex_encoded`, `crates/toki-editor/src/project/export_tests.rs#export_hybrid_bundle_writes_runtime_and_pak_manifest`, `crates/toki-editor/src/project/export_tests.rs#export_hybrid_bundle_compresses_text_assets_and_stores_already_compressed_assets`, `crates/toki-runtime/src/pack_tests.rs#extract_pak_to_tempdir_decompresses_zstd_entries_and_verifies_hashes`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-183
+- TYPE: Parent
+  VALUE: SYS-182
+
+[REQUIREMENT]
+UID: DATA-086
+STATUS: Draft
+TITLE: Read earlier entry representations
+STATEMENT: The entry reader shall use the decoded size for absent or zero stored_size, default compression to store, accept none as its alias and default an absent hash and asset_type to no digest and other.
+COMMENT: >>>
+**Check**  Read legacy entries omitting each field, decode stored payloads and compare the returned bytes and inferred defaults.
+
+**Source**  `crates/toki-core/src/pack.rs#PakEntry`, `crates/toki-core/src/pack.rs#stored_size_or_size`, `crates/toki-core/src/pack.rs#PackCompression`
+
+**Related tests**  `crates/toki-runtime/src/pack_tests.rs#extract_pak_to_tempdir_restores_files`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-183
+- TYPE: Parent
+  VALUE: SYS-185
+
+[REQUIREMENT]
+UID: DATA-087
+STATUS: Draft
+TITLE: Classify packaged files
+STATEMENT: The pack classifier shall recognize project.toml, scenes, entities and maps under their corresponding top-level paths and atlas JSON by suffix or an atlases path component before using image and audio extension lists or other.
+COMMENT: >>>
+**Check**  Classify a conventional project tree including a map under assets/tilemaps, a top-level maps entry, an atlas-suffixed file, an uppercase PNG and an unknown binary.
+
+**Source**  `crates/toki-core/src/pack.rs#infer_pack_asset_type`
+
+**Related tests**  `crates/toki-core/src/pack_tests.rs#asset_type_and_compression_policy_match_expected_content_classes`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-183
+
+[REQUIREMENT]
+UID: DATA-088
+STATUS: Draft
+TITLE: Select compression candidates
+STATEMENT: The pack codec shall prefer Zstandard level 3 for project configuration, scene, entity, map and atlas entries and other JSON, TOML, TXT, RON, YAML and YML files, preferring storage for images, audio and remaining entries.
+COMMENT: >>>
+**Check**  Compare the preferred codec for each class with the final encoding of a compressible sample and a short incompressible sample. Round-trip compressed content.
+
+**Source**  `crates/toki-core/src/pack.rs#recommended_pack_compression`, `crates/toki-core/src/pack.rs#compress`, `crates/toki-core/src/pack.rs#decompress`
+
+**Related tests**  `crates/toki-core/src/pack_tests.rs#asset_type_and_compression_policy_match_expected_content_classes`, `crates/toki-core/src/pack_tests.rs#zstd_compression_round_trips_payload`, `crates/toki-editor/src/project/export_tests.rs#export_hybrid_bundle_compresses_text_assets_and_stores_already_compressed_assets`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-183
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Display configuration
+
+[REQUIREMENT]
+UID: DATA-089
+STATUS: Draft
+TITLE: Store a requested splash interval
+STATEMENT: The runtime metadata reader shall accept an unsigned 64-bit duration_ms in the splash section and supply 3,000 ms on omission.
+COMMENT: >>>
+**Check**  Read an omitted section, an empty section, zero and 12,000. Inspect the decoded values before splash policy.
+
+**Source**  `crates/toki-core/src/project_runtime.rs#RuntimeSplashSettings`, `crates/toki-core/src/project_runtime.rs#default_runtime_splash_duration_ms`
+
+**Related tests**  `crates/toki-core/src/project_runtime_tests.rs#runtime_settings_defaults_match_engine_baseline`, `crates/toki-editor/src/project/project_data_tests.rs#project_metadata_deserialization_defaults_runtime_settings`, `crates/toki-editor/src/project/project_data_tests.rs#runtime_settings_default_to_community_splash_duration`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-188
+- TYPE: Parent
+  VALUE: SYS-213
+
+[REQUIREMENT]
+UID: DATA-090
+STATUS: Draft
+TITLE: Default frame settings
+STATEMENT: The display metadata reader shall default vsync to true, target_fps to 60 and timing_mode to fixed, accepting fixed and delta as lowercase timing values.
+COMMENT: >>>
+**Check**  Decode an empty display table and then custom synchronization, zero target and each supported mode. Try an unknown clock name.
+
+**Source**  `crates/toki-core/src/project_runtime.rs#RuntimeDisplaySettings`, `crates/toki-core/src/project_runtime.rs#TimingMode`, `crates/toki-core/src/project_runtime.rs#default_vsync`, `crates/toki-core/src/project_runtime.rs#default_target_fps`
+
+**Related tests**  `crates/toki-core/src/project_runtime_tests.rs#runtime_settings_defaults_match_engine_baseline`, `crates/toki-core/src/project_runtime_tests.rs#project_runtime_metadata_defaults_runtime_section`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-190
+- TYPE: Parent
+  VALUE: SYS-194
+- TYPE: Parent
+  VALUE: SYS-213
+
+[REQUIREMENT]
+UID: DATA-091
+STATUS: Draft
+TITLE: Default the world view
+STATEMENT: The display metadata reader shall default to the Topdown resolution of 160 by 144 logical pixels, 100 percent camera zoom, enabled ground shadows, hidden entity health bars and no indexed palette override.
+COMMENT: >>>
+**Check**  Load omitted, empty and customized display settings. Compare the effective defaults and inspect the chosen override and dimensions after a round trip.
+
+**Source**  `crates/toki-core/src/project_runtime.rs#RuntimeDisplaySettings`, `crates/toki-core/src/project_runtime.rs#ProjectPreset`
+
+**Related tests**  `crates/toki-core/src/project_runtime_tests.rs#project_preset_topdown_returns_gameboy_resolution`, `crates/toki-core/src/project_runtime_tests.rs#runtime_display_settings_defaults_to_topdown_resolution`, `crates/toki-core/src/project_runtime_tests.rs#runtime_display_settings_custom_resolution_overrides_default`, `crates/toki-core/src/project_runtime_tests.rs#runtime_settings_defaults_match_engine_baseline`, `crates/toki-core/src/project_runtime_tests.rs#runtime_display_settings_default_enable_ground_shadows`, `crates/toki-core/src/project_runtime_tests.rs#project_runtime_metadata_defaults_runtime_section`, `crates/toki-core/src/project_runtime_tests.rs#runtime_metadata_supports_global_indexed_palette_override`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-200
+- TYPE: Parent
+  VALUE: SYS-212
+
+[REQUIREMENT]
+UID: DATA-092
+STATUS: Draft
+TITLE: Encode a viewport variant
+STATEMENT: A display viewport shall use a mode tag of aspect_fit, integer_scale or window_fill and the corresponding fit_percent, factor or zoom_percent, defaulting to automatic integer scaling for an omitted viewport.
+COMMENT: >>>
+**Check**  Round-trip all three variants. Omit their parameters to check 100 percent for both percentages and auto for integer scaling. Try a missing mode in a present viewport.
+
+**Source**  `crates/toki-core/src/project_runtime/viewport.rs#RuntimeViewportMode`, `crates/toki-core/src/project_runtime/viewport.rs#default_runtime_viewport_mode`, `crates/toki-core/src/project_runtime.rs#RuntimeDisplaySettings`
+
+**Related tests**  `crates/toki-core/src/project_runtime_tests.rs#runtime_display_settings_support_integer_scale_viewport_mode`, `crates/toki-core/src/project_runtime_tests.rs#runtime_display_settings_support_aspect_fit_viewport_mode`, `crates/toki-core/src/project_runtime_tests.rs#runtime_display_settings_support_window_fill_viewport_mode`, `crates/toki-core/src/project_runtime_tests.rs#runtime_metadata_supports_viewport_mode_settings`, `crates/toki-core/src/project_runtime_tests.rs#runtime_metadata_supports_window_fill_viewport_mode_settings`, `crates/toki-editor/src/project/settings.rs#viewport_settings_round_trip_through_project_draft`, `crates/toki-editor/src/project/settings.rs#applied_viewport_settings_persist_through_project_metadata_save_and_load`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-200
+- TYPE: Parent
+  VALUE: SYS-201
+- TYPE: Parent
+  VALUE: SYS-202
+- TYPE: Parent
+  VALUE: SYS-203
+
+[REQUIREMENT]
+UID: DATA-093
+STATUS: Draft
+TITLE: Read a scale factor
+STATEMENT: The viewport reader shall accept case-insensitive auto or an integer from 1 through 255 and write lowercase auto or the numeric scalar.
+COMMENT: >>>
+**Check**  Compare Auto and auto, 1 and 255, zero, a negative number, 256, a fraction and a quoted number. Check encoded types for supported inputs.
+
+**Source**  `crates/toki-core/src/project_runtime/viewport.rs#IntegerScaleFactor`, `crates/toki-core/src/project_runtime/viewport.rs#deserialize`, `crates/toki-core/src/project_runtime/viewport.rs#serialize`
+
+**Related tests**  `crates/toki-core/src/project_runtime_tests.rs#integer_scale_factor_serializes_as_expected_scalars`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-202
+
+[REQUIREMENT]
+UID: DATA-094
+STATUS: Draft
+TITLE: Default image adjustments
+STATEMENT: The post_process section shall default to no effect, luminance quantization with palette gray, RGBA tint (32, 64, 96, 255) at 35 percent, zero brightness and GB contrast, 100 percent saturation and 60 percent vignette strength.
+COMMENT: >>>
+**Check**  Decode an empty section, then change only the mode and verify that the remaining fields still have these values.
+
+**Source**  `crates/toki-core/src/project_runtime.rs#RuntimePostProcessSettings`, `crates/toki-core/src/project_runtime.rs#PostProcessMode`, `crates/toki-core/src/project_runtime.rs#QuantizeStrategy`
+
+**Related tests**  `crates/toki-core/src/project_runtime_tests.rs#runtime_settings_defaults_match_engine_baseline`, `crates/toki-core/src/project_runtime_tests.rs#runtime_metadata_supports_post_process_settings`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-210
+- TYPE: Parent
+  VALUE: SYS-211
+
+[REQUIREMENT]
+UID: DATA-095
+STATUS: Draft
+TITLE: Encode image effects
+STATEMENT: The post_process reader shall accept the modes none, tint, brightness_saturation, quantize4, ordered_dither_quantize, gb_palette and vignette and the quantization strategies luminance and rgb_distance.
+COMMENT: >>>
+**Check**  Round-trip each spelling through project TOML and runtime configuration JSON and try an unsupported mode and strategy.
+
+**Source**  `crates/toki-core/src/project_runtime.rs#PostProcessMode`, `crates/toki-core/src/project_runtime.rs#QuantizeStrategy`, `crates/toki-core/src/project_runtime.rs#RuntimeConfigDisplay`
+
+**Related tests**  `crates/toki-core/src/project_runtime_tests.rs#runtime_metadata_supports_post_process_settings`, `crates/toki-core/src/project_runtime_tests.rs#runtime_config_file_roundtrips_optional_sections`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-210
+- TYPE: Parent
+  VALUE: SYS-211
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Sound settings
+
+[REQUIREMENT]
+UID: DATA-096
+STATUS: Draft
+TITLE: Read definition audio
+STATEMENT: An audio definition shall carry a floating-point footstep_trigger_distance and movement_sound string, with optional collision_sound, hearing_radius defaulting to 192 and movement_sound_trigger defaulting to distance.
+COMMENT: >>>
+**Check**  Decode a definition with optional fields omitted and another with animation_loop, an explicit radius and a collision cue. Inspect the resulting audio settings.
+
+**Source**  `crates/toki-core/src/entity/definition.rs#AudioDef`, `crates/toki-core/src/entity/definition.rs#default_hearing_radius`, `crates/toki-core/src/entity/model.rs#MovementSoundTrigger`
+
+**Related tests**  `crates/toki-core/tests/entity_definition.rs#entity_definition_create_audio_component_trims_blank_audio_fields`, `crates/toki-core/tests/entity_definition.rs#entity_definition_create_audio_component_preserves_configured_values`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-215
+- TYPE: Parent
+  VALUE: SYS-216
+- TYPE: Parent
+  VALUE: SYS-217
+
+[REQUIREMENT]
+UID: DATA-097
+STATUS: Draft
+TITLE: Default an instance's sound settings
+STATEMENT: The default instance audio settings shall use distance triggering at 32 world pixels, hearing radius 192 and absent movement and collision names, with transient travel and collision state held separately.
+COMMENT: >>>
+**Check**  Inspect a default instance and a round trip containing custom cues. Compare the settings with a fresh runtime component.
+
+**Source**  `crates/toki-core/src/entity/model.rs#EntityAudioSettings`, `crates/toki-core/src/entity/model.rs#EntityAudioComponent`, `crates/toki-core/src/entity/model.rs#to_component`
+
+**Related tests**  `crates/toki-core/tests/entity.rs#test_add_existing_entity_uses_scene_audio_settings_for_component`, `crates/toki-core/tests/serialization.rs#test_entity_deserialization_ignores_legacy_audio_fields`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-215
+- TYPE: Parent
+  VALUE: SYS-216
+- TYPE: Parent
+  VALUE: SYS-218
+
+[REQUIREMENT]
+UID: DATA-098
+STATUS: Draft
+TITLE: Decode project audio levels
+STATEMENT: The project audio section shall supply unsigned byte percentages for master, music, movement and collision with 100 as the default for each omitted field.
+COMMENT: >>>
+**Check**  Load an omitted audio section, an empty table and a partial table. Try a value over 100 within the byte range and a value outside that range. Compare decoding with gain clamping.
+
+**Source**  `crates/toki-core/src/project_runtime.rs#RuntimeAudioMixSettings`, `crates/toki-core/src/project_runtime.rs#default_runtime_audio_mix_percent`
+
+**Related tests**  `crates/toki-core/src/project_runtime_tests.rs#runtime_settings_defaults_match_engine_baseline`, `crates/toki-editor/src/project/project_data_tests.rs#project_metadata_deserialization_defaults_runtime_settings`, `crates/toki-editor/src/project/project_data_tests.rs#project_metadata_deserialization_reads_runtime_audio_mix_settings`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-223
+- TYPE: Parent
+  VALUE: SYS-174
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Local editor preferences
+
+[REQUIREMENT]
+UID: DATA-099
+STATUS: Draft
+TITLE: Default the editor workspace
+STATEMENT: A new editor configuration shall specify a 1200 by 800 window, visible hierarchy, inspector and console, empty project history and unset project and runtime paths.
+COMMENT: >>>
+**Check**  Create default settings in a fresh working directory and compare the JSON fields with the listed values.
+
+**Source**  `crates/toki-editor/src/config.rs#default`, `crates/toki-editor/src/config.rs#save`
+
+**Related tests**  `crates/toki-editor/src/config_tests.rs#editor_config_defaults_runtime_binary_path_to_none`, `crates/toki-editor/src/config_tests.rs#editor_config_serializes_and_deserializes_runtime_binary_path`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-247
+- TYPE: Parent
+  VALUE: SYS-252
+
+[REQUIREMENT]
+UID: DATA-100
+STATUS: Draft
+TITLE: Store editor output defaults
+STATEMENT: The editor configuration shall default to terminal logging at INFO, vertical synchronization enabled, a target of 60 frames per second, collision boxes enabled and debug info disabled.
+RATIONALE: These are values in the preferences file. Rendering behavior is specified separately.
+COMMENT: >>>
+**Check**  Inspect the serialized logging and rendering fields of a newly initialized configuration and round-trip changed values.
+
+**Source**  `crates/toki-editor/src/config.rs#RenderingSettings`, `crates/toki-editor/src/config.rs#EditorConfig`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-247
+- TYPE: Parent
+  VALUE: SYS-252
+- TYPE: Parent
+  VALUE: SYS-254
+
+[REQUIREMENT]
+UID: DATA-101
+STATUS: Draft
+TITLE: Decode optional configuration fields
+STATEMENT: The editor settings reader shall accept an omitted runtime binary path and use 0.02 for missing camera scroll sensitivity.
+COMMENT: >>>
+**Check**  Remove those fields from an otherwise complete configuration, deserialize it and compare with defaults. Repeat with explicit replacements.
+
+**Source**  `crates/toki-editor/src/config.rs#CameraSettings`, `crates/toki-editor/src/config.rs#EditorConfig`, `crates/toki-editor/src/config.rs#default_scroll_zoom_sensitivity`
+
+**Related tests**  `crates/toki-editor/src/config_tests.rs#editor_config_defaults_runtime_binary_path_to_none`, `crates/toki-editor/src/config_tests.rs#editor_config_serializes_and_deserializes_runtime_binary_path`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-247
+- TYPE: Parent
+  VALUE: SYS-252
+
+[REQUIREMENT]
+UID: DATA-102
+STATUS: Draft
+TITLE: Supply navigation defaults
+STATEMENT: The editor configuration shall default to visible grid lines, snapping enabled, grid dimensions 16 by 16, pan and zoom speed fields of 1.0 and wheel sensitivity 0.02.
+COMMENT: >>>
+**Check**  Deserialize an empty grid object, then compare it and a newly initialized camera with the documented fields.
+
+**Source**  `crates/toki-editor/src/config.rs#GridSettingsWire`, `crates/toki-editor/src/config.rs#CameraSettings`, `crates/toki-editor/src/config.rs#default`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-258
+- TYPE: Parent
+  VALUE: SYS-259
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Schema and workspace boundaries
+
+[REQUIREMENT]
+UID: DATA-103
+STATUS: Draft
+TITLE: Make schema access independent
+STATEMENT: The schema crate shall expose the embedded asset schemas without requiring a windowing, runtime or editor dependency to obtain their text.
+COMMENT: >>>
+**Check**  Build toki-schemas in isolation and parse the exposed JSON documents in its schema tests. Inspect its normal dependency list.
+
+**Source**  `crates/toki-schemas/src/lib.rs#SCHEMA_FILES`, `crates/toki-schemas/Cargo.toml`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-265
+- TYPE: Parent
+  VALUE: SYS-012
+- TYPE: Parent
+  VALUE: SYS-289
+
+[REQUIREMENT]
+UID: DATA-104
+STATUS: Draft
+TITLE: Write a flat generated map
+STATEMENT: The sample map generator shall serialize width and height, the source atlas basename, its tile size or an 8 by 8 fallback and a row-major list of tile names.
+COMMENT: >>>
+**Check**  Generate a nonsquare map with and without tile size metadata. Confirm the array length, orientation, filename and legacy layer conversion on load.
+
+**Source**  `scripts/map_generator.py`, `crates/toki-core/src/assets/tilemap.rs`
+
+**Related tests**  `crates/toki-core/tests/tilemap.rs#tilemap_get_tile_name_returns_correct_tiles`, `crates/toki-core/tests/tilemap.rs#tilemap_validate_correct_size_passes`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-286
+
+[REQUIREMENT]
+UID: DATA-105
+STATUS: Draft
+TITLE: Generate repeatable features
+STATEMENT: The generator shall use a seeded random source starting from grass and apply enabled river with banks, mountain and town passes in that order, using seed zero when omitted.
+COMMENT: >>>
+**Check**  Compare two 64 by 64 outputs for identical inputs and inspect an all-grass run with features off. Compare omitted seed with explicit zero.
+
+**Source**  `scripts/map_generator.py`, `assets/terrain.json`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-286
+
+[REQUIREMENT]
+UID: DATA-106
+STATUS: Draft
+TITLE: Report the generation result
+STATEMENT: The generator shall warn about missing expected terrain names, print the output path and emit river-row and town metadata after writing the map.
+COMMENT: >>>
+**Check**  Use a reduced atlas and a 64 by 64 map. Inspect the warning, path and printed metadata with and without the optional passes.
+
+**Source**  `scripts/map_generator.py`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-286
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Artwork and map validation
+
+[TEXT]
+STATEMENT: >>>
+The following checks apply when the corresponding JSON schema is used. A successful check alone establishes neither readability by the Rust type nor the existence of referenced content. DATA-012 lists the registry. SYS-012 covers the separate editor command.
+<<<
+
+[REQUIREMENT]
+UID: DATA-113
+STATUS: Draft
+TITLE: Validate a palette
+STATEMENT: The palette schema shall allow 4 through 256 four-byte RGBA entries, an optional size from the supported set and no other fields, checking entry count independently of the size field.
+COMMENT: >>>
+**Check**  Validate four colors with size eight, five colors without size and eight colors with size four. Then try three colors, a channel of 256 and an extra key. Compare with DATA-016.
+
+**Source**  `crates/toki-schemas/schemas/palette.json`, `crates/toki-core/src/palette.rs#PaletteWire`
+
+**Related tests**  `crates/toki-schemas/tests/palette_schema.rs#palette_schema_accepts_four_rgba_colors`, `crates/toki-schemas/tests/palette_schema.rs#palette_schema_rejects_wrong_palette_length`, `crates/toki-schemas/tests/palette_schema.rs#palette_schema_rejects_color_channels_out_of_range`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-032
+
+[REQUIREMENT]
+UID: DATA-114
+STATUS: Draft
+TITLE: Validate an atlas grid
+STATEMENT: The atlas schema shall require an image string, a positive integer pair for tile size and a tile dictionary whose entries have nonnegative integer position pairs.
+COMMENT: >>>
+**Check**  Validate an empty dictionary and one tile at the origin. Change one dimension to zero, omit the image and use a negative column in separate runs.
+
+**Source**  `crates/toki-schemas/schemas/atlas.json`, `crates/toki-core/src/assets/atlas.rs#AtlasMeta`
+
+**Related tests**  `crates/toki-schemas/tests/atlas_schema.rs#atlas_schema_accepts_legacy_truecolor_documents_without_palette_fields`, `crates/toki-schemas/tests/atlas_schema.rs#atlas_schema_accepts_palette_indexed_documents_with_palette_id`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-030
+- TYPE: Parent
+  VALUE: SYS-039
+
+[REQUIREMENT]
+UID: DATA-115
+STATUS: Draft
+TITLE: Validate an atlas palette reference
+STATEMENT: The atlas schema shall limit an included color mode to truecolor or palette_indexed, an included palette to a nonempty string and an included palette size to a supported count.
+COMMENT: >>>
+**Check**  Omit all three fields, then try each mode and a palette name. Supply a null reference, an unknown mode and size six separately. Recheck a decoded atlas serialized with no palette.
+
+**Source**  `crates/toki-schemas/schemas/atlas.json`, `crates/toki-core/src/assets/atlas.rs#AtlasMeta`
+
+**Related tests**  `crates/toki-schemas/tests/atlas_schema.rs#atlas_schema_accepts_legacy_truecolor_documents_without_palette_fields`, `crates/toki-schemas/tests/atlas_schema.rs#atlas_schema_accepts_palette_indexed_documents_with_palette_id`, `crates/toki-schemas/tests/atlas_schema.rs#atlas_schema_rejects_unknown_color_mode`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-033
+
+[REQUIREMENT]
+UID: DATA-116
+STATUS: Draft
+TITLE: Validate an autotile dictionary
+STATEMENT: The atlas schema shall require four_bit or eight_bit mode and a variants object for each autotile group, with string tile names at decimal keys and no minimum variant count.
+COMMENT: >>>
+**Check**  Compare an empty dictionary, a numeric value at key 3 and a string referencing a missing tile. Run the separate completeness check in DATA-030 on the incomplete group.
+
+**Source**  `crates/toki-schemas/schemas/atlas.json`, `crates/toki-core/src/assets/autotile.rs#validate_group`
+
+**Related tests**  `crates/toki-core/src/assets/autotile_tests.rs#validate_complete_4bit_group`, `crates/toki-core/src/assets/autotile_tests.rs#validate_incomplete_group_reports_missing`, `crates/toki-core/src/assets/autotile_tests.rs#validate_unknown_tile_detected`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-050
+- TYPE: Parent
+  VALUE: SYS-051
+
+[REQUIREMENT]
+UID: DATA-117
+STATUS: Draft
+TITLE: Validate an animated terrain entry
+STATEMENT: The atlas schema shall require a nonempty array of frame names and a default duration of at least one millisecond, applying the same lower bound to individual overrides and allowing loop or ping_pong as an explicit mode.
+COMMENT: >>>
+**Check**  Check a one-frame entry with only the required fields, then empty frames, a zero default, a zero override and once mode. Observe the failing field in each negative case.
+
+**Source**  `crates/toki-schemas/schemas/atlas.json`, `crates/toki-core/src/assets/animated_tile.rs#AnimatedTileDef`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-052
+
+[REQUIREMENT]
+UID: DATA-118
+STATUS: Draft
+TITLE: Validate an object sheet
+STATEMENT: The object sheet schema shall require the objects discriminator, a nonempty image name, positive tile dimensions and at least one named entry with a nonnegative grid position and positive tile span, rejecting additional root and entry fields.
+COMMENT: >>>
+**Check**  Validate a one-cell object, then change a span to zero and remove all objects. Check a sheet carrying color_mode and palette before and after serializing a minimal sheet with ObjectSheetMeta.
+
+**Source**  `crates/toki-schemas/schemas/object_sheet.json`, `crates/toki-core/src/assets/object_sheet.rs#ObjectSheetMeta`
+
+**Related tests**  `crates/toki-schemas/tests/object_sheet_schema.rs#object_sheet_schema_accepts_named_placeable_objects`, `crates/toki-schemas/tests/object_sheet_schema.rs#object_sheet_schema_rejects_invalid_object_entries`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-030
+- TYPE: Parent
+  VALUE: SYS-039
+
+[REQUIREMENT]
+UID: DATA-119
+STATUS: Draft
+TITLE: Validate a tileset
+STATEMENT: The tileset schema shall require positive tile dimensions and an entries dictionary, with each entry naming a nonempty atlas and source, a tile, autotile or animated kind and a nonempty display name if present.
+COMMENT: >>>
+**Check**  Check an empty dictionary and each supported kind. Omit a source name, set an empty display name, use an unknown kind and set width to zero in separate files.
+
+**Source**  `crates/toki-schemas/schemas/tileset.json`, `crates/toki-core/src/assets/tileset.rs#TileSetMeta`
+
+**Related tests**  `crates/toki-schemas/tests/tileset_schema.rs#tileset_schema_accepts_source_linked_entries`, `crates/toki-schemas/tests/tileset_schema.rs#tileset_schema_rejects_missing_source_name`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-048
+
+[REQUIREMENT]
+UID: DATA-120
+STATUS: Draft
+TITLE: Validate a map header
+STATEMENT: The map schema shall require positive integer pairs for map and tile dimensions, a tileset string and exactly one of a flat string array or a nonempty layer array.
+COMMENT: >>>
+**Check**  Check each generation, both together, neither, only the legacy atlas reference and a zero width. Compare validation results with DATA-024.
+
+**Source**  `crates/toki-schemas/schemas/map.json`, `crates/toki-core/src/assets/tilemap.rs#TileMap`
+
+**Related tests**  `crates/toki-schemas/tests/map_schema.rs#map_schema_accepts_map_objects_with_visibility_and_solidity`, `crates/toki-schemas/tests/map_schema.rs#map_schema_rejects_invalid_map_object_size`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-040
+- TYPE: Parent
+  VALUE: SYS-041
+
+[REQUIREMENT]
+UID: DATA-121
+STATUS: Draft
+TITLE: Validate a layer
+STATEMENT: The map schema shall require a nonempty name and string cell array for each layer, permitting optional Boolean visibility, collision and above-entity flags without checking the cell count against map area.
+COMMENT: >>>
+**Check**  Try an empty cell array on a one-cell map, then a blank name and a numeric visibility flag. Apply the separate layer-size check from DATA-025.
+
+**Source**  `crates/toki-schemas/schemas/map.json`, `crates/toki-core/src/assets/tilemap.rs#TileMap`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-041
+- TYPE: Parent
+  VALUE: SYS-045
+
+[REQUIREMENT]
+UID: DATA-122
+STATUS: Draft
+TITLE: Validate collision overrides
+STATEMENT: The map schema shall require Boolean overrides for decimal keys while leaving unmatched keys and the upper index bound unchecked.
+COMMENT: >>>
+**Check**  Compare keys 0, 100, -1 and oops on a one-cell map. Use true and then a string value. Compare with decoding into a map keyed by unsigned integers.
+
+**Source**  `crates/toki-schemas/schemas/map.json`, `crates/toki-core/src/assets/tilemap.rs#TileLayer`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-046
+
+[REQUIREMENT]
+UID: DATA-123
+STATUS: Draft
+TITLE: Validate a legacy map object
+STATEMENT: The map schema shall require nonempty sheet and object names and a nonnegative position pair, allowing only positive dimensions for an explicit pixel size and Boolean visible and solid fields.
+COMMENT: >>>
+**Check**  Validate one object with and without size and flags. Try a zero height, negative coordinate, empty sheet and an additional field individually. Compare with the migration in DATA-032.
+
+**Source**  `crates/toki-schemas/schemas/map.json`, `crates/toki-core/src/project_assets.rs#migrate_legacy_tilemap_objects_into_scene`
+
+**Related tests**  `crates/toki-schemas/tests/map_schema.rs#map_schema_accepts_map_objects_with_visibility_and_solidity`, `crates/toki-schemas/tests/map_schema.rs#map_schema_rejects_invalid_map_object_size`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-057
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Definition and scene validation
+
+[REQUIREMENT]
+UID: DATA-124
+STATUS: Draft
+TITLE: Validate a definition header
+STATEMENT: The entity schema shall require name, display name, rendering, solid, active, collision, audio, animations and category, leaving description, tags and components optional.
+COMMENT: >>>
+**Check**  Remove each key from a valid definition one at a time and compare the schema result with the reader in DATA-033. Replace category with entity_type and check again.
+
+**Source**  `crates/toki-schemas/schemas/entity.json`, `crates/toki-core/src/entity/definition.rs#EntityDefinition`
+
+**Related tests**  `crates/toki-schemas/tests/entity_schema.rs#entity_schema_accepts_authored_health_and_attack_power_stats`, `crates/toki-schemas/tests/entity_schema.rs#entity_schema_accepts_static_object_render_without_animation_clips`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-060
+- TYPE: Parent
+  VALUE: SYS-061
+
+[REQUIREMENT]
+UID: DATA-125
+STATUS: Draft
+TITLE: Validate definition geometry
+STATEMENT: The entity schema shall require positive rendering and collision dimensions, a signed integer collision offset, Boolean enabled and trigger fields, a rendering layer and visibility, with nonempty sheet and object names for a static object reference.
+COMMENT: >>>
+**Check**  Validate a static source with an empty clip list. Remove its object name, reduce its width to zero and set a negative collision offset in separate checks.
+
+**Source**  `crates/toki-schemas/schemas/entity.json`, `crates/toki-core/src/entity/definition.rs#RenderingDef`, `crates/toki-core/src/entity/definition.rs#CollisionDef`
+
+**Related tests**  `crates/toki-schemas/tests/entity_schema.rs#entity_schema_accepts_static_object_render_without_animation_clips`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-061
+- TYPE: Parent
+  VALUE: SYS-063
+
+[REQUIREMENT]
+UID: DATA-126
+STATUS: Draft
+TITLE: Validate definition sound fields
+STATEMENT: The entity schema shall require a nonnegative footstep trigger distance, allow omission or null for either sound name and restrict explicit movement triggers to distance and animation_loop.
+COMMENT: >>>
+**Check**  Omit movement_sound or set it to null and compare with DATA-096. Try a negative distance, unknown movement trigger and null collision sound separately.
+
+**Source**  `crates/toki-schemas/schemas/entity.json`, `crates/toki-core/src/entity/definition.rs#AudioDef`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-215
+
+[REQUIREMENT]
+UID: DATA-127
+STATUS: Draft
+TITLE: Validate a clip definition
+STATEMENT: The entity schema shall require a state string, at least one frame tile name, a nonnegative uniform duration and a lowercase loop, once or ping_pong mode for each clip.
+COMMENT: >>>
+**Check**  Check a clip with only frame positions, an empty frame list, zero duration, a negative duration and capitalized Once. Compare the results with creating a controller from each decoded definition.
+
+**Source**  `crates/toki-schemas/schemas/entity.json`, `crates/toki-core/src/entity/definition.rs#AnimationClipDef`, `crates/toki-core/src/entity/definition.rs#parse_loop_mode`
+
+**Related tests**  `crates/toki-core/tests/entity_definition.rs#entity_definition_create_entity_builds_animation_controller`, `crates/toki-core/tests/entity_definition.rs#entity_definition_rejects_unknown_animation_state`, `crates/toki-core/tests/entity_definition.rs#entity_definition_accepts_optional_attack_animation_states`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-035
+- TYPE: Parent
+  VALUE: SYS-036
+
+[REQUIREMENT]
+UID: DATA-128
+STATUS: Draft
+TITLE: Validate authored capabilities
+STATEMENT: The entity schema shall restrict the components object to movement, AI, interaction, combat, primary projectile, pickup and inventory, checking speed, detection radius and interaction reach for nonnegative values while permitting arbitrary profile and behavior strings.
+COMMENT: >>>
+**Check**  Try an unknown capability, a negative reach, an unknown movement profile and an unknown AI behavior. Compare structural validation with enum decoding.
+
+**Source**  `crates/toki-schemas/schemas/entity.json`, `crates/toki-core/src/entity/definition.rs#ComponentsDef`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-061
+- TYPE: Parent
+  VALUE: SYS-063
+
+[REQUIREMENT]
+UID: DATA-129
+STATUS: Draft
+TITLE: Validate authored statistics
+STATEMENT: The definition and scene schemas shall restrict base and current stat maps to nonempty keys and nonnegative integer values.
+COMMENT: >>>
+**Check**  Place health and attack power under both stat maps, then replace one value with a negative integer or a fraction. Check the same examples in both documents and compare with decoding.
+
+**Source**  `crates/toki-schemas/schemas/entity.json`, `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/entity/model.rs`
+
+**Related tests**  `crates/toki-schemas/tests/entity_schema.rs#entity_schema_accepts_authored_health_and_attack_power_stats`, `crates/toki-schemas/tests/entity_schema.rs#entity_schema_rejects_negative_authored_stats`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-061
+- TYPE: Parent
+  VALUE: SYS-064
+
+[REQUIREMENT]
+UID: DATA-130
+STATUS: Draft
+TITLE: Validate projectile configuration
+STATEMENT: Both schemas shall require nonempty sheet and object names, positive dimensions and lifetime, nonnegative integer speed and integer damage on a primary projectile, with the definition schema additionally requiring nonnegative damage.
+COMMENT: >>>
+**Check**  In both forms check lifetime zero and one, negative speed and negative damage. Confirm that a signed spawn offset is allowed. Compare the two damage results.
+
+**Source**  `crates/toki-schemas/schemas/entity.json`, `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/entity/model.rs`
+
+**Related tests**  `crates/toki-schemas/tests/entity_schema.rs#entity_schema_accepts_primary_projectile_authoring`, `crates/toki-schemas/tests/entity_schema.rs#entity_schema_rejects_invalid_primary_projectile_lifetime`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-061
+- TYPE: Parent
+  VALUE: SYS-064
+
+[REQUIREMENT]
+UID: DATA-131
+STATUS: Draft
+TITLE: Validate a pickup
+STATEMENT: Both schemas shall require a nonempty item ID and a positive integer count on an included pickup object.
+COMMENT: >>>
+**Check**  Try an empty ID, missing count, zero, a fraction and one in definition and scene component records. Check rejection at the corresponding field.
+
+**Source**  `crates/toki-schemas/schemas/entity.json`, `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/entity/model.rs`
+
+**Related tests**  `crates/toki-schemas/tests/entity_schema.rs#entity_schema_accepts_pickup_authoring`, `crates/toki-schemas/tests/entity_schema.rs#entity_schema_rejects_invalid_pickup_count`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-061
+- TYPE: Parent
+  VALUE: SYS-064
+
+[REQUIREMENT]
+UID: DATA-132
+STATUS: Draft
+TITLE: Validate a scene header
+STATEMENT: The scene schema shall require a name string, an array of map names and an entity array, allowing empty arrays, optional nullable camera and music fields and no resolution of the named assets.
+COMMENT: >>>
+**Check**  Validate a scene with empty arrays and another with unknown map and music names. Omit maps, change the name to a number and use a one-coordinate camera position in turn.
+
+**Source**  `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/scene.rs#Scene`
+
+**Related tests**  `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_accepts_scene_anchors_and_background_music`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-064
+- TYPE: Parent
+  VALUE: SYS-073
+
+[REQUIREMENT]
+UID: DATA-133
+STATUS: Draft
+TITLE: Validate scene entry fields
+STATEMENT: The scene schema shall require an ID of at least one character, SpawnPoint kind and integer position pair for an anchor and nonempty definition and spawn point names on a non-null player entry, without enforcing anchor uniqueness or reference resolution.
+COMMENT: >>>
+**Check**  Use a signed position and each allowed facing. Compare an unknown facing, an empty ID, duplicate anchors, an unresolved entry and a null entry. Check the separate runtime lookup.
+
+**Source**  `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/scene.rs`
+
+**Related tests**  `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_accepts_scene_anchors_and_background_music`, `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_accepts_optional_scene_player_entry`, `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_rejects_invalid_scene_anchor_payloads`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-072
+- TYPE: Parent
+  VALUE: SYS-073
+
+[REQUIREMENT]
+UID: DATA-134
+STATUS: Draft
+TITLE: Validate a stored instance
+STATEMENT: The scene schema shall require a nonnegative integer ID, a signed position pair, positive dimensions, rendering, active and solid, and at least one of the strings entity_kind and entity_type.
+COMMENT: >>>
+**Check**  Remove each required field individually. Check an unknown kind and both spellings together against the schema and the reader. Include duplicate IDs in a scene and observe structural acceptance.
+
+**Source**  `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/entity/wire.rs#EntityWire`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-064
+- TYPE: Parent
+  VALUE: SYS-066
+
+[REQUIREMENT]
+UID: DATA-135
+STATUS: Draft
+TITLE: Validate role and rendering fields
+STATEMENT: The scene schema shall allow only none and player_character for an explicit control role and reject unrecognized rendering fields, including has_drop_shadow.
+COMMENT: >>>
+**Check**  Validate an omitted role, the two supported spellings and legacy_default. Add a drop shadow to an otherwise valid rendering block and compare with direct scene decoding.
+
+**Source**  `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/entity/model.rs`, `crates/toki-core/src/entity/wire.rs#EntityWire`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-064
+- TYPE: Parent
+  VALUE: SYS-066
+
+[REQUIREMENT]
+UID: DATA-136
+STATUS: Draft
+TITLE: Validate the action envelope
+STATEMENT: The scene schema shall check an action against its matching named variant and payload, rejecting mixed variants and missing required fields.
+COMMENT: >>>
+**Check**  Use a valid action payload for each declared variant, combine two variants in one object and remove required fields from a movement or transition action. Compare the diagnostics and the omissions in DATA-066.
+
+**Source**  `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/rules.rs#RuleAction`
+
+**Related tests**  `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_accepts_all_rule_action_payload_variants`, `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_rejects_invalid_rule_action_payload_combinations`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-100
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Layout validation
+
+[REQUIREMENT]
+UID: DATA-137
+STATUS: Draft
+TITLE: Validate a widget tree
+STATEMENT: The layout schema shall require nonempty IDs on the layout and each widget, a root widget and recursively typed child arrays, rejecting extra layout and widget fields.
+COMMENT: >>>
+**Check**  Check a minimal root, a child with a blank ID, a missing root and an unexpected property at each level. Compare the missing root case with the default reader.
+
+**Source**  `crates/toki-schemas/schemas/ui_layout.json`, `crates/toki-core/src/ui_layout.rs#UiLayoutAsset`
+
+**Related tests**  `crates/toki-schemas/tests/ui_layout_schema.rs#ui_layout_schema_accepts_valid_layout_documents`, `crates/toki-schemas/tests/ui_layout_schema.rs#ui_layout_schema_rejects_invalid_layout_documents`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-154
+- TYPE: Parent
+  VALUE: SYS-157
+
+[REQUIREMENT]
+UID: DATA-138
+STATUS: Draft
+TITLE: Validate widget style colors
+STATEMENT: The layout schema shall require each included style color to be a four-integer RGBA array in the byte range.
+COMMENT: >>>
+**Check**  Supply a valid color, omit it, set it to null and exceed the byte range. Deserialize the minimal root and run schema validation on its default serialized style.
+
+**Source**  `crates/toki-schemas/schemas/ui_layout.json`, `crates/toki-core/src/ui_layout.rs#UiWidgetStyle`
+
+**Related tests**  `crates/toki-schemas/tests/ui_layout_schema.rs#ui_layout_schema_accepts_valid_layout_documents`, `crates/toki-schemas/tests/ui_layout_schema.rs#ui_layout_schema_rejects_invalid_layout_documents`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-154
+- TYPE: Parent
+  VALUE: SYS-157
+
+[REQUIREMENT]
+UID: DATA-139
+STATUS: Draft
+TITLE: Validate binding syntax
+STATEMENT: The layout schema shall distinguish a value_path with a nonempty path from an expression with a nonempty expression string, permitting an optional nullable key on each binding.
+COMMENT: >>>
+**Check**  Validate both kinds and then try an empty path, mismatched field, extra field and a malformed but nonempty expression. Compare with evaluating the expression in a running scene.
+
+**Source**  `crates/toki-schemas/schemas/ui_layout.json`, `crates/toki-core/src/ui_layout.rs`
+
+**Related tests**  `crates/toki-schemas/tests/ui_layout_schema.rs#ui_layout_schema_accepts_valid_layout_documents`, `crates/toki-schemas/tests/ui_layout_schema.rs#ui_layout_schema_rejects_invalid_layout_documents`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-154
+- TYPE: Parent
+  VALUE: SYS-157
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Values written back to JSON
+
+[REQUIREMENT]
+UID: DATA-140
+STATUS: Draft
+TITLE: Write sprite sheet color metadata
+STATEMENT: The atlas and object sheet writers shall include color_mode and palette even for a default truecolor sheet without a palette, writing the missing palette as null and omitting an absent palette_size.
+COMMENT: >>>
+**Check**  Open minimal metadata of each kind with no color fields and save it to a new file. Compare the three fields against the original and run the schemas in DATA-115 and DATA-118.
+
+**Source**  `crates/toki-core/src/assets/atlas.rs#AtlasMeta`, `crates/toki-core/src/assets/atlas.rs#save_to_file`, `crates/toki-core/src/assets/object_sheet.rs#ObjectSheetMeta`, `crates/toki-core/src/assets/object_sheet.rs#save_to_file`, `crates/toki-editor/src/ui/sprite_editor/state_file_io.rs`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-030
+- TYPE: Parent
+  VALUE: SYS-033
+
+[REQUIREMENT]
+UID: DATA-141
+STATUS: Draft
+TITLE: Write instance rendering metadata
+STATEMENT: The scene writer shall emit a null animation_controller for an instance without a controller, include has_drop_shadow only when enabled and omit a default legacy control role.
+COMMENT: >>>
+**Check**  Save an actor without a controller and with no assigned role, enable its drop shadow and save a second copy. Compare fields and run the schema checks in DATA-067 and DATA-135.
+
+**Source**  `crates/toki-core/src/entity/model.rs#EntityRendering`, `crates/toki-core/src/entity/wire.rs#EntityWire`, `crates/toki-editor/src/project/assets.rs#save_scene`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-064
+- TYPE: Parent
+  VALUE: SYS-066
+
+[REQUIREMENT]
+UID: DATA-142
+STATUS: Draft
+TITLE: Write widget style metadata
+STATEMENT: The layout writer shall include text_wrap and explicit nulls for unset widget style colors in the serialized style object.
+COMMENT: >>>
+**Check**  Serialize a simple label with default style. Check the four nulls and false wrap flag, then supply one color and enable wrapping. Validate both with the layout schema.
+
+**Source**  `crates/toki-core/src/ui_layout.rs#UiWidgetStyle`, `crates/toki-core/src/project_assets.rs#save_ui_layout_to_path`, `crates/toki-schemas/schemas/ui_layout.json`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-289
+- TYPE: Parent
+  VALUE: SYS-154
+- TYPE: Parent
+  VALUE: SYS-157
+
+[[/SECTION]]

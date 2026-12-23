@@ -1,0 +1,1667 @@
+[DOCUMENT]
+TITLE: Rendering and presentation
+VERSION: 0.1
+PREFIX: RENDER-
+OPTIONS:
+  MARKUP: Markdown
+
+[[SECTION]]
+TITLE: Preparing images for display
+
+[TEXT]
+STATEMENT: >>>
+RENDER covers CPU preparation of visible content, shared presentation logic and GPU drawing. Some of these functions live in the core crate. This allocation identifies the behavior being checked at the rendering boundary.
+<<<
+
+[REQUIREMENT]
+UID: RENDER-001
+STATUS: Draft
+TITLE: Resolve indexed palettes
+STATEMENT: The renderer shall use the first available palette among the global override, local override, artwork metadata and gb_default for indexed images, preferring project entries to built-ins of the same ID.
+COMMENT: >>>
+**Check**  Set an unknown global ID and a valid local ID, then supply a valid global override. Compare resolved IDs and colors with the same test using a project palette named like a built-in.
+
+**Source**  `crates/toki-core/src/indexed_presentation.rs#resolve_indexed_palette`, `crates/toki-core/src/palette.rs#resolve_palette`
+
+**Related tests**  `crates/toki-core/src/indexed_presentation.rs#resolve_indexed_palette_prefers_project_override`, `crates/toki-core/src/palette.rs#resolve_palette_prefers_project_over_builtin`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-033
+- TYPE: Parent
+  VALUE: SYS-034
+
+[REQUIREMENT]
+UID: RENDER-002
+STATUS: Draft
+TITLE: Validate canonical gray samples
+STATEMENT: The renderer shall reject nontransparent indexed samples outside the selected palette's canonical grays and ignore the RGB channels of fully transparent samples during this check.
+COMMENT: >>>
+**Check**  For four slots use shades 0, 85, 170 and 255. Add a non-gray opaque pixel and a non-gray transparent pixel. Only the former should be reported invalid.
+
+**Source**  `crates/toki-core/src/palette.rs#validate_indexed_rgba8`
+
+**Related tests**  `crates/toki-core/src/palette.rs#validate_indexed_rgba8_accepts_pal4_canonical_shades`, `crates/toki-core/src/palette.rs#validate_indexed_rgba8_reports_invalid_colors`, `crates/toki-core/src/palette.rs#validate_indexed_rgba8_works_with_pal16`, `crates/toki-core/src/palette.rs#recolor_indexed_image_returns_validation_details_for_invalid_input`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-033
+- TYPE: Parent
+  VALUE: SYS-034
+
+[REQUIREMENT]
+UID: RENDER-003
+STATUS: Draft
+TITLE: Map shades to RGBA
+STATEMENT: The renderer shall substitute each nontransparent canonical shade with the selected slot's RGB and the integer quotient of source alpha times palette alpha divided by 255, leaving transparent pixels unchanged.
+COMMENT: >>>
+**Check**  Recolor four- and eight-slot images. Include two samples with alpha 128 and palette alpha 128, expecting output alpha 64. Check dimensions and transparent samples.
+
+**Source**  `crates/toki-core/src/palette.rs#recolor_pixels`, `crates/toki-core/src/palette.rs#recolor_indexed_image`
+
+**Related tests**  `crates/toki-core/src/palette.rs#recolor_indexed_image_maps_canonical_shades_to_palette`, `crates/toki-core/src/palette.rs#recolor_indexed_image_works_with_pal8`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-032
+- TYPE: Parent
+  VALUE: SYS-033
+- TYPE: Parent
+  VALUE: SYS-034
+
+[REQUIREMENT]
+UID: RENDER-004
+STATUS: Draft
+TITLE: Separate material and preview images
+STATEMENT: The renderer shall apply an explicitly requested CPU image effect after indexed recoloring and append a post-processing fragment to the resulting cache key.
+COMMENT: >>>
+**Check**  Materialize the same source with preview effects off and on. Compare each result with the ordered operations and compare keys when changing mode or only vignette strength.
+
+**Source**  `crates/toki-core/src/indexed_presentation.rs#materialize_indexed_image`, `crates/toki-core/src/indexed_presentation.rs#texture_preview_cache_key`
+
+**Related tests**  `crates/toki-core/src/indexed_presentation.rs#materialize_indexed_image_recolors_with_asset_palette`, `crates/toki-core/src/indexed_presentation.rs#materialize_tilemap_batches_recolors_indexed_tiles`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-034
+
+[REQUIREMENT]
+UID: RENDER-005
+STATUS: Draft
+TITLE: Extract named source rectangles
+STATEMENT: The renderer shall convert a named grid position to a pixel origin by multiplying each coordinate by its cell extent, using one cell for an atlas tile and the named span for a sheet object.
+COMMENT: >>>
+**Check**  Select cell (2,1) of an 8 by 16 grid. Expect origin (16,16), an 8 by 16 tile or a 16 by 48 rectangle for a 2 by 3 object. Try an absent name.
+
+**Source**  `crates/toki-core/src/assets/atlas.rs#get_tile_rect`, `crates/toki-core/src/assets/object_sheet.rs#get_object_rect`
+
+**Related tests**  `crates/toki-core/src/assets/object_sheet_tests.rs#object_sheet_meta_loads_named_objects_and_rects`, `crates/toki-core/src/assets/object_sheet_tests.rs#object_sheet_meta_reports_uvs_from_tile_bounds`, `crates/toki-core/tests/atlas.rs#atlas_get_tile_rect_missing_tile_returns_none`, `crates/toki-core/tests/atlas.rs#atlas_get_tile_rect_with_different_tile_sizes`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-039
+
+[REQUIREMENT]
+UID: RENDER-093
+STATUS: Draft
+TITLE: Construct an opaque grayscale ramp
+STATEMENT: The grayscale palette helper shall return the canonical evenly spaced shades for the requested slot count with every alpha channel equal to 255.
+COMMENT: >>>
+**Check**  Construct four and eight slots and compare each channel with DATA-023 and the expected opaque alpha.
+
+**Source**  `crates/toki-core/src/palette.rs#grayscale`, `crates/toki-core/src/palette.rs#canonical_shades`
+
+**Related tests**  `crates/toki-core/src/palette.rs#palette_grayscale_produces_correct_defaults`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-032
+- TYPE: Parent
+  VALUE: SYS-033
+
+[REQUIREMENT]
+UID: RENDER-094
+STATUS: Draft
+TITLE: Resample a palette explicitly
+STATEMENT: The palette expansion helper shall clone equal sizes and otherwise interpolate all RGBA channels between adjacent source entries at each target position, rounding to the nearest byte and preserving both endpoints.
+RATIONALE: This helper is callable independently. The indexed image path uses the selected ramp directly.
+COMMENT: >>>
+**Check**  Expand a four-entry ramp to eight entries and shrink it again. Inspect endpoints, interpolated middle values and the result of an equal-size call.
+
+**Source**  `crates/toki-core/src/palette.rs#expand_palette`, `crates/toki-core/src/palette.rs#lerp_palette_color`, `crates/toki-core/src/palette.rs#lerp_u8`
+
+**Related tests**  `crates/toki-core/src/palette.rs#expand_palette_same_size_returns_clone`, `crates/toki-core/src/palette.rs#expand_palette_preserves_endpoints`, `crates/toki-core/src/palette.rs#expand_palette_interpolates_midpoints`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-287
+- TYPE: Parent
+  VALUE: SYS-032
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Terrain geometry
+
+[REQUIREMENT]
+UID: RENDER-006
+STATUS: Draft
+TITLE: Partition tile geometry
+STATEMENT: The renderer shall group visible nonempty tile quads by source atlas, above-entities flag and color material, including the resolved palette identity for indexed material.
+COMMENT: >>>
+**Check**  Render a two-atlas map using the same atlas on opposite sides of the actor pass. Compare batch keys, quad positions and the absence of hidden and empty cells.
+
+**Source**  `crates/toki-core/src/assets/tileset.rs#generate_render_batches_inner`, `crates/toki-core/src/indexed_presentation.rs#materialize_tilemap_batches`
+
+**Related tests**  `crates/toki-core/src/assets/tilemap_tests.rs#test_split_vertices_no_above_layers`, `crates/toki-core/src/assets/tilemap_tests.rs#test_split_vertices_partitions_by_above_entities`, `crates/toki-core/src/assets/tilemap_tests.rs#test_split_vertices_invisible_above_layer_produces_nothing`, `crates/toki-core/src/indexed_presentation.rs#materialize_tilemap_batches_recolors_indexed_tiles`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-046
+- TYPE: Parent
+  VALUE: SYS-048
+
+[REQUIREMENT]
+UID: RENDER-007
+STATUS: Draft
+TITLE: Clip terrain using map chunks
+STATEMENT: The renderer shall partition the grid into 16 by 16 tile chunks, clipping the last row and column of chunks to the map and emitting only selected chunks when a chunk filter is supplied.
+COMMENT: >>>
+**Check**  Build batches for the final chunk of a 17 by 18 grid. Check for the last column's two rows, no geometry from earlier chunks and no out-of-range chunk bounds.
+
+**Source**  `crates/toki-core/src/assets/tilemap.rs#chunk_bounds`, `crates/toki-core/src/assets/tileset.rs#generate_render_batches_inner`
+
+**Related tests**  `crates/toki-core/src/assets/tilemap_tests.rs#test_split_vertices_for_chunks_partitions_correctly`, `crates/toki-core/tests/tilemap.rs#tilemap_chunk_calculations`, `crates/toki-core/tests/tilemap.rs#tilemap_generate_vertices_with_larger_map`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-046
+- TYPE: Parent
+  VALUE: SYS-050
+
+[REQUIREMENT]
+UID: RENDER-008
+STATUS: Draft
+TITLE: Separate strict and best-effort drawing
+STATEMENT: The renderer shall return an error for an unresolved occupied cell in strict batch generation while the legacy best-effort vertex path omits invalid cells and keeps drawable ones.
+COMMENT: >>>
+**Check**  Place a missing reference between two valid cells. Compare strict failure with two quads on the best-effort path.
+
+**Source**  `crates/toki-core/src/assets/tileset.rs#generate_render_batches_inner`, `crates/toki-core/src/assets/tilemap.rs#generate_split_vertices`
+
+**Related tests**  `crates/toki-core/tests/tilemap.rs#tilemap_generate_vertices_creates_correct_quads`, `crates/toki-core/tests/tilemap.rs#tilemap_generate_vertices_handles_missing_tiles`, `crates/toki-core/tests/tilemap.rs#tilemap_generate_vertices_empty_map`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-046
+- TYPE: Parent
+  VALUE: SYS-051
+
+[REQUIREMENT]
+UID: RENDER-009
+STATUS: Draft
+TITLE: Invalidate the editor terrain cache
+STATEMENT: The renderer shall reuse the editor's prepared terrain across camera-only drags and zoom changes, invalidating it on tilemap replacement, indexed presentation changes or a terrain frame change.
+COMMENT: >>>
+**Check**  Observe cache validity and redraw requests while panning and zooming. Replace the map, change palette settings and advance a frame separately.
+
+**Source**  `crates/toki-editor/src/scene/viewport.rs#tick_tile_animations`, `crates/toki-editor/src/scene/viewport_prepare.rs`
+
+**Related tests**  `crates/toki-editor/src/scene/viewport_tests.rs#camera_drag_requests_redraw_without_invalidating_tilemap_cache`, `crates/toki-editor/src/scene/viewport_tests.rs#zoom_requests_redraw_without_invalidating_tilemap_cache`, `crates/toki-editor/src/scene/viewport_tests.rs#set_tilemap_invalidates_tilemap_render_cache`, `crates/toki-editor/src/scene/viewport_tests.rs#indexed_presentation_settings_invalidate_tilemap_render_cache`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-046
+- TYPE: Parent
+  VALUE: SYS-052
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Camera and projection
+
+[REQUIREMENT]
+UID: RENDER-010
+STATUS: Draft
+TITLE: Initialize camera space
+STATEMENT: A new camera shall start at the world origin with the requested logical dimensions and unit zoom unless supplied an explicit zoom, which is bounded below by 0.1.
+COMMENT: >>>
+**Check**  Compare default, custom and zero-zoom cameras. Inspect the initial world origin, viewport dimensions and visible size.
+
+**Source**  `crates/toki-core/src/camera.rs#Camera`, `crates/toki-core/src/camera.rs#with_resolution_and_zoom`
+
+**Related tests**  `crates/toki-core/tests/camera.rs#camera_new_has_correct_defaults`, `crates/toki-core/tests/camera.rs#camera_default_matches_new`, `crates/toki-core/tests/camera.rs#camera_zoom_in_shows_less_world`, `crates/toki-core/tests/camera.rs#camera_zoom_out_shows_more_world`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-204
+- TYPE: Parent
+  VALUE: SYS-205
+
+[REQUIREMENT]
+UID: RENDER-011
+STATUS: Draft
+TITLE: Center the view
+STATEMENT: The camera shall center by subtracting half of each integer visible dimension from the target position, using the logical dimensions divided by zoom for the visible extent.
+COMMENT: >>>
+**Check**  Center on an offset target, vary zoom and use an odd visible width. Compare the origin with integer division and check relative movement.
+
+**Source**  `crates/toki-core/src/camera.rs#visible_world_size`, `crates/toki-core/src/camera.rs#center_on`, `crates/toki-core/src/camera.rs#move_by`
+
+**Related tests**  `crates/toki-core/tests/camera.rs#camera_move_by_updates_position`, `crates/toki-core/tests/camera.rs#camera_center_on_positions_correctly`, `crates/toki-core/tests/camera.rs#camera_center_on_with_different_viewport_sizes`, `crates/toki-core/tests/camera.rs#camera_zoom_in_shows_less_world`, `crates/toki-core/tests/camera.rs#camera_zoom_out_shows_more_world`, `crates/toki-core/tests/camera.rs#camera_center_on_with_zoom_in`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-204
+- TYPE: Parent
+  VALUE: SYS-205
+
+[REQUIREMENT]
+UID: RENDER-012
+STATUS: Draft
+TITLE: Follow the selected actor
+STATEMENT: The camera controller shall recenter on the tracked entity's position when present, preserving its previous position in free-scroll mode or when the tracked ID cannot be found.
+COMMENT: >>>
+**Check**  Use two actors and a missing ID with the controller in both modes. Compare the camera origin before map clamping with the selected actor's position.
+
+**Source**  `crates/toki-core/src/camera.rs#CameraController`, `crates/toki-core/src/camera.rs#update`
+
+**Related tests**  `crates/toki-core/tests/camera.rs#camera_controller_free_scroll_does_nothing`, `crates/toki-core/tests/camera.rs#camera_controller_follow_entity_updates_position`, `crates/toki-core/tests/camera.rs#camera_controller_follow_nonexistent_entity_does_nothing`, `crates/toki-core/tests/camera.rs#camera_controller_follow_entity_with_multiple_entities`, `crates/toki-core/tests/camera.rs#entity_position_conversion`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-204
+
+[REQUIREMENT]
+UID: RENDER-013
+STATUS: Draft
+TITLE: Clamp each camera axis
+STATEMENT: The camera shall constrain each origin coordinate between zero and the nonnegative difference of world size and truncated visible size on that axis.
+COMMENT: >>>
+**Check**  Follow an actor beyond all four edges of a large map and repeat on an exact fit, a smaller map and a zoomed-out view. Check clamping per axis.
+
+**Source**  `crates/toki-core/src/camera.rs#clamp_to_world_bounds`, `crates/toki-runtime/src/systems/camera_manager.rs#update`
+
+**Related tests**  `crates/toki-core/tests/camera.rs#camera_bounds_calculations`, `crates/toki-core/tests/camera.rs#camera_clamp_to_world_bounds_basic`, `crates/toki-core/tests/camera.rs#camera_clamp_to_world_bounds_max_boundary`, `crates/toki-core/tests/camera.rs#camera_clamp_to_world_bounds_with_zoom_out`, `crates/toki-core/tests/camera.rs#camera_clamp_to_world_bounds_small_world`, `crates/toki-core/tests/camera.rs#camera_clamp_to_world_bounds_exact_fit`, `crates/toki-core/tests/camera.rs#camera_clamp_to_world_bounds_valid_position_unchanged`, `crates/toki-runtime/src/systems/camera_manager_tests.rs#update_with_follow_mode_moves_camera_and_view_matrix_matches`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-204
+
+[REQUIREMENT]
+UID: RENDER-014
+STATUS: Draft
+TITLE: Map world and camera positions
+STATEMENT: The camera shall convert a view point to world space by dividing its coordinates by zoom and adding the camera origin, and invert that transform for a world point.
+COMMENT: >>>
+**Check**  Convert several points with negative and positive offsets and fractional zoom. Check both directions within floating-point tolerance.
+
+**Source**  `crates/toki-core/src/camera.rs#viewport_to_world`, `crates/toki-core/src/camera.rs#world_to_viewport`
+
+**Related tests**  `crates/toki-core/tests/camera.rs#viewport_to_world_at_origin_with_no_offset`, `crates/toki-core/tests/camera.rs#viewport_to_world_with_camera_offset`, `crates/toki-core/tests/camera.rs#viewport_to_world_with_zoom_out`, `crates/toki-core/tests/camera.rs#viewport_to_world_with_offset_and_zoom_out`, `crates/toki-core/tests/camera.rs#world_to_viewport_at_origin`, `crates/toki-core/tests/camera.rs#world_to_viewport_with_camera_offset`, `crates/toki-core/tests/camera.rs#world_to_viewport_with_zoom_out`, `crates/toki-core/tests/camera.rs#world_to_viewport_with_offset_and_zoom_out`, `crates/toki-core/tests/camera.rs#viewport_to_world_and_back_roundtrips`, `crates/toki-core/tests/camera.rs#world_to_viewport_and_back_roundtrips`, `crates/toki-core/tests/camera.rs#standalone_viewport_to_world_with_float_scale`, `crates/toki-core/tests/camera.rs#standalone_world_to_viewport_with_float_scale`, `crates/toki-core/tests/camera.rs#standalone_functions_roundtrip_with_fractional_scale`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-205
+
+[REQUIREMENT]
+UID: RENDER-015
+STATUS: Draft
+TITLE: Project a top-left origin
+STATEMENT: The renderer shall map the upper-left and lower-right limits to opposite clip-space corners with increasing game y directed down the image.
+COMMENT: >>>
+**Check**  Transform the two corners and center under an offset, zoomed camera and a screen-space projection. Compare normalized coordinates with (-1, 1), (1, -1) and (0, 0).
+
+**Source**  `crates/toki-core/src/camera.rs#calculate_projection`, `crates/toki-core/src/math/projection.rs#screen_space_projection`, `crates/toki-runtime/src/viewport/presentation.rs#build_fixed_viewport_projection`
+
+**Related tests**  `crates/toki-core/tests/camera.rs#camera_calculate_projection_with_default_values`, `crates/toki-core/tests/camera.rs#camera_calculate_projection_with_offset`, `crates/toki-core/tests/camera.rs#camera_calculate_projection_with_zoom`, `crates/toki-core/tests/projection.rs#screen_space_projection_maps_viewport_corners_to_clip_space`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-205
+- TYPE: Parent
+  VALUE: SYS-206
+
+[REQUIREMENT]
+UID: RENDER-016
+STATUS: Draft
+TITLE: Compose the runtime camera
+STATEMENT: The renderer shall translate the scene by the negative camera origin before applying camera zoom and then the presentation projection.
+COMMENT: >>>
+**Check**  Project a point at the camera origin and one logical unit away with twofold zoom. Compare their surface coordinates before and after a camera movement.
+
+**Source**  `crates/toki-runtime/src/systems/camera_manager.rs#view_matrix`, `crates/toki-runtime/src/systems/rendering.rs#update_projection`
+
+**Related tests**  `crates/toki-runtime/src/systems/camera_manager_tests.rs#update_with_follow_mode_moves_camera_and_view_matrix_matches`, `crates/toki-runtime/src/systems/camera_manager_tests.rs#view_matrix_includes_zoom_scale`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-205
+- TYPE: Parent
+  VALUE: SYS-204
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Viewport layout
+
+[REQUIREMENT]
+UID: RENDER-017
+STATUS: Draft
+TITLE: Keep a usable layout
+STATEMENT: The renderer shall treat zero window and base viewport dimensions as one in layout calculations and center the scaled logical rectangle by dividing each unused extent equally between its sides.
+COMMENT: >>>
+**Check**  Resolve a zero-sized and a narrow window for each mode and inspect positive logical sizes and balanced margins.
+
+**Source**  `crates/toki-runtime/src/viewport/layout.rs#sanitize_size`, `crates/toki-runtime/src/viewport/layout.rs#build_layout`
+
+**Related tests**  `crates/toki-runtime/src/viewport/layout.rs#aspect_fit_centers_in_wide_windows`, `crates/toki-runtime/src/viewport/layout.rs#aspect_fit_centers_in_tall_windows`, `crates/toki-runtime/src/viewport/layout.rs#tiny_window_sizes_are_sanitized`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-201
+- TYPE: Parent
+  VALUE: SYS-202
+- TYPE: Parent
+  VALUE: SYS-203
+
+[REQUIREMENT]
+UID: RENDER-018
+STATUS: Draft
+TITLE: Calculate aspect fit
+STATEMENT: The renderer shall scale the base view by the smaller of the two ratios of window size to base size, multiplied by the requested fit percentage clamped between 1 and 100.
+COMMENT: >>>
+**Check**  Fit a 160 by 144 view in 800 by 576 at 50 percent. Check a 320 by 288 rectangle with origin (240, 144). Repeat at zero and above 100 percent.
+
+**Source**  `crates/toki-runtime/src/viewport/layout.rs#compute_aspect_fit_layout`, `crates/toki-runtime/src/viewport/runtime_state.rs#world_viewport_size`
+
+**Related tests**  `crates/toki-runtime/src/systems/rendering_tests.rs#calculate_projection_centers_the_viewport_in_wide_windows`, `crates/toki-runtime/src/systems/rendering_tests.rs#calculate_projection_centers_the_viewport_in_tall_windows`, `crates/toki-runtime/src/systems/rendering_tests.rs#aspect_fit_projection_fills_window_height_when_it_is_the_limiting_dimension`, `crates/toki-runtime/src/viewport/layout.rs#aspect_fit_centers_in_wide_windows`, `crates/toki-runtime/src/viewport/layout.rs#aspect_fit_centers_in_tall_windows`, `crates/toki-runtime/src/viewport/layout.rs#aspect_fit_respects_fit_percent`, `crates/toki-runtime/src/viewport/runtime_state.rs#fixed_modes_preserve_base_world_viewport_size`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-201
+
+[REQUIREMENT]
+UID: RENDER-019
+STATUS: Draft
+TITLE: Calculate integer scale
+STATEMENT: The renderer shall choose the largest whole factor fitting both axes for Auto or the lesser of that factor and a positive fixed request, falling back to the full fractional fit if the largest whole factor is zero.
+COMMENT: >>>
+**Check**  Compare Auto and fixed 6x in 800 by 600 for a 160 by 144 image. Expect 4x in both cases and 0.5x in an 80 by 72 window.
+
+**Source**  `crates/toki-runtime/src/viewport/layout.rs#compute_integer_scale_layout`, `crates/toki-runtime/src/viewport/layout.rs#fractional_fit_scale`
+
+**Related tests**  `crates/toki-runtime/src/systems/rendering_tests.rs#integer_scale_auto_projection_uses_largest_whole_number_factor`, `crates/toki-runtime/src/systems/rendering_tests.rs#integer_scale_fixed_projection_uses_requested_factor_when_available`, `crates/toki-runtime/src/viewport/layout.rs#integer_scale_auto_picks_largest_factor_that_fits`, `crates/toki-runtime/src/viewport/layout.rs#integer_scale_fixed_uses_requested_factor_when_it_fits`, `crates/toki-runtime/src/viewport/layout.rs#integer_scale_fixed_clamps_down_when_requested_factor_does_not_fit`, `crates/toki-runtime/src/viewport/layout.rs#integer_scale_falls_back_to_fractional_fit_when_window_is_smaller_than_base`, `crates/toki-runtime/src/viewport/runtime_state.rs#fixed_modes_preserve_base_world_viewport_size`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-202
+
+[REQUIREMENT]
+UID: RENDER-020
+STATUS: Draft
+TITLE: Calculate window fill
+STATEMENT: The renderer shall divide the base dimensions by the fill zoom ratio with a minimum of 1 percent, expand width for a wider window or height for a taller window to match its aspect, round logical dimensions to positive integers and fit that view uniformly.
+COMMENT: >>>
+**Check**  Use a 160 by 144 base in a 320 by 144 window at 100 and 200 percent. Verify logical views of 320 by 144 and 160 by 72. Repeat with a tall window and a nonintegral aspect.
+
+**Source**  `crates/toki-runtime/src/viewport/layout.rs#compute_window_fill_layout`, `crates/toki-runtime/src/viewport/runtime_state.rs#world_viewport_size`
+
+**Related tests**  `crates/toki-runtime/src/systems/rendering_tests.rs#window_fill_projection_uses_full_window_without_letterbox`, `crates/toki-runtime/src/viewport/layout.rs#window_fill_uses_full_window_in_wide_windows`, `crates/toki-runtime/src/viewport/layout.rs#window_fill_uses_full_window_in_tall_windows`, `crates/toki-runtime/src/viewport/layout.rs#window_fill_zoom_percent_changes_visible_world_area`, `crates/toki-runtime/src/viewport/runtime_state.rs#window_fill_uses_dynamic_world_viewport_size`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-203
+
+[REQUIREMENT]
+UID: RENDER-021
+STATUS: Draft
+TITLE: Set the scene clip rectangle
+STATEMENT: The renderer shall send the current surface viewport as a rounded clip rectangle with a nonnegative origin and extents of at least one pixel when updating the runtime projection.
+COMMENT: >>>
+**Check**  Inspect backend calls on a letterboxed frame, a window-filling frame and a fractional viewport. Compare each coordinate with the rounded result.
+
+**Source**  `crates/toki-runtime/src/systems/rendering.rs#scene_clip_rect`, `crates/toki-runtime/src/systems/rendering.rs#update_projection`, `crates/toki-runtime/src/systems/rendering.rs#update_scene_clip_rect`
+
+**Related tests**  `crates/toki-runtime/src/systems/rendering_tests.rs#update_projection_applies_scene_clip_rect_for_letterboxed_viewport`, `crates/toki-runtime/src/systems/rendering_tests.rs#update_projection_uses_full_window_scene_clip_rect_for_window_fill`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-206
+- TYPE: Parent
+  VALUE: SYS-198
+
+[REQUIREMENT]
+UID: RENDER-022
+STATUS: Draft
+TITLE: Translate a surface point
+STATEMENT: The renderer shall reject pointer coordinates outside the closed viewport rectangle, subtract the viewport origin for local surface positions and divide by resolved scale for logical positions.
+COMMENT: >>>
+**Check**  Sample all four corners, just beyond each boundary and a known interior point with scale greater than one. Inspect local and logical results separately.
+
+**Source**  `crates/toki-runtime/src/viewport/presentation.rs#surface_to_viewport_local_position`, `crates/toki-runtime/src/viewport/presentation.rs#surface_to_logical_viewport_position`
+
+**Related tests**  `crates/toki-runtime/src/viewport/presentation.rs#viewport_positions_are_scaled_and_centered_into_surface_space`, `crates/toki-runtime/src/viewport/presentation.rs#surface_positions_outside_viewport_are_rejected`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-206
+- TYPE: Parent
+  VALUE: SYS-165
+
+[REQUIREMENT]
+UID: RENDER-023
+STATUS: Draft
+TITLE: Position overlay geometry
+STATEMENT: The renderer shall add the surface viewport origin to local surface geometry and use origin plus scaled coordinates for logical geometry, scaling logical dimensions and borders with the presentation transform.
+COMMENT: >>>
+**Check**  Place matching local and logical blocks in a viewport with margins and a nonunit scale. Inspect transformed rectangles, border widths and text positions.
+
+**Source**  `crates/toki-runtime/src/viewport/presentation.rs#offset_surface_ui_composition`, `crates/toki-runtime/src/viewport/presentation.rs#transform_logical_ui_composition`, `crates/toki-core/src/ui.rs#transform_logical_ui_composition_with_transform`
+
+**Related tests**  `crates/toki-core/src/ui_tests.rs#logical_ui_transform_scales_rects_borders_and_text`, `crates/toki-core/src/ui_tests.rs#ui_presentation_transform_matches_runtime_text_scale_and_rect_transform`, `crates/toki-runtime/src/viewport/presentation.rs#viewport_positions_are_scaled_and_centered_into_surface_space`, `crates/toki-runtime/src/viewport/presentation.rs#surface_text_and_ui_are_offset_into_the_letterboxed_viewport`, `crates/toki-runtime/src/viewport/presentation.rs#logical_text_and_ui_are_scaled_and_offset_into_the_presented_viewport`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-206
+- TYPE: Parent
+  VALUE: SYS-154
+
+[REQUIREMENT]
+UID: RENDER-024
+STATUS: Draft
+TITLE: Scale UI text separately
+STATEMENT: The renderer shall use a runtime text scale of 0.06 plus 0.94 times the normalized size ratio raised to 1.15, where the ratio is the smaller presented-to-logical dimension ratio divided by seven and limited to zero through one.
+COMMENT: >>>
+**Check**  Compare common view sizes at equal pixel scales. Check the calculated factor at 1x, 7x and 9x and compare text with the geometry scale.
+
+**Source**  `crates/toki-core/src/ui.rs#runtime_ui_text_scale`, `crates/toki-core/src/ui.rs#ui_presentation_transform`, `crates/toki-runtime/src/viewport/presentation.rs#runtime_ui_scale_factor`
+
+**Related tests**  `crates/toki-core/src/ui_tests.rs#runtime_ui_text_scale_stays_consistent_for_common_hud_viewports`, `crates/toki-core/src/ui_tests.rs#ui_presentation_transform_matches_runtime_text_scale_and_rect_transform`, `crates/toki-runtime/src/viewport/presentation.rs#runtime_ui_scale_factor_targets_scale_seven_as_full_size`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-206
+- TYPE: Parent
+  VALUE: SYS-153
+
+[REQUIREMENT]
+UID: RENDER-025
+STATUS: Draft
+TITLE: Resolve color controls
+STATEMENT: The renderer shall clamp tint and vignette strengths to 100 percent, brightness and GB contrast to the range from -100 to 100 and saturation to 200 before sending resolved settings to the backend.
+COMMENT: >>>
+**Check**  Supply each out-of-range value in typed settings, resolve them and inspect the values received by a recording backend.
+
+**Source**  `crates/toki-core/src/project_runtime.rs#resolve`, `crates/toki-runtime/src/app.rs#resolved_post_process_settings`, `crates/toki-runtime/src/systems/rendering.rs#set_post_process_settings`
+
+**Related tests**  `crates/toki-core/src/project_runtime_tests.rs#runtime_post_process_settings_resolve_quantize_palette_from_registry`, `crates/toki-runtime/src/systems/rendering_tests.rs#rendering_system_forwards_post_process_settings_to_backend`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-211
+
+[REQUIREMENT]
+UID: RENDER-026
+STATUS: Draft
+TITLE: Resolve a quantization palette
+STATEMENT: The renderer shall look up the selected palette, then gray and finally a generated four-color grayscale palette when preceding lookups fail.
+COMMENT: >>>
+**Check**  Supply a project palette, a built-in ID and a missing ID. Compare the resolved color arrays and the fallback lookup order.
+
+**Source**  `crates/toki-core/src/project_runtime.rs#resolve`, `crates/toki-core/src/palette.rs#resolve_palette`
+
+**Related tests**  `crates/toki-core/src/project_runtime_tests.rs#runtime_post_process_settings_resolve_quantize_palette_from_registry`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-211
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: World sprites
+
+[REQUIREMENT]
+UID: RENDER-027
+STATUS: Draft
+TITLE: Filter world actors
+STATEMENT: The renderer shall consider visible active entities and visible decorations regardless of activity for ordinary world visuals, excluding other inactive entities.
+COMMENT: >>>
+**Check**  Place visible and hidden, active and inactive examples of an NPC and a decoration. Check both sprite and ground-shadow queries.
+
+**Source**  `crates/toki-core/src/game/render_queries.rs#visible_world_entities`, `crates/toki-core/src/game/render_queries.rs#sprite_render_requests`
+
+**Related tests**  `crates/toki-core/src/game/render_queries.rs#ground_shadow_queries_filter_non_renderable_entities`, `crates/toki-core/src/game/render_queries.rs#sprite_render_requests_sort_entities_by_ground_contact_y`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-226
+- TYPE: Parent
+  VALUE: SYS-076
+
+[REQUIREMENT]
+UID: RENDER-028
+STATUS: Draft
+TITLE: Prefer the animation controller
+STATEMENT: The renderer shall use the active animation's source and frame name when a controller is present, omitting the request if either lookup fails, even when static render data exists.
+COMMENT: >>>
+**Check**  Add static data to an animated entity. Check the chosen frame, then invalidate the active clip and inspect the absence of a request.
+
+**Source**  `crates/toki-core/src/game/render_queries.rs#sprite_render_requests`, `crates/toki-core/src/animation.rs#current_tile_name`, `crates/toki-core/src/animation.rs#current_atlas_name`
+
+**Related tests**  `crates/toki-core/src/game/render_queries.rs#sprite_render_requests_prefer_animation_when_entity_also_has_static_object_render`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-226
+- TYPE: Parent
+  VALUE: SYS-234
+
+[REQUIREMENT]
+UID: RENDER-029
+STATUS: Draft
+TITLE: Resolve an animated object
+STATEMENT: The renderer shall use the current frame name as an object name when a configured static sheet and the animation source have matching normalized names, otherwise look up the frame in an atlas.
+COMMENT: >>>
+**Check**  Check matching names with and without a JSON suffix, then point the controller at a different source. Compare visual kinds and selected names.
+
+**Source**  `crates/toki-core/src/game/render_queries.rs#sprite_render_requests`, `crates/toki-core/src/project_assets.rs#normalize_asset_name`
+
+**Related tests**  `crates/toki-core/src/game/render_queries.rs#sprite_render_requests_prefer_animation_when_entity_also_has_static_object_render`, `crates/toki-core/src/game/render_queries.rs#sprite_render_requests_use_object_sheet_visual_when_animation_source_matches_static_sheet`, `crates/toki-core/src/game/render_queries.rs#sprite_render_requests_use_object_sheet_visual_when_animation_source_has_json_suffix`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-226
+- TYPE: Parent
+  VALUE: SYS-039
+
+[REQUIREMENT]
+UID: RENDER-030
+STATUS: Draft
+TITLE: Carry image overrides
+STATEMENT: The renderer shall pass the entity palette override into animated atlas resolution and use horizontal reflection for IdleLeft, WalkLeft and AttackLeft animations.
+COMMENT: >>>
+**Check**  Compare left- and right-facing clips using a local palette override and inspect request flags, atlas arguments and texture coordinates.
+
+**Source**  `crates/toki-core/src/game/animation.rs#animation_state_flip_x`, `crates/toki-core/src/game/render_queries.rs#sprite_render_requests`, `crates/toki-core/src/sprite_render.rs#resolve_sprite_render_request`
+
+**Related tests**  `crates/toki-render/src/draw_tests.rs#build_quad_vertices_swaps_horizontal_uvs_when_flipped`, `crates/toki-runtime/src/systems/rendering_tests.rs#palette_indexed_resolved_sprites_use_rgba8_backend_path`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-226
+- TYPE: Parent
+  VALUE: SYS-034
+
+[REQUIREMENT]
+UID: RENDER-031
+STATUS: Draft
+TITLE: Resolve an unanimated object
+STATEMENT: The renderer shall use the static sheet and object when present without a controller, otherwise use projectile artwork when available, requesting the instance's explicit size with no flip or local palette override.
+COMMENT: >>>
+**Check**  Compare static-only, static-plus-projectile, projectile-only and nonvisual instances. Check the request origin, size, source and orientation.
+
+**Source**  `crates/toki-core/src/game/render_queries.rs#sprite_render_requests`, `crates/toki-core/src/sprite_render.rs#SpriteRenderRequest`
+
+**Related tests**  `crates/toki-core/src/game/render_queries.rs#sprite_render_requests_sort_entities_by_ground_contact_y`, `crates/toki-core/src/sprite_render_tests.rs#explicit_request_size_overrides_intrinsic_visual_size`, `crates/toki-editor/src/scene/viewport_tests.rs#viewport_resolves_shared_sprite_render_requests_for_static_entities`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-226
+- TYPE: Parent
+  VALUE: SYS-234
+
+[REQUIREMENT]
+UID: RENDER-032
+STATUS: Draft
+TITLE: Construct depth keys
+STATEMENT: The renderer shall assign each ordinary sprite a key of ground contact y, signed render layer and the next sequence number for its visual origin kind in entity storage traversal order.
+COMMENT: >>>
+**Check**  Inspect the keys of two static actors and one animated actor sharing y and layer. Give the second actor a different footprint and compare the primary field.
+
+**Source**  `crates/toki-core/src/entity/model.rs#ground_contact_y`, `crates/toki-core/src/entity/storage/runtime.rs#entities`, `crates/toki-core/src/game/render_queries.rs#sprite_render_requests`, `crates/toki-core/src/sprite_render.rs#SpriteSortKey`
+
+**Related tests**  `crates/toki-core/src/game/render_queries.rs#sprite_render_requests_sort_entities_by_ground_contact_y`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-227
+- TYPE: Parent
+  VALUE: SYS-234
+
+[REQUIREMENT]
+UID: RENDER-033
+STATUS: Draft
+TITLE: Sort ordinary sprite requests
+STATEMENT: The renderer shall sort ordinary requests in ascending lexicographic key order before resolution in each host, retaining the supplied order for equal complete keys.
+COMMENT: >>>
+**Check**  Feed out-of-order y values and equal heights with different layers and sequences, including two identical keys. Compare resulting instance order in the two hosts.
+
+**Source**  `crates/toki-core/src/sprite_render.rs#sort_sprite_render_requests`, `crates/toki-runtime/src/app_presenter.rs#render_world_sprites`, `crates/toki-editor/src/scene/viewport_assets.rs#resolve_sprite_requests_into_instances`
+
+**Related tests**  `crates/toki-core/src/game/render_queries.rs#sprite_render_requests_sort_entities_by_ground_contact_y`, `crates/toki-core/src/sprite_render_tests.rs#sort_requests_orders_by_shared_sort_key`, `crates/toki-editor/src/scene/viewport_tests.rs#resolve_sprite_requests_into_instances_sorts_requests_before_building_draw_instances`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-227
+- TYPE: Parent
+  VALUE: SYS-234
+
+[REQUIREMENT]
+UID: RENDER-034
+STATUS: Draft
+TITLE: Derive a texture frame
+STATEMENT: The renderer shall resolve normalized texture coordinates and intrinsic dimensions from the named atlas tile or sheet object, using fallback image sizes of 64 by 16 and 16 by 16 respectively when metadata supplies no image size.
+COMMENT: >>>
+**Check**  Resolve known and missing names for both sources. Inspect coordinates, multi-cell object size and fallback behavior with incomplete metadata.
+
+**Source**  `crates/toki-core/src/sprite_render.rs#resolve_atlas_tile_frame`, `crates/toki-core/src/sprite_render.rs#resolve_object_sheet_frame`
+
+**Related tests**  `crates/toki-core/src/sprite_render_tests.rs#resolve_atlas_tile_frame_returns_frame_and_intrinsic_size`, `crates/toki-core/src/sprite_render_tests.rs#resolve_atlas_tile_frame_returns_error_for_missing_tile`, `crates/toki-core/src/sprite_render_tests.rs#resolve_object_sheet_frame_returns_frame_and_object_size`, `crates/toki-core/src/sprite_render_tests.rs#resolve_object_sheet_frame_returns_error_for_missing_object`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-226
+- TYPE: Parent
+  VALUE: SYS-234
+
+[REQUIREMENT]
+UID: RENDER-035
+STATUS: Draft
+TITLE: Honor requested size
+STATEMENT: The renderer shall retain the resolved material, texture reference, orientation, position and ordering key, using the explicit draw dimensions when present and the resolved intrinsic dimensions otherwise.
+COMMENT: >>>
+**Check**  Resolve a large sheet object once at intrinsic size and once with a smaller requested size. Check that the sampled rectangle is unchanged.
+
+**Source**  `crates/toki-core/src/sprite_render.rs#resolve_sprite_render_request`, `crates/toki-core/src/sprite_render.rs#ResolvedSpriteRenderInstance`
+
+**Related tests**  `crates/toki-core/src/sprite_render_tests.rs#explicit_request_size_overrides_intrinsic_visual_size`, `crates/toki-core/src/sprite_render_tests.rs#intrinsic_request_size_uses_visual_intrinsic_size`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-226
+- TYPE: Parent
+  VALUE: SYS-234
+
+[REQUIREMENT]
+UID: RENDER-036
+STATUS: Draft
+TITLE: Collect independent resolution errors
+STATEMENT: The renderer shall return successful instances in request order and a separate origin and error for each failed request, including missing sources, missing names and asset load errors.
+COMMENT: >>>
+**Check**  Interleave two valid requests with failures for a missing tile, missing object and unreadable asset. Compare retained instances and formatted diagnostics.
+
+**Source**  `crates/toki-core/src/sprite_render.rs#resolve_sprite_render_requests`, `crates/toki-core/src/sprite_render.rs#format_sprite_resolve_failure`
+
+**Related tests**  `crates/toki-core/src/sprite_render_tests.rs#batch_resolution_collects_failures_without_stopping`, `crates/toki-core/src/sprite_render_tests.rs#resolve_atlas_tile_frame_returns_error_for_missing_tile`, `crates/toki-core/src/sprite_render_tests.rs#resolve_object_sheet_frame_returns_error_for_missing_object`, `crates/toki-core/src/sprite_render_tests.rs#animated_entity_missing_atlas_formats_correctly`, `crates/toki-core/src/sprite_render_tests.rs#animated_entity_missing_tile_formats_correctly`, `crates/toki-core/src/sprite_render_tests.rs#static_entity_missing_sheet_formats_correctly`, `crates/toki-core/src/sprite_render_tests.rs#static_entity_missing_object_formats_correctly`, `crates/toki-core/src/sprite_render_tests.rs#projectile_missing_sheet_formats_correctly`, `crates/toki-core/src/sprite_render_tests.rs#projectile_missing_object_formats_correctly`, `crates/toki-core/src/sprite_render_tests.rs#asset_load_failed_formats_with_message`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-232
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Shadows, health and collision overlays
+
+[REQUIREMENT]
+UID: RENDER-037
+STATUS: Draft
+TITLE: Select ground shadow casters
+STATEMENT: The renderer shall require enabled global and individual ground shadows, a visible eligible actor and animation or static artwork for a runtime ground shadow, excluding projectiles.
+COMMENT: >>>
+**Check**  Inspect an inactive decoration, invisible actor, actor without artwork, projectile and actor with shadows disabled under both global choices.
+
+**Source**  `crates/toki-core/src/game/render_queries.rs#entity_ground_shadows`, `crates/toki-runtime/src/app_presenter.rs#render_world_frame`
+
+**Related tests**  `crates/toki-core/src/game/render_queries.rs#ground_shadow_queries_filter_non_renderable_entities`, `crates/toki-core/src/game/render_queries.rs#ground_shadow_queries_project_flattened_shadow_at_entity_base`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-228
+- TYPE: Parent
+  VALUE: SYS-212
+
+[REQUIREMENT]
+UID: RENDER-038
+STATUS: Draft
+TITLE: Locate ground shadow geometry
+STATEMENT: The renderer shall center a black shadow of base opacity 0.28 horizontally on the ground origin and align its nominal bottom with the footprint bottom, using a height of one quarter the shadow width rounded and clamped from 2 through 16.
+COMMENT: >>>
+**Check**  Use an actor with an offset footprint and origin. Compare the nominal bounds with the footprint and repeat for very small and large sprites.
+
+**Source**  `crates/toki-core/src/game/render_queries.rs#entity_ground_shadows`, `crates/toki-core/src/entity/model.rs#resolved_ground_origin`
+
+**Related tests**  `crates/toki-core/src/game/render_queries.rs#ground_shadow_queries_project_flattened_shadow_at_entity_base`, `crates/toki-core/src/game/render_queries.rs#ground_shadow_queries_follow_narrow_footprint_instead_of_full_sprite_width`, `crates/toki-core/src/game/render_queries.rs#ground_shadow_queries_keep_small_footprint_entities_readable`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-228
+- TYPE: Parent
+  VALUE: SYS-063
+
+[REQUIREMENT]
+UID: RENDER-039
+STATUS: Draft
+TITLE: Size the shadow to the feet
+STATEMENT: The renderer shall use 80 percent of sprite width for a footprint at least 90 percent as wide and otherwise fit footprint width plus four pixels between rounded 55 and 80 percent sprite widths, rounding the final width to at least four pixels.
+COMMENT: >>>
+**Check**  Compare full-width, half-width and very narrow footprints on the same actor. Check width limits and the four-pixel minimum.
+
+**Source**  `crates/toki-core/src/game/render_queries.rs#entity_ground_shadows`
+
+**Related tests**  `crates/toki-core/src/game/render_queries.rs#ground_shadow_queries_project_flattened_shadow_at_entity_base`, `crates/toki-core/src/game/render_queries.rs#ground_shadow_queries_follow_narrow_footprint_instead_of_full_sprite_width`, `crates/toki-core/src/game/render_queries.rs#ground_shadow_queries_keep_small_footprint_entities_readable`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-228
+
+[REQUIREMENT]
+UID: RENDER-040
+STATUS: Draft
+TITLE: Build a soft ground oval
+STATEMENT: The renderer shall form a ground shadow from five horizontal bands below five pixels of height, seven from five through less than eight and eleven from eight upward, with widest and most opaque bands in the middle.
+COMMENT: >>>
+**Check**  Inspect heights 4, 5 and 8. Count bands, compare opposing sides of the oval and verify that the center is the widest.
+
+**Source**  `crates/toki-runtime/src/app_presenter.rs#ground_shadow_bands`, `crates/toki-runtime/src/app_presenter.rs#render_ground_shadows`
+
+**Related tests**  `crates/toki-runtime/src/app_presenter.rs#ground_shadow_bands_create_center_widest_oval_shape`, `crates/toki-runtime/src/app_presenter.rs#ground_shadow_bands_use_more_rows_for_taller_shadows`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-228
+
+[REQUIREMENT]
+UID: RENDER-041
+STATUS: Draft
+TITLE: Offset the shadow silhouette
+STATEMENT: The renderer shall prepare enabled drop shadows before ordinary sprites using the current visual, entity size and flip translated by two pixels right and four down, excluding projectiles and skipping unresolved or pathless shadows.
+COMMENT: >>>
+**Check**  Test animated and static sprites and a projectile. Check offsets, changing silhouettes and the result of a missing texture path while toggling ground shadows independently.
+
+**Source**  `crates/toki-core/src/game/render_queries.rs#drop_shadow_sprite_requests`, `crates/toki-core/src/game/render_queries.rs#entity_shadow_visual`, `crates/toki-runtime/src/app_presenter.rs#render_drop_shadow_sprites`, `crates/toki-runtime/src/systems/rendering.rs#add_resolved_shadow_sprite`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-229
+- TYPE: Parent
+  VALUE: SYS-233
+
+[REQUIREMENT]
+UID: RENDER-042
+STATUS: Draft
+TITLE: Shade the silhouette
+STATEMENT: The renderer shall draw a runtime shadow in black at 35 percent of the mean alpha of the three-by-three texel neighborhood, clamping texture lookups to the full image edges.
+COMMENT: >>>
+**Check**  Compare an opaque center, one transparent neighbor and an image corner with a hand-calculated alpha. Include a frame adjoining another sprite in a sheet.
+
+**Source**  `crates/toki-render/src/gpu/mod.rs#add_shadow_sprite_with_texture`, `crates/toki-render/shaders/sprite.wgsl#soft_shadow_alpha`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-229
+
+[REQUIREMENT]
+UID: RENDER-043
+STATUS: Draft
+TITLE: Query bounded health
+STATEMENT: The renderer shall include visible active actors with a readable current health and a positive maximum, taking base health when present or current health otherwise and clamping current health between zero and the maximum.
+COMMENT: >>>
+**Check**  Inspect an invisible actor, an inactive actor, missing base health, zero maximum, negative health and an overfilled bar.
+
+**Source**  `crates/toki-core/src/game/render_queries.rs#entity_health_bars`
+
+**Related tests**  `crates/toki-core/src/game/render_queries.rs#health_bar_queries_filter_invisible_and_inactive_entities`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-230
+- TYPE: Parent
+  VALUE: SYS-212
+
+[REQUIREMENT]
+UID: RENDER-044
+STATUS: Draft
+TITLE: Draw the health fraction
+STATEMENT: The renderer shall draw a three-pixel-high outlined bar six pixels above the actor with width at least 16 and otherwise matching the sprite, using at least one pixel of fill for positive health and none for zero.
+COMMENT: >>>
+**Check**  Compare narrow and wide sprites at zero, one percent and full health. Inspect bar origin, fill width and outline.
+
+**Source**  `crates/toki-runtime/src/app_presenter.rs#render_entity_health_bars`
+
+**Related tests**  `crates/toki-core/src/game/render_queries.rs#health_bar_queries_filter_invisible_and_inactive_entities`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-230
+
+[REQUIREMENT]
+UID: RENDER-045
+STATUS: Draft
+TITLE: Color the health fraction
+STATEMENT: The renderer shall select green above 60 percent, yellow above 30 through 60 percent and red for remaining positive health.
+COMMENT: >>>
+**Check**  Inspect fractions just above, at and just below both thresholds and compare the submitted fill colors.
+
+**Source**  `crates/toki-runtime/src/app_presenter.rs#health_bar_fill_color`
+
+**Related tests**  `crates/toki-runtime/src/app_presenter.rs#health_bar_fill_color_uses_expected_thresholds`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-230
+
+[REQUIREMENT]
+UID: RENDER-046
+STATUS: Draft
+TITLE: Show collision geometry
+STATEMENT: The renderer shall outline all present non-trigger entity boxes in red, solid map cells in blue and trigger boxes and cells in yellow when debug collision drawing is enabled, skipping failed tile queries.
+COMMENT: >>>
+**Check**  Compare hidden and visible instances, an offset box, a non-square tile, a trigger and an unresolved tile, then disable diagnostics.
+
+**Source**  `crates/toki-core/src/game/render_queries.rs#entity_collision_boxes`, `crates/toki-core/src/game/render_queries.rs#solid_tile_positions`, `crates/toki-core/src/game/render_queries.rs#trigger_tile_positions`, `crates/toki-runtime/src/app_presenter.rs#render_debug_collision_overlay`
+
+**Related tests**  `crates/toki-runtime/src/systems/game_manager_tests.rs#debug_collision_wrappers_return_tiles_and_boxes_when_enabled`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-231
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Texture sources and draw batches
+
+[REQUIREMENT]
+UID: RENDER-047
+STATUS: Draft
+TITLE: Distinguish a placeholder from a missing file
+STATEMENT: The renderer shall use a generated opaque white 1 by 1 texel for an omitted or empty default texture source and return a load error with the path for an unreadable explicit texture.
+COMMENT: >>>
+**Check**  Initialize with omitted sources, a valid image, a missing path and an undecodable image. Compare the selected texture, returned errors and paths during initialization and reload.
+
+**Source**  `crates/toki-render/src/texture.rs#from_file`, `crates/toki-render/src/texture.rs#create_default_white_texture`, `crates/toki-render/src/pipelines/mod.rs#TextureSource`, `crates/toki-render/src/gpu/mod.rs#default_texture_path`, `crates/toki-render/src/scene.rs#new`
+
+**Related tests**  `crates/toki-render/src/gpu_tests.rs#default_texture_path_is_empty_to_trigger_generated_texture_fallback`, `crates/toki-render/src/pipelines/mod.rs#texture_source_path_variant_preserves_path`, `crates/toki-render/src/pipelines/mod.rs#texture_source_rgba8_variant_preserves_image_reference`, `crates/toki-render/src/pipelines/mod.rs#texture_source_placeholder_is_1x1_white`, `crates/toki-render/tests/gpu_rendering.rs#scene_renderer_creation_returns_error_for_missing_explicit_texture`, `crates/toki-render/tests/gpu_rendering.rs#scene_renderer_texture_reload_returns_error_for_missing_file`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-238
+
+[REQUIREMENT]
+UID: RENDER-048
+STATUS: Draft
+TITLE: Sample uploaded pixels
+STATEMENT: The renderer shall upload RGBA8 images to single-level sRGB textures with nearest-neighbor filtering and edge clamping.
+COMMENT: >>>
+**Check**  Magnify a small image with contrasting neighboring texels. Sample inside, at and beyond the image borders and compare the selected texels.
+
+**Source**  `crates/toki-render/src/texture.rs#from_rgba8`, `crates/toki-render/src/wgpu_utils.rs#create_texture_bindgroup_from_rgba8`, `crates/toki-render/shaders/sprite.wgsl#fs_main`
+
+**Related tests**  `crates/toki-render/src/pipelines/mod.rs#texture_source_rgba8_variant_preserves_image_reference`, `crates/toki-render/tests/gpu_rendering.rs#scene_renderer_texture_reload_paths_are_supported`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-238
+
+[REQUIREMENT]
+UID: RENDER-049
+STATUS: Draft
+TITLE: Construct sprite quads
+STATEMENT: The renderer shall represent each sprite as two triangles with six vertices carrying two position coordinates, two texture coordinates and tint alpha, exchanging the horizontal texture coordinates for a reflected sprite.
+COMMENT: >>>
+**Check**  Inspect vertex positions, UVs and attribute offsets for a nonsquare sprite before and after reflection. Check 20 bytes per vertex and a per-vertex input rate.
+
+**Source**  `crates/toki-render/src/draw.rs#build_quad_vertices`, `crates/toki-render/src/vertex.rs#desc`, `crates/toki-core/src/graphics/vertex.rs#QuadVertex`, `crates/toki-render/src/pipelines/sprite.rs#update_vertex_buffer`, `crates/toki-render/shaders/sprite.wgsl#vs_main`
+
+**Related tests**  `crates/toki-render/src/draw_tests.rs#build_quad_vertices_maps_positions_and_uvs`, `crates/toki-render/src/draw_tests.rs#build_quad_vertices_swaps_horizontal_uvs_when_flipped`, `crates/toki-render/tests/vertex.rs#quad_vertex_layout_has_correct_stride`, `crates/toki-render/tests/vertex.rs#quad_vertex_layout_uses_vertex_step_mode`, `crates/toki-render/tests/vertex.rs#quad_vertex_layout_has_three_attributes`, `crates/toki-render/tests/vertex.rs#quad_vertex_layout_position_attribute`, `crates/toki-render/tests/vertex.rs#quad_vertex_layout_texcoord_attribute`, `crates/toki-render/tests/vertex.rs#quad_vertex_layout_consistent_stride`, `crates/toki-render/tests/vertex.rs#quad_vertex_layout_offsets_are_sequential`, `crates/toki-render/tests/vertex.rs#vertex_layout_trait_implemented`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-238
+- TYPE: Parent
+  VALUE: SYS-226
+
+[REQUIREMENT]
+UID: RENDER-050
+STATUS: Draft
+TITLE: Retain sprite order across textures
+STATEMENT: The renderer shall merge adjacent sprite submissions into a single draw range only when the texture key matches and the indices are contiguous within that pipeline.
+COMMENT: >>>
+**Check**  Submit A, A, B, A followed by a noncontiguous A index. Inspect the ordered ranges and the visible color of overlapping sprites.
+
+**Source**  `crates/toki-render/src/sprite_batch_order.rs#append_ordered_draw_batch`, `crates/toki-render/src/gpu/mod.rs#record_sprite_draw_batch`, `crates/toki-render/src/scene.rs#record_sprite_draw_batch`, `crates/toki-render/src/pipelines/sprite.rs#render_range`
+
+**Related tests**  `crates/toki-render/src/scene.rs#textured_batch_key_stores_pathbuf`, `crates/toki-render/src/sprite_batch_order.rs#append_ordered_draw_batch_merges_only_consecutive_ranges_of_same_key`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-239
+- TYPE: Parent
+  VALUE: SYS-227
+
+[REQUIREMENT]
+UID: RENDER-051
+STATUS: Draft
+TITLE: Choose a terrain pipeline key
+STATEMENT: The renderer shall use an explicit cache key before the texture path and otherwise the empty key, selecting inline RGBA data as the source before file data or a white placeholder.
+COMMENT: >>>
+**Check**  Give a batch both a key and path and then remove each. Include an inline image that differs from the file. Check the key and loaded source independently.
+
+**Source**  `crates/toki-render/src/tilemap_batch_prep.rs#tilemap_batch_texture_key`, `crates/toki-render/src/tilemap_batch_prep.rs#tilemap_batch_texture_source`
+
+**Related tests**  `crates/toki-render/src/tilemap_batch_prep.rs#prepared_tilemap_batch_prefers_explicit_cache_key`, `crates/toki-render/src/tilemap_batch_prep.rs#prepared_tilemap_batch_falls_back_to_texture_path_then_placeholder`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-239
+- TYPE: Parent
+  VALUE: SYS-238
+
+[REQUIREMENT]
+UID: RENDER-052
+STATUS: Draft
+TITLE: Reuse the latest terrain geometry per key
+STATEMENT: The renderer shall keep one set of terrain vertices per texture key, recording the key in the selected lower or upper pass for each successful batch and using the last uploaded vertices for every occurrence of that key.
+RATIONALE: The pass lists and the uploaded geometry have different identities. A distinct upper or lower list entry can refer to an already used texture key.
+COMMENT: >>>
+**Check**  Submit a left-hand lower quad and a right-hand upper quad with the same key. Check that both draws use the right-hand geometry. Reverse submission, then assign distinct keys and inspect both pixels.
+
+**Source**  `crates/toki-render/src/tilemap_batch_prep.rs#prepare_tilemap_batches`, `crates/toki-render/src/pipelines/tilemap.rs#update_vertices`, `crates/toki-render/src/scene.rs#render_tilemap_batch_list`, `crates/toki-render/src/gpu/frame.rs#render_scene_to_view`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-239
+- TYPE: Parent
+  VALUE: SYS-046
+- TYPE: Parent
+  VALUE: SYS-233
+
+[REQUIREMENT]
+UID: RENDER-053
+STATUS: Draft
+TITLE: Retry a failed pipeline creation
+STATEMENT: The renderer shall warn and skip an individual textured sprite or terrain batch whose pipeline cannot be created, leaving the failed key available for a later retry.
+COMMENT: >>>
+**Check**  Supply a missing source beside valid geometry, restore the file and request the same key again. Inspect cache contents and successful submissions in both frames.
+
+**Source**  `crates/toki-render/src/per_frame_lru.rs#get_or_try_insert_with`, `crates/toki-render/src/gpu/mod.rs#add_textured_sprite`, `crates/toki-render/src/scene.rs#add_textured_sprite_instance`, `crates/toki-render/src/tilemap_batch_prep.rs#prepare_tilemap_batches`
+
+**Related tests**  `crates/toki-render/src/per_frame_lru.rs#failed_creation_is_not_cached_and_can_be_retried`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-239
+- TYPE: Parent
+  VALUE: SYS-232
+
+[REQUIREMENT]
+UID: RENDER-054
+STATUS: Draft
+TITLE: Evict unused texture pipelines
+STATEMENT: The renderer shall use separate terrain and textured sprite caches targeting 64 entries each and evict least-recently-used entries only when they were last used before the current cache frame.
+COMMENT: >>>
+**Check**  Touch 70 distinct keys in one cache frame. Inspect retention in that frame and eviction after the next frame begins. Compare with streaming one texture per frame.
+
+**Source**  `crates/toki-render/src/per_frame_lru.rs#evict_unused_lru`, `crates/toki-render/src/gpu/mod.rs#clear_sprites`, `crates/toki-render/src/scene.rs#clear_sprite_batches`, `crates/toki-render/src/tilemap_batch_prep.rs#prepare_tilemap_batches`
+
+**Related tests**  `crates/toki-render/src/per_frame_lru.rs#reuses_existing_entry_for_same_key`, `crates/toki-render/src/per_frame_lru.rs#evicts_unused_lru_entries_after_frame_advance`, `crates/toki-render/src/per_frame_lru.rs#does_not_evict_entries_used_in_current_frame`, `crates/toki-render/src/per_frame_lru.rs#clear_removes_all_entries`, `crates/toki-render/tests/gpu_rendering.rs#scene_renderer_evicts_textured_sprite_pipelines_after_streaming_many_unique_textures`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-239
+
+[REQUIREMENT]
+UID: RENDER-055
+STATUS: Draft
+TITLE: Reuse vertex allocations
+STATEMENT: The renderer shall reuse a sufficiently large dynamic vertex buffer for nonempty writes, allocate the requested capacity on growth and discard the buffer on an empty write.
+COMMENT: >>>
+**Check**  Send equal, smaller, larger and empty uploads. Inspect buffer identity and capacity before the next write.
+
+**Source**  `crates/toki-render/src/pipelines/dynamic_buffer.rs#write`, `crates/toki-render/src/pipelines/dynamic_buffer.rs#ensure_capacity`, `crates/toki-render/src/pipelines/dynamic_buffer.rs#clear`, `crates/toki-render/src/pipelines/tilemap.rs#update_vertices`
+
+**Related tests**  `crates/toki-render/src/pipelines/dynamic_buffer.rs#needs_reallocation_when_required_capacity_exceeds_current_capacity`, `crates/toki-render/src/pipelines/dynamic_buffer.rs#does_not_reallocate_when_current_capacity_is_sufficient`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-239
+
+[REQUIREMENT]
+UID: RENDER-056
+STATUS: Draft
+TITLE: Replace a sprite texture
+STATEMENT: The renderer shall clear dependent textured sprite pipelines after replacing the default sprite pipeline and preserve the configured target format when creating replacements.
+COMMENT: >>>
+**Check**  Warm a texture cache, replace the default sprite image and inspect its cache. Repeat with the same editor path and a nondefault target format, then force a missing file.
+
+**Source**  `crates/toki-render/src/gpu/textures.rs#load_texture_pipeline`, `crates/toki-render/src/scene.rs#load_sprite_texture`, `crates/toki-render/src/scene.rs#load_tilemap_texture`
+
+**Related tests**  `crates/toki-render/tests/gpu_rendering.rs#scene_renderer_texture_reload_paths_are_supported`, `crates/toki-render/tests/gpu_rendering.rs#scene_renderer_reuses_injected_surface_format_for_texture_reload`, `crates/toki-render/tests/gpu_rendering.rs#scene_renderer_texture_reload_returns_error_for_missing_file`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-239
+- TYPE: Parent
+  VALUE: SYS-238
+
+[REQUIREMENT]
+UID: RENDER-057
+STATUS: Draft
+TITLE: Resolve editor sprite cache keys
+STATEMENT: The renderer shall prefer inline image data for an offscreen sprite, keyed by its explicit key, path or a generated dimensions and cache-length key, otherwise using the file path or default pipeline.
+COMMENT: >>>
+**Check**  Give a sprite both a path and in-memory pixels, remove its explicit key and path successively and observe the selected source and key. Compare a file-only sprite.
+
+**Source**  `crates/toki-render/src/scene.rs#resolve_sprite_texture_source`, `crates/toki-render/src/scene.rs#add_sprite_instance`
+
+**Related tests**  `crates/toki-render/src/scene.rs#textured_batch_key_stores_pathbuf`, `crates/toki-render/tests/gpu_rendering.rs#scene_renderer_evicts_textured_sprite_pipelines_after_streaming_many_unique_textures`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-239
+- TYPE: Parent
+  VALUE: SYS-237
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Frame acquisition and drawing
+
+[REQUIREMENT]
+UID: RENDER-058
+STATUS: Draft
+TITLE: Create a surface device
+STATEMENT: The renderer shall request a compatible adapter on the primary backends without forcing fallback, request a device with default limits and no extra features, and select the first advertised sRGB format or the first available format.
+COMMENT: >>>
+**Check**  Inspect the selected adapter, limits, features and surface format on a test window. Simulate an unavailable adapter and a device request failure and inspect their error variants.
+
+**Source**  `crates/toki-render/src/wgpu_utils.rs#create_device_and_surface_async`, `crates/toki-render/src/errors.rs#RenderError`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-235
+
+[REQUIREMENT]
+UID: RENDER-059
+STATUS: Draft
+TITLE: Select the presentation mode
+STATEMENT: The renderer shall prefer FIFO then relaxed FIFO with synchronization enabled and Immediate, Mailbox then AutoNoVsync with it disabled, falling back to the first advertised mode in either case.
+COMMENT: >>>
+**Check**  Pass nonempty ordered capability lists lacking each preferred choice in turn. Verify results and check that switching to an unchanged mode avoids reconfiguration.
+
+**Source**  `crates/toki-render/src/wgpu_utils.rs#choose_present_mode`, `crates/toki-render/src/gpu/mod.rs#set_vsync`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-235
+- TYPE: Parent
+  VALUE: SYS-194
+
+[REQUIREMENT]
+UID: RENDER-060
+STATUS: Draft
+TITLE: Resize the runtime target
+STATEMENT: The renderer shall configure the initial surface with positive dimensions and a desired maximum latency of two frames, accepting subsequent surface resizes only when both dimensions are positive.
+COMMENT: >>>
+**Check**  Initialize a minimized window, restore it, submit a zero-size resize and then a nonzero resize. Inspect surface configuration and any existing post-processing target.
+
+**Source**  `crates/toki-render/src/wgpu_utils.rs#create_device_and_surface_async`, `crates/toki-render/src/gpu/mod.rs#resize`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-235
+- TYPE: Parent
+  VALUE: SYS-198
+
+[REQUIREMENT]
+UID: RENDER-061
+STATUS: Draft
+TITLE: Skip an unavailable surface
+STATEMENT: The renderer shall warn and return a successful skipped frame for any runtime acquisition error, reconfiguring for Lost or Outdated and logging an additional error for OutOfMemory.
+COMMENT: >>>
+**Check**  Exercise lost, outdated, timeout, other and memory errors. Inspect reconfiguration and log counts, and confirm the failed acquisition produces no presentation.
+
+**Source**  `crates/toki-render/src/gpu/frame.rs#acquire_surface_texture`, `crates/toki-render/src/gpu/frame.rs#handle_surface_error`, `crates/toki-render/src/gpu/frame.rs#draw`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-236
+
+[REQUIREMENT]
+UID: RENDER-062
+STATUS: Draft
+TITLE: Prepare a runtime frame
+STATEMENT: The renderer shall update pending sprite and tile resources, lay out the text and its backgrounds, then acquire a surface image and present only after a successful render and queue submission.
+COMMENT: >>>
+**Check**  Record operations during a normal redraw, text preparation failure and failed surface acquisition. Verify when a frame is submitted and presented.
+
+**Source**  `crates/toki-render/src/gpu/frame.rs#draw`, `crates/toki-render/src/gpu/frame.rs#update_render_resources`, `crates/toki-render/src/gpu/frame.rs#render_frame_to_surface`, `crates/toki-render/src/pipelines/mod.rs#RenderPipeline`
+
+**Related tests**  `crates/toki-render/tests/pipelines.rs#render_pipeline_trait_update_method`, `crates/toki-render/tests/pipelines.rs#render_pipeline_trait_has_render_method`, `crates/toki-render/tests/pipelines.rs#render_pipeline_trait_update_with_queue_calls_update`, `crates/toki-render/tests/pipelines.rs#default_update_with_queue_calls_update`, `crates/toki-render/tests/pipelines.rs#render_pipeline_trait_object_safety`, `crates/toki-render/tests/pipelines.rs#pipeline_types_implement_trait`, `crates/toki-render/tests/pipelines.rs#render_pipeline_trait_methods_exist`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-233
+- TYPE: Parent
+  VALUE: SYS-235
+
+[REQUIREMENT]
+UID: RENDER-063
+STATUS: Draft
+TITLE: Composite the runtime scene
+STATEMENT: The renderer shall clear to black and apply the configured clip to lower terrain, underlays, ordered sprites, upper terrain, debug geometry, UI geometry, text backgrounds and glyphs in sequence.
+COMMENT: >>>
+**Check**  Place a unique color in each group and overlap their edges. Verify the last visible sample at each overlap and check glyphs over a full-opacity transition shape.
+
+**Source**  `crates/toki-render/src/gpu/frame.rs#render_scene_to_view`, `crates/toki-render/src/gpu/frame.rs#refresh_ui_text_backgrounds`, `crates/toki-render/src/pipelines/common.rs#build_standard_render_pipeline`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-233
+- TYPE: Parent
+  VALUE: SYS-236
+- TYPE: Parent
+  VALUE: SYS-046
+
+[REQUIREMENT]
+UID: RENDER-064
+STATUS: Draft
+TITLE: Select terrain passes
+STATEMENT: The renderer shall use the ordered texture batches for each nonempty runtime terrain pass and the corresponding default pipeline for an empty list, skipping both terrain passes when terrain rendering is disabled.
+COMMENT: >>>
+**Check**  Supply batches only below actors, then in both passes. Disable terrain during an otherwise unchanged frame and record the draw calls.
+
+**Source**  `crates/toki-render/src/gpu/frame.rs#render_scene_to_view`, `crates/toki-render/src/gpu/textures.rs#load_tilemap_texture`, `crates/toki-render/src/gpu/textures.rs#load_tilemap_texture_rgba8`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-233
+- TYPE: Parent
+  VALUE: SYS-046
+
+[REQUIREMENT]
+UID: RENDER-065
+STATUS: Draft
+TITLE: Composite an offscreen scene
+STATEMENT: The renderer shall begin the target frame with the selected projection, clear to the configured scene color, draw lower batches, underlays, ordered sprites, upper batches and debug and overlay geometry, then finish the frame after any effect pass.
+COMMENT: >>>
+**Check**  Use a recording offscreen target, vary the supplied projection, overlay a selection outline and compare order and frame boundaries with effects on and off.
+
+**Source**  `crates/toki-render/src/scene.rs#render_scene_internal`, `crates/toki-render/src/scene.rs#execute_scene_render_pass`, `crates/toki-render/src/scene.rs#prepare_shape_pipelines`, `crates/toki-render/src/scene.rs#render_scene_with_projection`
+
+**Related tests**  `crates/toki-render/tests/gpu_rendering.rs#offscreen_target_lifecycle_and_resize_works`, `crates/toki-render/tests/gpu_rendering.rs#scene_renderer_renders_with_and_without_chunking`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-237
+- TYPE: Parent
+  VALUE: SYS-234
+
+[REQUIREMENT]
+UID: RENDER-066
+STATUS: Draft
+TITLE: Resize an offscreen target
+STATEMENT: The renderer shall preserve the target format and keep the current texture when dimensions match, replacing the texture and view and invalidating the optional editor registration on a size change.
+COMMENT: >>>
+**Check**  Render twice at one size, resize and check the new dimensions, format, registration state and subsequent nearest-filter registration.
+
+**Source**  `crates/toki-render/src/targets.rs#OffscreenTarget`, `crates/toki-render/src/targets.rs#resize`, `crates/toki-render/src/targets.rs#register_with_egui`
+
+**Related tests**  `crates/toki-render/tests/gpu_rendering.rs#offscreen_target_lifecycle_and_resize_works`, `crates/toki-render/tests/gpu_rendering.rs#scene_renderer_reuses_injected_surface_format_for_texture_reload`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-237
+
+[REQUIREMENT]
+UID: RENDER-067
+STATUS: Draft
+TITLE: Draw shape geometry
+STATEMENT: The renderer shall fill rectangular shapes with two triangles and form outlines from edge strips, falling back to a filled quad when either dimension cannot contain two edge thicknesses and skipping nonpositive outlines.
+COMMENT: >>>
+**Check**  Compare a large outline, a tiny rectangle, a zero-width outline and a fill. Inspect the four corners and triangle counts.
+
+**Source**  `crates/toki-render/src/pipelines/debug.rs#quad_vertices`, `crates/toki-render/src/pipelines/debug.rs#rect_outline_vertices`, `crates/toki-render/shaders/debug.wgsl`
+
+**Related tests**  `crates/toki-render/src/pipelines/debug_tests.rs#rect_outline_vertices_cover_all_corners_with_triangle_outline`, `crates/toki-render/src/pipelines/debug_tests.rs#rect_outline_vertices_tiny_rect_falls_back_to_single_quad`, `crates/toki-render/src/pipelines/debug_tests.rs#quad_vertices_for_fill_emits_two_triangles`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-246
+
+[REQUIREMENT]
+UID: RENDER-068
+STATUS: Draft
+TITLE: Draw scene annotations
+STATEMENT: The renderer shall expand nondegenerate line segments to two triangles with thickness at least 0.1 and emit no geometry for the offscreen circle variants.
+COMMENT: >>>
+**Check**  Request horizontal, diagonal and zero-length lines and circle entries in debug and overlay lists. Verify the resulting vertices and positions.
+
+**Source**  `crates/toki-render/src/pipelines/debug.rs#line_vertices`, `crates/toki-render/src/scene.rs#add_debug_shape_batch`, `crates/toki-render/src/scene.rs#add_overlay_shape_batch_to`
+
+**Related tests**  `crates/toki-render/src/pipelines/debug_tests.rs#line_vertices_emit_two_triangles_for_thick_segment`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-246
+- TYPE: Parent
+  VALUE: SYS-237
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Frame effects and preview colors
+
+[TEXT]
+STATEMENT: >>>
+The following shader rules operate on sampled color components. Reading an sRGB texture and writing an sRGB target involve color conversion. Values computed directly on normalized image bytes can differ from GPU samples. Shader output alpha and the final blended attachment alpha are separate observations.
+<<<
+
+[REQUIREMENT]
+UID: RENDER-069
+STATUS: Draft
+TITLE: Choose a game effect pass
+STATEMENT: The renderer shall render the full runtime composition directly when the effect is None, otherwise attempt to draw it to an intermediate surface-sized texture before processing the image and fall back to direct drawing if the target or view is unavailable.
+COMMENT: >>>
+**Check**  Record render passes with None, a tint and a forced intermediate-target failure. Verify that successful post-processing includes text and that a failed setup still yields direct drawing.
+
+**Source**  `crates/toki-render/src/gpu/frame.rs#render_frame_to_surface`, `crates/toki-render/src/gpu/frame.rs#render_post_processed_frame`, `crates/toki-render/src/gpu/frame.rs#ensure_post_process_target`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-240
+- TYPE: Parent
+  VALUE: SYS-233
+
+[REQUIREMENT]
+UID: RENDER-070
+STATUS: Draft
+TITLE: Apply effects offscreen
+STATEMENT: The renderer shall use the destination format and size for the offscreen intermediate scene, applying a separate effect pass when selected and returning an error on unsuccessful setup.
+COMMENT: >>>
+**Check**  Resize a preview with a tint active, switch to None and compare the pass count and target format. Exercise an unavailable render view.
+
+**Source**  `crates/toki-render/src/scene.rs#render_scene_internal`, `crates/toki-render/src/scene.rs#ensure_post_process_target`, `crates/toki-render/src/scene.rs#execute_post_process_pass`
+
+**Related tests**  `crates/toki-render/src/scene.rs#renderer_defaults_use_core_post_process_defaults`, `crates/toki-render/tests/gpu_rendering.rs#offscreen_target_lifecycle_and_resize_works`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-240
+- TYPE: Parent
+  VALUE: SYS-237
+
+[REQUIREMENT]
+UID: RENDER-071
+STATUS: Draft
+TITLE: Apply a tint
+STATEMENT: The renderer shall mix sampled RGB linearly toward the selected tint RGB by the resolved strength, leaving fully transparent input and the input alpha unchanged at shader output.
+COMMENT: >>>
+**Check**  Check a transparent pixel and a colored pixel at zero, half and full strength. Compare fragment values before attachment blending.
+
+**Source**  `crates/toki-render/shaders/post_process.wgsl#fs_main`, `crates/toki-render/src/pipelines/post_process.rs#build_uniforms`
+
+**Related tests**  `crates/toki-render/src/pipelines/post_process.rs#tint_post_process_blends_toward_tint_color`, `crates/toki-render/src/pipelines/post_process.rs#uniform_layout_matches_expected_128_byte_size`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-240
+- TYPE: Parent
+  VALUE: SYS-211
+
+[REQUIREMENT]
+UID: RENDER-072
+STATUS: Draft
+TITLE: Grade brightness and saturation
+STATEMENT: The renderer shall compute luminance with red, green and blue weights of 0.299, 0.587 and 0.114, mix from that gray toward sampled RGB by the saturation factor, add brightness and limit each channel to zero through one.
+COMMENT: >>>
+**Check**  Apply zero, normal and double saturation to a primary color with positive and negative brightness. Compare each component with the calculation and check alpha.
+
+**Source**  `crates/toki-render/shaders/post_process.wgsl#luminance`, `crates/toki-render/shaders/post_process.wgsl#apply_brightness_saturation`, `crates/toki-render/src/pipelines/post_process.rs#build_uniforms`
+
+**Related tests**  `crates/toki-render/src/pipelines/post_process.rs#brightness_saturation_mode_adjusts_color_grade`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-240
+- TYPE: Parent
+  VALUE: SYS-211
+
+[REQUIREMENT]
+UID: RENDER-073
+STATUS: Draft
+TITLE: Select one of four colors
+STATEMENT: The renderer shall pass the first four resolved palette entries to the shader, selecting by successive luminance boundaries of 0.25, 0.50 and 0.75 or by least squared RGB distance with earliest-entry tie breaking.
+COMMENT: >>>
+**Check**  Test values immediately below and at each boundary, an exact palette color, an equal-distance sample and a perfect match available only as the fifth color.
+
+**Source**  `crates/toki-render/src/pipelines/post_process.rs#palette_to_uniform`, `crates/toki-render/shaders/post_process.wgsl#quantize_index`, `crates/toki-render/shaders/post_process.wgsl#nearest_palette_color`
+
+**Related tests**  `crates/toki-render/src/pipelines/post_process.rs#quantize_index_uses_four_bands`, `crates/toki-render/src/pipelines/post_process.rs#quantize_post_process_maps_to_palette_colors`, `crates/toki-render/src/pipelines/post_process.rs#quantize_rgb_distance_keeps_exact_palette_color_stable`, `crates/toki-render/src/pipelines/post_process.rs#uniform_layout_matches_expected_128_byte_size`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-241
+- TYPE: Parent
+  VALUE: SYS-211
+
+[REQUIREMENT]
+UID: RENDER-074
+STATUS: Draft
+TITLE: Dither by surface position
+STATEMENT: The renderer shall select a four-color band after biasing luminance by the centered four-by-four Bayer threshold divided by four at the fragment's pixel coordinates and clamping to the unit interval.
+COMMENT: >>>
+**Check**  Draw a uniform mid-gray patch. Compare adjacent pixels and samples separated by four pixels in each direction with the shader's threshold table.
+
+**Source**  `crates/toki-render/shaders/post_process.wgsl#bayer4x4_threshold`, `crates/toki-render/shaders/post_process.wgsl#ordered_dither_index`, `crates/toki-render/src/pipelines/post_process.rs#ordered_dither_quantize_index`
+
+**Related tests**  `crates/toki-render/src/pipelines/post_process.rs#ordered_dither_quantize_uses_pixel_position`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-241
+
+[REQUIREMENT]
+UID: RENDER-075
+STATUS: Draft
+TITLE: Select the GB preset
+STATEMENT: The renderer shall apply contrast about one half to luminance or to each color component and select from RGB (15,56,15), (48,98,48), (139,172,15) and (155,188,15) by the chosen strategy while retaining input alpha.
+COMMENT: >>>
+**Check**  Compare neutral and extreme contrast on a ramp and run the four exact colors through RGB distance at neutral contrast. Inspect sampled colors and alpha.
+
+**Source**  `crates/toki-render/shaders/post_process.wgsl#apply_contrast`, `crates/toki-render/shaders/post_process.wgsl#fs_main`, `crates/toki-render/src/pipelines/post_process.rs#build_uniforms`
+
+**Related tests**  `crates/toki-render/src/pipelines/post_process.rs#gb_post_process_preserves_alpha`, `crates/toki-render/src/pipelines/post_process.rs#gb_rgb_distance_keeps_exact_gb_palette_color_stable`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-241
+
+[REQUIREMENT]
+UID: RENDER-076
+STATUS: Draft
+TITLE: Darken the frame edges
+STATEMENT: The renderer shall attenuate RGB by vignette strength times a smooth transition from zero at normalized radius 0.35 to full effect at radius one, leaving shader output alpha intact.
+COMMENT: >>>
+**Check**  Sample the center, the start of the falloff, one edge midpoint and a corner at zero and full strength. Compare the radial profile.
+
+**Source**  `crates/toki-render/shaders/post_process.wgsl#apply_vignette`, `crates/toki-render/shaders/post_process.wgsl#fs_main`
+
+**Related tests**  `crates/toki-render/src/pipelines/post_process.rs#vignette_darkens_edges_more_than_center`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-240
+
+[REQUIREMENT]
+UID: RENDER-077
+STATUS: Draft
+TITLE: Apply CPU palette reduction
+STATEMENT: The renderer shall use all resolved palette colors in the CPU image helper's RGB-distance search and four indexed bands in its luminance and ordered-dither paths, preserving the original alpha.
+COMMENT: >>>
+**Check**  Pass white through an eight-slot grayscale palette with RGB distance and then luminance. Compare the selected indices with the four entries uploaded to the GPU.
+
+**Source**  `crates/toki-core/src/indexed_presentation.rs#apply_post_process_pixel_at`, `crates/toki-core/src/indexed_presentation.rs#nearest_palette_color`, `crates/toki-core/src/indexed_presentation.rs#quantize_index`, `crates/toki-render/src/pipelines/post_process.rs#palette_to_uniform`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-241
+- TYPE: Parent
+  VALUE: SYS-242
+
+[REQUIREMENT]
+UID: RENDER-078
+STATUS: Draft
+TITLE: Transfer a preview to the editor
+STATEMENT: The renderer shall sample the sRGB scene target and encode the linear RGB components to the unorm presentation target with the sRGB transfer curve, carrying alpha through the blit shader.
+COMMENT: >>>
+**Check**  Check values below, at and above 0.0031308, a middle gray and a partially transparent color. Inspect the two target formats.
+
+**Source**  `crates/toki-editor/src/rendering/preview.rs#present_to_egui`, `crates/toki-render/src/pipelines/presentation.rs`, `crates/toki-render/shaders/presentation_blit.wgsl#gamma_from_linear_component`
+
+**Related tests**  `crates/toki-editor/src/rendering/preview.rs#preview_backend_uses_runtime_scene_format_and_egui_safe_presentation_format`, `crates/toki-render/src/pipelines/presentation.rs#gamma_encode_matches_srgb_transfer_curve`, `crates/toki-render/src/pipelines/presentation.rs#presentation_blit_gamma_encodes_rgb_but_preserves_alpha`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-242
+- TYPE: Parent
+  VALUE: SYS-237
+
+[REQUIREMENT]
+UID: RENDER-079
+STATUS: Draft
+TITLE: Identify a cached preview
+STATEMENT: The renderer shall key the preview by source identity, color mode, palette ID and an effect fragment containing mode, strategy, the first four quantization colors, tint color and strength, brightness, saturation and GB contrast, omitting vignette strength.
+COMMENT: >>>
+**Check**  Compare keys after changing a single listed field, then vary only the vignette strength or a fifth quantization color. Inspect reuse for each pair.
+
+**Source**  `crates/toki-core/src/indexed_presentation.rs#texture_material_cache_key`, `crates/toki-core/src/indexed_presentation.rs#texture_preview_cache_key`, `crates/toki-core/src/indexed_presentation.rs#post_process_cache_fragment`, `crates/toki-editor/src/rendering/preview.rs#cached_preview`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-242
+- TYPE: Parent
+  VALUE: SYS-034
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Fonts and text
+
+[REQUIREMENT]
+UID: RENDER-080
+STATUS: Draft
+TITLE: Identify project fonts
+STATEMENT: The renderer shall search the immediate assets/fonts directory for paths with case-insensitive TTF, OTF or TTC extensions in sorted order, accepting only fonts yielding family names for the project registry.
+COMMENT: >>>
+**Check**  Use uppercase and lowercase extensions, a nested file, a malformed file and two fonts sharing a family. Compare the discovered paths and deduplicated family list.
+
+**Source**  `crates/toki-core/src/fonts.rs#find_font_files`, `crates/toki-core/src/fonts.rs#scan_project_font_registry`, `crates/toki-core/src/fonts.rs#read_font_family_names`
+
+**Related tests**  `crates/toki-core/src/fonts_tests.rs#find_font_files_only_returns_supported_extensions_sorted`, `crates/toki-core/src/fonts_tests.rs#scan_project_font_registry_returns_empty_without_assets_fonts_directory`, `crates/toki-runtime/src/systems/rendering_tests.rs#find_font_files_only_returns_supported_extensions_sorted`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-243
+
+[REQUIREMENT]
+UID: RENDER-081
+STATUS: Draft
+TITLE: Resolve typeface aliases
+STATEMENT: The renderer shall map trimmed case-insensitive Sans, sans-serif, sansserif and proportional to the sans family, Serif to serif and Mono, monospace and monospaced to monospace, requesting any other runtime family by name.
+COMMENT: >>>
+**Check**  Compare each alias and an unrecognized project family, checking the renderer's family attributes, regular or bold weight and upright or italic style.
+
+**Source**  `crates/toki-core/src/fonts.rs#builtin_font_family`, `crates/toki-render/src/text/mod.rs#attrs_for_style`
+
+**Related tests**  `crates/toki-core/src/fonts_tests.rs#builtin_font_family_recognizes_engine_aliases`, `crates/toki-core/src/text_tests.rs#text_style_defaults_are_runtime_friendly`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-243
+
+[REQUIREMENT]
+UID: RENDER-082
+STATUS: Draft
+TITLE: Default a text item
+STATEMENT: The renderer shall use layer zero, no width constraint or box, top-left anchoring for screen items and center anchoring for world items, with an available default style of white 16-pixel regular upright Sans.
+COMMENT: >>>
+**Check**  Construct both item types with default style. Compare their anchors, space and style fields and set a nonpositive maximum width to check the one-pixel minimum.
+
+**Source**  `crates/toki-core/src/text.rs#TextStyle`, `crates/toki-core/src/text.rs#new_screen`, `crates/toki-core/src/text.rs#new_world`, `crates/toki-core/src/text.rs#with_max_width`
+
+**Related tests**  `crates/toki-core/src/text_tests.rs#text_style_defaults_are_runtime_friendly`, `crates/toki-core/src/text_tests.rs#screen_text_builder_sets_expected_defaults`, `crates/toki-core/src/text_tests.rs#world_text_builder_uses_center_anchor`, `crates/toki-core/src/text_tests.rs#max_width_builder_clamps_to_positive_values`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-244
+
+[REQUIREMENT]
+UID: RENDER-083
+STATUS: Draft
+TITLE: Project world labels
+STATEMENT: The renderer shall retain screen coordinates directly and project world labels with the supplied transform and perspective divide, skipping nearly zero homogeneous divisors and normalized x or y outside -1.25 through 1.25.
+COMMENT: >>>
+**Check**  Pan past the margins with a world label and fixed screen label. Compare both positions and test a matrix yielding a zero divisor.
+
+**Source**  `crates/toki-render/src/text/mod.rs#to_screen_position`
+
+**Related tests**  `crates/toki-render/src/text_tests.rs#to_screen_position_passes_screen_space_directly`, `crates/toki-render/src/text_tests.rs#to_screen_position_projects_world_space_coordinates`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-244
+- TYPE: Parent
+  VALUE: SYS-205
+
+[REQUIREMENT]
+UID: RENDER-084
+STATUS: Draft
+TITLE: Shape visible strings
+STATEMENT: The renderer shall process nonempty projectable items in ascending layer order with basic shaping for ASCII, advanced shaping otherwise, and a line height 1.25 times the style size.
+COMMENT: >>>
+**Check**  Submit an empty label, ASCII, accented and complex-script labels in reversed layer order. Check prepared entries, shaping modes and metrics.
+
+**Source**  `crates/toki-render/src/text/prepare.rs#layout_text_items`, `crates/toki-render/src/text/prepare.rs#upsert_buffer`
+
+**Related tests**  `crates/toki-render/src/text_tests.rs#estimate_text_size_uses_max_width_for_wrapping`, `crates/toki-render/src/text_tests.rs#measure_buffer_size_uses_actual_shaped_line_width`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-244
+
+[REQUIREMENT]
+UID: RENDER-085
+STATUS: Draft
+TITLE: Wrap and anchor text
+STATEMENT: The renderer shall use the requested maximum width or the remaining surface width after estimated placement, then align the measured shaped bounds by the selected one of nine anchors.
+COMMENT: >>>
+**Check**  Compare a narrow and a wide string of equal character count at each anchor, with and without a wrapping limit. Inspect placement against the longest shaped line and total height.
+
+**Source**  `crates/toki-render/src/text/mod.rs#estimate_text_size`, `crates/toki-render/src/text/mod.rs#measure_buffer_size`, `crates/toki-render/src/text/mod.rs#apply_anchor`, `crates/toki-render/src/text/prepare.rs#layout_text_items`
+
+**Related tests**  `crates/toki-render/src/text_tests.rs#apply_anchor_center_offsets_by_half_size`, `crates/toki-render/src/text_tests.rs#estimate_text_size_uses_max_width_for_wrapping`, `crates/toki-render/src/text_tests.rs#measure_buffer_size_uses_actual_shaped_line_width`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-244
+
+[REQUIREMENT]
+UID: RENDER-086
+STATUS: Draft
+TITLE: Place a text box
+STATEMENT: The renderer shall expand measured anchored text by the specified padding on each side, using at least one pixel per dimension and drawing the selected fill and optional border before glyphs.
+COMMENT: >>>
+**Check**  Draw a centered multiline label with asymmetric horizontal and vertical padding and then remove its border. Compare box edges with the measured text bounds.
+
+**Source**  `crates/toki-core/src/text.rs#TextBoxStyle`, `crates/toki-render/src/text/mod.rs#background_rect_for`, `crates/toki-render/src/gpu/frame.rs#refresh_ui_text_backgrounds`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-244
+- TYPE: Parent
+  VALUE: SYS-246
+
+[REQUIREMENT]
+UID: RENDER-087
+STATUS: Draft
+TITLE: Identify a text layout
+STATEMENT: The renderer shall reuse a shaped buffer for matching text, family, exact font-size bits, weight, slant and rounded positive layout width and height independently of color and position.
+COMMENT: >>>
+**Check**  Keep the width explicit and move or recolor the text. Then change each layout field individually and inspect cache identity.
+
+**Source**  `crates/toki-render/src/text/mod.rs#borrowed_buffer_key`, `crates/toki-render/src/text/mod.rs#matches`, `crates/toki-render/src/text/prepare.rs#upsert_buffer`
+
+**Related tests**  `crates/toki-render/src/text_tests.rs#buffer_key_ignores_position_and_color_for_layout_reuse`, `crates/toki-render/src/text_tests.rs#buffer_key_into_owned_shares_content_allocation_on_clone`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-245
+
+[REQUIREMENT]
+UID: RENDER-088
+STATUS: Draft
+TITLE: Retire unused shaped text
+STATEMENT: The renderer shall retain only buffers referenced by entries of the successfully prepared frame.
+COMMENT: >>>
+**Check**  Prepare three labels, repeat two, then submit an empty frame. Inspect retained buffers after each prepare.
+
+**Source**  `crates/toki-render/src/text/prepare.rs#prepare`, `crates/toki-render/src/text/mod.rs#prune_cached_buffers`
+
+**Related tests**  `crates/toki-render/src/text_tests.rs#prune_cached_buffers_keeps_only_used_indices`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-245
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Host contracts and diagnostics
+
+[REQUIREMENT]
+UID: RENDER-089
+STATUS: Draft
+TITLE: Expose drawing operations separately
+STATEMENT: The render library shall expose frame control, texture, sprite, text and shape operations through interfaces using prepared images, vertices, rectangles, text items and batches.
+COMMENT: >>>
+**Check**  Compile a host against the exported interfaces. Submit one primitive of each kind and compare the prepared frame inputs with the resulting draw groups.
+
+**Source**  `crates/toki-render/src/lib.rs`, `crates/toki-render/src/backend.rs#RenderFrameControl`, `crates/toki-render/src/backend.rs#SpriteBackend`, `crates/toki-render/src/backend.rs#ShapeBackend`, `crates/toki-render/src/backend.rs#TextureBackend`, `crates/toki-render/src/backend.rs#TextBackend`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-269
+
+[REQUIREMENT]
+UID: RENDER-090
+STATUS: Draft
+TITLE: Match the shared vertex layout
+STATEMENT: The renderer shall accept a plain, zero-initializable quad vertex with a pair of position floats, a pair of texture coordinates and one tint alpha float in C layout order.
+COMMENT: >>>
+**Check**  Compare the Rust vertex layout and pipeline offsets. Generate one rectangle and verify six vertices with initial tint alpha zero.
+
+**Source**  `crates/toki-core/src/graphics/vertex.rs#QuadVertex`, `crates/toki-render/src/vertex.rs#VertexLayout`
+
+**Related tests**  `crates/toki-core/tests/vertex.rs#quad_vertex_has_correct_defaults`, `crates/toki-core/tests/vertex.rs#quad_vertex_is_pod_and_zeroable`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-269
+- TYPE: Parent
+  VALUE: SYS-238
+
+[REQUIREMENT]
+UID: RENDER-091
+STATUS: Draft
+TITLE: Distinguish graphics initialization failures
+STATEMENT: The rendering error type shall distinguish event-loop, surface creation, adapter availability, device request and frame acquisition failures.
+COMMENT: >>>
+**Check**  Construct representative failures at the device and surface boundaries. Inspect their variants and operation-specific messages.
+
+**Source**  `crates/toki-render/src/errors.rs#RenderError`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-271
+
+[REQUIREMENT]
+UID: RENDER-092
+STATUS: Draft
+TITLE: Retain core and texture error details
+STATEMENT: The rendering error type shall wrap converted core errors, retain the path and cause of texture load errors and label and message of creation errors, and support standard thread-safe error handling.
+COMMENT: >>>
+**Check**  Convert a core I/O error, format texture load and creation errors and the unknown error, then check standard error, Send and Sync bounds.
+
+**Source**  `crates/toki-render/src/errors.rs#RenderError`
+
+**Related tests**  `crates/toki-render/tests/errors.rs#render_error_from_core_error`, `crates/toki-render/tests/errors.rs#render_error_unknown_variant`, `crates/toki-render/tests/errors.rs#render_error_debug_formatting`, `crates/toki-render/tests/errors.rs#render_error_display_formatting`, `crates/toki-render/tests/errors.rs#render_error_is_send_sync`, `crates/toki-render/tests/errors.rs#render_error_implements_std_error`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-271
+
+[[/SECTION]]

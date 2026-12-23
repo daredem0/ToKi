@@ -88,6 +88,24 @@ coverage:
 quality-docs:
     RUSTDOCFLAGS="--html-in-header docs/mermaid-header.html" cargo doc --locked --workspace --no-deps
 
+# Install StrictDoc locally for the requirements site and editor.
+install-strictdoc:
+    python3 -m venv target/strictdoc
+    target/strictdoc/bin/python -m pip install strictdoc==0.33.0
+
+# Check requirement IDs, trace relationships, sources, tests and guide links offline.
+check-requirements:
+    python3 -B scripts/check_requirements.py
+
+# Build the requirements and traceability views in target/requirements/html.
+requirements: check-requirements
+    PYTHONDONTWRITEBYTECODE=1 target/strictdoc/bin/strictdoc export --config docs/strictdoc_config.py --no-parallelization --output-dir target/requirements docs
+    test -s target/requirements/html/index.html
+
+# Edit the requirements locally at http://127.0.0.1:5111.
+requirements-serve:
+    PYTHONDONTWRITEBYTECODE=1 target/strictdoc/bin/strictdoc server --config docs/strictdoc_config.py --host 127.0.0.1 --port 5111 --watch --output-path target/requirements-server docs
+
 # Verify third-party dependency licenses against deny policy.
 quality-licenses-check:
     ./scripts/check-licenses.sh
