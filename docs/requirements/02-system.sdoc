@@ -5348,8 +5348,8 @@ RELATIONS:
 [REQUIREMENT]
 UID: SYS-279
 STATUS: Draft
-TITLE: Check changes before commit and push
-STATEMENT: ToKi shall supply opt-in Git hooks for staged secret scanning, file validation, Rust formatting and relevant pre-push lint and workspace tests.
+TITLE: Check changes before commit
+STATEMENT: ToKi shall supply opt-in Git hooks for staged secret scanning, file validation, Rust formatting and requirements validation.
 COMMENT: >>>
 **Check**  Install hooks in an isolated clone and inspect hook selections for a Rust edit, a manifest change, a map change and a documentation edit.
 

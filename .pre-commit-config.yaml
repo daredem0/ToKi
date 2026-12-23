@@ -1,5 +1,5 @@
 minimum_pre_commit_version: "4.4.0"
-default_install_hook_types: [pre-commit, pre-push]
+default_install_hook_types: [pre-commit]
 default_stages: [pre-commit]
 
 repos:
@@ -27,6 +27,7 @@ repos:
       - id: check-shebang-scripts-are-executable
         # Rust inner attributes also start with #!.
         exclude_types: [rust]
+        stages: [pre-commit]
       - id: check-json
       - id: check-toml
         types: [file]
@@ -82,13 +83,6 @@ repos:
         language: unsupported
         files: '^(docs/requirements/|docs/strictdoc_config\.py$|scripts/check_requirements\.py$)'
         pass_filenames: false
-      - id: check-requirements-rust
-        name: Check requirement references after Rust changes
-        entry: python3 -B scripts/check_requirements.py
-        language: unsupported
-        files: '\.rs$'
-        pass_filenames: false
-        stages: [pre-push]
 
       - id: cargo-fmt
         name: Check Rust formatting
@@ -96,22 +90,6 @@ repos:
         language: unsupported
         files: '(^|/)(Cargo\.toml|\.?rustfmt\.toml)$|\.rs$'
         pass_filenames: false
-
-      - id: cargo-clippy
-        name: Lint all Rust targets
-        entry: cargo clippy --locked --workspace --all-targets -- -D warnings
-        language: unsupported
-        files: '(^|/)(Cargo\.(toml|lock)|\.?clippy\.toml|rust-toolchain(\.toml)?)$|^\.cargo/|\.rs$'
-        pass_filenames: false
-        stages: [pre-push]
-
-      - id: cargo-test
-        name: Test the Rust workspace and game fixtures
-        entry: cargo test --locked --workspace --all-targets
-        language: unsupported
-        files: '^(crates/|assets/|example_project/|\.cargo/|Cargo\.(toml|lock)$|rust-toolchain(\.toml)?$)'
-        pass_filenames: false
-        stages: [pre-push]
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: 38633d9dcfcefeec97cfd6ca7d3466f08dd696d4  # v0.17.7

@@ -7,7 +7,7 @@ default:
 help:
     @just --list
 
-# Install commit and push checks once per clone, preserving Git LFS hooks.
+# Install commit checks once per clone, preserving Git LFS hooks.
 install-hooks:
     @gitleaks git --pre-commit --staged --help > /dev/null
     pre-commit install --install-hooks

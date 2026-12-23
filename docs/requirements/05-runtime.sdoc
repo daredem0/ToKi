@@ -2933,7 +2933,7 @@ RELATIONS:
 UID: RUN-155
 STATUS: Draft
 TITLE: Install the configured Git checks
-STATEMENT: The hook configuration shall select pre-commit and pre-push installation and run the local Gitleaks staged scan with redaction at commit time.
+STATEMENT: The hook configuration shall select only pre-commit installation and run the local Gitleaks staged scan with redaction at commit time.
 COMMENT: >>>
 **Check**  Inspect the installation recipe and selected stages in an isolated clone. Stage a synthetic scanner fixture and check the redacted finding before discarding the fixture.
 
@@ -2961,9 +2961,9 @@ RELATIONS:
 UID: RUN-157
 STATUS: Draft
 TITLE: Scope Rust hooks to changed inputs
-STATEMENT: The Rust hooks shall select workspace formatting on matching commit inputs and locked all-target Clippy and tests on their respective pre-push inputs, including example projects in the test selection.
+STATEMENT: The Rust formatting hook shall check workspace formatting when a commit includes a Rust source file, Cargo.toml, rustfmt.toml or .rustfmt.toml.
 COMMENT: >>>
-**Check**  Evaluate the filename filters for a Rust source, Cargo.lock, an example scene and a standalone Markdown edit at each stage. Inspect the commands for selected hooks.
+**Check**  Check that a Rust source, Cargo.toml and both rustfmt configuration names each trigger cargo fmt --all -- --check. Verify that Cargo.lock, an example scene and a Markdown file alone skip this hook.
 
 **Source**  `.pre-commit-config.yaml`
 <<<

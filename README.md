@@ -137,9 +137,9 @@ Install Python's [pre-commit](https://pre-commit.com/) 4.4 or newer, [Gitleaks](
 
 Run `just check-hooks` to check staged changes. Gitleaks scans staged additions and redacts matches. The [hooks](.pre-commit-config.yaml) also detect private keys, validate JSON, TOML and YAML, check script permissions and limit new files outside Git LFS to 5 MiB. Shell, Python, Markdown and Justfile changes trigger their respective checks. Review and stage any whitespace or shell formatting fixes before retrying.
 
-Rust changes trigger workspace formatting checks on commit and requirement reference checks on push. Changes to requirements and their tooling trigger the same reference checks on commit. Run `just check-requirements` to check references and verify frozen baselines by checksum. Automatic formatters skip those snapshots.
+Rust changes trigger workspace formatting checks on commit. Changes to requirements and their tooling trigger reference and baseline integrity checks. Automatic formatters skip frozen snapshots.
 
-On push, relevant changes also trigger workspace Clippy and tests. Run all push checks manually with `pre-commit run --hook-stage pre-push --all-files`.
+If you installed the previous push checks, run `pre-commit uninstall --hook-type pre-push` once to restore the previous Git LFS hook. Run `just clippy`, `just test` and `just check-requirements` manually as needed.
 
 ### Quality & Important Targets
 ```bash
