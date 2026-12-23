@@ -835,18 +835,8 @@ fn shared_hud_follows_the_scene_and_the_bound_state() {
     }
 }
 
-#[test]
-fn a_direct_slot_load_and_an_older_scene_snapshot_show_one_hud() {
-    let mut v = Voyage::new("02_Mosswalk");
-    v.tick();
-    v.game.game_state.set_flag("won", FlagValue::Int(1));
-    v.game.game_state.set_flag("charge", FlagValue::Int(12));
-    let save = v.save();
-    let mut fresh = Voyage::new("00_Overture");
-    fresh.load(&save);
-    assert_eq!(fresh.icons("heart"), 6);
-    assert_eq!(fresh.flag("charge"), 11);
-    let mut old = serde_json::to_value(&save).unwrap();
+fn legacy_mosswalk_slot(save: &SaveData) -> serde_json::Value {
+    let mut old = serde_json::to_value(save).unwrap();
     let room = old["scene_snapshots"]
         .as_array_mut()
         .unwrap()
@@ -858,76 +848,158 @@ fn a_direct_slot_load_and_an_older_scene_snapshot_show_one_hud() {
     heart["id"] = 10.into();
     heart["category"] = "half".into();
     room["entities"].as_array_mut().unwrap().push(heart);
-    room["rules"]["rules"] = serde_json::json!([{"id":"hp_1","trigger":"OnUpdate","conditions":[],"actions":[{"SetEntityActive":{"target":{"Entity":10},"active":true}}]}]);
-    fresh.load(&serde_json::from_value(old).unwrap());
-    assert_eq!(fresh.icons("heart"), 6);
-    assert!(fresh
-        .game
-        .game_state
-        .world()
-        .entity_manager()
-        .get_entity(10)
-        .is_none());
-    assert_eq!(fresh.flag("won"), 1);
-    assert_eq!(fresh.flag("charge"), 11);
-    assert!(!fresh
-        .game
-        .game_state
-        .scene()
-        .active_rules()
-        .rules
+    room["rules"]["rules"] = serde_json::json!([{
+        "id": "hp_1",
+        "trigger": "OnUpdate",
+        "conditions": [],
+        "actions": [{"SetEntityActive": {"target": {"Entity": 10}, "active": true}}]
+    }]);
+    old
+}
+
+fn assert_restored_visit(v: &mut Voyage, charge: i32, survivors: &[i32]) {
+    use toki_core::rules::EntryReason;
+    assert_eq!(
+        RuleSystem::entry_reason(&v.game.game_state),
+        EntryReason::Restore
+    );
+    for expected in [charge - 1, charge - 2] {
+        v.tick();
+        v.at("02_Mosswalk");
+        assert_eq!(v.icons("heart"), 6);
+        assert_eq!(v.flag("won"), 1);
+        assert_eq!(v.flag("charge"), expected);
+        assert_eq!((v.bag("Reed"), v.bag("Shell")), (1, 1));
+        assert_eq!(v.enemy_health("sprout"), survivors);
+        let state = &v.game.game_state;
+        assert_eq!(RuleSystem::entry_reason(state), EntryReason::Later);
+        assert!(state.world().entity_manager().get_entity(10).is_none());
+        assert!(!state
+            .scene()
+            .active_rules()
+            .rules
+            .iter()
+            .any(|r| r.id == "hp_1"));
+    }
+}
+
+#[test]
+fn a_direct_slot_load_and_an_older_scene_snapshot_show_one_hud() {
+    let mut v = sail();
+    v.play("A86 A44 E W2 X .10 S3 A28");
+    v.at("02_Mosswalk");
+    v.game.game_state.set_flag("charge", FlagValue::Int(12));
+    let survivors = v.enemy_health("sprout");
+    assert_eq!(survivors.len(), 1);
+    let save = v.save();
+    let mut fresh = Voyage::new("00_Overture");
+    SceneSystem::restore_from_save_data(&mut fresh.game.game_state, &save).unwrap();
+    assert_restored_visit(&mut fresh, 12, &survivors);
+
+    let slots = tempfile::tempdir().unwrap();
+    let old = serde_json::to_vec(&legacy_mosswalk_slot(&save)).unwrap();
+    let original = toki_core::serialization::save_slot_file_path(slots.path(), 1).unwrap();
+    std::fs::write(&original, &old).unwrap();
+    let mut upgraded = Voyage::new("00_Overture");
+    let legacy = load_save_data_from_slot(slots.path(), 1).unwrap();
+    SceneSystem::restore_from_save_data(&mut upgraded.game.game_state, &legacy).unwrap();
+    assert_restored_visit(&mut upgraded, 12, &survivors);
+    save_game_to_slot(&mut upgraded.game.game_state, slots.path(), 2).unwrap();
+
+    let mut reopened = Voyage::new("00_Overture");
+    let saved = load_save_data_from_slot(slots.path(), 2).unwrap();
+    let room = saved
+        .scene_snapshots
         .iter()
-        .any(|r| r.id == "hp_1"));
+        .find(|room| room.name == "02_Mosswalk")
+        .unwrap();
+    assert!(room.save_upgrade.is_some());
+    assert!(room.entity(10).is_none());
+    SceneSystem::restore_from_save_data(&mut reopened.game.game_state, &saved).unwrap();
+    assert_restored_visit(&mut reopened, 10, &survivors);
+    assert_eq!(std::fs::read(original).unwrap(), old);
+}
+
+fn visit_flint(shells: u32, price: u32) -> Voyage {
+    use toki_core::rules::RuleAction;
+    let mut v = sail();
+    let state = &mut v.game.game_state;
+    let mut rules = state.scene().active_rules().clone();
+    let blade = rules.rules.iter_mut().find(|r| r.id == "sunblade").unwrap();
+    let RuleAction::RemoveInventoryItem { count, .. } = &mut blade.actions[0] else {
+        panic!()
+    };
+    *count = price;
+    RuleSystem::set_rules(state, rules);
+    RuleSystem::start_trace(state, 4);
+    let id = state.world().player_id().unwrap();
+    let entities = state.world_mut().entity_manager_mut();
+    entities.get_entity_mut(id).unwrap().position = glam::ivec2(72, 90);
+    entities
+        .storage_mut()
+        .components_mut()
+        .ensure_inventory(id)
+        .add_item("Shell", shells);
+    v
+}
+
+fn shop(shells: u32, price: u32, run: &mut toki_core::playtest::Session) -> Voyage {
+    use toki_core::playtest::snapshot;
+    let mut v = visit_flint(shells, price);
+    v.play("E");
+    run.finish_tick(
+        snapshot(&v.game.game_state, v.dialogs.playtest_cursor()),
+        vec![],
+    );
+    run.checkpoint();
+    if shells == 4 {
+        v.finish("smith", &[Confirm, Confirm]);
+    } else {
+        v.finish("smith", &[Confirm]);
+    }
+    run.finish_tick(
+        snapshot(&v.game.game_state, v.dialogs.playtest_cursor()),
+        vec![],
+    );
+    // Place the debit between checkpoints and let a successful run advance.
+    if !run.finished() {
+        v.tick();
+        run.finish_tick(snapshot(&v.game.game_state, None), vec![]);
+        run.checkpoint();
+    }
+    v
 }
 
 #[test]
 fn replay_of_flints_offer_links_the_debit_to_the_forge_outcome() {
-    use toki_core::{
-        playtest::{snapshot, Launch, Session},
-        rules::RuleAction,
-    };
-    fn shop(shells: u32, price: u32, run: &mut Session) -> Voyage {
-        let mut v = sail();
-        let state = &mut v.game.game_state;
-        let mut rules = state.scene().active_rules().clone();
-        let blade = rules.rules.iter_mut().find(|r| r.id == "sunblade").unwrap();
-        let RuleAction::RemoveInventoryItem { count, .. } = &mut blade.actions[0] else {
-            panic!()
-        };
-        *count = price;
-        RuleSystem::set_rules(state, rules);
-        RuleSystem::start_trace(state, 4);
-        let id = state.world().player_id().unwrap();
-        let entities = state.world_mut().entity_manager_mut();
-        entities.get_entity_mut(id).unwrap().position = glam::ivec2(72, 90);
-        entities
-            .storage_mut()
-            .components_mut()
-            .ensure_inventory(id)
-            .add_item("Shell", shells);
-        v.play("E");
-        run.finish_tick(
-            snapshot(&v.game.game_state, v.dialogs.playtest_cursor()),
-            vec![],
-        );
-        if shells == 4 {
-            v.finish("smith", &[Confirm, Confirm]);
-        } else {
-            v.finish("smith", &[Confirm]);
-        }
-        run.finish_tick(
-            snapshot(&v.game.game_state, v.dialogs.playtest_cursor()),
-            vec![],
-        );
-        v
-    }
+    use toki_core::playtest::{Launch, Session};
     let mut recording = Session::new(Launch::default());
     let good = shop(4, 4, &mut recording);
     assert_eq!((good.bag("Shell"), good.bag("Sunblade")), (0, 1));
     let broke = shop(3, 4, &mut Session::new(Launch::default()));
     assert_eq!((broke.bag("Shell"), broke.bag("Reed")), (3, 1));
-    let mut replay = Session::new(Launch::replay(recording.recording().clone()));
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("shop.tokiroute");
+    toki_core::playtest::publish(&path, recording.recording()).unwrap();
+    drop(recording);
+    let bytes = std::fs::read(&path).unwrap();
+    let reopen = || Session::new(Launch::replay(toki_core::playtest::read(&path).unwrap()));
+    let mut same = reopen();
+    shop(4, 4, &mut same);
+    assert!(same.finished() && same.difference().is_none());
+    assert_eq!(same.index(), 3);
+    let checkpoints: Vec<_> = same
+        .recording()
+        .frames
+        .iter()
+        .map(|f| f.checkpoint)
+        .collect();
+    assert_eq!(checkpoints, [true, false, true]);
+
+    let mut replay = reopen();
     let changed = shop(4, 3, &mut replay);
+    assert!(replay.finished());
+    assert_eq!(replay.index(), 2);
     let diff = replay.difference().unwrap();
     assert_eq!(diff.key, "bag.Shell");
     assert_eq!((diff.expected.as_str(), diff.actual.as_str()), ("0", "1"));
@@ -936,7 +1008,8 @@ fn replay_of_flints_offer_links_the_debit_to_the_forge_outcome() {
         .back()
         .unwrap();
     assert_eq!(trace.writer(&diff.key), Some(("sunblade", 0)));
-    assert_eq!(replay.recording(), recording.recording());
+    assert_eq!(replay.recording(), same.recording());
+    assert_eq!(std::fs::read(path).unwrap(), bytes);
 }
 
 #[test]
