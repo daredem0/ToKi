@@ -1,6 +1,6 @@
 # Building and checking interactions in ToKi
 
-This guide uses [Starfall Ferry](../example_project/StarfallFerry/) and [Bellwake](../example_project/Bellwake/). Open a copy of the project if you want to experiment. **Record and Replay save your editor changes before they start.** Save slots used during inspection live in a temporary directory, separate from a player's slots.
+This guide uses [Starfall Ferry](../example_project/StarfallFerry/) and [Bellwake](../example_project/Bellwake/). Open a copy of the project to experiment. **Play Scene, Inspect play, Record, Replay and Export Game first save the working project.** A failed save stops the request. Inspection uses a temporary directory for slots, separate from a player's saves.
 
 For a source checkout, build both programs from the same revision and launch the editor from the repository root.
 
@@ -23,12 +23,14 @@ Rules collect actions in batches. Within a trigger, higher priorities run first 
 
 ## 2. Copy an interaction
 
-In **Scene Viewport**, select pad 16 at (2, 2) in Two Bells and choose **Copy with rules**. Click a new tile on the map. The preview should show a new object and copies of both `sink_16` and `splash_16`. Check the boxes for the rules you want. Sharing a tile only makes a rule a candidate.
+In **Scene Viewport**, select pad 16 at (2, 2) in Two Bells and choose **Copy with rules**. Click the walkable tile (3, 2). The preview should show a new object and copies of both `sink_16` and `splash_16`. Check the boxes for the rules you want. Sharing a tile only makes a rule a candidate.
 
 - **Place copy** makes one undoable edit. Drag the copy to another tile to choose which triggers follow. A move keeps the object's ID.
 - To place the pad in another pond, switch rooms in the hierarchy while the copy window is open. Choose the destination's return dock and resolve any external targets. Review the preview again.
 - In **06_Rebloom**, leave the rose rule unchecked and use **Also target copy** if the existing rose should restore this pad too. Copying the whole rose rule would duplicate its other actions.
 - **Save to toolbox** stores an independent preset. Open it from **Toolbox → Saved interactions**. Replacing a preset affects future placements. Existing copies keep their local settings.
+
+To test the copy, place a second pad at (5, 2), undo once, then save and reopen the project. Walk left along row 2 from the right. The copy at (3, 2) should sink before the original at (2, 2). Placing a pad on a water tile such as (4, 3) leaves the water collision in place.
 
 For loot, open Bellwake's **02_Mosswalk**. Select sprout 54, use **Include objects and inactive pickups** to add pickup 55, then choose the attack and reward rules. Choose **Drop item here** to place the inactive pickup at the victim's center tile when it dies. Adjust the item name, count and damage, then check the shared `won` threshold in `open_road`. Changing that threshold affects the whole room.
 
@@ -81,13 +83,37 @@ Select an object in **Scene Viewport** and enable **Reach**. The entity editor a
 
 In Bellwake, open **UI Editor** and select [vitals](../example_project/Bellwake/ui/vitals.json). Choose `hearts`, then vary **Sample values → Health** through 0, 1, 2, 11 and 12. The six icons use two health units each. A single remaining unit draws the partial tile. Editing the full, partial or empty tile here changes all eight playable rooms. **Reload icon art** refreshes a changed sheet.
 
-Use **Image** for a named atlas tile and **Icon meter** for repeated segments. Choose an integer pixel scale. A visibility binding can hide an icon. A number binding can select a tile by appending a number to a prefix. Sample the shell count at 9 and 10 to check both digits. Sample values affect only the preview.
+Use **Image** for a named atlas tile and **Icon meter** for repeated segments. Choose an integer pixel scale. A visibility binding can hide an icon. A number binding can select a tile by appending a number to a prefix. Sample the shell count at 9 and 10. Bellwake uses tile `num9` for 9 and `num10` for the `9+` picture. Sample values affect only the preview.
 
 Each playable room's `satchel` rule uses `ShowUi` for `vitals`. The title, lifeboat and endings use `HideUi`. The shell sound still comes from the game rules. To check a conversation, open **Dialog Editor → Preview dialogue**, try 640 × 480 and 960 × 720, and select **Widest line**, **Widest speaker** or **Most choices**. Select an overflow warning and use **Edit node** to fix the text.
 
+## 7. Rename a project flag
+
+1. Finish or cancel any pending **Copy with rules** or **Move with rules** operation. In the project inspector, expand **Flags**.
+2. On a Bellwake copy, choose **Rename** for `letter`. Enter an unused identifier such as `letter_ready` and select **Preview**. Check the rules, graph nodes, conversation conditions, HUD bindings and toolbox candidates in the list. A quoted word in dialogue stays unchanged.
+3. Choose **Edit** to adjust the request, **Cancel** to leave the project alone or **Confirm** to apply the whole change. A changed document, conflicting ID or unreadable file can stop the edit. Resolve the named conflict and preview again.
+4. Use **Undo** and **Redo** from the scene or rules workspace, then **Save Project**. Save Dialog and Save UI Layout also request a project save while the change is pending. Reopen the project and exercise a rule that reads the new ID. Undo after a save works in the same editing session and requires another save to publish the reversal.
+
+For a conversation or HUD, use its ID as the filename and a lowercase `.json` extension. Preview identifies conflicting filenames before changing a reference.
+
+Use **Edit default** to change a starting value. **Delete** reports references you need to remove first. **Player slots and saved routes keep their previous flag names.** Decide how to handle older progress before shipping a rename. Record a new route if its starting flags need to change.
+
+## 8. Save work and switch projects
+
+- **Save Project** groups changes to scenes, authored rule graphs, settings, the current map and associated files, dirty conversations and layouts, and pending flag references. An ordinary save with no changes keeps the original file bytes. A first edit can reorder fields or include defaults in the files it touches.
+- On a switch with unsaved work, **Save** writes to the original project. Use the sprite, animation or definition editor’s own save control if prompted. **Discard** takes effect when the other project opens successfully. **Cancel** returns to the current work.
+- Save the current document before selecting another conversation, layout or map. Changing a conversation or layout ID and saving creates a copy. Choose an unused ID. Changing a shared tileset with a different name creates a private tileset for the edited map if its name is free.
+- The editor stores preferences and personal views in the user configuration directory. On Linux this is normally `~/.config/toki/` or `$XDG_CONFIG_HOME/toki/`. When user settings are absent, it imports `toki_editor_config.json` from the launch directory if present. Panning or zooming leaves `project.toml` alone. Authored rule nodes and their positions stay in the project.
+
+### Recover from an interrupted save
+
+If a save fails, keep the editor open while you resolve the reported problem. Preserve any outside edits before retrying. When the editor reports an incomplete save, close other writers and **keep `.toki/pending-save-v1.json` with the project**. Make a copy including hidden files before resolving conflicting revisions. Reopening in this version attempts to restore the previous complete group. A file that matches neither recorded version needs manual review. Preserve both versions and the journal until recovery succeeds, including before switching back to an older editor.
+
 ### Project files and compatibility
 
+If you use `[scenes]` in `project.toml`, keep each scene under `scenes/` and match its declared name to the entry. A nested path such as `scenes/harbor/arrival.json` can supply the room named `Town`. When that file exists, editing and play both use it. If it is missing, they use `scenes/Town.json` when available. Saving the fallback keeps the original mapping intact. Resolve duplicate destinations or a second file that would reappear after deletion before continuing.
+
 - Toolbox presets live in `.toki/toolbox/`. Presets and `.tokiroute` recordings are excluded from exports. Placed objects and their rules travel with the scene.
-- Existing projects can continue using their current rules and layouts. Use a matching runtime when adopting the new conditions or widgets.
+- Existing projects can continue using their current rules and layouts. Use a matching runtime when adopting the new conditions or widgets. The editor and runtime accept `project.toml` up to 8 MiB. Older runtimes can miss settings above 1 MiB when a project has many authored drafts.
 - Bellwake uses an explicit scene snapshot upgrade. On loading an older snapshot, the game adopts the current room rules and retires only the former display sprites numbered 10 through 45. It preserves the saved gameplay entities. Ordinary scenes without a `save_upgrade` keep their previous restore behavior.
 - The [original experience report](game-authoring-feedback.md) and [implementation plan](game-authoring-plan.md) describe the games before these changes. The [Starfall Ferry](../crates/toki-runtime/tests/starfall_ferry.rs) and [Bellwake](../crates/toki-runtime/tests/bellwake.rs) tests exercise the scenarios in this guide.

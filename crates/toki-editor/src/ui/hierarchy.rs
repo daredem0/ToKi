@@ -147,7 +147,7 @@ impl HierarchySystem {
     }
 }
 
-/// Maps an entity definition category string to the corresponding [`ToolboxTab`].
+/// Maps a placeable category to its [`ToolboxTab`](super::editor_ui::ToolboxTab).
 ///
 /// Returns `None` for categories that are not placeable from the toolbox
 /// (e.g. triggers/projectiles are internal).
@@ -162,7 +162,7 @@ pub fn toolbox_tab_for_category(category: &str) -> Option<super::editor_ui::Tool
     }
 }
 
-/// Scans the `entities/` directory and groups entity definition names by [`ToolboxTab`].
+/// Groups the definition names in `entities/` by [`ToolboxTab`](super::editor_ui::ToolboxTab).
 ///
 /// Definitions whose category does not map to a toolbox tab are omitted.
 pub fn collect_entity_definitions_for_toolbox(

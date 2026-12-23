@@ -115,13 +115,15 @@ flowchart LR
 Main persisted surfaces:
 
 - `project.toml`: project metadata, runtime settings (display, audio, splash, menu, timing mode, scene transitions)
-- `scenes/*.json`: scene documents referencing maps and containing scene entities, rules, and dialog trees
+- `scenes/*.json` holds map references, scene entities, rules, anchors and optional save upgrades.
+- `dialogs/*.json` and `ui/*.json` hold conversation trees and interface layouts.
+- `.toki/toolbox/` holds reusable interaction presets. The temporary `.toki/pending-save-v1.json` journal supports recovery. The root `.toki/` directory and `.tokiroute` files stay out of packages.
 - `entities/*.json`: entity definitions used for placement and spawning
 - `assets/tilemaps/*.json`: tilemap assets with tile grid plus map-owned object instances
 - `assets/sprites/*.json`: sprite atlases and object sheets
 - `assets/palettes/*.json`: 4-color palette definitions for sprite recoloring
 - `assets/audio/**/*`: music and sound effects (sfx/, music/ subdirectories)
-- `toki_editor_config.json`: editor-local configuration outside project scope
+- The per-user ToKi configuration directory holds `toki_editor_config.json` and `views/`. The editor imports the former working-directory configuration once when user preferences are missing.
 - `runtime_config.json`: runtime-local persisted settings (audio mix, display) saved per project
 
 ## 3. Architectural Overview
@@ -461,9 +463,10 @@ Key areas:
 | `src/main.rs` | editor bootstrap and logging setup |
 | `src/editor_app.rs` | top-level orchestration: `EditorApp`, `EditorCore`, `EditorSessionState`, `EditorResourceCache`, `EditorPlatform` |
 | `src/editor_app/session.rs` | scene/map synchronization and viewport loading |
-| `src/editor_app/project_requests.rs` | open/save/export/play project workflows |
+| `src/editor_app/project_requests.rs` | project requests, working document capture and acknowledgement |
+| `src/editor_app/project_switch.rs` | Save, Discard or Cancel, candidate setup, session replacement and retirement |
 | `src/editor_app/new_project.rs` | new-project creation flow and modal workflow |
-| `src/editor_app/runtime.rs` | runtime launch requests from the editor |
+| `src/editor_app/runtime.rs` | common save check for play, inspection and export, runtime discovery and launch |
 | `src/editor_app/background_tasks.rs` | background job scheduling |
 | `src/editor_app/map_editor.rs` | map editing flow orchestration |
 | `src/config.rs` | `EditorConfig`: window size, panel settings, grid settings, camera settings, recent projects |
@@ -475,13 +478,19 @@ Key areas:
 | `src/editor_sprite_preview.rs` | sprite preview rendering |
 | `src/editor_tab_strip.rs` | tab strip UI component |
 | `src/project/project_data.rs` | `project.toml` model, runtime settings, project-level audio mixer settings, `SceneGraphLayout` |
-| `src/project/manager.rs` | create/open/save project, save tilemaps, load assets |
+| `src/project/manager.rs` | project candidates, session identity, loaded assets and save requests |
+| `src/project/save.rs` and `src/project/map_documents.rs` | validation and serialization of changed project documents and associated map files |
+| `src/project/files.rs` | project-relative paths, expected file contents, staging, publication and journal recovery |
+| `src/project/scene_deletion.rs` | reversible scene removal and the matching saved and working metadata |
 | `src/project/assets.rs` | discovery of scenes, tilemaps, sprite atlases, object sheets, audio, entities, palettes |
 | `src/project/export.rs` | hybrid bundle export and runtime-config emission |
 | `src/project/settings.rs` | project settings management |
 | `src/project/templates.rs` | `ProjectTemplateKind` for new project creation |
-| `src/editor_services/commands.rs` | editor commands (undo/redo support) |
-| `src/editor_services/graph_metadata.rs` | rule graph metadata |
+| `src/editor_services/commands.rs` | shared history routing for menu state, commands and unconsumed shortcuts |
+| `src/editor_services/documents.rs` | working document selection, draft ownership and acknowledgement after save |
+| `src/editor_services/graph_metadata.rs` | project graph drafts and personal view persistence |
+| `src/editor_services/flags.rs`, `flag_refs.rs` and `flag_assets.rs` | explicit flag operations, reference discovery, reversible edits and pending files |
+| `src/editor_services/behavior.rs` and `rule_links.rs` | interaction capture, typed rule references, placement preview and commit |
 | `src/scene/viewport.rs` | offscreen viewport, scene/map rendering bridge, preview overlays |
 | `src/scene/viewport_math.rs` | coordinate transformations |
 | `src/scene/viewport_input.rs` | viewport input handling |
@@ -495,7 +504,11 @@ Key areas:
 | `src/ui/editor_domain.rs` | shared editor-domain helpers and vocabulary |
 | `src/ui/editor_context.rs` | `EditorContext` trait with domain-focused implementations; each context implementation exposes only the references the consumer needs |
 | `src/ui/inspector_trait.rs` | `Inspector` trait, `InspectorContext` for domain-specific panels |
-| `src/ui/undo_redo.rs` | editor command history for scene, map, and menu mutations |
+| `src/ui/undo_redo.rs` | project commands and bounded history |
+| `src/ui/map_history.rs` | map-local strokes and reversible changes to autotile entries |
+| `src/ui/action_editor.rs` and `rule_validation.rs` | shared action fields and diagnostics for the flat, graph and scene graph editors |
+| `src/ui/rule_graph_edits.rs` | reconciliation of changed rules with existing graph nodes and edges |
+| `src/ui/playtest.rs` | Inspect controls, isolated child sessions, route handling and navigation to a recorded evaluation |
 | `src/ui/inspector/` | inspector routing across domain-specific inspectors |
 | `src/ui/inspector/domain_inspectors/` | type-specific inspectors: entity, entity definition, map, menu, scene, scene anchor, scene commands, scene helpers, scene player entry, rule graph node |
 | `src/ui/inspector/entities/` | detailed entity property editing: multi-edit, property editor, property apply, runtime view, helpers, types |
@@ -507,7 +520,7 @@ Key areas:
 | `src/ui/inspector/rules.rs` | rule inspector routing |
 | `src/ui/inspector/rules_support.rs` | rule editing support helpers |
 | `src/ui/inspector/assets.rs` | asset inspector |
-| `src/ui/inspector/project.rs` | project settings inspector |
+| `src/ui/inspector/project/` | project settings and flag operations |
 | `src/ui/inspector/dialog_editor.rs` | dialog inspector |
 | `src/ui/inspector/map_editor.rs` | map inspector |
 | `src/ui/inspector/entity_editor.rs` | entity inspector |
@@ -543,7 +556,7 @@ Key areas:
 | `src/ui/widgets/` | custom egui widgets, separator styles |
 | `src/background_tasks.rs` | `BackgroundTaskManager`, `BackgroundTaskUpdate` |
 | `src/fonts.rs` | font management for editor and previews |
-| `src/validation.rs` | schema validation against project assets |
+| `src/validation.rs` and `src/validation/` | file, schema, decode, layout and icon reference checks |
 
 Current editor boundary:
 
@@ -1147,22 +1160,47 @@ In delta mode, movement speeds and animation deltas scale proportionally to elap
 
 ### 6.3 Editor project-open flow
 
+A project opening has a fresh `SessionId` even when its path is unchanged. The UI, project and asset manager must agree on that identity before saving. Opening a project prepares a candidate before replacing the live session.
+
 ```mermaid
 sequenceDiagram
-    participant U as User
+    participant U as Creator
     participant EA as EditorApp
-    participant PM as ProjectManager
-    participant PA as ProjectAssets
+    participant PM as Candidate manager
+    participant FS as Project files
     participant UI as EditorUI
-    participant SV as SceneViewport
-
-    U->>EA: Open Project
-    EA->>PM: open_project(path)
-    PM->>PA: scan assets
-    PM-->>EA: project metadata plus discovered assets
-    EA->>UI: populate hierarchy, entity palette, project panel
-    EA->>SV: initialize scene viewport and map editor viewport
+    U->>EA: Open or create a project
+    opt Pending work
+        EA->>U: Offer Save, Discard or Cancel
+        U-->>EA: Choose how to proceed
+    end
+    EA->>PM: Prepare the candidate if proceeding
+    PM->>FS: Recover an interrupted save on open
+    PM->>FS: Read metadata, scan assets and load scenes
+    PM-->>EA: Candidate or error
+    EA->>EA: Prepare both viewports when rendering is available
+    alt Preparation succeeded
+        EA->>UI: Install the new session, scenes, graphs and views
+        EA->>EA: Retire previous workers and Inspect session
+    else Failed or cancelled
+        EA-->>U: Keep the previous session available
+    end
 ```
+
+Save during a switch targets the original project. A sprite, animation or definition with unsaved edits requires its own tool’s save action. Discard takes effect on installation. Cancel or failed preparation keeps the current session available. An explicit successful save remains on disk if later preparation fails.
+
+#### Saving a working project
+
+1. `EditorApp::save_working_project` checks ownership and borrows the working scenes, authored graphs and dirty documents. The current map includes the latest live viewport changes. Pending references in unopened documents participate in this save.
+2. `project::save` validates the group and plans changed files against their captured input bytes. A semantically unchanged file retains its original representation. Personal navigation uses a separate configuration file. Scene deletion updates its file and corresponding manifest entries through the same file adapter.
+3. `project::files` checks project-relative destinations, verifies originals, stages replacements and locks a journal containing the before and after contents. It checks each file again before changing it. Removing the journal commits the group. Failure triggers restoration. If a third version prevents restoration, the journal remains and conflicted data is preserved. After rollback, recovery can remove a leftover staged file only when its private name and exact content match the journal. Earlier entries without a staged name still restore the document.
+4. Only a completed save updates caches and clears participating dirty markers. Capture, write and acknowledgement run synchronously. Play, Inspect, Record, Replay and Export use this save path before launch. The journal supports recovery across interruption. It does not isolate a concurrent external reader from replacements already in progress.
+
+#### Editing a flag or rule
+
+The project inspector keeps typed input private until confirmation. A preview scans typed fields and parsed value paths in rules, graph drafts, conversations, UI and toolbox candidates. Confirmation repeats discovery and verifies the inputs. A successful edit enters project history once. Opening a linked file resolves its pending version. Saving checks again for references to retiring IDs. Player slots and route baselines remain outside the operation.
+
+The rule list and graph work from the same executable order. Reconciliation compiles a private candidate and keeps surviving origins, shared paths and detached nodes. Ambiguous changes leave the previous graph intact. The project owns authored drafts and node positions. The user profile stores pan, zoom and document views. Inspect links use the recorded evaluation and check its rule revision before resolving a live node.
 
 ### 6.4 Scene workflow
 
@@ -1532,7 +1570,9 @@ Sprite extraction lives in `toki-core::sprite_render` and menu/dialog compositio
 
 ### 8.3 Validation depth
 
-Schema validation exists and is useful, but deeper semantic validation remains limited. Examples of future semantic checks:
+The editor records one result per indexed scene, entity definition, tilemap, atlas or UI layout. A file can have separate schema and decode findings. Diagnostics include the stage, source and field where available. HUD checks also resolve supported icon references. The worker reports counts and a first finding, with the full details available in the log. This scan does not cover every file that can ship.
+
+Further checks could cover
 
 - missing atlas tile names referenced by maps
 - missing object-sheet object names referenced by map objects
@@ -1543,9 +1583,11 @@ Schema validation exists and is useful, but deeper semantic validation remains l
 
 Map objects are fully editable in the map editor and render in runtime. Scene-viewport editing of map objects has fewer affordances than scene-entity editing.
 
-### 8.5 Scene-path authority mismatch
+### 8.5 Scene discovery and save destinations
 
-Project metadata supports explicit scene-path mapping in `project.toml`, but runtime startup still resolves scenes through the canonical `scenes/{name}.json` path. This works for convention-following projects, but it is still a correctness gap between editor/project metadata and runtime bootstrap.
+The editor and runtime use the [project scene index](../crates/toki-core/src/project_assets.rs). A mapped file takes precedence over `scenes/{name}.json`. When the target is missing, the conventional file remains usable. Unlisted scenes directly under `scenes/` are included. The editor checks the scene ID against the document name and requires a distinct project-relative JSON file under `scenes/` for each resolved room.
+
+[Scene file checks](../crates/toki-editor/src/project/scene_files.rs) compare the resolved set with the loaded revisions before saving. Commands and the asset cache share immutable source text. Deleting a scene can retire a destination or restore it during undo. A new scene using a former ID gets its own conventional path. Deletion stops if removing a mapped file would expose a second file under the same ID. See the [resolver comparison](requirements/review.md#which-scene-does-the-project-mean).
 
 ## 9. Build, Test, and Release Architecture
 
@@ -1607,6 +1649,7 @@ Examples:
 
 - missing editor config → default window size, grid settings, and camera
 - missing tilemap texture → 1×1 white fallback texture
+- empty font database → register the bundled Ubuntu Light face when the editor preview or runtime first shapes text
 - missing animation clip → no animation (entity renders static frame)
 - missing runtime config → default audio mix and display settings
 
@@ -1651,7 +1694,9 @@ The editor spawns OS threads for long-running tasks (bundle export, asset valida
 | `try_recv()` | non-blocking polling from main thread each frame |
 | `JoinHandle::join()` | cleanup after task completion |
 
-No mutable state is shared between threads. The worker thread receives all inputs by value at spawn time and communicates results exclusively through the channel.
+The worker receives owned inputs and returns results through its channel. A completed project switch requests cancellation and detaches the old receiver. A late result cannot update a new session, even after the same directory has reopened. A cancellation request can arrive after external work has started.
+
+The editor also retains cleanup handles for retiring Inspect children. It sends Stop, gives the child time to exit and reaps it before releasing its scratch directory. Editor shutdown waits for outstanding cleanup. Ordinary Play Scene launches have a separate lifecycle.
 
 ### 11.5 Summary
 
