@@ -197,54 +197,59 @@ impl Default for RenderingSettings {
 }
 
 impl EditorConfig {
-    /// Load config from the current working directory
+    /// Import the old working-directory file once. All subsequent launches
+    /// share the per-user settings, even from a different checkout.
     pub fn load() -> Result<Self> {
-        let config_path = Self::config_file_path()?;
-
-        if !config_path.exists() {
-            tracing::info!(
-                "Config file not found at {:?}, creating default config",
-                config_path
-            );
-            let config = Self::default();
-            config.save()?;
-            return Ok(config);
+        let path = Self::config_file_path()?;
+        if path.try_exists()? {
+            return Self::read(&path);
         }
-
-        let json_data =
-            read_text_file_with_limit(&config_path, DEFAULT_TEXT_FILE_SIZE_LIMIT, "editor config")?;
-        let config: EditorConfig = serde_json::from_str(&json_data)?;
-
-        tracing::info!("Loaded editor config from {:?}", config_path);
+        let legacy = std::path::Path::new(CONFIG_FILE_NAME);
+        let config = if legacy.try_exists()? {
+            Self::read(legacy)?
+        } else {
+            Self::default()
+        };
+        config.save()?;
         Ok(config)
     }
 
-    /// Save config to the current working directory
+    fn read(path: &std::path::Path) -> Result<Self> {
+        let json = read_text_file_with_limit(path, DEFAULT_TEXT_FILE_SIZE_LIMIT, "editor config")?;
+        Ok(serde_json::from_str(&json)?)
+    }
+
     pub fn save(&self) -> Result<()> {
-        let config_path = Self::config_file_path()?;
-
-        let json_data = serde_json::to_string_pretty(self)?;
-        fs::write(&config_path, json_data)?;
-
-        tracing::info!("Saved editor config to {:?}", config_path);
+        let path = Self::config_file_path()?;
+        let dir = path.parent().expect("user config directory");
+        fs::create_dir_all(dir)?;
+        let mut file = tempfile::NamedTempFile::new_in(dir)?;
+        serde_json::to_writer_pretty(&mut file, self)?;
+        file.persist(path)?;
         Ok(())
     }
 
-    /// Initialize config with default values and save
     pub fn init_default_config() -> Result<Self> {
         let config = Self::default();
-        let config_path = Self::config_file_path()?;
         config.save()?;
-        tracing::info!("Initialized default editor config at {:?}", config_path);
         Ok(config)
     }
 
-    /// Get the config file path in current working directory
     fn config_file_path() -> Result<PathBuf> {
-        let current_dir = std::env::current_dir()
-            .map_err(|e| anyhow::anyhow!("Cannot determine current directory: {}", e))?;
+        Ok(Self::user_directory()?.join(CONFIG_FILE_NAME))
+    }
 
-        Ok(current_dir.join(CONFIG_FILE_NAME))
+    pub(crate) fn user_directory() -> Result<PathBuf> {
+        #[cfg(test)]
+        {
+            // Unit tests can launch an editor without touching real preferences.
+            thread_local! { static DIRECTORY: tempfile::TempDir = tempfile::tempdir().unwrap(); }
+            Ok(DIRECTORY.with(|dir| dir.path().to_owned()))
+        }
+        #[cfg(not(test))]
+        directories::ProjectDirs::from("", "", "toki")
+            .map(|dirs| dirs.config_dir().to_path_buf())
+            .ok_or_else(|| anyhow::anyhow!("Cannot locate the user configuration directory"))
     }
 
     /// Set the current project path
