@@ -37,7 +37,12 @@ repos:
       - id: trailing-whitespace
         args: [--markdown-linebreak-ext=md]
         files: &editable '(^|/)(Cargo\.toml|Justfile)$|\.(sh|ya?ml)$|^(README|CHANGELOG|docs/.*)\.md$'
-        exclude: &preserve '^(docs/requirements/baselines/|THIRD_PARTY_LICENSES\.md$|target/|vendor/|generated/)'
+        exclude: &preserve |
+          (?x)^(
+            docs/requirements/baselines/|THIRD_PARTY_LICENSES\.md$|
+            LICENSE(-TOKI)?\.md$|packaging/arch/PKGBUILD$|
+            target/|vendor/|generated/
+          )
         stages: [pre-commit]
       - id: end-of-file-fixer
         files: *editable

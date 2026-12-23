@@ -738,6 +738,14 @@
               },
               {
                 "type": "object",
+                "required": ["FlagSet"],
+                "additionalProperties": false,
+                "properties": {
+                  "FlagSet": {"$ref": "#/definitions/ruleFlagReference"}
+                }
+              },
+              {
+                "type": "object",
                 "required": ["FlagGreaterThan"],
                 "additionalProperties": false,
                 "properties": {
@@ -839,6 +847,22 @@
         "Trigger",
         "Projectile"
       ]
+    },
+    "ruleFlagReference": {
+      "type": "object",
+      "required": ["flag"],
+      "additionalProperties": false,
+      "properties": {
+        "flag": {"type": "string", "minLength": 1}
+      }
+    },
+    "ruleGameSlot": {
+      "type": "object",
+      "required": ["slot"],
+      "additionalProperties": false,
+      "properties": {
+        "slot": {"type": "integer", "minimum": 0, "maximum": 255}
+      }
     },
     "ruleAction": {
       "oneOf": [
@@ -1309,6 +1333,30 @@
               }
             }
           }
+        },
+        {
+          "type": "object",
+          "required": ["ClearFlag"],
+          "additionalProperties": false,
+          "properties": {
+            "ClearFlag": {"$ref": "#/definitions/ruleFlagReference"}
+          }
+        },
+        {
+          "type": "object",
+          "required": ["SaveGame"],
+          "additionalProperties": false,
+          "properties": {
+            "SaveGame": {"$ref": "#/definitions/ruleGameSlot"}
+          }
+        },
+        {
+          "type": "object",
+          "required": ["LoadGame"],
+          "additionalProperties": false,
+          "properties": {
+            "LoadGame": {"$ref": "#/definitions/ruleGameSlot"}
+          }
         }
       ]
     },
@@ -1406,12 +1454,15 @@
         "id": {
           "type": "integer",
           "minimum": 0,
+          "maximum": 4294967295,
           "description": "Unique identifier for the entity"
         },
         "position": {
           "type": "array",
           "items": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647
           },
           "minItems": 2,
           "maxItems": 2,
@@ -1421,15 +1472,15 @@
           "type": "array",
           "items": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "maximum": 4294967295
           },
           "minItems": 2,
           "maxItems": 2,
           "description": "Entity size [width, height]"
         },
         "entity_type": {
-          "type": "string",
-          "description": "Legacy/runtime entity kind alias"
+          "$ref": "#/definitions/entityKind"
         },
         "category": {
           "type": "string",
@@ -1445,6 +1496,7 @@
         "control_role": {
           "type": "string",
           "enum": [
+            "legacy_default",
             "none",
             "player_character"
           ],
@@ -1493,8 +1545,7 @@
           "description": "Sound ID to play when entity collides"
         },
         "entity_kind": {
-          "type": "string",
-          "description": "Runtime entity kind"
+          "$ref": "#/definitions/entityKind"
         },
         "rendering": {
           "$ref": "#/definitions/entityRendering"
@@ -1509,7 +1560,7 @@
           "$ref": "#/definitions/entityComponents"
         }
       },
-      "anyOf": [
+      "oneOf": [
         {
           "required": [
             "entity_kind"
@@ -1649,8 +1700,14 @@
         "has_shadow": {
           "type": "boolean"
         },
+        "has_drop_shadow": {
+          "type": "boolean"
+        },
         "animation_controller": {
-          "$ref": "#/definitions/animationController"
+          "anyOf": [
+            {"type": "null"},
+            {"$ref": "#/definitions/animationController"}
+          ]
         },
         "render_layer": {
           "type": "integer"

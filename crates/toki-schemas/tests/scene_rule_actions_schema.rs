@@ -42,13 +42,108 @@ fn scene_schema_accepts_all_rule_action_payload_variants() {
         json!({"Spawn": {"entity_type": "Npc", "position": {"x": 64, "y": {"expr": "16 * 2"}}}}),
         json!({"DestroySelf": {"target": {"Entity": 3}}}),
         json!({"SwitchScene": {"scene_name": "Main Scene", "spawn_point_id": "from_forest"}}),
+        json!({"StartDialog": {"dialog_id": "smith"}}),
+        json!({"ShowUi": {"ui_id":"vitals"}}),
+        json!({"HideUi": {"ui_id":"vitals"}}),
+        json!({"UpdateUiBinding": {"ui_id":"vitals","binding_key":"charge","value":{"type":"int","value":2}}}),
         json!({"DamageEntity": {"target": "Player", "amount": {"expr": "2 + 3"}}}),
+        json!({"AddInventoryItem": {"target": "Player", "item_id":"Shell", "count":1}}),
+        json!({"RemoveInventoryItem": {"target": "Player", "item_id":"Shell", "count":1}}),
+        json!({"SetEntityActive": {"target": {"Entity":3}, "active":false}}),
         json!({"HealEntity": {"target": "Player", "amount": 4}}),
         json!({"TeleportEntity": {"target": "Player", "tile_x": {"expr": "5"}, "tile_y": 6}}),
         json!({"SetFlag": {"flag": "quest_done", "value": {"expr": "player.active"}}}),
         json!({"IncrementFlag": {"flag": "coins", "amount": {"expr": "2 + 1"}}}),
+        json!({"ClearFlag": {"flag":"coins"}}),
+        json!({"SaveGame": {"slot":0}}),
+        json!({"LoadGame": {"slot":255}}),
     ]);
-    assert_valid(&schema, &doc);
+    check_reader_and_writer(&schema, doc);
+}
+
+fn check_reader_and_writer(schema: &jsonschema::JSONSchema, doc: Value) {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("room.json");
+    std::fs::write(&path, doc.to_string()).unwrap();
+    let scene = toki_core::project_assets::load_scene_from_path(&path).unwrap();
+    assert_valid(schema, &doc);
+    let output = serde_json::to_value(&scene).unwrap();
+    assert_valid(schema, &output);
+    std::fs::write(&path, output.to_string()).unwrap();
+    let reloaded = toki_core::project_assets::load_scene_from_path(&path).unwrap();
+    assert_eq!(scene.rules, reloaded.rules);
+}
+
+#[test]
+fn scene_schema_accepts_all_rule_conditions_before_and_after_a_save() {
+    let schema = compile_scene_schema();
+    let mut scene = scene_with_actions(vec![]);
+    scene["rules"]["rules"][0]["conditions"] = json!([
+        "Always",
+        {"EntryReason":{"any_of":["Start","Transition","Restore","Later"]}},
+        {"WithinRange":{"origin":"Player","target":{"Entity":3},"area":{"Circle":{"radius":32}},"inside":true}},
+        {"InteractionFocus":{"target":{"Entity":3},"radius":32,"mode":"Adjacent","focused":true}},
+        {"Expression":{"expression":"flags.coins > 0"}},
+        {"TargetExists":{"target":"TriggerSelf"}},
+        {"KeyHeld":{"key":"Interact"}},
+        {"EntityActive":{"target":"Player","is_active":true}},
+        {"HealthBelow":{"target":"Player","threshold":6}},
+        {"HealthAbove":{"target":"Player","threshold":3}},
+        "TriggerOtherIsPlayer",
+        {"EntityIsKind":{"target":"Player","kind":"Player"}},
+        {"TriggerOtherIsKind":{"kind":"Npc"}},
+        {"EntityHasTag":{"target":"Player","tag":"arrived"}},
+        {"TriggerOtherHasTag":{"tag":"arrival"}},
+        {"HasInventoryItem":{"target":"Player","item_id":"Shell","min_count":1}},
+        {"FlagEquals":{"flag":"coins","value":{"type":"int","value":2}}},
+        {"FlagSet":{"flag":"arrived"}},
+        {"FlagGreaterThan":{"flag":"coins","value":0}}
+    ]);
+    check_reader_and_writer(&schema, scene);
+}
+
+#[test]
+fn scene_schema_accepts_all_rule_triggers_before_and_after_a_save() {
+    let schema = compile_scene_schema();
+    for trigger in [
+        json!("OnStart"),
+        json!("OnUpdate"),
+        json!("OnPlayerMove"),
+        json!({"OnKey":{"key":"Up"}}),
+        json!({"OnCollision":{}}),
+        json!({"OnDamaged":{"entity":{"Entity":2}}}),
+        json!({"OnDeath":{"entity":"Player"}}),
+        json!("OnTrigger"),
+        json!({"OnInteract":{}}),
+        json!({"OnDialogComplete":{"dialog_id":"smith","outcome_id":"deal"}}),
+        json!({"OnTileEnter":{"x":2,"y":1}}),
+        json!({"OnTileExit":{"x":2,"y":1}}),
+    ] {
+        let mut scene = scene_with_actions(vec![]);
+        scene["rules"]["rules"][0]["trigger"] = trigger;
+        check_reader_and_writer(&schema, scene);
+    }
+}
+
+#[test]
+fn invalid_flag_and_slot_payloads_fail_both_scene_readers() {
+    let schema = compile_scene_schema();
+    for action in [
+        json!({"ClearFlag":{}}),
+        json!({"ClearFlag":{"flag":3}}),
+        json!({"SaveGame":{}}),
+        json!({"LoadGame":{"slot":-1}}),
+        json!({"SaveGame":{"slot":256}}),
+        json!({"LoadGame":{"slot":"1"}}),
+    ] {
+        let scene = scene_with_actions(vec![action]);
+        assert_invalid(&schema, &scene);
+        assert!(serde_json::from_value::<toki_core::Scene>(scene).is_err());
+    }
+    let mut scene = scene_with_actions(vec![]);
+    scene["rules"]["rules"][0]["conditions"] = json!([{"FlagSet":{"flag":false}}]);
+    assert_invalid(&schema, &scene);
+    assert!(serde_json::from_value::<toki_core::Scene>(scene).is_err());
 }
 
 #[test]
@@ -211,5 +306,62 @@ fn scene_schema_rejects_invalid_scene_anchor_payloads() {
 
     for doc in invalid_docs {
         assert_invalid(&schema, &doc);
+    }
+}
+
+fn stored_item() -> Value {
+    let mut scene = scene_with_actions(vec![]);
+    scene["entities"] = json!([{
+        "id": 42, "entity_kind": "Item", "position": [3, 5], "size": [16, 16],
+        "rendering": {"visible":true,"render_layer":1},
+        "solid":false,"active":true
+    }]);
+    scene
+}
+
+#[test]
+fn older_scene_entity_aliases_and_current_writer_output_are_valid() {
+    let schema = compile_scene_schema();
+    let mut legacy = stored_item();
+    let item = &mut legacy["entities"][0];
+    item["entity_type"] = item.as_object_mut().unwrap().remove("entity_kind").unwrap();
+    item["control_role"] = json!("legacy_default");
+    item["rendering"]["has_drop_shadow"] = json!(true);
+    item["rendering"]["animation_controller"] = Value::Null;
+    for doc in [stored_item(), legacy] {
+        let scene: toki_core::Scene = serde_json::from_value(doc.clone()).unwrap();
+        assert_valid(&schema, &doc);
+        let saved = serde_json::to_value(&scene).unwrap();
+        assert_valid(&schema, &saved);
+        let reopened: toki_core::Scene = serde_json::from_value(saved).unwrap();
+        assert_eq!(
+            reopened.entity(42).unwrap().rendering.has_drop_shadow,
+            scene.entity(42).unwrap().rendering.has_drop_shadow
+        );
+    }
+}
+
+#[test]
+fn ambiguous_unknown_or_unreadable_entity_fields_are_rejected_by_both_readers() {
+    let schema = compile_scene_schema();
+    let mut invalid_shadow = stored_item();
+    invalid_shadow["entities"][0]["rendering"]["has_drop_shadow"] = json!(1);
+    assert_invalid(&schema, &invalid_shadow);
+    assert!(serde_json::from_value::<toki_core::Scene>(invalid_shadow).is_err());
+    for (field, invalid) in [
+        ("entity_kind", json!("Missing")),
+        ("entity_type", json!("Player")),
+        ("id", json!(4294967296u64)),
+        ("position", json!([2147483648u64, 1])),
+        ("size", json!([1, 4294967296u64])),
+        ("control_role", json!("missing")),
+    ] {
+        let mut scene = stored_item();
+        scene["entities"][0][field] = invalid;
+        assert!(
+            serde_json::from_value::<toki_core::Scene>(scene.clone()).is_err(),
+            "{field}"
+        );
+        assert!(!schema.is_valid(&scene), "{field}");
     }
 }
