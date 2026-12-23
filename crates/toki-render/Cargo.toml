@@ -20,6 +20,7 @@ pollster = "0.4.0"                  # For simplifying async GPU init
 bytemuck = { version = "1.14", features = ["derive"] }
 glam = "0.30.5"
 glyphon = "0.9"
+epaint_default_fonts = "0.32"
 
 # Optional dependencies for editor integration
 egui = { version = "0.32", optional = true }
