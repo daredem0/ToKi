@@ -140,22 +140,20 @@ impl InspectorSystem {
         selected_set: &HashSet<EntityId>,
         edit: MultiEntityBatchEdit,
     ) -> bool {
-        let Some(scene_index) = ui_state
-            .scenes
-            .iter()
-            .position(|scene| scene.name == scene_name)
-        else {
+        let Some(scene) = ui_state.get_scene(scene_name) else {
             return false;
         };
 
-        let before_entities = ui_state.scenes[scene_index]
+        let before_entities = scene
             .entities()
             .iter()
             .filter(|entity| selected_set.contains(&entity.id))
-            .filter_map(|entity| ui_state.scenes[scene_index].stored_entity(entity.id))
-            .collect::<Vec<toki_core::entity::StoredEntity>>();
+            .filter_map(|entity| scene.stored_entity(entity.id))
+            .collect::<Vec<_>>();
 
-        if before_entities.is_empty() {
+        if before_entities.len() != selected_set.len() {
+            ui_state.project.error =
+                Some("The selection changed. Select the entities again.".into());
             return false;
         }
 
@@ -163,8 +161,16 @@ impl InspectorSystem {
         let mut after_entities = Vec::with_capacity(before_entities.len());
         for before_entity in &before_entities {
             let mut after_entity = before_entity.clone();
-            changed |=
-                Self::apply_multi_entity_batch_edit_to_entity(&mut after_entity.entity, edit);
+            let Some(applied) =
+                Self::apply_multi_entity_batch_edit_to_entity(&mut after_entity.entity, edit)
+            else {
+                ui_state.project.error = Some(format!(
+                    "Entity {} would move outside the supported position range.",
+                    before_entity.entity.id
+                ));
+                return false;
+            };
+            changed |= applied;
             after_entities.push(after_entity);
         }
 
@@ -181,53 +187,33 @@ impl InspectorSystem {
     pub(in super::super) fn apply_multi_entity_batch_edit_to_entity(
         entity: &mut toki_core::entity::Entity,
         edit: MultiEntityBatchEdit,
-    ) -> bool {
-        let mut changed = false;
-
-        if let Some(visible) = edit.set_visible {
-            if entity.rendering.visible != visible {
-                entity.rendering.visible = visible;
+    ) -> Option<bool> {
+        let position = entity
+            .position
+            .checked_add(edit.position_delta.unwrap_or_default())?;
+        let mut changed = entity.position != position;
+        entity.position = position;
+        changed |= apply_field(&mut entity.rendering.visible, edit.set_visible);
+        changed |= apply_field(&mut entity.active, edit.set_active);
+        changed |= apply_field(&mut entity.rendering.render_layer, edit.set_render_layer);
+        match edit.set_collision_enabled {
+            Some(true) if entity.collision_box.is_none() => {
+                entity.collision_box =
+                    Some(toki_core::collision::CollisionBox::solid_box(entity.size));
                 changed = true;
             }
+            Some(false) => changed |= entity.collision_box.take().is_some(),
+            _ => {}
         }
-
-        if let Some(active) = edit.set_active {
-            if entity.active != active {
-                entity.active = active;
-                changed = true;
-            }
-        }
-
-        if let Some(render_layer) = edit.set_render_layer {
-            if entity.rendering.render_layer != render_layer {
-                entity.rendering.render_layer = render_layer;
-                changed = true;
-            }
-        }
-
-        if let Some(delta) = edit.position_delta {
-            let new_position = entity.position + delta;
-            if entity.position != new_position {
-                entity.position = new_position;
-                changed = true;
-            }
-        }
-
-        if let Some(collision_enabled) = edit.set_collision_enabled {
-            if collision_enabled {
-                if entity.collision_box.is_none() {
-                    entity.collision_box =
-                        Some(toki_core::collision::CollisionBox::solid_box(entity.size));
-                    changed = true;
-                }
-            } else if entity.collision_box.is_some() {
-                entity.collision_box = None;
-                changed = true;
-            }
-        }
-
-        changed
+        Some(changed)
     }
+}
+
+fn apply_field<T: PartialEq>(current: &mut T, update: Option<T>) -> bool {
+    let Some(value) = update else { return false };
+    let changed = *current != value;
+    *current = value;
+    changed
 }
 
 fn render_bool_toggle_row(

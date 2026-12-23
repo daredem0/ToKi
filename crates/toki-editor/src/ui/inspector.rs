@@ -13,7 +13,6 @@ use crate::ui::panel_layout::SIDE_PANEL_DEFAULT_WIDTH;
 use toki_core::entity::EntityKind;
 use toki_core::entity::{
     AiBehavior, AiConfig, ControlRole, MovementProfile, MovementSoundTrigger, ATTACK_POWER_STAT_ID,
-    HEALTH_STAT_ID,
 };
 use toki_core::rules::{
     InteractionMode, Rule, RuleAction, RuleCondition, RuleKey, RuleSet, RuleSoundChannel,
@@ -69,6 +68,18 @@ pub(super) struct EntityPropertyDraft {
     pub(super) palette_override: String,
     pub(super) active: bool,
     pub(super) solid: bool,
+    pub(super) movement_sound_trigger: MovementSoundTrigger,
+    pub(super) footstep_trigger_distance: f32,
+    pub(super) hearing_radius: u32,
+    pub(super) movement_sound: String,
+    pub(super) render_layer: i32,
+    pub(super) persistent_across_saves: bool,
+    pub(super) collision: CollisionDraft,
+    pub(super) components: ComponentDraft,
+}
+
+#[derive(Debug, Clone)]
+pub(super) struct ComponentDraft {
     pub(super) interactable: bool,
     pub(super) interaction_reach: u32,
     pub(super) pickup_present: bool,
@@ -79,20 +90,18 @@ pub(super) struct EntityPropertyDraft {
     pub(super) ai_component_present: bool,
     pub(super) ai_config: AiConfig,
     pub(super) movement_profile: MovementProfile,
-    pub(super) movement_sound_trigger: MovementSoundTrigger,
-    pub(super) footstep_trigger_distance: f32,
-    pub(super) hearing_radius: u32,
-    pub(super) movement_sound: String,
     pub(super) has_inventory: bool,
     pub(super) speed: f64,
-    pub(super) render_layer: i32,
-    pub(super) persistent_across_saves: bool,
-    pub(super) combat_component_present: bool,
+    pub(super) combat: CombatDraft,
+}
+
+#[derive(Debug, Clone)]
+pub(super) struct CombatDraft {
+    present: bool,
     pub(super) health_enabled: bool,
     pub(super) health_value: i64,
     pub(super) attack_power_enabled: bool,
     pub(super) attack_power_value: i64,
-    pub(super) collision: CollisionDraft,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -140,265 +149,6 @@ struct RuleEditorOutcome {
 struct RuleAudioChoices {
     sfx: Vec<String>,
     music: Vec<String>,
-}
-
-impl EntityPropertyDraft {
-    fn from_entity(stored: &toki_core::entity::StoredEntity) -> Self {
-        let entity = &stored.entity;
-        let collision = if let Some(collision_box) = &entity.collision_box {
-            CollisionDraft {
-                enabled: true,
-                offset_x: collision_box.offset.x,
-                offset_y: collision_box.offset.y,
-                size_x: collision_box.size.x as i64,
-                size_y: collision_box.size.y as i64,
-                trigger: collision_box.trigger,
-            }
-        } else {
-            CollisionDraft {
-                enabled: false,
-                offset_x: 0,
-                offset_y: 0,
-                size_x: entity.size.x as i64,
-                size_y: entity.size.y as i64,
-                trigger: false,
-            }
-        };
-
-        let (health_enabled, health_value) = match stored
-            .components
-            .combat
-            .as_ref()
-            .and_then(|combat| combat.health)
-        {
-            Some(value) => (true, value as i64),
-            None => (false, 0),
-        };
-        let (attack_power_enabled, attack_power_value) = match stored
-            .components
-            .combat
-            .as_ref()
-            .and_then(|combat| combat.current_stat(ATTACK_POWER_STAT_ID))
-        {
-            Some(value) => (true, value as i64),
-            None => (false, 0),
-        };
-
-        Self {
-            category: entity.category.clone(),
-            static_object_sheet: entity
-                .rendering
-                .static_object_render
-                .as_ref()
-                .map(|render| render.sheet.clone()),
-            static_object_name: entity
-                .rendering
-                .static_object_render
-                .as_ref()
-                .map(|render| render.object_name.clone()),
-            control_role: entity.control_role,
-            position_x: entity.position.x,
-            position_y: entity.position.y,
-            size_x: entity.size.x as i64,
-            size_y: entity.size.y as i64,
-            visible: entity.rendering.visible,
-            has_shadow: entity.rendering.has_shadow,
-            has_drop_shadow: entity.rendering.has_drop_shadow,
-            palette_override: entity
-                .rendering
-                .palette_override
-                .clone()
-                .unwrap_or_default(),
-            active: entity.active,
-            solid: entity.solid,
-            interactable: stored.components.interaction.is_some(),
-            interaction_reach: stored
-                .components
-                .interaction
-                .as_ref()
-                .map(|interaction| interaction.interaction_reach)
-                .unwrap_or(0),
-            pickup_present: stored.components.pickup.is_some(),
-            pickup_item_id: stored
-                .components
-                .pickup
-                .as_ref()
-                .map(|pickup| pickup.item_id.clone())
-                .unwrap_or_default(),
-            pickup_count: stored
-                .components
-                .pickup
-                .as_ref()
-                .map(|pickup| pickup.count)
-                .unwrap_or(1),
-            movement_component_present: stored.components.movement.is_some(),
-            can_move: stored
-                .components
-                .movement
-                .as_ref()
-                .is_some_and(|movement| movement.can_move),
-            ai_component_present: stored.components.ai.is_some(),
-            ai_config: stored
-                .components
-                .ai
-                .as_ref()
-                .map(|ai| ai.ai_config)
-                .unwrap_or_default(),
-            movement_profile: stored
-                .components
-                .movement
-                .as_ref()
-                .map(|movement| movement.movement_profile)
-                .unwrap_or_default(),
-            movement_sound_trigger: entity.audio.movement_sound_trigger,
-            footstep_trigger_distance: entity.audio.footstep_trigger_distance,
-            hearing_radius: entity.audio.hearing_radius,
-            movement_sound: entity.audio.movement_sound.clone().unwrap_or_default(),
-            has_inventory: stored.components.inventory.is_some(),
-            speed: stored
-                .components
-                .movement
-                .as_ref()
-                .map(|movement| movement.speed as f64)
-                .unwrap_or(0.0),
-            render_layer: entity.rendering.render_layer,
-            persistent_across_saves: entity.persistent_across_saves,
-            combat_component_present: stored.components.combat.is_some(),
-            health_enabled,
-            health_value,
-            attack_power_enabled,
-            attack_power_value,
-            collision,
-        }
-    }
-
-    fn from_entity_definition(definition: &toki_core::entity::EntityDefinition) -> Self {
-        let collision = if definition.collision.enabled {
-            CollisionDraft {
-                enabled: true,
-                offset_x: definition.collision.offset[0],
-                offset_y: definition.collision.offset[1],
-                size_x: definition.collision.size[0] as i64,
-                size_y: definition.collision.size[1] as i64,
-                trigger: definition.collision.trigger,
-            }
-        } else {
-            CollisionDraft {
-                enabled: false,
-                offset_x: 0,
-                offset_y: 0,
-                size_x: definition.rendering.size[0] as i64,
-                size_y: definition.rendering.size[1] as i64,
-                trigger: false,
-            }
-        };
-
-        let (health_enabled, health_value) = match definition
-            .components
-            .combat
-            .as_ref()
-            .and_then(|combat| combat.health)
-        {
-            Some(value) => (true, value as i64),
-            None => (false, 0),
-        };
-        let (attack_power_enabled, attack_power_value) = match definition
-            .components
-            .combat
-            .as_ref()
-            .and_then(|combat| combat.current_stat(ATTACK_POWER_STAT_ID))
-        {
-            Some(value) => (true, value as i64),
-            None => (false, 0),
-        };
-
-        Self {
-            category: definition.category.clone(),
-            static_object_sheet: definition
-                .rendering
-                .static_object
-                .as_ref()
-                .map(|render| render.sheet.clone()),
-            static_object_name: definition
-                .rendering
-                .static_object
-                .as_ref()
-                .map(|render| render.object_name.clone()),
-            control_role: ControlRole::PlayerCharacter,
-            position_x: 0,
-            position_y: 0,
-            size_x: definition.rendering.size[0] as i64,
-            size_y: definition.rendering.size[1] as i64,
-            visible: definition.rendering.visible,
-            has_shadow: definition.rendering.has_shadow,
-            has_drop_shadow: definition.rendering.has_drop_shadow,
-            palette_override: definition
-                .rendering
-                .palette_override
-                .clone()
-                .unwrap_or_default(),
-            active: definition.active,
-            solid: definition.solid,
-            interactable: definition.components.interaction.is_some(),
-            interaction_reach: definition
-                .components
-                .interaction
-                .as_ref()
-                .map(|interaction| interaction.interaction_reach)
-                .unwrap_or(0),
-            pickup_present: definition.components.pickup.is_some(),
-            pickup_item_id: definition
-                .components
-                .pickup
-                .as_ref()
-                .map(|pickup| pickup.item_id.clone())
-                .unwrap_or_default(),
-            pickup_count: definition
-                .components
-                .pickup
-                .as_ref()
-                .map(|pickup| pickup.count)
-                .unwrap_or(1),
-            movement_component_present: definition.components.movement.is_some(),
-            can_move: definition
-                .components
-                .movement
-                .as_ref()
-                .is_some_and(|movement| movement.can_move),
-            ai_component_present: definition.components.ai.is_some(),
-            ai_config: definition
-                .components
-                .ai
-                .as_ref()
-                .map(|ai| ai.ai_config)
-                .unwrap_or_default(),
-            movement_profile: definition
-                .components
-                .movement
-                .as_ref()
-                .map(|movement| movement.movement_profile)
-                .unwrap_or_default(),
-            movement_sound_trigger: definition.audio.movement_sound_trigger,
-            footstep_trigger_distance: definition.audio.footstep_trigger_distance,
-            hearing_radius: definition.audio.hearing_radius,
-            movement_sound: definition.audio.movement_sound.clone(),
-            has_inventory: definition.components.inventory.is_some(),
-            speed: definition
-                .components
-                .movement
-                .as_ref()
-                .map(|movement| movement.speed as f64)
-                .unwrap_or(0.0),
-            render_layer: definition.rendering.render_layer,
-            persistent_across_saves: false,
-            combat_component_present: definition.components.combat.is_some(),
-            health_enabled,
-            health_value,
-            attack_power_enabled,
-            attack_power_value,
-            collision,
-        }
-    }
 }
 
 pub(super) fn ai_behavior_label(ai_behavior: AiBehavior) -> &'static str {

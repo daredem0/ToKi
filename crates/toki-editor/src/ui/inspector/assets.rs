@@ -129,7 +129,7 @@ impl InspectorSystem {
         entity_name: &str,
         config: Option<&EditorConfig>,
     ) -> bool {
-        let entity_changed = false;
+        let mut entity_changed = false;
         // Try to load and show entity definition details
         if let Some(config) = config {
             if let Some(project_path) = config.current_project_path() {
@@ -146,107 +146,17 @@ impl InspectorSystem {
                             >(&content)
                             {
                                 ui.separator();
-                                ui.label("Stats:");
-
-                                ui.horizontal(|ui| {
-                                    ui.label("Health:");
-                                    let mut changed = false;
-                                    let mut health_enabled = definition
-                                        .components
-                                        .combat
-                                        .as_ref()
-                                        .and_then(|combat| combat.health)
-                                        .is_some();
-                                    let mut health_value = definition
-                                        .components
-                                        .combat
-                                        .as_ref()
-                                        .and_then(|combat| combat.health)
-                                        .unwrap_or(0)
-                                        as i64;
-                                    changed |=
-                                        ui.checkbox(&mut health_enabled, "Enabled").changed();
-                                    if health_enabled {
-                                        changed |= ui
-                                            .add(
-                                                egui::DragValue::new(&mut health_value)
-                                                    .speed(1.0)
-                                                    .range(0..=i64::MAX),
-                                            )
-                                            .changed();
-                                    }
-                                    if changed {
-                                        let new_health = if health_enabled {
-                                            Some(health_value.clamp(0, u32::MAX as i64) as u32)
-                                        } else {
-                                            None
-                                        };
-                                        definition
-                                            .components
-                                            .combat
-                                            .get_or_insert_with(
-                                                toki_core::entity::CombatComponent::default,
-                                            )
-                                            .health = new_health;
-                                        Self::set_optional_definition_stat(
-                                            &mut definition.components,
-                                            HEALTH_STAT_ID,
-                                            new_health.map(|value| value as i32),
-                                        );
-                                        if let Err(err) =
-                                            Self::save_entity_definition(&definition, &entity_file)
-                                        {
-                                            tracing::error!("{}", err);
+                                let combat = &mut definition.components.combat;
+                                let mut draft = CombatDraft::new(combat.as_ref());
+                                if draft.show(ui) && draft.apply_combat(combat) {
+                                    match Self::save_entity_definition(&definition, &entity_file) {
+                                        Ok(()) => entity_changed = true,
+                                        Err(err) => {
+                                            tracing::error!("{err}");
                                             ui.colored_label(egui::Color32::RED, err);
                                         }
                                     }
-                                });
-
-                                ui.horizontal(|ui| {
-                                    ui.label("Attack Power:");
-                                    let mut changed = false;
-                                    let mut attack_power = definition
-                                        .components
-                                        .combat
-                                        .as_ref()
-                                        .and_then(|combat| combat.current_stat(ATTACK_POWER_STAT_ID));
-                                    let mut attack_power_enabled = attack_power.is_some();
-                                    let mut attack_power_value = attack_power.unwrap_or(0) as i64;
-                                    changed |= ui
-                                        .checkbox(&mut attack_power_enabled, "Enabled")
-                                        .changed();
-                                    if attack_power_enabled {
-                                        changed |= ui
-                                            .add(
-                                                egui::DragValue::new(&mut attack_power_value)
-                                                    .speed(1.0)
-                                                    .range(0..=i64::MAX),
-                                            )
-                                            .changed();
-                                    }
-                                    if changed {
-                                        attack_power = if attack_power_enabled {
-                                            Some(
-                                                attack_power_value
-                                                    .clamp(0, i32::MAX as i64)
-                                                    as i32,
-                                            )
-                                        } else {
-                                            None
-                                        };
-                                        Self::set_optional_definition_stat(
-                                            &mut definition.components,
-                                            ATTACK_POWER_STAT_ID,
-                                            attack_power,
-                                        );
-                                        if let Err(err) =
-                                            Self::save_entity_definition(&definition, &entity_file)
-                                        {
-                                            tracing::error!("{}", err);
-                                            ui.colored_label(egui::Color32::RED, err);
-                                        }
-                                    }
-                                });
+                                }
 
                                 let is_static_item = definition.category == "item"
                                     && definition.rendering.static_object.is_some();

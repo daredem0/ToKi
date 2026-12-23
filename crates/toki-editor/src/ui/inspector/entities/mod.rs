@@ -6,6 +6,7 @@
 mod helpers;
 mod multi_edit;
 mod property_apply;
+mod property_draft;
 mod property_editor;
 mod runtime_view;
 mod types;

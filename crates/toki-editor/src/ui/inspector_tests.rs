@@ -98,21 +98,21 @@ fn apply_entity_property_draft_clamps_and_sets_values() {
     draft.has_shadow = false;
     draft.active = false;
     draft.solid = false;
-    draft.can_move = false;
+    draft.components.can_move = false;
     draft.control_role = ControlRole::PlayerCharacter;
-    draft.ai_config = AiConfig::default();
-    draft.movement_profile = MovementProfile::PlayerWasd;
+    draft.components.ai_config = AiConfig::default();
+    draft.components.movement_profile = MovementProfile::PlayerWasd;
     draft.movement_sound_trigger = MovementSoundTrigger::AnimationLoop;
     draft.footstep_trigger_distance = -5.0;
     draft.movement_sound = "sfx_custom_step".to_string();
-    draft.has_inventory = true;
-    draft.speed = -10.0;
+    draft.components.has_inventory = true;
+    draft.components.speed = -10.0;
     draft.render_layer = 8;
     draft.persistent_across_saves = true;
-    draft.health_enabled = true;
-    draft.health_value = -4;
-    draft.attack_power_enabled = true;
-    draft.attack_power_value = 12;
+    draft.components.combat.health_enabled = true;
+    draft.components.combat.health_value = -4;
+    draft.components.combat.attack_power_enabled = true;
+    draft.components.combat.attack_power_value = 12;
     draft.collision.enabled = true;
     draft.collision.offset_x = 3;
     draft.collision.offset_y = -2;
@@ -324,18 +324,16 @@ fn apply_entity_property_draft_to_definition_updates_static_object_render() {
 #[test]
 fn apply_entity_property_draft_disables_health_and_collision() {
     let mut entity = sample_entity_with_id(1);
-    InspectorSystem::set_optional_runtime_stat(
-        entity
-            .components
-            .combat
-            .as_mut()
-            .expect("combat should exist"),
-        ATTACK_POWER_STAT_ID,
-        Some(9),
-    );
+    entity
+        .components
+        .combat
+        .as_mut()
+        .expect("combat should exist")
+        .stats
+        .ensure_stat(ATTACK_POWER_STAT_ID, 9);
     let mut draft = EntityPropertyDraft::from_entity(&entity);
-    draft.health_enabled = false;
-    draft.attack_power_enabled = false;
+    draft.components.combat.health_enabled = false;
+    draft.components.combat.attack_power_enabled = false;
     draft.collision.enabled = false;
 
     let changed = InspectorSystem::apply_entity_property_draft(&mut entity, &draft);
@@ -424,9 +422,9 @@ fn entity_property_draft_reads_pickup_fields_from_item_entity() {
 
     let draft = EntityPropertyDraft::from_entity(&entity);
 
-    assert!(draft.pickup_present);
-    assert_eq!(draft.pickup_item_id, "coin");
-    assert_eq!(draft.pickup_count, 3);
+    assert!(draft.components.pickup_present);
+    assert_eq!(draft.components.pickup_item_id, "coin");
+    assert_eq!(draft.components.pickup_count, 3);
 }
 
 #[test]
@@ -439,9 +437,9 @@ fn apply_entity_property_draft_updates_pickup_component_for_item() {
         count: 1,
     });
     let mut draft = EntityPropertyDraft::from_entity(&entity);
-    draft.pickup_present = true;
-    draft.pickup_item_id = "gem".to_string();
-    draft.pickup_count = 5;
+    draft.components.pickup_present = true;
+    draft.components.pickup_item_id = "gem".to_string();
+    draft.components.pickup_count = 5;
     draft.collision.enabled = true;
     draft.collision.trigger = true;
 
@@ -472,7 +470,7 @@ fn apply_entity_property_draft_keeps_static_render_items_on_trigger_collision_pa
     });
 
     let mut draft = EntityPropertyDraft::from_entity(&entity);
-    draft.pickup_present = true;
+    draft.components.pickup_present = true;
     draft.collision.enabled = true;
     draft.collision.trigger = true;
     draft.collision.offset_x = 2;
@@ -509,7 +507,7 @@ fn apply_entity_property_draft_disabling_pickup_removes_component_and_disables_c
     });
 
     let mut draft = EntityPropertyDraft::from_entity(&entity);
-    draft.pickup_present = false;
+    draft.components.pickup_present = false;
     draft.collision.enabled = false;
     draft.collision.trigger = false;
     draft.solid = false;
@@ -794,7 +792,9 @@ fn apply_multi_entity_batch_edit_updates_all_selected_entities() {
         position_delta: Some(IVec2::new(2, -3)),
     };
     let changed = InspectorSystem::apply_multi_entity_batch_edit_to_entity(&mut first.entity, edit)
-        | InspectorSystem::apply_multi_entity_batch_edit_to_entity(&mut second.entity, edit);
+        .unwrap()
+        | InspectorSystem::apply_multi_entity_batch_edit_to_entity(&mut second.entity, edit)
+            .unwrap();
 
     assert!(changed);
     assert!(!first.entity.rendering.visible);
@@ -1648,3 +1648,6 @@ fn rule_diagnostics_keep_the_rule_and_action_locations_for_all_three_editors() {
     assert!(issues[3].message.contains("missing"));
     assert!(issues[6].message.contains("slot"));
 }
+
+#[path = "inspector/entity_property_tests.rs"]
+mod entity_properties;

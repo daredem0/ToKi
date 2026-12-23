@@ -5,8 +5,8 @@ use super::helpers::{
     ai_behavior_label, ai_behavior_needs_detection_radius, control_role_label,
     movement_profile_label,
 };
-use super::property_apply::ATTACK_POWER_STAT_ID;
 use toki_core::entity::EntityId;
+use toki_core::entity::ATTACK_POWER_STAT_ID;
 
 impl InspectorSystem {
     pub(in super::super) fn render_runtime_entity_read_only(

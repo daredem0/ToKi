@@ -1,44 +1,33 @@
 //! Functions for applying entity property drafts to definitions and entities.
 
-use super::super::InspectorSystem;
-use super::types::EntityPropertyDraft;
-use crate::editor_services::commands as editor_commands;
-use crate::ui::editor_ui::EditorUI;
-use crate::ui::entity_kind_policy::{
-    effective_kind_for_category, uses_decoration_collision_policy,
+use super::super::{
+    CollisionDraft, CombatDraft, ComponentDraft, EntityPropertyDraft, InspectorSystem,
 };
-use crate::ui::undo_redo::EditorCommand;
-use toki_core::entity::{
-    decoration_collision_box, AiBehavior, AiComponent, CombatComponent, ControlRole, EntityId,
-    InteractionComponent, MovementComponent, PickupDef, StaticObjectRenderDef, StoredEntity,
+use crate::editor_services::commands as editor_commands;
+use crate::ui::{
+    editor_ui::EditorUI,
+    entity_kind_policy::{effective_kind_for_category, uses_decoration_collision_policy},
+    undo_redo::EditorCommand,
+};
+use glam::{IVec2, UVec2};
+use toki_core::{
+    collision::CollisionBox,
+    entity::{
+        decoration_collision_box, AiComponent, CombatComponent, ControlRole, EntityDefinition,
+        EntityId, InteractionComponent, Inventory, MovementComponent, MovementProfile, PickupDef,
+        StaticObjectRenderDef, StoredEntity, ATTACK_POWER_STAT_ID, HEALTH_STAT_ID,
+    },
 };
 
-pub(super) const HEALTH_STAT_ID: &str = "health";
-pub(super) const ATTACK_POWER_STAT_ID: &str = "attack_power";
+fn update<T: PartialEq>(current: &mut T, value: T) -> bool {
+    if *current == value {
+        return false;
+    }
+    *current = value;
+    true
+}
 
 impl InspectorSystem {
-    pub(in super::super) fn apply_entity_property_draft_to_definition(
-        definition: &mut toki_core::entity::EntityDefinition,
-        draft: &EntityPropertyDraft,
-    ) -> bool {
-        let mut changed = false;
-
-        let new_width = draft.size_x.clamp(1, u32::MAX as i64) as u32;
-        let new_height = draft.size_y.clamp(1, u32::MAX as i64) as u32;
-        if definition.rendering.size != [new_width, new_height] {
-            definition.rendering.size = [new_width, new_height];
-            changed = true;
-        }
-
-        changed |= apply_rendering_fields(definition, draft);
-        changed |= apply_attribute_fields(definition, draft);
-        changed |= apply_stat_fields(definition, draft);
-        changed |= apply_collision_fields(definition, draft);
-        changed |= apply_audio_fields(definition, draft);
-
-        changed
-    }
-
     pub(in super::super) fn find_selected_scene_entity(
         ui_state: &EditorUI,
         entity_id: EntityId,
@@ -106,509 +95,274 @@ impl InspectorSystem {
         )
     }
 
-    pub(in super::super) fn apply_entity_property_draft(
+    pub(in crate::ui::inspector) fn apply_entity_property_draft_to_definition(
+        definition: &mut EntityDefinition,
+        draft: &EntityPropertyDraft,
+    ) -> bool {
+        let c = &mut definition.components;
+        let mut changed = draft.components.apply(
+            &mut c.movement,
+            &mut c.ai,
+            &mut c.interaction,
+            &mut c.pickup,
+            &mut c.combat,
+            &mut c.inventory,
+        );
+        let render = &mut definition.rendering;
+        changed |= update(&mut render.size, draft.size().to_array());
+        changed |= update(&mut render.static_object, draft.static_object());
+        changed |= update(&mut render.visible, draft.visible);
+        changed |= update(&mut render.has_shadow, draft.has_shadow);
+        changed |= update(&mut render.has_drop_shadow, draft.has_drop_shadow);
+        changed |= update(
+            &mut render.palette_override,
+            optional_text(&draft.palette_override),
+        );
+        changed |= update(&mut render.render_layer, draft.render_layer);
+        changed |= update(&mut definition.active, draft.active);
+        changed |= update(&mut definition.solid, draft.solid);
+        let audio = &mut definition.audio;
+        changed |= update(
+            &mut audio.movement_sound_trigger,
+            draft.movement_sound_trigger,
+        );
+        changed |= update(
+            &mut audio.footstep_trigger_distance,
+            draft.footstep_trigger_distance.max(0.),
+        );
+        changed |= update(&mut audio.hearing_radius, draft.hearing_radius);
+        changed |= update(
+            &mut audio.movement_sound,
+            draft.movement_sound.trim().to_owned(),
+        );
+        changed |= draft.apply_definition_collision(definition);
+        changed
+    }
+
+    pub(in crate::ui::inspector) fn apply_entity_property_draft(
         stored: &mut StoredEntity,
         draft: &EntityPropertyDraft,
     ) -> bool {
-        fn set_if_changed<T: PartialEq>(target: &mut T, value: T) -> bool {
-            if *target != value {
-                *target = value;
-                true
-            } else {
-                false
-            }
-        }
-
-        fn clamp_to_non_negative_u32(value: i64) -> u32 {
-            value.clamp(0, u32::MAX as i64) as u32
-        }
-
-        fn clamp_to_min_one_u32(value: i64) -> u32 {
-            value.clamp(1, u32::MAX as i64) as u32
-        }
-
+        let c = &mut stored.components;
+        let mut changed = draft.components.apply(
+            &mut c.movement,
+            &mut c.ai,
+            &mut c.interaction,
+            &mut c.pickup,
+            &mut c.combat,
+            &mut c.inventory,
+        );
         let entity = &mut stored.entity;
-        let mut changed = false;
-
-        let new_position = glam::IVec2::new(draft.position_x, draft.position_y);
-        changed |= set_if_changed(&mut entity.position, new_position);
-
-        let new_size = glam::UVec2::new(
-            clamp_to_min_one_u32(draft.size_x),
-            clamp_to_min_one_u32(draft.size_y),
+        changed |= update(
+            &mut entity.position,
+            IVec2::new(draft.position_x, draft.position_y),
         );
-        changed |= set_if_changed(&mut entity.size, new_size);
-        let new_static_render = match (
-            draft.static_object_sheet.as_ref(),
-            draft.static_object_name.as_ref(),
-        ) {
-            (Some(sheet), Some(object_name)) => Some(StaticObjectRenderDef {
-                sheet: sheet.clone(),
-                object_name: object_name.clone(),
-            }),
-            _ => None,
-        };
-        changed |= set_if_changed(
-            &mut entity.rendering.static_object_render,
-            new_static_render,
-        );
-
-        changed |= set_if_changed(&mut entity.rendering.visible, draft.visible);
-        changed |= set_if_changed(&mut entity.rendering.has_shadow, draft.has_shadow);
-        changed |= set_if_changed(&mut entity.rendering.has_drop_shadow, draft.has_drop_shadow);
-        let runtime_palette_override = {
-            let trimmed = draft.palette_override.trim();
-            if trimmed.is_empty() {
-                None
-            } else {
-                Some(trimmed.to_string())
-            }
-        };
-        changed |= set_if_changed(
-            &mut entity.rendering.palette_override,
-            runtime_palette_override,
-        );
-        changed |= set_if_changed(&mut entity.active, draft.active);
-        changed |= set_if_changed(&mut entity.solid, draft.solid);
-        changed |= set_if_changed(&mut entity.control_role, draft.control_role);
-        changed |= set_if_changed(
-            &mut entity.audio.movement_sound_trigger,
-            draft.movement_sound_trigger,
-        );
-        changed |= set_if_changed(
-            &mut entity.audio.footstep_trigger_distance,
-            draft.footstep_trigger_distance.max(0.0),
-        );
-        changed |= set_if_changed(&mut entity.audio.hearing_radius, draft.hearing_radius);
-        let new_movement_sound = {
-            let trimmed = draft.movement_sound.trim();
-            if trimmed.is_empty() {
-                None
-            } else {
-                Some(trimmed.to_string())
-            }
-        };
-        changed |= set_if_changed(&mut entity.audio.movement_sound, new_movement_sound);
-        changed |= set_if_changed(&mut entity.rendering.render_layer, draft.render_layer);
-        changed |= set_if_changed(
+        changed |= update(&mut entity.size, draft.size());
+        changed |= update(&mut entity.control_role, draft.control_role);
+        changed |= update(
             &mut entity.persistent_across_saves,
             draft.persistent_across_saves,
         );
-
-        let new_health = if draft.health_enabled {
-            Some(clamp_to_non_negative_u32(draft.health_value))
-        } else {
-            None
-        };
-        let new_attack_power = if draft.attack_power_enabled {
-            Some(draft.attack_power_value.clamp(0, i32::MAX as i64) as i32)
-        } else {
-            None
-        };
-
-        let desired_interaction = if draft.interactable {
-            Some(InteractionComponent {
-                interaction_reach: draft.interaction_reach,
-            })
-        } else {
-            None
-        };
-        changed |= set_if_changed(&mut stored.components.interaction, desired_interaction);
-
-        let desired_movement = if draft.movement_component_present
-            || draft.can_move
-            || draft.speed > 0.0
-            || draft.movement_profile != toki_core::entity::MovementProfile::LegacyDefault
-        {
-            Some(MovementComponent {
-                speed: draft.speed.max(0.0) as f32,
-                movement_profile: draft.movement_profile,
-                can_move: draft.can_move,
-            })
-        } else {
-            None
-        };
-        changed |= set_if_changed(&mut stored.components.movement, desired_movement);
-
-        let desired_ai = if draft.ai_component_present
-            || draft.ai_config.behavior != AiBehavior::None
-            || draft.ai_config.detection_radius > 0
-        {
-            Some(AiComponent {
-                ai_config: draft.ai_config,
-            })
-        } else {
-            None
-        };
-        changed |= set_if_changed(&mut stored.components.ai, desired_ai);
-
-        let desired_inventory = if draft.has_inventory {
-            Some(stored.components.inventory.clone().unwrap_or_default())
-        } else {
-            None
-        };
-        changed |= set_if_changed(&mut stored.components.inventory, desired_inventory);
-        let desired_pickup = if draft.pickup_present {
-            Some(PickupDef {
-                item_id: draft.pickup_item_id.trim().to_string(),
-                count: draft.pickup_count.max(1),
-            })
-        } else {
-            None
-        };
-        changed |= set_if_changed(&mut stored.components.pickup, desired_pickup.clone());
-
-        let mut desired_combat =
-            if draft.combat_component_present || draft.health_enabled || draft.attack_power_enabled
-            {
-                stored.components.combat.clone().unwrap_or_default()
-            } else {
-                CombatComponent::default()
-            };
-        desired_combat.health = new_health;
-        changed |= Self::set_optional_runtime_stat(
-            &mut desired_combat,
-            HEALTH_STAT_ID,
-            new_health.map(|value| value as i32),
+        changed |= update(&mut entity.active, draft.active);
+        changed |= update(&mut entity.solid, draft.solid);
+        let render = &mut entity.rendering;
+        changed |= update(&mut render.static_object_render, draft.static_object());
+        changed |= update(&mut render.visible, draft.visible);
+        changed |= update(&mut render.has_shadow, draft.has_shadow);
+        changed |= update(&mut render.has_drop_shadow, draft.has_drop_shadow);
+        changed |= update(
+            &mut render.palette_override,
+            optional_text(&draft.palette_override),
         );
-        changed |= Self::set_optional_runtime_stat(
-            &mut desired_combat,
-            ATTACK_POWER_STAT_ID,
-            new_attack_power,
+        changed |= update(&mut render.render_layer, draft.render_layer);
+        let audio = &mut entity.audio;
+        changed |= update(
+            &mut audio.movement_sound_trigger,
+            draft.movement_sound_trigger,
         );
-        let desired_combat =
-            if draft.combat_component_present || draft.health_enabled || draft.attack_power_enabled
-            {
-                Some(desired_combat)
-            } else {
-                None
-            };
-        changed |= set_if_changed(&mut stored.components.combat, desired_combat);
-
-        let kind = effective_kind_for_category(&draft.category);
-        if uses_decoration_collision_policy(kind) {
-            let new_collision_box =
-                decoration_collision_box(entity.size, &entity.rendering.grounding, draft.solid);
-            let collision_changed = match (&entity.collision_box, &new_collision_box) {
-                (Some(current), Some(new_box)) => {
-                    current.offset != new_box.offset
-                        || current.size != new_box.size
-                        || current.trigger != new_box.trigger
-                }
-                (None, None) => false,
-                _ => true,
-            };
-            if collision_changed {
-                entity.collision_box = new_collision_box;
-                changed = true;
-            }
+        changed |= update(
+            &mut audio.footstep_trigger_distance,
+            draft.footstep_trigger_distance.max(0.),
+        );
+        changed |= update(&mut audio.hearing_radius, draft.hearing_radius);
+        changed |= update(
+            &mut audio.movement_sound,
+            optional_text(&draft.movement_sound),
+        );
+        let collision = if draft.is_decoration() {
+            decoration_collision_box(entity.size, &render.grounding, draft.solid)
         } else {
-            changed |= apply_entity_collision(entity, draft);
-        }
-
+            draft.collision.as_box()
+        };
+        changed |= replace_collision(&mut entity.collision_box, collision);
         changed
     }
 }
 
-fn apply_rendering_fields(
-    definition: &mut toki_core::entity::EntityDefinition,
-    draft: &EntityPropertyDraft,
-) -> bool {
-    let mut changed = false;
+fn optional_text(input: &str) -> Option<String> {
+    let trimmed = input.trim();
+    (!trimmed.is_empty()).then(|| trimmed.to_owned())
+}
 
-    if definition.rendering.render_layer != draft.render_layer {
-        definition.rendering.render_layer = draft.render_layer;
-        changed = true;
+fn dimensions(x: i64, y: i64) -> UVec2 {
+    let positive = |value: i64| value.clamp(1, u32::MAX.into()) as u32;
+    UVec2::new(positive(x), positive(y))
+}
+
+impl EntityPropertyDraft {
+    fn size(&self) -> UVec2 {
+        dimensions(self.size_x, self.size_y)
     }
-    if definition.rendering.visible != draft.visible {
-        definition.rendering.visible = draft.visible;
-        changed = true;
+
+    fn static_object(&self) -> Option<StaticObjectRenderDef> {
+        Some(StaticObjectRenderDef {
+            sheet: self.static_object_sheet.clone()?,
+            object_name: self.static_object_name.clone()?,
+        })
     }
-    if definition.rendering.has_shadow != draft.has_shadow {
-        definition.rendering.has_shadow = draft.has_shadow;
-        changed = true;
+
+    fn is_decoration(&self) -> bool {
+        uses_decoration_collision_policy(effective_kind_for_category(&self.category))
     }
-    if definition.rendering.has_drop_shadow != draft.has_drop_shadow {
-        definition.rendering.has_drop_shadow = draft.has_drop_shadow;
-        changed = true;
-    }
-    let definition_palette_override = {
-        let trimmed = draft.palette_override.trim();
-        if trimmed.is_empty() {
-            None
-        } else {
-            Some(trimmed.to_string())
+
+    fn apply_definition_collision(&self, definition: &mut EntityDefinition) -> bool {
+        let collision = &mut definition.collision;
+        if self.is_decoration() {
+            let mut changed = update(&mut collision.enabled, self.solid);
+            changed |= update(&mut collision.trigger, false);
+            changed |= update(&mut collision.offset, [0, 0]);
+            changed |= update(&mut collision.size, definition.rendering.size);
+            return changed;
         }
-    };
-    if definition.rendering.palette_override != definition_palette_override {
-        definition.rendering.palette_override = definition_palette_override;
-        changed = true;
-    }
-    let definition_static_object = match (
-        draft.static_object_sheet.as_ref(),
-        draft.static_object_name.as_ref(),
-    ) {
-        (Some(sheet), Some(object_name)) => Some(StaticObjectRenderDef {
-            sheet: sheet.clone(),
-            object_name: object_name.clone(),
-        }),
-        _ => None,
-    };
-    if definition.rendering.static_object != definition_static_object {
-        definition.rendering.static_object = definition_static_object;
-        changed = true;
-    }
-
-    changed
-}
-
-fn apply_attribute_fields(
-    definition: &mut toki_core::entity::EntityDefinition,
-    draft: &EntityPropertyDraft,
-) -> bool {
-    let mut changed = false;
-
-    if definition.active != draft.active {
-        definition.active = draft.active;
-        changed = true;
-    }
-    if definition.solid != draft.solid {
-        definition.solid = draft.solid;
-        changed = true;
-    }
-    let desired_interaction = if draft.interactable {
-        Some(InteractionComponent {
-            interaction_reach: draft.interaction_reach,
-        })
-    } else {
-        None
-    };
-    if definition.components.interaction != desired_interaction {
-        definition.components.interaction = desired_interaction;
-        changed = true;
-    }
-    let desired_movement = if draft.movement_component_present
-        || draft.can_move
-        || draft.speed > 0.0
-        || draft.movement_profile != toki_core::entity::MovementProfile::LegacyDefault
-    {
-        Some(MovementComponent {
-            speed: draft.speed.max(0.0) as f32,
-            movement_profile: draft.movement_profile,
-            can_move: draft.can_move,
-        })
-    } else {
-        None
-    };
-    if definition.components.movement != desired_movement {
-        definition.components.movement = desired_movement;
-        changed = true;
-    }
-    let desired_ai = if draft.ai_component_present
-        || draft.ai_config.behavior != AiBehavior::None
-        || draft.ai_config.detection_radius > 0
-    {
-        Some(AiComponent {
-            ai_config: draft.ai_config,
-        })
-    } else {
-        None
-    };
-    if definition.components.ai != desired_ai {
-        definition.components.ai = desired_ai;
-        changed = true;
-    }
-    let desired_inventory = draft.has_inventory.then(Default::default);
-    if definition.components.inventory != desired_inventory {
-        definition.components.inventory = desired_inventory;
-        changed = true;
-    }
-    let desired_pickup = if draft.pickup_present {
-        Some(PickupDef {
-            item_id: draft.pickup_item_id.trim().to_string(),
-            count: draft.pickup_count.max(1),
-        })
-    } else {
-        None
-    };
-    if definition.components.pickup != desired_pickup {
-        definition.components.pickup = desired_pickup;
-        changed = true;
-    }
-
-    changed
-}
-
-fn apply_stat_fields(
-    definition: &mut toki_core::entity::EntityDefinition,
-    draft: &EntityPropertyDraft,
-) -> bool {
-    let mut changed = false;
-
-    let new_health = if draft.health_enabled {
-        Some(draft.health_value.clamp(0, u32::MAX as i64) as u32)
-    } else {
-        None
-    };
-    let mut combat = definition.components.combat.clone().unwrap_or_default();
-    if combat.health != new_health {
-        combat.health = new_health;
-        changed = true;
-    }
-    changed |= InspectorSystem::set_optional_definition_stat(
-        &mut definition.components,
-        HEALTH_STAT_ID,
-        new_health.map(|value| value as i32),
-    );
-    changed |= InspectorSystem::set_optional_definition_stat(
-        &mut definition.components,
-        ATTACK_POWER_STAT_ID,
-        if draft.attack_power_enabled {
-            Some(draft.attack_power_value.clamp(0, i32::MAX as i64) as i32)
-        } else {
-            None
-        },
-    );
-    definition.components.combat =
-        if draft.combat_component_present || draft.health_enabled || draft.attack_power_enabled {
-            Some(combat)
-        } else {
-            None
+        let mut changed = update(&mut collision.enabled, self.collision.enabled);
+        let Some(bounds) = self.collision.as_box() else {
+            // An unselected checkbox hides these fields. Preserve their authored values.
+            return changed;
         };
-
-    changed
-}
-
-fn apply_collision_fields(
-    definition: &mut toki_core::entity::EntityDefinition,
-    draft: &EntityPropertyDraft,
-) -> bool {
-    let mut changed = false;
-    let kind = effective_kind_for_category(&draft.category);
-
-    if uses_decoration_collision_policy(kind) {
-        let desired = toki_core::entity::CollisionDef {
-            enabled: draft.solid,
-            offset: [0, 0],
-            size: definition.rendering.size,
-            trigger: false,
+        changed |= update(&mut collision.trigger, bounds.trigger);
+        // Match EntityDefinition::get_collision_box, including explicit footprints.
+        let (offset, size) = match &mut definition.rendering.grounding.footprint {
+            Some(rect) => (&mut rect.offset, &mut rect.size),
+            None => (&mut collision.offset, &mut collision.size),
         };
-        if definition.collision.enabled != desired.enabled {
-            definition.collision.enabled = desired.enabled;
-            changed = true;
-        }
-        if definition.collision.offset != desired.offset {
-            definition.collision.offset = desired.offset;
-            changed = true;
-        }
-        if definition.collision.size != desired.size {
-            definition.collision.size = desired.size;
-            changed = true;
-        }
-        if definition.collision.trigger != desired.trigger {
-            definition.collision.trigger = desired.trigger;
-            changed = true;
-        }
-        return changed;
+        changed |= update(offset, bounds.offset.to_array());
+        changed |= update(size, bounds.size.to_array());
+        changed
     }
-
-    let new_collision_enabled = draft.collision.enabled;
-    if definition.collision.enabled != new_collision_enabled {
-        definition.collision.enabled = new_collision_enabled;
-        changed = true;
-    }
-    let new_collision_offset = [draft.collision.offset_x, draft.collision.offset_y];
-    if definition.collision.offset != new_collision_offset {
-        definition.collision.offset = new_collision_offset;
-        changed = true;
-    }
-    let new_collision_size = [
-        draft.collision.size_x.clamp(1, u32::MAX as i64) as u32,
-        draft.collision.size_y.clamp(1, u32::MAX as i64) as u32,
-    ];
-    if definition.collision.size != new_collision_size {
-        definition.collision.size = new_collision_size;
-        changed = true;
-    }
-    if definition.collision.trigger != draft.collision.trigger {
-        definition.collision.trigger = draft.collision.trigger;
-        changed = true;
-    }
-
-    changed
 }
 
-fn apply_audio_fields(
-    definition: &mut toki_core::entity::EntityDefinition,
-    draft: &EntityPropertyDraft,
-) -> bool {
-    let mut changed = false;
-
-    if definition.audio.movement_sound_trigger != draft.movement_sound_trigger {
-        definition.audio.movement_sound_trigger = draft.movement_sound_trigger;
-        changed = true;
+impl CollisionDraft {
+    fn as_box(&self) -> Option<CollisionBox> {
+        self.enabled.then(|| {
+            CollisionBox::new(
+                IVec2::new(self.offset_x, self.offset_y),
+                dimensions(self.size_x, self.size_y),
+                self.trigger,
+            )
+        })
     }
-    let new_footstep_distance = draft.footstep_trigger_distance.max(0.0);
-    if (definition.audio.footstep_trigger_distance - new_footstep_distance).abs() > f32::EPSILON {
-        definition.audio.footstep_trigger_distance = new_footstep_distance;
-        changed = true;
-    }
-    if definition.audio.hearing_radius != draft.hearing_radius {
-        definition.audio.hearing_radius = draft.hearing_radius;
-        changed = true;
-    }
-    let new_movement_sound = draft.movement_sound.trim().to_string();
-    if definition.audio.movement_sound != new_movement_sound {
-        definition.audio.movement_sound = new_movement_sound;
-        changed = true;
-    }
-
-    changed
 }
 
-fn apply_entity_collision(
-    entity: &mut toki_core::entity::Entity,
-    draft: &EntityPropertyDraft,
-) -> bool {
-    fn set_if_changed<T: PartialEq>(target: &mut T, value: T) -> bool {
-        if *target != value {
-            *target = value;
-            true
-        } else {
-            false
-        }
+fn replace_collision(current: &mut Option<CollisionBox>, next: Option<CollisionBox>) -> bool {
+    let key = |c: &CollisionBox| (c.offset, c.size, c.trigger);
+    if current.as_ref().map(key) == next.as_ref().map(key) {
+        return false;
     }
+    *current = next;
+    true
+}
 
-    fn clamp_to_min_one_u32(value: i64) -> u32 {
-        value.clamp(1, u32::MAX as i64) as u32
-    }
-
-    let mut changed = false;
-
-    if draft.collision.enabled {
-        if entity.collision_box.is_none() {
-            entity.collision_box = Some(toki_core::collision::CollisionBox::solid_box(entity.size));
+impl ComponentDraft {
+    fn apply(
+        &self,
+        movement: &mut Option<MovementComponent>,
+        ai: &mut Option<AiComponent>,
+        interaction: &mut Option<InteractionComponent>,
+        pickup: &mut Option<PickupDef>,
+        combat: &mut Option<CombatComponent>,
+        inventory: &mut Option<Inventory>,
+    ) -> bool {
+        let mut changed = update(movement, self.movement());
+        let has_ai = self.ai_component_present || self.ai_config != Default::default();
+        changed |= update(
+            ai,
+            has_ai.then_some(AiComponent {
+                ai_config: self.ai_config,
+            }),
+        );
+        changed |= update(
+            interaction,
+            self.interactable.then_some(InteractionComponent {
+                interaction_reach: self.interaction_reach,
+            }),
+        );
+        changed |= update(
+            pickup,
+            self.pickup_present.then(|| PickupDef {
+                item_id: self.pickup_item_id.trim().to_owned(),
+                count: self.pickup_count.max(1),
+            }),
+        );
+        // The inspector owns the presence of the component, not its contents.
+        if self.has_inventory != inventory.is_some() {
+            *inventory = self.has_inventory.then(Default::default);
             changed = true;
         }
-
-        if let Some(collision_box) = entity.collision_box.as_mut() {
-            changed |= set_if_changed(
-                &mut collision_box.offset,
-                glam::IVec2::new(draft.collision.offset_x, draft.collision.offset_y),
-            );
-            changed |= set_if_changed(
-                &mut collision_box.size,
-                glam::UVec2::new(
-                    clamp_to_min_one_u32(draft.collision.size_x),
-                    clamp_to_min_one_u32(draft.collision.size_y),
-                ),
-            );
-            changed |= set_if_changed(&mut collision_box.trigger, draft.collision.trigger);
-        }
-    } else if entity.collision_box.is_some() {
-        entity.collision_box = None;
-        changed = true;
+        changed |= self.combat.apply_combat(combat);
+        changed
     }
 
+    fn movement(&self) -> Option<MovementComponent> {
+        let present = self.movement_component_present
+            || self.can_move
+            || self.speed > 0.
+            || self.movement_profile != MovementProfile::LegacyDefault;
+        present.then_some(MovementComponent {
+            speed: self.speed.max(0.) as f32,
+            movement_profile: self.movement_profile,
+            can_move: self.can_move,
+        })
+    }
+}
+
+impl CombatDraft {
+    pub(in crate::ui::inspector) fn apply_combat(
+        &self,
+        slot: &mut Option<CombatComponent>,
+    ) -> bool {
+        if !(self.present || self.health_enabled || self.attack_power_enabled) {
+            return slot.take().is_some();
+        }
+        let mut changed = slot.is_none();
+        let combat = slot.get_or_insert_with(Default::default);
+        let health = self
+            .health_enabled
+            .then(|| self.health_value.clamp(0, u32::MAX.into()) as u32);
+        if update(&mut combat.health, health) {
+            set_stat(
+                combat,
+                HEALTH_STAT_ID,
+                health.map(|h| i32::try_from(h).unwrap_or(i32::MAX)),
+            );
+            changed = true;
+        }
+        let attack = self
+            .attack_power_enabled
+            .then(|| self.attack_power_value.clamp(0, i32::MAX.into()) as i32);
+        if combat.current_stat(ATTACK_POWER_STAT_ID) != attack {
+            changed |= set_stat(combat, ATTACK_POWER_STAT_ID, attack);
+        }
+        changed
+    }
+}
+
+fn set_stat(combat: &mut CombatComponent, id: &str, value: Option<i32>) -> bool {
+    let mut changed = false;
+    for stats in [&mut combat.stats.base, &mut combat.stats.current] {
+        match value {
+            Some(value) => changed |= stats.insert(id.to_owned(), value) != Some(value),
+            None => changed |= stats.remove(id).is_some(),
+        }
+    }
     changed
 }

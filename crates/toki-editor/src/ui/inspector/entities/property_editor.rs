@@ -1,6 +1,6 @@
 //! Entity property editor UI components.
 
-use super::super::InspectorSystem;
+use super::super::{CombatDraft, InspectorSystem};
 use super::helpers::{
     ai_behavior_label, ai_behavior_needs_detection_radius, control_role_label,
     movement_profile_label, movement_sound_trigger_label,
@@ -25,14 +25,16 @@ use toki_core::palette::Palette;
 /// Whether the movement section (speed, can_move, movement_profile, control_role) is relevant.
 pub fn should_show_movement_section(draft: &EntityPropertyDraft) -> bool {
     let kind = effective_kind_for_category(&draft.category);
-    draft.movement_component_present || draft.ai_component_present || kind_supports_movement(kind)
+    draft.components.movement_component_present
+        || draft.components.ai_component_present
+        || kind_supports_movement(kind)
 }
 
 /// Whether the audio section (footstep sounds, hearing) is relevant.
 pub fn should_show_audio_section(draft: &EntityPropertyDraft) -> bool {
     let kind = effective_kind_for_category(&draft.category);
-    draft.movement_component_present
-        || draft.ai_component_present
+    draft.components.movement_component_present
+        || draft.components.ai_component_present
         || !draft.movement_sound.trim().is_empty()
         || kind_supports_audio(kind)
 }
@@ -40,15 +42,15 @@ pub fn should_show_audio_section(draft: &EntityPropertyDraft) -> bool {
 /// Whether the combat/stats section (health, attack power) is relevant.
 pub fn should_show_combat_section(draft: &EntityPropertyDraft) -> bool {
     let kind = effective_kind_for_category(&draft.category);
-    draft.combat_component_present
-        || draft.health_enabled
-        || draft.attack_power_enabled
+    draft.components.combat.present
+        || draft.components.combat.health_enabled
+        || draft.components.combat.attack_power_enabled
         || kind_supports_combat_defaults(kind)
 }
 
 pub fn should_show_pickup_section(draft: &EntityPropertyDraft) -> bool {
     let kind = effective_kind_for_category(&draft.category);
-    draft.pickup_present || kind == toki_core::entity::EntityKind::Item
+    draft.components.pickup_present || kind == toki_core::entity::EntityKind::Item
 }
 
 impl InspectorSystem {
@@ -96,26 +98,28 @@ impl InspectorSystem {
         }
 
         changed |= ui
-            .checkbox(&mut draft.interactable, "Interactable")
+            .checkbox(&mut draft.components.interactable, "Interactable")
             .changed();
 
-        if draft.interactable {
+        if draft.components.interactable {
             changed |= render_interaction_reach_row(ui, draft);
         }
 
         if show_movement {
-            changed |= ui.checkbox(&mut draft.can_move, "Can Move").changed();
+            changed |= ui
+                .checkbox(&mut draft.components.can_move, "Can Move")
+                .changed();
             changed |= render_control_role_row(ui, draft, allow_control_role_edit);
             changed |= render_movement_profile_row(ui, draft);
             changed |= render_ai_behavior_row(ui, draft);
 
-            if ai_behavior_needs_detection_radius(draft.ai_config.behavior) {
+            if ai_behavior_needs_detection_radius(draft.components.ai_config.behavior) {
                 changed |= render_detection_radius_row(ui, draft);
             }
         }
 
         changed |= ui
-            .checkbox(&mut draft.has_inventory, "Has Inventory")
+            .checkbox(&mut draft.components.has_inventory, "Has Inventory")
             .changed();
         if show_position {
             changed |= ui
@@ -133,7 +137,7 @@ impl InspectorSystem {
 
         if show_combat {
             ui.separator();
-            changed |= render_stats_section(ui, draft);
+            changed |= draft.components.combat.show(ui);
         }
 
         ui.separator();
@@ -432,7 +436,7 @@ fn render_speed_row(ui: &mut egui::Ui, draft: &mut EntityPropertyDraft) -> bool 
         ui.label("Speed:");
         changed |= ui
             .add(
-                egui::DragValue::new(&mut draft.speed)
+                egui::DragValue::new(&mut draft.components.speed)
                     .speed(0.1)
                     .range(0.0..=1000.0),
             )
@@ -443,14 +447,16 @@ fn render_speed_row(ui: &mut egui::Ui, draft: &mut EntityPropertyDraft) -> bool 
 
 fn render_pickup_section(ui: &mut egui::Ui, draft: &mut EntityPropertyDraft) -> bool {
     let mut changed = false;
-    let pickup_toggled = ui.checkbox(&mut draft.pickup_present, "Pickup").changed();
+    let pickup_toggled = ui
+        .checkbox(&mut draft.components.pickup_present, "Pickup")
+        .changed();
     changed |= pickup_toggled;
     if pickup_toggled {
         let kind = effective_kind_for_category(&draft.category);
         let defaults = default_collision_for_kind(
             kind,
             [draft.size_x as u32, draft.size_y as u32],
-            draft.pickup_present,
+            draft.components.pickup_present,
         );
         draft.collision.enabled = defaults.enabled;
         draft.collision.trigger = defaults.trigger;
@@ -460,19 +466,21 @@ fn render_pickup_section(ui: &mut egui::Ui, draft: &mut EntityPropertyDraft) -> 
         draft.collision.size_y = defaults.size[1] as i64;
         changed = true;
     }
-    if draft.pickup_present {
+    if draft.components.pickup_present {
         ui.horizontal(|ui| {
             ui.label("Pickup Item:");
-            changed |= ui.text_edit_singleline(&mut draft.pickup_item_id).changed();
+            changed |= ui
+                .text_edit_singleline(&mut draft.components.pickup_item_id)
+                .changed();
         });
         ui.horizontal(|ui| {
             ui.label("Pickup Count:");
-            let mut count = draft.pickup_count as i64;
+            let mut count = draft.components.pickup_count as i64;
             if ui
                 .add(egui::DragValue::new(&mut count).range(1..=9999))
                 .changed()
             {
-                draft.pickup_count = count.max(1) as u32;
+                draft.components.pickup_count = count.max(1) as u32;
                 changed = true;
             }
         });
@@ -484,12 +492,12 @@ fn render_interaction_reach_row(ui: &mut egui::Ui, draft: &mut EntityPropertyDra
     let mut changed = false;
     ui.horizontal(|ui| {
         ui.label("Interaction Reach:");
-        let mut value = draft.interaction_reach as i64;
+        let mut value = draft.components.interaction_reach as i64;
         if ui
             .add(egui::DragValue::new(&mut value).speed(1.0).range(0..=256))
             .changed()
         {
-            draft.interaction_reach = value as u32;
+            draft.components.interaction_reach = value as u32;
             changed = true;
         }
         ui.label("px");
@@ -534,15 +542,19 @@ fn render_movement_profile_row(ui: &mut egui::Ui, draft: &mut EntityPropertyDraf
         egui::ComboBox::from_id_salt("entity_movement_profile")
             .selected_text(movement_profile_label(
                 draft.control_role,
-                draft.movement_profile,
+                draft.components.movement_profile,
             ))
             .show_ui(ui, |ui| {
                 changed |= ui
-                    .selectable_value(&mut draft.movement_profile, MovementProfile::None, "None")
+                    .selectable_value(
+                        &mut draft.components.movement_profile,
+                        MovementProfile::None,
+                        "None",
+                    )
                     .changed();
                 changed |= ui
                     .selectable_value(
-                        &mut draft.movement_profile,
+                        &mut draft.components.movement_profile,
                         MovementProfile::PlayerWasd,
                         "Player WASD",
                     )
@@ -554,30 +566,23 @@ fn render_movement_profile_row(ui: &mut egui::Ui, draft: &mut EntityPropertyDraf
 
 fn render_ai_behavior_row(ui: &mut egui::Ui, draft: &mut EntityPropertyDraft) -> bool {
     let mut changed = false;
+    let current = &mut draft.components.ai_config.behavior;
     ui.horizontal(|ui| {
         ui.label("AI:");
         egui::ComboBox::from_id_salt("entity_ai_behavior")
-            .selected_text(ai_behavior_label(draft.ai_config.behavior))
+            .selected_text(ai_behavior_label(*current))
             .show_ui(ui, |ui| {
-                changed |= ui
-                    .selectable_value(&mut draft.ai_config.behavior, AiBehavior::None, "None")
-                    .changed();
-                changed |= ui
-                    .selectable_value(&mut draft.ai_config.behavior, AiBehavior::Wander, "Wander")
-                    .changed();
-                changed |= ui
-                    .selectable_value(&mut draft.ai_config.behavior, AiBehavior::Chase, "Chase")
-                    .changed();
-                changed |= ui
-                    .selectable_value(&mut draft.ai_config.behavior, AiBehavior::Run, "Run")
-                    .changed();
-                changed |= ui
-                    .selectable_value(
-                        &mut draft.ai_config.behavior,
-                        AiBehavior::RunAndMultiply,
-                        "Run And Multiply",
-                    )
-                    .changed();
+                for option in [
+                    AiBehavior::None,
+                    AiBehavior::Wander,
+                    AiBehavior::Chase,
+                    AiBehavior::Run,
+                    AiBehavior::RunAndMultiply,
+                ] {
+                    changed |= ui
+                        .selectable_value(current, option, ai_behavior_label(option))
+                        .changed();
+                }
             });
     });
     changed
@@ -587,12 +592,12 @@ fn render_detection_radius_row(ui: &mut egui::Ui, draft: &mut EntityPropertyDraf
     let mut changed = false;
     ui.horizontal(|ui| {
         ui.label("Detection Radius:");
-        let mut radius = draft.ai_config.detection_radius as i32;
+        let mut radius = draft.components.ai_config.detection_radius as i32;
         if ui
             .add(egui::DragValue::new(&mut radius).range(0..=1000).speed(1))
             .changed()
         {
-            draft.ai_config.detection_radius = radius.max(0) as u32;
+            draft.components.ai_config.detection_radius = radius.max(0) as u32;
             changed = true;
         }
     });
@@ -710,41 +715,37 @@ fn render_movement_sound_dropdown(
     changed
 }
 
-fn render_stats_section(ui: &mut egui::Ui, draft: &mut EntityPropertyDraft) -> bool {
-    let mut changed = false;
-    ui.label("Stats");
+impl CombatDraft {
+    pub(in crate::ui::inspector) fn show(&mut self, ui: &mut egui::Ui) -> bool {
+        ui.label("Stats");
+        let mut changed = stat_control(
+            ui,
+            "Health:",
+            &mut self.health_enabled,
+            &mut self.health_value,
+        );
+        changed |= stat_control(
+            ui,
+            "Attack Power:",
+            &mut self.attack_power_enabled,
+            &mut self.attack_power_value,
+        );
+        changed
+    }
+}
 
+fn stat_control(ui: &mut egui::Ui, name: &str, enabled: &mut bool, value: &mut i64) -> bool {
     ui.horizontal(|ui| {
-        ui.label("Health:");
-        changed |= ui.checkbox(&mut draft.health_enabled, "Enabled").changed();
-        if draft.health_enabled {
+        ui.label(name);
+        let mut changed = ui.checkbox(enabled, "Enabled").changed();
+        if *enabled {
             changed |= ui
-                .add(
-                    egui::DragValue::new(&mut draft.health_value)
-                        .speed(1.0)
-                        .range(0..=i64::MAX),
-                )
+                .add(egui::DragValue::new(value).speed(1.0).range(0..=i64::MAX))
                 .changed();
         }
-    });
-
-    ui.horizontal(|ui| {
-        ui.label("Attack Power:");
-        changed |= ui
-            .checkbox(&mut draft.attack_power_enabled, "Enabled")
-            .changed();
-        if draft.attack_power_enabled {
-            changed |= ui
-                .add(
-                    egui::DragValue::new(&mut draft.attack_power_value)
-                        .speed(1.0)
-                        .range(0..=i64::MAX),
-                )
-                .changed();
-        }
-    });
-
-    changed
+        changed
+    })
+    .inner
 }
 
 fn render_collision_section(ui: &mut egui::Ui, draft: &mut EntityPropertyDraft) -> bool {
@@ -795,56 +796,36 @@ fn render_collision_section(ui: &mut egui::Ui, draft: &mut EntityPropertyDraft) 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ui::inspector::{CollisionDraft, EntityPropertyDraft};
-    use toki_core::entity::{AiConfig, ControlRole, MovementProfile, MovementSoundTrigger};
-
     fn draft_with_category(category: &str) -> EntityPropertyDraft {
-        EntityPropertyDraft {
-            category: category.to_string(),
-            static_object_sheet: None,
-            static_object_name: None,
-            control_role: ControlRole::None,
-            position_x: 0,
-            position_y: 0,
-            size_x: 16,
-            size_y: 16,
-            visible: true,
-            has_shadow: true,
-            has_drop_shadow: false,
-            palette_override: String::new(),
-            active: true,
-            solid: false,
-            interactable: false,
-            interaction_reach: 0,
-            pickup_present: false,
-            pickup_item_id: String::new(),
-            pickup_count: 1,
-            movement_component_present: false,
-            can_move: false,
-            ai_component_present: false,
-            ai_config: AiConfig::default(),
-            movement_profile: MovementProfile::LegacyDefault,
-            movement_sound_trigger: MovementSoundTrigger::Distance,
-            footstep_trigger_distance: 32.0,
-            hearing_radius: 192,
-            movement_sound: String::new(),
-            has_inventory: false,
-            speed: 0.0,
-            render_layer: 0,
-            persistent_across_saves: false,
-            combat_component_present: false,
-            health_enabled: false,
-            health_value: 0,
-            attack_power_enabled: false,
-            attack_power_value: 0,
-            collision: CollisionDraft {
-                enabled: false,
-                offset_x: 0,
-                offset_y: 0,
-                size_x: 16,
-                size_y: 16,
-                trigger: false,
-            },
+        let mut def = crate::ui::editor_ui::create_default_definition("test", "Test", category);
+        def.components = Default::default();
+        EntityPropertyDraft::from_entity_definition(&def)
+    }
+
+    #[test]
+    fn ai_picker_keeps_the_current_value_until_a_choice_is_made() {
+        let options = [
+            ("None", AiBehavior::None),
+            ("Wander", AiBehavior::Wander),
+            ("Chase", AiBehavior::Chase),
+            ("Run", AiBehavior::Run),
+            ("Run And Multiply", AiBehavior::RunAndMultiply),
+        ];
+        for (i, (name, behavior)) in options.iter().enumerate() {
+            let mut draft = draft_with_category("creature");
+            draft.components.ai_config.behavior = *behavior;
+            let ctx = egui::Context::default();
+            crate::test_support::click_label(&ctx, name, |ui| {
+                assert!(!render_ai_behavior_row(ui, &mut draft));
+            });
+            assert_eq!(draft.components.ai_config.behavior, *behavior);
+            let (next, expected) = options[(i + 1) % options.len()];
+            let mut changes = 0;
+            crate::test_support::click_label(&ctx, next, |ui| {
+                changes += usize::from(render_ai_behavior_row(ui, &mut draft));
+            });
+            assert_eq!(changes, 1, "{name} to {next}");
+            assert_eq!(draft.components.ai_config.behavior, expected);
         }
     }
 
@@ -859,7 +840,7 @@ mod tests {
     #[test]
     fn movement_section_stays_visible_for_promoted_decoration() {
         let mut draft = draft_with_category("decoration");
-        draft.movement_component_present = true;
+        draft.components.movement_component_present = true;
         assert!(should_show_movement_section(&draft));
     }
 
@@ -873,7 +854,7 @@ mod tests {
     #[test]
     fn audio_section_visible_for_promoted_decoration_with_movement() {
         let mut draft = draft_with_category("decoration");
-        draft.movement_component_present = true;
+        draft.components.movement_component_present = true;
         assert!(should_show_audio_section(&draft));
     }
 
@@ -887,7 +868,7 @@ mod tests {
     #[test]
     fn combat_section_visible_for_promoted_decorations() {
         let mut draft = draft_with_category("decoration");
-        draft.combat_component_present = true;
+        draft.components.combat.present = true;
         assert!(should_show_combat_section(&draft));
     }
 
