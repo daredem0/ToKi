@@ -25,6 +25,7 @@ pub fn export_hybrid_bundle(
     startup_scene: Option<&str>,
     splash_duration_ms: u64,
 ) -> Result<PathBuf> {
+    super::files::require_ready(&project.path)?;
     if !runtime_binary_path.exists() {
         return Err(anyhow::anyhow!(
             "Runtime binary does not exist: {}",

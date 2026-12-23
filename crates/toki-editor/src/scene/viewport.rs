@@ -578,19 +578,26 @@ impl SceneViewport {
         let tilemap = TileMap::load_from_file(&map_path)
             .map_err(|e| anyhow::anyhow!("Failed to load tilemap: {}", e))?;
 
-        tilemap
-            .validate()
-            .map_err(|e| anyhow::anyhow!("Invalid tilemap: {}", e))?;
+        self.set_loaded_tilemap(tilemap, map_path.as_ref().to_owned())
+    }
 
-        self.tilemap = Some(tilemap);
-        self.tilemap_path = Some(map_path.as_ref().to_path_buf());
-        self.mark_dirty();
-        tracing::info!("Loaded tilemap from: {}", map_path.as_ref().display());
+    pub(crate) fn set_loaded_tilemap(
+        &mut self,
+        tilemap: TileMap,
+        path: std::path::PathBuf,
+    ) -> Result<()> {
+        self.set_tilemap(tilemap)?;
+        self.tilemap_path = Some(path);
         Ok(())
     }
 
     /// Set the current tilemap directly without loading from disk.
     pub fn set_tilemap(&mut self, tilemap: TileMap) -> Result<()> {
+        tilemap
+            .size
+            .x
+            .checked_mul(tilemap.size.y)
+            .ok_or_else(|| anyhow::anyhow!("Map dimensions overflow"))?;
         tilemap
             .validate()
             .map_err(|e| anyhow::anyhow!("Invalid tilemap: {}", e))?;

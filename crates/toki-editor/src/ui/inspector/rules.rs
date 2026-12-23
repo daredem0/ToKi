@@ -36,8 +36,12 @@ impl InspectorSystem {
             map_size,
         } = params;
         let mut changed = false;
-        let validation_issues =
-            Self::validate_rule_set_for_scene(rule_set, scene_name, scenes, declared_flags);
+        let choices = crate::ui::editor_domain::ActionChoices {
+            scenes,
+            dialogs: available_dialog_outcomes,
+            flags: declared_flags,
+        };
+        let validation_issues = choices.validate(rule_set);
         let audio_choices = Self::load_rule_audio_choices(config);
 
         ui.label("Visual Rules");
@@ -74,8 +78,7 @@ impl InspectorSystem {
                     rule_index,
                     validation_issues: &validation_issues,
                     audio_choices: &audio_choices,
-                    scenes,
-                    available_dialog_outcomes,
+                    choices,
                     map_size,
                 },
             );

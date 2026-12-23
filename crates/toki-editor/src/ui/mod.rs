@@ -1,3 +1,4 @@
+mod action_editor;
 pub(crate) mod dialog_graph;
 pub(crate) mod editor_context;
 pub mod editor_domain;
@@ -13,6 +14,7 @@ pub mod menus;
 pub(crate) mod object_sheet_browser;
 pub mod panel_layout;
 pub mod panels;
+mod rule_validation;
 pub mod sprite_editor;
 pub(crate) mod ui_event_registry;
 pub mod undo_redo;
@@ -25,3 +27,6 @@ pub(crate) mod hud_preview;
 pub(crate) mod playtest;
 pub(crate) mod rule_presets;
 pub(crate) mod spatial;
+
+#[cfg(test)]
+mod action_tests;

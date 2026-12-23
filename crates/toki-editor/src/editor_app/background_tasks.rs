@@ -30,8 +30,10 @@ impl EditorApp {
             }
             BackgroundTaskUpdate::Completed { kind, message } => {
                 self.tabs.ui.project.background_task_running = false;
-                self.tabs.ui.project.background_task_status = None;
                 tracing::info!("{} completed: {}", kind.label(), message);
+                self.tabs.ui.project.background_task_status = (kind
+                    == crate::background_tasks::BackgroundTaskKind::ValidateAssets)
+                    .then_some(message);
             }
             BackgroundTaskUpdate::Failed { kind, message } => {
                 self.tabs.ui.project.background_task_running = false;

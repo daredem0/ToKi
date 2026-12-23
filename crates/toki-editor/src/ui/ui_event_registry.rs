@@ -2,17 +2,9 @@ use egui::Ui;
 use std::hash::Hash;
 use toki_core::project_runtime::ProjectUiEventDefinition;
 
-pub(crate) fn declared_ui_event_choices(declarations: &[ProjectUiEventDefinition]) -> Vec<String> {
-    let mut choices = declarations
-        .iter()
-        .map(|declaration| declaration.id.trim())
-        .filter(|id| !id.is_empty())
-        .map(ToString::to_string)
-        .collect::<Vec<_>>();
-    choices.sort();
-    choices.dedup();
-    choices
-}
+pub(crate) use crate::validation::layout::{
+    declared_ui_event_choices, validate_ui_event_reference,
+};
 
 pub(crate) fn validate_ui_event_registry(declarations: &[ProjectUiEventDefinition]) -> Vec<String> {
     let mut seen = std::collections::BTreeSet::new();
@@ -26,24 +18,6 @@ pub(crate) fn validate_ui_event_registry(declarations: &[ProjectUiEventDefinitio
         }
     }
     issues
-}
-
-pub(crate) fn validate_ui_event_reference(
-    event_id: &str,
-    declarations: &[ProjectUiEventDefinition],
-    label: &str,
-) -> Option<String> {
-    let trimmed = event_id.trim();
-    if trimmed.is_empty() {
-        return Some(format!("{label} requires a non-empty event id"));
-    }
-    let declared = declared_ui_event_choices(declarations);
-    if !declared.is_empty() && !declared.iter().any(|candidate| candidate == trimmed) {
-        return Some(format!(
-            "{label} references undeclared UI event '{trimmed}'"
-        ));
-    }
-    None
 }
 
 pub(crate) fn render_optional_ui_event_id_editor(

@@ -66,6 +66,15 @@ impl DialogEditorState {
         }
     }
 
+    pub(super) fn begin_new_dialog(&mut self, existing: &[String]) {
+        self.persist_active_graph_view_into_layout();
+        *self = Self {
+            layouts_by_dialog: std::mem::take(&mut self.layouts_by_dialog),
+            layout_dirty: self.layout_dirty,
+            ..Self::new_dialog(existing)
+        };
+    }
+
     pub fn load_dialog(&mut self, dialog: DialogTree) {
         let dialog_id = dialog.id.to_string();
         let selected_node_id = self
@@ -174,8 +183,13 @@ pub(crate) fn sync_dialog_registry(ui_state: &mut EditorUI, project_assets: &mut
             .is_none()
         && !dialog_names.is_empty()
     {
-        if let Ok(Some(dialog)) = project_assets.load_dialog(&dialog_names[0]) {
-            crate::ui::editor_context::dialog_state_mut(ui_state).load_dialog(dialog);
+        if let Err(error) = crate::editor_services::documents::open_dialog(
+            ui_state,
+            project_assets,
+            &dialog_names[0],
+        ) {
+            crate::ui::editor_context::dialog_state_mut(ui_state).status_message =
+                Some(error.to_string());
         }
     }
 

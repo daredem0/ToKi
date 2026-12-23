@@ -1,10 +1,8 @@
 use super::editor_ui::EditorUI;
 use super::rule_graph::RuleGraph;
-use crate::project::{Project, ProjectMetadata, SceneGraphLayout};
+use crate::project::{scene_deletion::SceneDeletion, Project, SceneGraphLayout};
 use glam::IVec2;
 use std::collections::VecDeque;
-use std::fs;
-use std::path::PathBuf;
 use toki_core::entity::{Entity, EntityId, StoredEntity};
 use toki_core::menu::MenuSettings;
 use toki_core::rules::RuleSet;
@@ -176,6 +174,7 @@ impl UndoRedoHistory {
 
 #[derive(Debug, Clone)]
 pub enum EditorCommand {
+    Flags(Box<crate::editor_services::flags::FlagCommand>),
     AddEntity(Box<AddEntityCommand>),
     AddStoredEntity(Box<AddStoredEntityCommand>),
     RemoveEntity(Box<RemoveEntityCommand>),
@@ -275,6 +274,7 @@ impl EditorCommand {
 
     pub fn apply(&self, ui_state: &mut EditorUI, project: Option<&mut Project>) -> bool {
         match self {
+            Self::Flags(command) => command.apply(ui_state, project, true),
             Self::AddEntity(command) => command.apply(ui_state),
             Self::AddStoredEntity(command) => command.apply(ui_state),
             Self::RemoveEntity(command) => command.apply(ui_state),
@@ -289,6 +289,7 @@ impl EditorCommand {
 
     pub fn undo(&self, ui_state: &mut EditorUI, project: Option<&mut Project>) -> bool {
         match self {
+            Self::Flags(command) => command.apply(ui_state, project, false),
             Self::AddEntity(command) => command.undo(ui_state),
             Self::AddStoredEntity(command) => command.undo(ui_state),
             Self::RemoveEntity(command) => command.undo(ui_state),
@@ -324,13 +325,6 @@ pub struct SceneSnapshot {
     pub scene: Scene,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ProjectFileChange {
-    pub relative_path: PathBuf,
-    pub before_contents: Option<String>,
-    pub after_contents: Option<String>,
-}
-
 #[derive(Debug, Clone)]
 pub struct DeleteSceneCommandData {
     pub removed_scene: SceneSnapshot,
@@ -338,9 +332,10 @@ pub struct DeleteSceneCommandData {
     pub active_scene_after: Option<String>,
     pub selection_before: Option<crate::ui::editor_ui::Selection>,
     pub selection_after: Option<crate::ui::editor_ui::Selection>,
-    pub changes: Vec<ProjectFileChange>,
-    pub project_metadata_before: Option<ProjectMetadata>,
-    pub project_metadata_after: Option<ProjectMetadata>,
+    pub deletion: SceneDeletion,
+    pub graph: Option<RuleGraph>,
+    pub layout: Option<SceneGraphLayout>,
+    pub pending: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -577,40 +572,72 @@ impl DeleteSceneCommand {
         Self { data }
     }
 
-    fn apply(&self, ui_state: &mut EditorUI, project: Option<&mut Project>) -> bool {
-        let Some(project) = project else {
+    fn apply(&self, ui: &mut EditorUI, project: Option<&mut Project>) -> bool {
+        let data = &self.data;
+        let removed = &data.removed_scene;
+        let name = &removed.scene.name;
+        if ui
+            .scenes
+            .get(removed.index)
+            .is_none_or(|scene| scene.name != *name)
+        {
             return false;
-        };
-        apply_delete_scene_snapshot(
-            ui_state,
-            project,
-            &self.data.removed_scene,
-            DeleteSceneApplyContext {
-                next_active_scene: self.data.active_scene_after.clone(),
-                next_selection: self.data.selection_after.clone(),
-                changes: &self.data.changes,
-                direction: ProjectFileChangeDirection::Forward,
-                next_metadata: self.data.project_metadata_after.as_ref(),
-            },
-        )
+        }
+        if !self.commit(ui, project, true) {
+            return false;
+        }
+        ui.scenes.remove(removed.index);
+        ui.active_scene.clone_from(&data.active_scene_after);
+        ui.selection.clone_from(&data.selection_after);
+        let graph = crate::ui::editor_context::graph_state_mut(ui);
+        graph.rule_graphs_by_scene.remove(name);
+        graph.layouts_by_scene.remove(name);
+        graph.awaiting_scene_save.remove(name);
+        true
     }
 
-    fn undo(&self, ui_state: &mut EditorUI, project: Option<&mut Project>) -> bool {
-        let Some(project) = project else {
+    fn undo(&self, ui: &mut EditorUI, project: Option<&mut Project>) -> bool {
+        let data = &self.data;
+        let scene = &data.removed_scene;
+        let name = &scene.scene.name;
+        if ui.get_scene(name).is_some() || !self.commit(ui, project, false) {
             return false;
-        };
-        restore_deleted_scene_snapshot(
-            ui_state,
-            project,
-            &self.data.removed_scene,
-            DeleteSceneApplyContext {
-                next_active_scene: self.data.active_scene_before.clone(),
-                next_selection: self.data.selection_before.clone(),
-                changes: &self.data.changes,
-                direction: ProjectFileChangeDirection::Reverse,
-                next_metadata: self.data.project_metadata_before.as_ref(),
-            },
-        )
+        }
+        ui.scenes
+            .insert(scene.index.min(ui.scenes.len()), scene.scene.clone());
+        ui.active_scene.clone_from(&data.active_scene_before);
+        ui.selection.clone_from(&data.selection_before);
+        let state = crate::ui::editor_context::graph_state_mut(ui);
+        if let Some(graph) = &data.graph {
+            state
+                .rule_graphs_by_scene
+                .insert(name.clone(), graph.clone());
+        }
+        if let Some(layout) = &data.layout {
+            state.layouts_by_scene.insert(name.clone(), layout.clone());
+        }
+        if data.pending {
+            state.awaiting_scene_save.insert(name.clone());
+        }
+        true
+    }
+
+    fn commit(&self, ui: &mut EditorUI, project: Option<&mut Project>, deleting: bool) -> bool {
+        let Some(project) = project else { return false };
+        if ui
+            .project
+            .session
+            .is_some_and(|session| session != project.session)
+        {
+            ui.project.error = Some("This scene belongs to another project.".into());
+            return false;
+        }
+        if let Err(error) = self.data.deletion.commit(project, deleting) {
+            ui.project.error = Some(format!("Scene change stopped. {error:#}"));
+            return false;
+        }
+        ui.project.pending_confirmation = None;
+        true
     }
 }
 
@@ -730,15 +757,24 @@ fn apply_entity_snapshots(
         return false;
     };
 
-    let mut changed = false;
-    for snapshot in snapshots {
-        if let Some(index) = scene.entity_index(snapshot.entity.id) {
-            scene.remove_entity(snapshot.entity.id);
-            scene.insert_stored_entity(index, snapshot.clone());
-            changed = true;
-        }
+    // Validate the entire selection before replacing the first entity. Failed
+    // undo and redo must leave the current revision available to retry.
+    if snapshots.is_empty()
+        || snapshots
+            .iter()
+            .any(|e| scene.entity(e.entity.id).is_none())
+    {
+        ui_state.project.error =
+            Some("A target entity no longer exists. No entities were changed.".into());
+        return false;
     }
-    changed
+    for snapshot in snapshots {
+        let id = snapshot.entity.id;
+        let index = scene.entity_index(id).expect("all targets checked above");
+        scene.remove_entity(id);
+        scene.insert_stored_entity(index, snapshot.clone());
+    }
+    true
 }
 
 fn apply_scene_rules_graph_snapshot(
@@ -786,7 +822,9 @@ fn apply_scene_rules_graph_snapshot(
                 .remove(scene_name);
         }
     }
-    crate::ui::editor_context::graph_state_mut(ui_state).layout_dirty = true;
+    let state = crate::ui::editor_context::graph_state_mut(ui_state);
+    state.layout_dirty = true;
+    state.awaiting_scene_save.insert(scene_name.to_owned());
     true
 }
 
@@ -796,125 +834,6 @@ fn apply_scene_snapshot(ui_state: &mut EditorUI, scene_name: &str, snapshot: &Sc
     };
     *scene = snapshot.clone();
     true
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum ProjectFileChangeDirection {
-    Forward,
-    Reverse,
-}
-
-struct DeleteSceneApplyContext<'a> {
-    next_active_scene: Option<String>,
-    next_selection: Option<crate::ui::editor_ui::Selection>,
-    changes: &'a [ProjectFileChange],
-    direction: ProjectFileChangeDirection,
-    next_metadata: Option<&'a ProjectMetadata>,
-}
-
-fn apply_delete_scene_snapshot(
-    ui_state: &mut EditorUI,
-    project: &mut Project,
-    removed_scene: &SceneSnapshot,
-    context: DeleteSceneApplyContext<'_>,
-) -> bool {
-    if removed_scene.index >= ui_state.scenes.len() {
-        return false;
-    }
-    if ui_state.scenes[removed_scene.index].name != removed_scene.scene.name {
-        return false;
-    }
-    ui_state.scenes.remove(removed_scene.index);
-    ui_state.active_scene = context.next_active_scene;
-    ui_state.selection = context.next_selection;
-    ui_state.project.pending_confirmation = None;
-
-    if !apply_project_file_changes(project, context.changes, context.direction) {
-        return false;
-    }
-
-    if let Some(metadata) = context.next_metadata {
-        project.metadata = metadata.clone();
-        mark_project_dirty(project);
-    }
-    true
-}
-
-fn restore_deleted_scene_snapshot(
-    ui_state: &mut EditorUI,
-    project: &mut Project,
-    restored_scene: &SceneSnapshot,
-    context: DeleteSceneApplyContext<'_>,
-) -> bool {
-    let insert_index = restored_scene.index.min(ui_state.scenes.len());
-    ui_state
-        .scenes
-        .insert(insert_index, restored_scene.scene.clone());
-    ui_state.active_scene = context.next_active_scene;
-    ui_state.selection = context.next_selection;
-    ui_state.project.pending_confirmation = None;
-
-    if !apply_project_file_changes(project, context.changes, context.direction) {
-        return false;
-    }
-
-    if let Some(metadata) = context.next_metadata {
-        project.metadata = metadata.clone();
-        mark_project_dirty(project);
-    }
-    true
-}
-
-fn apply_project_file_changes(
-    project: &mut Project,
-    changes: &[ProjectFileChange],
-    direction: ProjectFileChangeDirection,
-) -> bool {
-    for change in changes {
-        if let Err(error) = write_project_file_change(project, change, direction) {
-            tracing::error!("Failed to apply project file change: {}", error);
-            return false;
-        }
-    }
-    true
-}
-
-fn write_project_file_change(
-    project: &Project,
-    change: &ProjectFileChange,
-    direction: ProjectFileChangeDirection,
-) -> Result<(), String> {
-    let absolute_path = project.path.join(&change.relative_path);
-    let target_contents = match direction {
-        ProjectFileChangeDirection::Forward => &change.after_contents,
-        ProjectFileChangeDirection::Reverse => &change.before_contents,
-    };
-
-    match target_contents {
-        Some(contents) => {
-            if let Some(parent) = absolute_path.parent() {
-                fs::create_dir_all(parent).map_err(|error| {
-                    format!(
-                        "failed to create parent directories for '{}': {}",
-                        absolute_path.display(),
-                        error
-                    )
-                })?;
-            }
-            fs::write(&absolute_path, contents).map_err(|error| {
-                format!("failed to write '{}': {}", absolute_path.display(), error)
-            })?;
-        }
-        None => {
-            if absolute_path.exists() {
-                fs::remove_file(&absolute_path).map_err(|error| {
-                    format!("failed to remove '{}': {}", absolute_path.display(), error)
-                })?;
-            }
-        }
-    }
-
-    Ok(())
 }
 
 #[cfg(test)]

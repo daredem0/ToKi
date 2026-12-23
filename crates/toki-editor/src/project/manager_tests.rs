@@ -192,7 +192,10 @@ fn scene_json_roundtrip_through_editor_persists_rules_and_executes_in_runtime() 
     scene.description = Some("saved through editor project manager".to_string());
 
     manager
-        .save_current_project(&loaded_scenes)
+        .save_current_project(crate::project::save::WorkingDocuments {
+            scenes: &loaded_scenes,
+            ..Default::default()
+        })
         .expect("scene save should succeed");
 
     let saved_scene_json =
@@ -475,7 +478,10 @@ fn save_tilemap_asset_writes_map_and_rescans_assets() {
     };
 
     let saved_path = manager
-        .save_tilemap_asset("draft_map", &tilemap)
+        .save_tilemap_asset(
+            manager.current_project.as_ref().map(|p| p.session),
+            crate::project::save::MapDocuments::new("draft_map", &tilemap),
+        )
         .expect("tilemap should save");
 
     assert_eq!(
@@ -538,7 +544,10 @@ fn save_tilemap_asset_persists_painted_brush_and_fill_changes() {
     ));
 
     let saved_path = manager
-        .save_tilemap_asset("painted_map", &tilemap)
+        .save_tilemap_asset(
+            manager.current_project.as_ref().map(|p| p.session),
+            crate::project::save::MapDocuments::new("painted_map", &tilemap),
+        )
         .expect("painted tilemap should save");
 
     let reloaded = TileMap::load_from_file(&saved_path).expect("saved tilemap should reload");
@@ -603,7 +612,10 @@ fn painted_map_reloaded_from_disk_keeps_atlas_collision_and_trigger_metadata() {
     ));
 
     let saved_path = manager
-        .save_tilemap_asset("collision_map", &tilemap)
+        .save_tilemap_asset(
+            manager.current_project.as_ref().map(|p| p.session),
+            crate::project::save::MapDocuments::new("collision_map", &tilemap),
+        )
         .expect("tilemap should save");
 
     let reloaded_map = TileMap::load_from_file(&saved_path).expect("saved tilemap should load");
@@ -695,4 +707,45 @@ fn tileset_from_atlas(
         },
     )]);
     (tileset, atlas_sources)
+}
+
+#[test]
+fn failed_asset_scan_keeps_the_entire_previous_project() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut manager = ProjectManager::new();
+    manager
+        .create_new_project("A".into(), dir.path().to_owned())
+        .unwrap();
+    let previous = dir.path().join("A");
+    manager.current_project.as_mut().unwrap().is_dirty = true;
+    let broken = dir.path().join("B");
+    fs::create_dir(&broken).unwrap();
+    crate::project::Project::new("B".into(), broken.clone())
+        .save_metadata()
+        .unwrap();
+    fs::write(broken.join("scenes"), "This must be a directory").unwrap();
+    assert!(manager.open_project(broken).is_err());
+    let owner = manager.current_project.as_ref().unwrap();
+    assert_eq!(owner.path, previous);
+    assert!(owner.is_dirty);
+    assert_eq!(manager.get_project_assets().unwrap().project_path, previous);
+    assert_eq!(manager.load_scenes().unwrap()[0].name, "main");
+}
+
+#[test]
+fn invalid_scene_in_candidate_does_not_replace_a_usable_project() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut manager = ProjectManager::new();
+    manager
+        .create_new_project("A".into(), dir.path().to_owned())
+        .unwrap();
+    let broken = dir.path().join("B");
+    fs::create_dir_all(broken.join("scenes")).unwrap();
+    crate::project::Project::new("B".into(), broken.clone())
+        .save_metadata()
+        .unwrap();
+    fs::write(broken.join("scenes/bad.json"), "invalid json").unwrap();
+    assert!(manager.open_project(broken).is_err());
+    assert_eq!(manager.current_project.as_ref().unwrap().name, "A");
+    assert_eq!(manager.load_scenes().unwrap()[0].name, "main");
 }

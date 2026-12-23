@@ -109,6 +109,9 @@ impl Placement {
 }
 
 pub struct Proposal {
+    // Capture the same editable state the command will replace. Comparing
+    // serialized values only on confirmation keeps JSON off the preview loop.
+    source: Scene,
     pub after: Scene,
     pub ids: BTreeMap<EntityId, EntityId>,
     pub changes: Vec<String>,
@@ -302,6 +305,7 @@ impl Blueprint {
             bindings.insert(id, mapped);
         }
         let mut patch = Proposal {
+            source: before.clone(),
             after,
             ids,
             changes,
@@ -546,6 +550,12 @@ pub fn commit(editor: &mut crate::ui::EditorUI, patch: Proposal) -> Result<(), S
     patch.check_exits(&editor.scenes)?;
     let name = &patch.after.name;
     let before = editor.get_scene(name).ok_or("Scene was removed")?;
+    let content = |scene: &Scene| serde_json::to_value(scene).map_err(|error| error.to_string());
+    if content(before)? != content(&patch.source)? {
+        return Err(
+            "The scene changed after preview. Review the new placement before confirming.".into(),
+        );
+    }
     let old_graph = editor_ui::rule_graph_for_scene(editor, name).cloned();
     let mut next = old_graph
         .clone()
@@ -606,9 +616,12 @@ impl Blueprint {
                     .all(|c| c.is_alphanumeric() || matches!(c, ' ' | '-' | '_')),
             "Use letters, numbers, spaces, - or _ in the preset name."
         );
-        let dir = project.join(".toki/toolbox");
+        crate::project::files::require_ready(project)?;
+        let dir =
+            crate::project::files::checked_path(project, std::path::Path::new(".toki/toolbox"))?;
         std::fs::create_dir_all(&dir)?;
         let target = dir.join(format!("{name}.json"));
+        crate::project::files::checked_path(project, target.strip_prefix(project)?)?;
         let mut pending = tempfile::NamedTempFile::new_in(&dir)?;
         serde_json::to_writer_pretty(&mut pending, self)?;
         if replace {
@@ -638,8 +651,17 @@ impl Blueprint {
             "Preset exceeds 16 MiB"
         );
         let value: Self = serde_json::from_reader(std::io::BufReader::new(file))?;
-        value.grid.validate().map_err(anyhow::Error::msg)?;
-        anyhow::ensure!(!value.entities.is_empty(), "Preset is empty");
-        Ok(value)
+        value.validate_preset()
+    }
+
+    pub(crate) fn decode(text: &str) -> anyhow::Result<Self> {
+        anyhow::ensure!(text.len() < 16 * 1024 * 1024, "Preset exceeds 16 MiB");
+        serde_json::from_str::<Self>(text)?.validate_preset()
+    }
+
+    fn validate_preset(self) -> anyhow::Result<Self> {
+        self.grid.validate().map_err(anyhow::Error::msg)?;
+        anyhow::ensure!(!self.entities.is_empty(), "Preset is empty");
+        Ok(self)
     }
 }

@@ -118,11 +118,25 @@ impl UiEditorState {
         state
     }
 
+    pub(super) fn begin_new_layout(&mut self, existing: &[String]) {
+        self.persist_active_view_into_layout();
+        let mut next = Self::new_layout(existing);
+        let mut views = std::mem::take(&mut self.views_by_layout);
+        views.extend(next.views_by_layout);
+        next.views_by_layout = views;
+        next.view_dirty |= self.view_dirty;
+        *self = next;
+    }
+
     pub fn load_layout(&mut self, layout: UiLayoutAsset) {
         let layout_id = layout.id.to_string();
-        let selected_widget_id = self
+        let view = self
+            .views_by_layout
+            .get(&layout_id)
+            .cloned()
+            .unwrap_or_default();
+        let selected_widget_id = view
             .selected_widget_id
-            .clone()
             .filter(|widget_id| layout_contains_widget(&layout.root, widget_id))
             .or_else(|| first_selectable_widget_id(&layout.root));
         self.selected_layout_id = Some(layout_id.clone());
@@ -131,11 +145,6 @@ impl UiEditorState {
         self.selected_widget_id = selected_widget_id;
         self.dirty = false;
         self.status_message = None;
-        let view = self
-            .views_by_layout
-            .get(&layout_id)
-            .cloned()
-            .unwrap_or_default();
         self.zoom = view.zoom;
         self.pan = view.pan;
         self.canvas_interaction = None;
@@ -221,8 +230,14 @@ pub(crate) fn sync_ui_layout_registry(ui_state: &mut EditorUI, project_assets: &
         && ui_state_ref.selected_layout_id.is_none()
         && !layout_names.is_empty()
     {
-        if let Ok(Some(layout)) = project_assets.load_ui_layout(&layout_names[0]) {
-            ui_state_ref.load_layout(layout);
+        if let Err(error) = crate::editor_services::documents::open_layout(
+            ui_state,
+            project_assets,
+            &layout_names[0],
+        ) {
+            crate::ui::editor_context::ui_editor_state_mut(ui_state)
+                .ui
+                .status_message = Some(error.to_string());
         }
     }
 }
@@ -317,16 +332,23 @@ mod tests {
                 selected_widget_id: Some("label_1".to_string()),
             },
         );
+        state.selected_widget_id = Some("label_2".into());
         state.load_layout(UiLayoutAsset {
             id: "hud".into(),
             title: "HUD".to_string(),
             startup_visible: true,
             z_order: 0,
             root: UiWidgetNode {
-                children: vec![UiWidgetNode {
-                    id: "label_1".into(),
-                    ..UiWidgetNode::default()
-                }],
+                children: vec![
+                    UiWidgetNode {
+                        id: "label_2".into(),
+                        ..UiWidgetNode::default()
+                    },
+                    UiWidgetNode {
+                        id: "label_1".into(),
+                        ..UiWidgetNode::default()
+                    },
+                ],
                 ..UiWidgetNode::default()
             },
         });

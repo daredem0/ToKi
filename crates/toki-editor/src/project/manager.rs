@@ -3,7 +3,6 @@ use crate::project::{Project, ProjectAssets, ProjectTemplateKind};
 use anyhow::Result;
 use std::fs;
 use std::path::PathBuf;
-use toki_core::assets::{tilemap::TileMap, tileset::TileSetMeta};
 use toki_core::{GameState, Scene};
 
 /// Manages project operations (create, load, save)
@@ -32,12 +31,6 @@ impl ProjectManager {
             .ok_or_else(|| anyhow::anyhow!("No project currently loaded"))
     }
 
-    fn current_project_mut(&mut self) -> Result<&mut Project> {
-        self.current_project
-            .as_mut()
-            .ok_or_else(|| anyhow::anyhow!("No project currently loaded"))
-    }
-
     /// Create a new project manager
     pub fn new() -> Self {
         Self {
@@ -48,7 +41,28 @@ impl ProjectManager {
         }
     }
 
+    pub(crate) fn candidate(&self) -> Self {
+        Self {
+            recent_projects: self.recent_projects.clone(),
+            max_recent: self.max_recent,
+            ..Self::new()
+        }
+    }
+
+    pub(crate) fn require_session(&self, owner: Option<super::SessionId>) -> Result<()> {
+        let project = self.current_project()?;
+        let assets = self
+            .get_project_assets()
+            .ok_or_else(|| anyhow::anyhow!("No project assets manager available"))?;
+        anyhow::ensure!(
+            owner == Some(project.session) && assets.project_path == project.path,
+            "The active project changed. The previous draft has been kept."
+        );
+        assets.require_owner(owner)
+    }
+
     /// Create a new project at the specified location
+    #[cfg(test)]
     pub fn create_new_project(&mut self, name: String, parent_path: PathBuf) -> Result<GameState> {
         self.create_new_project_with_template(name, parent_path, ProjectTemplateKind::Empty)
     }
@@ -88,119 +102,67 @@ impl ProjectManager {
         // Save project metadata
         project.save_metadata()?;
 
-        // Set as current project first
-        self.current_project = Some(project);
-
-        // Initialize asset manager
-        let project_path = self.current_project()?.path.clone();
-        let mut project_assets = ProjectAssets::new(project_path);
-
-        populate_project_template(&self.current_project()?.path, template)?;
-
-        match template {
-            ProjectTemplateKind::Empty => {
-                let default_scene = Scene::new("main".to_string());
-                project_assets.save_scene(&default_scene)?;
-            }
+        populate_project_template(&project.path, template)?;
+        let mut assets = ProjectAssets::new(project.path.clone());
+        let starter = match template {
+            ProjectTemplateKind::Empty => Scene::new("main".into()),
             ProjectTemplateKind::TopDownStarter => {
-                let starter_scene: Scene = serde_json::from_slice(top_down_main_scene_bytes())
-                    .map_err(|e| {
-                        anyhow::anyhow!("Failed to parse built-in top-down scene: {}", e)
-                    })?;
-                project_assets.save_scene(&starter_scene)?;
+                serde_json::from_slice(top_down_main_scene_bytes())?
             }
-        }
-
-        // Scan for any existing assets
-        project_assets.scan_assets()?;
-        self.project_assets = Some(project_assets);
-        let game_state = GameState::new_empty();
-
-        // Add to recent projects
-        let project_path = self.current_project()?.path.clone();
-        self.add_to_recent(project_path);
-
-        tracing::info!("Successfully created new project");
-        Ok(game_state)
+        };
+        assets.save_scene(&starter)?;
+        self.install_project(project, assets)
     }
 
-    /// Open an existing project
+    /// Prepare all required content before publishing a new session.
     pub fn open_project(&mut self, project_path: PathBuf) -> Result<GameState> {
-        tracing::info!("Opening project at {:?}", project_path);
-
-        // Validate project structure
-        if !project_path.is_dir() {
-            return Err(anyhow::anyhow!(
-                "Project path is not a directory: {:?}",
-                project_path
-            ));
-        }
-
-        let project_file = project_path.join("project.toml");
-        if !project_file.exists() {
-            return Err(anyhow::anyhow!(
-                "Not a valid project: project.toml not found in {:?}",
-                project_path
-            ));
-        }
-
-        // Load project metadata
-        let mut project = Project::new("temp".to_string(), project_path.clone());
-        project.load_metadata()?;
-
-        // Update project name from metadata
-        project.name = project.metadata.project.name.clone();
-
-        // Set as current project
-        self.current_project = Some(project);
-
-        // Initialize asset manager and scan for assets
-        let project_path = self.current_project()?.path.clone();
-        let mut project_assets = ProjectAssets::new(project_path.clone());
-        project_assets.scan_assets()?;
-        self.project_assets = Some(project_assets);
-
-        // Load the last opened scene or default scene (for now return empty game state)
-        // TODO: Convert scene to game state for now, until we fully refactor the editor
-        let game_state = GameState::new_empty();
-
-        // Add to recent projects
-        self.add_to_recent(project_path);
-
-        tracing::info!(
-            "Successfully opened project: {}",
-            self.current_project()?.name
+        anyhow::ensure!(
+            project_path.is_dir(),
+            "Project path is not a directory: {project_path:?}"
         );
-        Ok(game_state)
+        super::files::recover(&project_path)?;
+        anyhow::ensure!(
+            project_path.join("project.toml").is_file(),
+            "Not a valid project: project.toml not found in {project_path:?}"
+        );
+        let mut project = Project::new(String::new(), project_path.clone());
+        project.load_metadata()?;
+        project.name = project.metadata.project.name.clone();
+        self.install_project(project, ProjectAssets::new(project_path))
     }
 
-    /// Save the current project with scenes
-    pub fn save_current_project(&mut self, scenes: &[Scene]) -> Result<()> {
-        let project_name = self
-            .current_project
-            .as_ref()
-            .ok_or_else(|| anyhow::anyhow!("No project currently loaded"))?
-            .name
-            .clone();
-
-        tracing::info!("Saving project '{}'", project_name);
-
-        // Save all scenes through asset manager
-        if let Some(project_assets) = &mut self.project_assets {
-            for scene in scenes {
-                project_assets.save_scene(scene)?;
-            }
-        } else {
-            tracing::warn!("No project assets manager available for saving scenes");
+    fn install_project(
+        &mut self,
+        mut project: Project,
+        mut assets: ProjectAssets,
+    ) -> Result<GameState> {
+        assets.session = Some(project.session);
+        assets.scan_assets()?;
+        for name in assets.get_scene_names() {
+            assets.load_scene(&name)?;
         }
+        project.track_scenes(&assets);
+        self.add_to_recent(project.path.clone());
+        self.current_project = Some(project);
+        self.project_assets = Some(assets);
+        Ok(GameState::new_empty())
+    }
 
-        // Save project metadata and mark as clean
-        let project = self.current_project_mut()?;
-        project.save_metadata()?;
-        project.mark_clean();
-
-        tracing::info!("Successfully saved project with {} scenes", scenes.len());
-        Ok(())
+    /// Publish working content and update caches only after the entire save succeeds.
+    pub(crate) fn save_current_project(
+        &mut self,
+        docs: super::save::WorkingDocuments<'_>,
+    ) -> Result<Vec<super::files::ProjectFileChange>> {
+        let (project, assets) = self.current_project_and_assets_mut();
+        let project = project.ok_or_else(|| anyhow::anyhow!("No project currently loaded"))?;
+        let assets =
+            assets.ok_or_else(|| anyhow::anyhow!("No project assets manager available"))?;
+        assets.require_owner(Some(project.session))?;
+        anyhow::ensure!(
+            assets.project_path == project.path,
+            "Wrong project asset directory"
+        );
+        super::save::save(project, assets, docs)
     }
 
     /// Get asset manager for current project
@@ -220,11 +182,36 @@ impl ProjectManager {
     }
 
     /// Rescan project assets (e.g., after saving new sprites)
-    pub fn rescan_assets(&mut self) -> Result<()> {
-        if let Some(project_assets) = &mut self.project_assets {
-            project_assets.scan_assets()?;
-            tracing::info!("Rescanned project assets");
+    pub(crate) fn rescan_assets(&mut self, reload_documents: bool) -> Result<()> {
+        let Some(current) = &mut self.project_assets else {
+            return Ok(());
+        };
+        let mut candidate = ProjectAssets::new(current.project_path.clone());
+        candidate.session = current.session;
+        candidate.scan_assets()?;
+        if reload_documents {
+            // A resource rescan does not replace the live map viewport.
+            candidate.sources.extend(
+                current
+                    .sources
+                    .iter()
+                    .filter(|(path, _)| path.starts_with("assets"))
+                    .map(|(path, source)| (path.clone(), source.clone())),
+            );
+            for name in candidate.get_scene_names() {
+                candidate.load_scene(&name)?;
+            }
+            if let Some(project) = &mut self.current_project {
+                project.track_scenes(&candidate);
+            }
+        } else {
+            // A sprite refresh must not replace the base revision of any open draft.
+            candidate.scenes = std::mem::take(&mut current.scenes);
+            candidate.dialogs = std::mem::take(&mut current.dialogs);
+            candidate.ui_layouts = std::mem::take(&mut current.ui_layouts);
+            candidate.sources = std::mem::take(&mut current.sources);
         }
+        *current = candidate;
         Ok(())
     }
 
@@ -243,74 +230,14 @@ impl ProjectManager {
         }
     }
 
-    pub fn save_tilemap_asset(&mut self, map_name: &str, tilemap: &TileMap) -> Result<PathBuf> {
-        if map_name.trim().is_empty() {
-            return Err(anyhow::anyhow!("Map name cannot be empty"));
-        }
-        if map_name.contains('/') || map_name.contains('\\') {
-            return Err(anyhow::anyhow!("Map name cannot contain path separators"));
-        }
-
-        tilemap
-            .validate()
-            .map_err(|e| anyhow::anyhow!("Invalid tilemap: {}", e))?;
-
-        let project_path = self
-            .current_project
-            .as_ref()
-            .ok_or_else(|| anyhow::anyhow!("No project currently loaded"))?
-            .path
-            .clone();
-        let tilemaps_dir = project_path.join("assets").join("tilemaps");
-        fs::create_dir_all(&tilemaps_dir)?;
-
-        let map_path = tilemaps_dir.join(format!("{}.json", map_name));
-        fs::write(&map_path, serde_json::to_string_pretty(tilemap)?)?;
-
-        if let Some(project_assets) = &mut self.project_assets {
-            project_assets.scan_assets()?;
-        }
-
-        tracing::info!("Saved tilemap asset '{}' to {:?}", map_name, map_path);
-        Ok(map_path)
-    }
-
-    pub fn save_tileset_asset(
+    pub(crate) fn save_tilemap_asset(
         &mut self,
-        tileset_name: &str,
-        tileset: &TileSetMeta,
+        owner: Option<super::SessionId>,
+        map: super::save::MapDocuments<'_>,
     ) -> Result<PathBuf> {
-        if tileset_name.trim().is_empty() {
-            return Err(anyhow::anyhow!("Tileset name cannot be empty"));
-        }
-        if tileset_name.contains('/') || tileset_name.contains('\\') {
-            return Err(anyhow::anyhow!(
-                "Tileset name cannot contain path separators"
-            ));
-        }
-
-        let project_path = self
-            .current_project
-            .as_ref()
-            .ok_or_else(|| anyhow::anyhow!("No project currently loaded"))?
-            .path
-            .clone();
-        let tilesets_dir = project_path.join("assets").join("tilesets");
-        fs::create_dir_all(&tilesets_dir)?;
-
-        let tileset_path = tilesets_dir.join(format!("{}.json", tileset_name));
-        fs::write(&tileset_path, serde_json::to_string_pretty(tileset)?)?;
-
-        if let Some(project_assets) = &mut self.project_assets {
-            project_assets.scan_assets()?;
-        }
-
-        tracing::info!(
-            "Saved tileset asset '{}' to {:?}",
-            tileset_name,
-            tileset_path
-        );
-        Ok(tileset_path)
+        self.require_session(owner)?;
+        let assets = self.get_project_assets_mut().expect("verified session");
+        assets.save_map(map)
     }
 
     /// Create the project folder structure

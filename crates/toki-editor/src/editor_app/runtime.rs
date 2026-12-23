@@ -1,50 +1,8 @@
 use super::*;
-use crate::ui::editor_ui::ProjectRequest;
 use std::process::Command;
 
 impl EditorApp {
-    pub(super) fn persist_dirty_ui_layout_draft(&mut self) -> anyhow::Result<()> {
-        let (dirty, layout) = {
-            let ui_editor = &crate::ui::editor_context::ui_editor_state(&self.tabs.ui).ui;
-            (ui_editor.dirty, ui_editor.draft.clone())
-        };
-        if !dirty {
-            return Ok(());
-        }
-
-        let Some(layout) = layout else {
-            return Ok(());
-        };
-
-        let project_assets = self
-            .core
-            .project_manager
-            .get_project_assets_mut()
-            .ok_or_else(|| anyhow::anyhow!("No project assets manager available"))?;
-        project_assets.save_ui_layout(&layout)?;
-
-        let ui_editor = &mut crate::ui::editor_context::ui_editor_state_mut(&mut self.tabs.ui).ui;
-        ui_editor.loaded_layout_id = Some(layout.id.to_string());
-        ui_editor.selected_layout_id = Some(layout.id.to_string());
-        ui_editor.dirty = false;
-        ui_editor.status_message = Some("UI layout autosaved for runtime launch".to_string());
-        Ok(())
-    }
-
-    pub(super) fn handle_play_scene_request(&mut self) {
-        let inspect = self
-            .tabs
-            .ui
-            .project
-            .take_request(ProjectRequest::InspectScene);
-        if !inspect && !self.tabs.ui.project.take_request(ProjectRequest::PlayScene) {
-            return;
-        }
-
-        let Some(project_path) = self.core.config.current_project_path().cloned() else {
-            tracing::warn!("Cannot play scene: no project is currently open");
-            return;
-        };
+    pub(super) fn handle_play_scene_request(&mut self, inspect: bool) {
         let scene = if inspect {
             self.tabs.ui.playtest.requested_scene()
         } else {
@@ -55,127 +13,106 @@ impl EditorApp {
             return;
         };
 
+        let Some(project_path) = self.save_for_launch("play scene", inspect) else {
+            return;
+        };
+        if let Err(error) = self.launch_saved_scene(&project_path, &active_scene_name, inspect) {
+            tracing::error!("Failed to launch runtime for scene '{active_scene_name}': {error:#}");
+            if inspect {
+                self.tabs.ui.playtest.error = error.to_string();
+            } else {
+                self.tabs.ui.project.error = Some(format!("Runtime launch failed. {error:#}"));
+            }
+        }
+    }
+
+    fn save_for_launch(&mut self, action: &str, inspect: bool) -> Option<PathBuf> {
         if let Err(error) = self.save_working_project() {
-            let message =
-                format!("Cannot play scene '{active_scene_name}'. Project save failed. {error}");
+            let message = format!("Cannot {action}. Project save failed. {error:#}");
             tracing::error!("{message}");
             if inspect {
                 self.tabs.ui.playtest.error = message;
+            } else {
+                self.tabs.ui.project.error = Some(message);
             }
-            return;
+            return None;
         }
+        self.core
+            .project_manager
+            .current_project
+            .as_ref()
+            .map(|project| project.path.clone())
+    }
 
+    fn launch_saved_scene(
+        &mut self,
+        project_path: &std::path::Path,
+        scene_name: &str,
+        inspect: bool,
+    ) -> Result<()> {
+        let preferred = self
+            .project_session
+            .loaded_scene_maps
+            .get(scene_name)
+            .map(String::as_str);
         let map_name = self
-            .find_scene_by_name(&active_scene_name)
-            .and_then(|scene| {
-                self.project_session
-                    .loaded_scene_maps
-                    .get(&active_scene_name)
-                    .cloned()
-                    .filter(|map| scene.maps.iter().any(|scene_map| scene_map == map))
-                    .or_else(|| scene.maps.first().cloned())
-            });
-
+            .find_scene_by_name(scene_name)
+            .and_then(|scene| Self::resolve_scene_map_to_load(scene, preferred));
         let splash_duration_ms = self
             .core
             .project_manager
             .current_project
             .as_ref()
             .map(|project| project.metadata.runtime.splash.duration_ms);
-
         let inspect_dir = if inspect {
-            match self.tabs.ui.playtest.prepare(&project_path) {
-                Ok(dir) => Some(dir.to_owned()),
-                Err(error) => {
-                    self.tabs.ui.playtest.error = error.to_string();
-                    return;
-                }
-            }
+            Some(self.tabs.ui.playtest.prepare(project_path)?)
         } else {
             None
         };
-        let child = Self::launch_runtime_process(
-            &project_path,
-            &active_scene_name,
+        let mut child = Self::launch_runtime_process(
+            project_path,
+            scene_name,
             map_name.as_deref(),
             splash_duration_ms,
-            inspect_dir.as_deref(),
-        );
-        match child {
-            Ok(child) if inspect => self.tabs.ui.playtest.attach(child),
-            Ok(mut child) => {
-                std::thread::spawn(move || child.wait());
-            }
-            Err(error) => {
-                tracing::error!(
-                    "Failed to launch runtime for scene '{}': {}",
-                    active_scene_name,
-                    error
-                );
-                if inspect {
-                    self.tabs.ui.playtest.error = error.to_string();
-                }
-                return;
-            }
+            inspect_dir,
+        )?;
+        if inspect {
+            self.tabs.ui.playtest.attach(child);
+        } else {
+            std::thread::spawn(move || child.wait());
         }
-
         tracing::info!(
-            "Launched runtime for scene '{}' (map: {})",
-            active_scene_name,
+            "Launched runtime for scene '{scene_name}' (map: {})",
             map_name.as_deref().unwrap_or("<auto>")
         );
+        Ok(())
+    }
+
+    fn choose_export_root(project_path: &std::path::Path) -> Option<PathBuf> {
+        let parent = project_path
+            .parent()
+            .map(std::path::Path::to_path_buf)
+            .unwrap_or_else(Self::workspace_root);
+        rfd::FileDialog::new()
+            .set_title("Select export destination directory")
+            .set_directory(parent)
+            .pick_folder()
     }
 
     pub(super) fn handle_export_project_request(&mut self) {
-        if !self
-            .tabs
-            .ui
-            .project
-            .take_request(ProjectRequest::ExportProject)
-        {
-            return;
-        }
-
         if self.command_coordinator.background_tasks.is_running() {
             tracing::warn!("Cannot export game: another background task is running");
             return;
         }
 
-        let Some(project_path) = self.core.config.current_project_path().cloned() else {
-            tracing::warn!("Cannot export game: no project is currently open");
+        let Some(project_path) = self.save_for_launch("export game", false) else {
             return;
         };
 
-        if let Err(error) = self.save_working_project() {
-            tracing::error!("Cannot export game. Project save failed. {error}");
+        let Some(export_root) = Self::choose_export_root(&project_path) else {
+            tracing::info!("Game export cancelled by user");
             return;
-        }
-
-        let default_export_root = project_path
-            .parent()
-            .map(std::path::Path::to_path_buf)
-            .unwrap_or_else(Self::workspace_root);
-        let export_root = match rfd::FileDialog::new()
-            .set_title("Select export destination directory")
-            .set_directory(default_export_root)
-            .pick_folder()
-        {
-            Some(path) => path,
-            None => {
-                tracing::info!("Game export cancelled by user");
-                return;
-            }
         };
-
-        let startup_scene = self.tabs.ui.active_scene.clone();
-        let splash_duration_ms = self
-            .core
-            .project_manager
-            .current_project
-            .as_ref()
-            .map(|project| project.metadata.runtime.splash.duration_ms)
-            .unwrap_or(3000);
-
         let Some(project) = self.core.project_manager.current_project.as_ref().cloned() else {
             tracing::warn!("Cannot export game: no project is currently open");
             return;
@@ -186,11 +123,11 @@ impl EditorApp {
         };
 
         let job = ExportBundleJob {
+            splash_duration_ms: project.metadata.runtime.splash.duration_ms,
+            startup_scene: self.tabs.ui.active_scene.clone(),
             project,
             runtime_binary_path,
             export_root,
-            startup_scene,
-            splash_duration_ms,
         };
 
         if let Err(error) = self

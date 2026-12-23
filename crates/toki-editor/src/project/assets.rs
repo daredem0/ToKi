@@ -5,13 +5,11 @@ use std::path::{Path, PathBuf};
 use toki_core::dialog::DialogTree;
 use toki_core::palette::{load_palette_asset_from_path, Palette};
 use toki_core::project_assets::{
-    classify_sprite_metadata_file, discover_audio_files, discover_palette_assets,
-    discover_project_dialog_paths, discover_project_ui_paths,
-    load_dialog_from_path as load_dialog_from_project_path,
+    classify_sprite_metadata_file, decode_dialog, decode_scene, decode_ui_layout,
+    discover_audio_files, discover_palette_assets, discover_project_dialog_paths,
+    discover_project_ui_paths,
     load_entity_definition_from_path as load_entity_definition_from_project_path,
-    load_scene_from_path as load_scene_from_project_path,
-    load_ui_layout_from_path as load_ui_layout_from_project_path,
-    save_ui_layout_to_path as save_ui_layout_to_project_path, SpriteMetadataFileKind,
+    ProjectAssetError, SpriteMetadataFileKind,
 };
 use toki_core::ui_layout::UiLayoutAsset;
 use toki_core::{entity::EntityDefinition, Scene};
@@ -19,6 +17,8 @@ use toki_core::{entity::EntityDefinition, Scene};
 /// Asset discovery and management for project
 #[derive(Debug, Clone)]
 pub struct ProjectAssets {
+    pub(crate) session: Option<super::SessionId>,
+    pub(super) sources: HashMap<PathBuf, std::sync::Arc<str>>,
     /// Project root path
     pub project_path: PathBuf,
     /// Discovered scenes
@@ -116,6 +116,8 @@ impl ProjectAssets {
     /// Create new project assets manager
     pub fn new(project_path: PathBuf) -> Self {
         Self {
+            session: None,
+            sources: HashMap::new(),
             project_path,
             scenes: HashMap::new(),
             tilemaps: HashMap::new(),
@@ -127,6 +129,14 @@ impl ProjectAssets {
             ui_layouts: HashMap::new(),
             palettes: BTreeMap::new(),
         }
+    }
+
+    pub(crate) fn require_owner(&self, owner: Option<super::SessionId>) -> Result<()> {
+        anyhow::ensure!(
+            owner == self.session,
+            "This draft belongs to a different project session"
+        );
+        Ok(())
     }
 
     /// Scan project directories for assets
@@ -203,31 +213,18 @@ impl ProjectAssets {
 
     /// Scan for scene files
     fn scan_scenes(&mut self) -> Result<()> {
-        let scenes_dir = self.project_path.join("scenes");
-        if !scenes_dir.exists() {
-            tracing::debug!("Scenes directory does not exist: {:?}", scenes_dir);
-            return Ok(());
-        }
-
-        tracing::debug!("🔍 Scanning for scenes in {:?}", scenes_dir);
-
-        for entry in fs::read_dir(&scenes_dir)? {
-            let entry = entry?;
-            let path = entry.path();
-
-            if path.is_file() && path.extension().is_some_and(|ext| ext == "json") {
-                if let Some(stem) = path.file_stem().and_then(|s| s.to_str()) {
-                    let scene_asset = SceneAsset {
-                        path: path.clone(),
-                        scene: None, // Loaded lazily
-                    };
-
-                    self.scenes.insert(stem.to_string(), scene_asset);
-                    tracing::debug!("📄 Found scene file: '{}' at {:?}", stem, path);
-                }
-            }
-        }
-
+        self.scenes = super::scene_files::discover(&self.project_path)?
+            .into_iter()
+            .map(|(name, path)| {
+                (
+                    name,
+                    SceneAsset {
+                        path: self.project_path.join(path),
+                        scene: None,
+                    },
+                )
+            })
+            .collect();
         Ok(())
     }
 
@@ -427,74 +424,42 @@ impl ProjectAssets {
 
     /// Load a scene by name
     pub fn load_scene(&mut self, scene_name: &str) -> Result<Option<Scene>> {
-        if let Some(scene_asset) = self.scenes.get_mut(scene_name) {
-            if scene_asset.scene.is_none() {
-                let scene = load_scene_from_project_path(&scene_asset.path).map_err(|error| {
-                    anyhow::anyhow!("Failed to load scene '{}': {}", scene_name, error)
-                })?;
-
-                scene_asset.scene = Some(scene.clone());
-                tracing::info!(
-                    "📖 Loaded scene '{}' from {:?}",
-                    scene_name,
-                    scene_asset.path
-                );
-                Ok(Some(scene))
-            } else {
-                Ok(scene_asset.scene.clone())
-            }
-        } else {
-            Ok(None)
-        }
+        let Some(asset) = self.scenes.get_mut(scene_name) else {
+            return Ok(None);
+        };
+        load_document(
+            &self.project_path,
+            &asset.path,
+            &mut asset.scene,
+            &mut self.sources,
+            |path, text| {
+                let scene = decode_scene(path, text)?;
+                if scene.name != scene_name {
+                    return Err(ProjectAssetError::Validation(format!(
+                        "{} declares '{}' but the project resolves it as '{scene_name}'",
+                        path.display(),
+                        scene.name
+                    )));
+                }
+                Ok(scene)
+            },
+        )
+        .map(Some)
+        .map_err(|error| anyhow::anyhow!("Failed to load scene '{}': {}", scene_name, error))
     }
 
     /// Save a scene
     pub fn save_scene(&mut self, scene: &Scene) -> Result<()> {
-        // Ensure scene asset exists
-        if !self.scenes.contains_key(&scene.name) {
-            let scene_path = self
-                .project_path
-                .join("scenes")
-                .join(format!("{}.json", scene.name));
-            tracing::info!(
-                "📝 Creating new scene asset for '{}' at {:?}",
-                scene.name,
-                scene_path
-            );
-            let scene_asset = SceneAsset {
-                path: scene_path,
-                scene: Some(scene.clone()),
-            };
-            self.scenes.insert(scene.name.clone(), scene_asset);
-        }
-
-        // Get scene asset and save
-        if let Some(scene_asset) = self.scenes.get_mut(&scene.name) {
-            // Ensure directory exists
-            if let Some(parent) = scene_asset.path.parent() {
-                fs::create_dir_all(parent)?;
-            }
-
-            // Serialize and save
-            let json_data = serde_json::to_string_pretty(scene)?;
-            fs::write(&scene_asset.path, json_data)?;
-
-            // Update cached scene
-            scene_asset.scene = Some(scene.clone());
-
-            tracing::info!("💾 Saved scene '{}' to {:?}", scene.name, scene_asset.path);
-            Ok(())
-        } else {
-            Err(anyhow::anyhow!(
-                "Failed to create scene asset for '{}'",
-                scene.name
-            ))
-        }
+        self.save_document(self.scene_path(&scene.name), scene)?;
+        self.cache_scene(scene);
+        Ok(())
     }
 
     /// Get all scene names
     pub fn get_scene_names(&self) -> Vec<String> {
-        self.scenes.keys().cloned().collect()
+        let mut names: Vec<_> = self.scenes.keys().cloned().collect();
+        names.sort();
+        names
     }
 
     /// Get all sprite atlas names
@@ -562,37 +527,28 @@ impl ProjectAssets {
     }
 
     pub fn load_dialog(&mut self, dialog_id: &str) -> Result<Option<DialogTree>> {
-        if let Some(dialog_asset) = self.dialogs.get_mut(dialog_id) {
-            if dialog_asset.dialog.is_none() {
-                let dialog =
-                    load_dialog_from_project_path(&dialog_asset.path).map_err(|error| {
-                        anyhow::anyhow!("Failed to load dialog '{}': {}", dialog_id, error)
-                    })?;
-                dialog_asset.dialog = Some(dialog.clone());
-                Ok(Some(dialog))
-            } else {
-                Ok(dialog_asset.dialog.clone())
-            }
-        } else {
-            Ok(None)
-        }
+        let Some(asset) = self.dialogs.get_mut(dialog_id) else {
+            return Ok(None);
+        };
+        load_document(
+            &self.project_path,
+            &asset.path,
+            &mut asset.dialog,
+            &mut self.sources,
+            |_, json| decode_dialog(json),
+        )
+        .map(Some)
+        .map_err(|error| anyhow::anyhow!("Failed to load dialog '{}': {}", dialog_id, error))
     }
 
-    pub fn save_dialog(&mut self, dialog: &DialogTree) -> Result<()> {
-        let path = self
-            .project_path
-            .join("dialogs")
-            .join(format!("{}.json", dialog.id));
-        toki_core::project_assets::save_dialog_to_path(&path, dialog)
-            .map_err(|error| anyhow::anyhow!("Failed to save dialog '{}': {}", dialog.id, error))?;
-        self.dialogs.insert(
-            dialog.id.to_string(),
-            DialogAsset {
-                path,
-                dialog: Some(dialog.clone()),
-            },
-        );
-        Ok(())
+    pub(crate) fn save_dialog(
+        &mut self,
+        dialog: &DialogTree,
+    ) -> Result<Vec<super::files::ProjectFileChange>> {
+        let path = super::save::asset_path("dialogs", dialog.id.as_str())?;
+        let changes = self.save_document(path, dialog)?;
+        self.cache_dialog(dialog);
+        Ok(changes)
     }
 
     pub fn get_dialog_names(&self) -> Vec<String> {
@@ -602,37 +558,28 @@ impl ProjectAssets {
     }
 
     pub fn load_ui_layout(&mut self, layout_id: &str) -> Result<Option<UiLayoutAsset>> {
-        if let Some(ui_asset) = self.ui_layouts.get_mut(layout_id) {
-            if ui_asset.layout.is_none() {
-                let layout = load_ui_layout_from_project_path(&ui_asset.path).map_err(|error| {
-                    anyhow::anyhow!("Failed to load ui layout '{}': {}", layout_id, error)
-                })?;
-                ui_asset.layout = Some(layout.clone());
-                Ok(Some(layout))
-            } else {
-                Ok(ui_asset.layout.clone())
-            }
-        } else {
-            Ok(None)
-        }
+        let Some(asset) = self.ui_layouts.get_mut(layout_id) else {
+            return Ok(None);
+        };
+        load_document(
+            &self.project_path,
+            &asset.path,
+            &mut asset.layout,
+            &mut self.sources,
+            decode_ui_layout,
+        )
+        .map(Some)
+        .map_err(|error| anyhow::anyhow!("Failed to load ui layout '{}': {}", layout_id, error))
     }
 
-    pub fn save_ui_layout(&mut self, layout: &UiLayoutAsset) -> Result<()> {
-        let path = self
-            .project_path
-            .join("ui")
-            .join(format!("{}.json", layout.id));
-        save_ui_layout_to_project_path(&path, layout).map_err(|error| {
-            anyhow::anyhow!("Failed to save ui layout '{}': {}", layout.id, error)
-        })?;
-        self.ui_layouts.insert(
-            layout.id.to_string(),
-            UiAsset {
-                path,
-                layout: Some(layout.clone()),
-            },
-        );
-        Ok(())
+    pub(crate) fn save_ui_layout(
+        &mut self,
+        layout: &UiLayoutAsset,
+    ) -> Result<Vec<super::files::ProjectFileChange>> {
+        let path = super::save::asset_path("ui", layout.id.as_str())?;
+        let changes = self.save_document(path, layout)?;
+        self.cache_layout(layout);
+        Ok(changes)
     }
 
     pub fn get_ui_layout_names(&self) -> Vec<String> {
@@ -640,6 +587,30 @@ impl ProjectAssets {
         names.sort();
         names
     }
+}
+
+/// Cache the exact input consumed by the decoder. Reading again after decode
+/// could accept a concurrent edit as the base for a document we never saw.
+fn load_document<T: Clone>(
+    root: &Path,
+    path: &Path,
+    cached: &mut Option<T>,
+    sources: &mut HashMap<PathBuf, std::sync::Arc<str>>,
+    decode: impl FnOnce(&Path, &str) -> Result<T, ProjectAssetError>,
+) -> Result<T> {
+    if let Some(value) = cached {
+        return Ok(value.clone());
+    }
+    let relative = path.strip_prefix(root)?;
+    let source = crate::io::read_text_file_with_limit(
+        path,
+        crate::io::DEFAULT_TEXT_FILE_SIZE_LIMIT,
+        "project document",
+    )?;
+    let value = decode(path, &source)?;
+    sources.insert(relative.to_owned(), source.into());
+    *cached = Some(value.clone());
+    Ok(value)
 }
 
 #[cfg(test)]

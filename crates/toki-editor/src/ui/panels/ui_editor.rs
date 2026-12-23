@@ -2,15 +2,13 @@ use crate::fonts::resolve_preview_font_family;
 use crate::project::{Project, ProjectAssets};
 use crate::ui::editor_ui::{sync_ui_layout_registry, EditorUI, UiCanvasInteraction};
 use crate::ui::hud_preview::HudPreview;
-use crate::ui::ui_event_registry::{
-    render_optional_ui_event_id_editor, validate_ui_event_reference,
-};
+use crate::ui::ui_event_registry::render_optional_ui_event_id_editor;
+use crate::validation::layout::{validate_ui_layout, validate_widget};
 use egui::{
     text::{LayoutJob, TextFormat},
     Color32, CursorIcon, FontId, Key, Pos2, Rect, Sense, Stroke, StrokeKind, Ui, Vec2,
 };
 use std::collections::{BTreeSet, HashMap};
-use toki_core::expression::Expression;
 use toki_core::flags::FlagValue;
 use toki_core::ui_icons::UiIconCache;
 use toki_core::ui_layout::UiImageSource;
@@ -27,7 +25,7 @@ use toki_core::ui_layout::{
     UiSpacing, UiTextSegment, UiTextTemplate, UiTypography, UiWidgetFrame, UiWidgetKind,
     UiWidgetNode,
 };
-use toki_core::value_path::{ValuePath, ValuePathContext};
+use toki_core::value_path::ValuePathContext;
 
 const PREVIEW_MIN_HEIGHT: f32 = 320.0;
 const UI_SNAP_GRID: f32 = 4.0;
@@ -171,7 +169,7 @@ pub(crate) fn render_ui_editor_inspector_panel(
             &mut next_selected_widget_id,
         );
         ui.separator();
-        let issues = validate_ui_layout(layout, declared_flags, declared_ui_events);
+        let issues = validate_ui_layout(layout, declared_ui_events);
         ui.collapsing("Validation", |ui| {
             for issue in &issues {
                 ui.colored_label(Color32::from_rgb(255, 210, 80), issue);
@@ -221,13 +219,18 @@ fn render_ui_editor_main(
             )
             .clicked()
         {
-            let issues = validate_ui_layout(&layout, declared_flags, declared_ui_events);
+            let issues = validate_ui_layout(&layout, declared_ui_events);
             if !issues.is_empty() {
                 ui_state.ui_editor_context_mut().ui.status_message = Some(format!(
                     "Cannot save UI layout with {} validation issue(s)",
                     issues.len()
                 ));
-            } else if let Err(error) = project_assets.save_ui_layout(&layout) {
+            } else if crate::editor_services::documents::request_linked_save(ui_state) {
+                ui_state.ui_editor_context_mut().ui.status_message =
+                    Some("Saving linked project changes…".into());
+            } else if let Err(error) =
+                crate::editor_services::documents::save_layout(ui_state, project_assets, &layout)
+            {
                 ui_state.ui_editor_context_mut().ui.status_message =
                     Some(format!("Failed to save UI layout '{}': {error}", layout.id));
             } else {
@@ -1173,7 +1176,7 @@ fn render_widget_kind_editor(
         }
     }
 
-    let issues = validate_widget(widget, declared_flags, declared_ui_events);
+    let issues = validate_widget(widget, declared_ui_events);
     for issue in issues {
         ui.colored_label(Color32::from_rgb(255, 210, 80), issue);
     }
@@ -1631,149 +1634,6 @@ fn compute_preview(
     PreviewOutput {
         composition: output.composition,
         frames: output.widget_frames,
-    }
-}
-
-fn validate_ui_layout(
-    layout: &UiLayoutAsset,
-    declared_flags: &[toki_core::project_runtime::ProjectFlagDefinition],
-    declared_ui_events: &[toki_core::project_runtime::ProjectUiEventDefinition],
-) -> Vec<String> {
-    let mut issues = Vec::new();
-    if layout.id.as_str().trim().is_empty() {
-        issues.push("Layout id must not be empty".to_string());
-    }
-    if let Err(e) = layout.root.validate_icons() {
-        issues.push(e);
-    }
-    let mut seen = BTreeSet::<String>::new();
-    validate_widget_recursive(
-        &layout.root,
-        declared_flags,
-        declared_ui_events,
-        &mut seen,
-        &mut issues,
-    );
-    issues
-}
-
-fn validate_widget_recursive(
-    widget: &UiWidgetNode,
-    declared_flags: &[toki_core::project_runtime::ProjectFlagDefinition],
-    declared_ui_events: &[toki_core::project_runtime::ProjectUiEventDefinition],
-    seen: &mut BTreeSet<String>,
-    issues: &mut Vec<String>,
-) {
-    if widget.id.as_str().trim().is_empty() {
-        issues.push("Widget id must not be empty".to_string());
-    } else if !seen.insert(widget.id.to_string()) {
-        issues.push(format!("Duplicate widget id '{}'", widget.id));
-    }
-    issues.extend(validate_widget(widget, declared_flags, declared_ui_events));
-    for child in &widget.children {
-        validate_widget_recursive(child, declared_flags, declared_ui_events, seen, issues);
-    }
-}
-
-fn validate_widget(
-    widget: &UiWidgetNode,
-    _declared_flags: &[toki_core::project_runtime::ProjectFlagDefinition],
-    declared_ui_events: &[toki_core::project_runtime::ProjectUiEventDefinition],
-) -> Vec<String> {
-    let mut issues = Vec::new();
-    if let Some(event_id) = widget.event_id.as_deref() {
-        if let Some(issue) =
-            validate_ui_event_reference(event_id, declared_ui_events, "Widget event")
-        {
-            issues.push(issue);
-        }
-    }
-    for (label, gate) in [
-        ("visible_if", widget.visible_if.as_deref()),
-        ("enabled_if", widget.enabled_if.as_deref()),
-    ] {
-        if let Some(expression) = gate {
-            if let Err(error) = Expression::parse(expression) {
-                issues.push(format!(
-                    "{} on '{}' is invalid: {}",
-                    label, widget.id, error
-                ));
-            }
-        }
-    }
-    match &widget.kind {
-        UiWidgetKind::Image { index, .. } => {
-            if let Some(value) = index {
-                validate_binding(value, &mut issues, &widget.id);
-            }
-        }
-        UiWidgetKind::IconMeter { value, .. } => validate_binding(value, &mut issues, &widget.id),
-        UiWidgetKind::Label { content } => {
-            for segment in &content.segments {
-                if let UiTextSegment::Binding { binding } = segment {
-                    validate_binding(binding, &mut issues, &widget.id);
-                }
-            }
-        }
-        UiWidgetKind::Button { label } => {
-            for segment in &label.segments {
-                if let UiTextSegment::Binding { binding } = segment {
-                    validate_binding(binding, &mut issues, &widget.id);
-                }
-            }
-        }
-        UiWidgetKind::ProgressBar { value } => match value {
-            UiProgressBinding::CurrentMax { current, max } => {
-                validate_binding(current, &mut issues, &widget.id);
-                validate_binding(max, &mut issues, &widget.id);
-            }
-            UiProgressBinding::Percent { percent } => {
-                validate_binding(percent, &mut issues, &widget.id);
-            }
-        },
-        UiWidgetKind::Slider { value, .. } => match value {
-            UiProgressBinding::CurrentMax { current, max } => {
-                validate_binding(current, &mut issues, &widget.id);
-                validate_binding(max, &mut issues, &widget.id);
-            }
-            UiProgressBinding::Percent { percent } => {
-                validate_binding(percent, &mut issues, &widget.id);
-            }
-        },
-        UiWidgetKind::GridContainer { columns, .. } => {
-            if *columns == 0 {
-                issues.push(format!(
-                    "GridContainer '{}' must have at least one column",
-                    widget.id
-                ));
-            }
-        }
-    }
-    issues
-}
-
-fn validate_binding(
-    binding: &UiBinding,
-    issues: &mut Vec<String>,
-    widget_id: &toki_core::UiWidgetId,
-) {
-    match binding {
-        UiBinding::ValuePath { path, .. } => {
-            if let Err(error) = ValuePath::parse(path) {
-                issues.push(format!(
-                    "Widget '{}' has invalid value path '{}': {}",
-                    widget_id, path, error
-                ));
-            }
-        }
-        UiBinding::Expression { expression, .. } => {
-            if let Err(error) = Expression::parse(expression) {
-                issues.push(format!(
-                    "Widget '{}' has invalid expression '{}': {}",
-                    widget_id, expression, error
-                ));
-            }
-        }
     }
 }
 
@@ -2697,7 +2557,6 @@ mod tests {
 
         let issues = validate_widget(
             &widget,
-            &[],
             &[toki_core::project_runtime::ProjectUiEventDefinition {
                 id: "open_inventory".to_string(),
             }],

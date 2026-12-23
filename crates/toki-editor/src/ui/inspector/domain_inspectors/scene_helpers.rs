@@ -37,6 +37,7 @@ pub fn render_delete_scene_button(
                             editor_commands::execute_with_project(ctx.ui_state, project, command);
                     }
                     Err(error) => {
+                        ctx.ui_state.project.error = Some(error.clone());
                         tracing::error!(
                             "Failed to build delete scene command for '{}': {}",
                             scene_name,
@@ -155,7 +156,7 @@ pub fn render_rules_editor_section(
     let before_rules = ctx.ui_state.scenes[scene_index].rules.clone();
     let mut edited_rules = before_rules.clone();
 
-    let map_size = extract_map_size(ctx, scene_index);
+    let map_size = InspectorSystem::rule_map_size(ctx.ui_state, scene_index);
     let declared_flags = ctx
         .project
         .as_ref()
@@ -185,69 +186,11 @@ pub fn render_rules_editor_section(
         },
     );
 
-    if rules_changed && edited_rules != before_rules {
-        commit_rules_change(ctx, scene_name, before_rules, edited_rules);
-        return true;
-    }
-
-    false
-}
-
-fn extract_map_size(ctx: &InspectorContext<'_>, scene_index: usize) -> Option<(u32, u32)> {
-    ctx.ui_state
-        .scenes
-        .get(scene_index)
-        .and_then(|scene| scene.maps.first())
-        .and_then(|map_name| {
-            if crate::ui::editor_context::map_state(ctx.ui_state)
-                .active_map
-                .as_ref()
-                == Some(map_name)
-            {
-                crate::ui::editor_context::map_state(ctx.ui_state)
-                    .draft
-                    .as_ref()
-                    .map(|draft| (draft.tilemap.size.x, draft.tilemap.size.y))
-                    .or_else(|| {
-                        crate::ui::editor_context::map_state(ctx.ui_state)
-                            .pending_tilemap_sync
-                            .as_ref()
-                            .map(|tm| (tm.size.x, tm.size.y))
-                    })
-            } else {
-                None
-            }
-        })
-}
-
-fn commit_rules_change(
-    ctx: &mut InspectorContext<'_>,
-    scene_name: &str,
-    before_rules: toki_core::rules::RuleSet,
-    edited_rules: toki_core::rules::RuleSet,
-) {
-    use crate::ui::editor_ui::SceneRulesGraphCommandData;
-    use crate::ui::rule_graph::RuleGraph;
-
-    let before_graph =
-        crate::ui::editor_ui::rule_graph_for_scene(ctx.ui_state, scene_name).cloned();
-    let after_graph = RuleGraph::from_rule_set(&edited_rules);
-    let before_layout = crate::ui::editor_context::graph_state(ctx.ui_state)
-        .layouts_by_scene
-        .get(scene_name)
-        .cloned();
-    let (zoom, pan) = crate::ui::editor_ui::graph_view_for_scene(ctx.ui_state, scene_name);
-    let _ = crate::ui::editor_ui::execute_scene_rules_graph_command(
-        ctx.ui_state,
-        scene_name,
-        SceneRulesGraphCommandData {
-            before_rule_set: before_rules,
-            after_rule_set: edited_rules,
-            before_graph,
-            after_graph,
-            before_layout,
-            zoom,
-            pan,
-        },
-    );
+    rules_changed
+        && crate::ui::editor_ui::edit_scene_rules(
+            ctx.ui_state,
+            scene_name,
+            before_rules,
+            edited_rules,
+        )
 }

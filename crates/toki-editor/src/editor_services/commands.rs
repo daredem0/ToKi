@@ -1,99 +1,90 @@
+//! Dispatch a command once, through the same history selected by the menu.
 use crate::project::Project;
-use crate::ui::undo_redo::EditorCommand;
+use crate::ui::undo_redo::{EditorCommand, UndoRedoHistory};
 use crate::ui::EditorUI;
 
-pub fn execute(ui_state: &mut EditorUI, command: EditorCommand) -> bool {
-    let mut history = std::mem::take(&mut ui_state.command_history);
-    let changed = history.execute(command, ui_state, None);
-    ui_state.command_history = history;
+fn with_history(
+    ui: &mut EditorUI,
+    apply: impl FnOnce(&mut UndoRedoHistory, &mut EditorUI) -> bool,
+) -> bool {
+    let mut history = std::mem::take(&mut ui.command_history);
+    let changed = apply(&mut history, ui);
+    ui.command_history = history;
     changed
+}
+
+pub fn execute(ui: &mut EditorUI, command: EditorCommand) -> bool {
+    with_history(ui, |history, ui| history.execute(command, ui, None))
 }
 
 pub fn execute_with_project(
-    ui_state: &mut EditorUI,
+    ui: &mut EditorUI,
     project: &mut Project,
     command: EditorCommand,
 ) -> bool {
-    let mut history = std::mem::take(&mut ui_state.command_history);
-    let changed = history.execute(command, ui_state, Some(project));
-    ui_state.command_history = history;
-    changed
+    with_history(ui, |history, ui| {
+        history.execute(command, ui, Some(project))
+    })
 }
 
-pub fn undo(ui_state: &mut EditorUI) -> bool {
-    let prefers_local = ui_state.active_context_ref().prefers_local_undo_redo();
-    if ui_state.with_active_context(|context, shell| context.can_undo(shell)) {
-        return ui_state.with_active_context(|context, shell| context.undo(shell, None));
-    }
-    if prefers_local {
-        return false;
-    }
-
-    let mut history = std::mem::take(&mut ui_state.command_history);
-    let undone = history.undo(ui_state, None);
-    ui_state.command_history = history;
-    undone
+#[derive(Clone, Copy)]
+pub(crate) enum Direction {
+    Undo,
+    Redo,
 }
 
-pub fn undo_with_project(ui_state: &mut EditorUI, project: &mut Project) -> bool {
-    let prefers_local = ui_state.active_context_ref().prefers_local_undo_redo();
-    if ui_state.with_active_context(|context, shell| context.can_undo(shell)) {
-        return ui_state.with_active_context(|context, shell| context.undo(shell, Some(project)));
-    }
-    if prefers_local {
-        return false;
-    }
-
-    let mut history = std::mem::take(&mut ui_state.command_history);
-    let undone = history.undo(ui_state, Some(project));
-    ui_state.command_history = history;
-    undone
+enum Target {
+    Tool,
+    Project,
 }
 
-pub fn redo(ui_state: &mut EditorUI) -> bool {
-    let prefers_local = ui_state.active_context_ref().prefers_local_undo_redo();
-    if ui_state.with_active_context(|context, shell| context.can_redo(shell)) {
-        return ui_state.with_active_context(|context, shell| context.redo(shell, None));
-    }
-    if prefers_local {
-        return false;
-    }
-
-    let mut history = std::mem::take(&mut ui_state.command_history);
-    let redone = history.redo(ui_state, None);
-    ui_state.command_history = history;
-    redone
-}
-
-pub fn redo_with_project(ui_state: &mut EditorUI, project: &mut Project) -> bool {
-    let prefers_local = ui_state.active_context_ref().prefers_local_undo_redo();
-    if ui_state.with_active_context(|context, shell| context.can_redo(shell)) {
-        return ui_state.with_active_context(|context, shell| context.redo(shell, Some(project)));
-    }
-    if prefers_local {
-        return false;
+impl Direction {
+    fn target(self, ui: &EditorUI) -> Option<Target> {
+        let tool = ui.active_context_ref();
+        let local = match self {
+            Self::Undo => tool.can_undo(ui),
+            Self::Redo => tool.can_redo(ui),
+        };
+        if local {
+            return Some(Target::Tool);
+        }
+        if tool.prefers_local_undo_redo() {
+            return None;
+        }
+        let available = match self {
+            Self::Undo => ui.command_history.can_undo(),
+            Self::Redo => ui.command_history.can_redo(),
+        };
+        available.then_some(Target::Project)
     }
 
-    let mut history = std::mem::take(&mut ui_state.command_history);
-    let redone = history.redo(ui_state, Some(project));
-    ui_state.command_history = history;
-    redone
-}
-
-pub fn can_undo(ui_state: &EditorUI) -> bool {
-    let active_context = ui_state.active_context_ref();
-    if active_context.prefers_local_undo_redo() {
-        active_context.can_undo(ui_state)
-    } else {
-        active_context.can_undo(ui_state) || ui_state.command_history.can_undo()
+    fn apply(self, ui: &mut EditorUI, project: Option<&mut Project>) -> bool {
+        match self.target(ui) {
+            None => false,
+            Some(Target::Tool) => ui.with_active_context(|tool, ui| match self {
+                Self::Undo => tool.undo(ui, project),
+                Self::Redo => tool.redo(ui, project),
+            }),
+            Some(Target::Project) => with_history(ui, |history, ui| match self {
+                Self::Undo => history.undo(ui, project),
+                Self::Redo => history.redo(ui, project),
+            }),
+        }
     }
 }
 
-pub fn can_redo(ui_state: &EditorUI) -> bool {
-    let active_context = ui_state.active_context_ref();
-    if active_context.prefers_local_undo_redo() {
-        active_context.can_redo(ui_state)
-    } else {
-        active_context.can_redo(ui_state) || ui_state.command_history.can_redo()
-    }
+pub fn undo(ui: &mut EditorUI, project: Option<&mut Project>) -> bool {
+    Direction::Undo.apply(ui, project)
+}
+
+pub fn redo(ui: &mut EditorUI, project: Option<&mut Project>) -> bool {
+    Direction::Redo.apply(ui, project)
+}
+
+pub fn can_undo(ui: &EditorUI) -> bool {
+    Direction::Undo.target(ui).is_some()
+}
+
+pub fn can_redo(ui: &EditorUI) -> bool {
+    Direction::Redo.target(ui).is_some()
 }

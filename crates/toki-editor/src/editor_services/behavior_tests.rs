@@ -49,10 +49,10 @@ fn copy_pad_moves_two_tile_events_and_undo_restores_the_graph_and_ids() {
         .unwrap();
     let second_id = second.ids[&16];
     commit(&mut editor, second).unwrap();
-    assert!(commands::undo(&mut editor));
+    assert!(commands::undo(&mut editor, None));
     assert_eq!(rule_graph_for_scene(&editor, &name).unwrap(), &graph);
     assert!(editor.scenes[0].entity(second_id).is_none());
-    assert!(commands::redo(&mut editor));
+    assert!(commands::redo(&mut editor, None));
     let loaded: Scene =
         serde_json::from_slice(&serde_json::to_vec(&editor.scenes[0]).unwrap()).unwrap();
     assert!(loaded.entity(second_id).is_some());
@@ -339,7 +339,7 @@ fn graph_autosave_does_not_publish_dangling_pad_links_before_save_project() {
             .unwrap(),
         saved
     );
-    assert!(commands::undo(&mut editor));
+    assert!(commands::undo(&mut editor, None));
     graph_metadata::persist_if_dirty(&mut editor, Some(&mut project), &egui::Context::default());
     assert_eq!(
         project.metadata.editor.rule_graph_drafts[&name]
@@ -425,7 +425,7 @@ fn placing_a_copy_checks_other_rooms_and_docks_before_mutating_the_scene() {
     assert!(commit(&mut editor, proposal).unwrap_err().contains("lost"));
     assert_eq!(editor.scenes[0].entity_count(), source.entity_count());
     assert_eq!(editor.scenes[0].rules, source.rules);
-    assert!(!commands::undo(&mut editor));
+    assert!(!commands::undo(&mut editor, None));
     redirect(&mut recipe, "dock");
     let proposal = recipe.preview(&source, grid(), &dest).unwrap();
     commit(&mut editor, proposal).unwrap();
@@ -476,4 +476,29 @@ fn unchecking_the_reward_stops_a_hidden_threshold_from_editing_the_original_gate
         .changes
         .iter()
         .any(|change| change.contains("open_road")));
+}
+
+#[test]
+fn stale_placement_preserves_an_intervening_edit_without_creating_history() {
+    let before = scene("StarfallFerry/scenes/03_TwoBells.json");
+    let mut editor = EditorUI::new();
+    editor.active_scene = Some(before.name.clone());
+    editor.scenes = vec![before.clone()];
+    let recipe = Blueprint::capture(&before, &[16], grid()).unwrap();
+    let patch = recipe
+        .preview(&before, grid(), &Placement::at(IVec2::new(3, 3)))
+        .unwrap();
+    editor.scenes[0].entity_mut(12).unwrap().active = false;
+    let result = commit(&mut editor, patch);
+    assert!(
+        !editor.scenes[0].entity(12).unwrap().active,
+        "overwrote intervening edit, result={result:?}"
+    );
+    assert!(result.is_err());
+    assert_eq!(editor.scenes[0].rules, before.rules);
+    assert_eq!(editor.scenes[0].entities().len(), before.entities().len());
+    assert!(!editor.command_history.can_undo());
+    assert!(crate::ui::editor_context::graph_state(&editor)
+        .awaiting_scene_save
+        .is_empty());
 }

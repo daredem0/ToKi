@@ -7,9 +7,24 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use toki_core::project_runtime::RuntimeSettings;
 
+/// Identity of a single opening of a project, independent of path and content.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SessionId(u64);
+
+impl SessionId {
+    fn next() -> Self {
+        use std::sync::atomic::{AtomicU64, Ordering};
+        static NEXT: AtomicU64 = AtomicU64::new(1);
+        Self(NEXT.fetch_add(1, Ordering::Relaxed))
+    }
+}
+
 /// Main project data structure
 #[derive(Debug, Clone)]
 pub struct Project {
+    pub session: SessionId,
+    pub(crate) metadata_source: Option<String>,
+    pub(super) scene_sources: Option<super::scene_files::SceneSources>,
     /// Project name
     pub name: String,
     /// Path to project folder
@@ -211,6 +226,9 @@ impl Project {
         };
 
         Self {
+            session: SessionId::next(),
+            metadata_source: None,
+            scene_sources: None,
             name,
             path,
             metadata,
@@ -252,20 +270,27 @@ impl Project {
 
         self.metadata = toml::from_str(&toml_content)
             .map_err(|e| anyhow::anyhow!("Failed to parse project file: {}", e))?;
+        self.metadata_source = Some(toml_content);
 
         Ok(())
     }
 
-    /// Save project metadata to project.toml
-    pub fn save_metadata(&self) -> Result<()> {
-        let project_file = self.project_file_path();
-        let toml_content = toml::to_string_pretty(&self.metadata)
-            .map_err(|e| anyhow::anyhow!("Failed to serialize project metadata: {}", e))?;
+    pub(crate) fn acknowledge_files(&mut self, changes: &[super::files::ProjectFileChange]) {
+        if let Some(change) = changes
+            .iter()
+            .find(|c| c.relative_path == std::path::Path::new("project.toml"))
+        {
+            self.metadata_source.clone_from(&change.after_contents);
+        }
+    }
 
-        std::fs::write(&project_file, toml_content).map_err(|e| {
-            anyhow::anyhow!("Failed to write project file {:?}: {}", project_file, e)
-        })?;
-
+    /// Save project metadata to project.toml.
+    pub fn save_metadata(&mut self) -> Result<()> {
+        if let Some(change) = super::save::metadata_change(self, &self.metadata)? {
+            let changes = [change];
+            super::files::commit(&self.path, &changes)?;
+            self.acknowledge_files(&changes);
+        }
         Ok(())
     }
 }

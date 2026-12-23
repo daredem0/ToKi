@@ -15,7 +15,6 @@ use crate::project::{validate_project_settings_draft, ProjectAssets, ProjectView
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::PathBuf;
-use toki_core::dialog::{DialogCondition, DialogNodeKind};
 use toki_core::palette::{
     save_palette_asset_to_path, Palette, PaletteMismatchStrategy, PaletteSize,
 };
@@ -43,10 +42,9 @@ impl InspectorSystem {
         let mut draft = ui_state.project_settings_draft_for(project).clone();
         let mut changed = false;
         let mut palette_files_changed = false;
-        let previous_flags = project.metadata.runtime.flags.declarations.clone();
         changed |= general::render_general_section(ui, &mut draft);
         ui.separator();
-        changed |= flags::render_flags_section(ui, &mut draft);
+        flags::render_flags_section(ui, ui_state, project);
         ui.separator();
         changed |= transitions::render_transitions_section(ui, &mut draft);
         ui.separator();
@@ -61,10 +59,6 @@ impl InspectorSystem {
         palette_files_changed |= palette_outcome.palette_files_changed;
         ui.separator();
         metadata::render_metadata_section(ui, project);
-
-        if changed {
-            propagate_flag_renames(ui_state, &previous_flags, &draft.flag_declarations);
-        }
 
         if changed && apply_project_settings_draft(project, &draft) {
             ui_state.set_title(&project.name);
@@ -124,124 +118,120 @@ fn remove_project_palette_file(project: &Project, palette_id: &str) -> anyhow::R
     Ok(())
 }
 
-struct FlagRegistryIssue {
-    color: egui::Color32,
-    message: String,
-}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use toki_core::project_runtime::ProjectFlagDefinition;
+    use toki_core::FlagValue;
 
-fn validate_flag_registry(
-    declarations: &[toki_core::project_runtime::ProjectFlagDefinition],
-) -> Vec<FlagRegistryIssue> {
-    let mut seen = std::collections::BTreeSet::new();
-    let mut issues = Vec::new();
-    for declaration in declarations {
-        let id = declaration.id.trim();
-        if id.is_empty() {
-            issues.push(FlagRegistryIssue {
-                color: egui::Color32::from_rgb(255, 120, 120),
-                message: "Flag ids must not be empty".to_string(),
+    #[test]
+    fn deleting_first_flag_preserves_remaining_references() {
+        let mut editor = EditorUI::new();
+        let mut scene = toki_core::Scene::new("pond".into());
+        scene.rules = serde_json::from_str(
+            r#"{"rules":[{
+            "id":"door","trigger":"OnUpdate",
+            "conditions":[{"FlagSet":{"flag":"B"}}],
+            "actions":[{"ClearFlag":{"flag":"C"}}]
+        }]}"#,
+        )
+        .unwrap();
+        let before = scene.rules.clone();
+        editor.scenes = vec![scene];
+        let declarations =
+            [("A", 1), ("B", 2), ("C", 3)].map(|(id, value)| ProjectFlagDefinition {
+                id: id.into(),
+                default_value: FlagValue::Int(value),
             });
-        } else if !seen.insert(id.to_string()) {
-            issues.push(FlagRegistryIssue {
-                color: egui::Color32::from_rgb(255, 120, 120),
-                message: format!("Duplicate flag id '{id}'"),
+        use crate::editor_services::flags::{confirm, preview, FlagOperation};
+        let root = tempfile::tempdir().unwrap();
+        let mut project = Project::new("pond".into(), root.path().into());
+        editor.project.session = Some(project.session);
+        project.metadata.runtime.flags.declarations = declarations.to_vec();
+        let plan = preview(&editor, &project, FlagOperation::Delete("A".into())).unwrap();
+        confirm(&mut editor, &mut project, plan).unwrap();
+        assert_eq!(
+            project.metadata.runtime.flags.declarations,
+            declarations[1..]
+        );
+        assert_eq!(editor.scenes[0].rules, before);
+    }
+}
+
+#[cfg(test)]
+mod flag_reference_tests {
+    use super::*;
+    use crate::ui::{editor_context as context, editor_ui};
+    use toki_core::rules::{RuleAction, RuleCondition};
+
+    #[test]
+    fn rename_updates_parsed_paths_detached_nodes_and_dirty_hud_without_touching_prose() {
+        let mut editor = EditorUI::new();
+        let expression = r#""héllo flags.letter" == "héllo flags.letter" && flags.letter + flags.letter > flags.letterbox"#;
+        let mut scene = toki_core::Scene::new("pond".into());
+        scene.rules = serde_json::from_str(
+            r#"{"rules":[{
+            "id":"door","trigger":"OnUpdate",
+            "actions":[{"ClearFlag":{"flag":"letter"}}]
+        }]}"#,
+        )
+        .unwrap();
+        scene.rules.rules[0]
+            .conditions
+            .push(RuleCondition::Expression {
+                expression: expression.into(),
             });
-        }
-    }
-    issues
-}
+        let mut graph = crate::rule_graph::RuleGraph::from_rule_set(&scene.rules);
+        let id = graph
+            .add_action_node(RuleAction::ClearFlag {
+                flag: "letter".into(),
+            })
+            .unwrap();
+        graph.set_node_position(id, [77., 545.]).unwrap();
+        editor_ui::set_rule_graph_for_scene(&mut editor, "pond".into(), graph);
+        editor.scenes = vec![scene];
+        let layout = &mut context::ui_editor_state_mut(&mut editor).ui;
+        layout.draft = Some(
+            serde_json::from_str(include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../example_project/Bellwake/ui/vitals.json"
+            )))
+            .unwrap(),
+        );
+        layout.dirty = true;
 
-fn propagate_flag_renames(
-    ui_state: &mut EditorUI,
-    previous: &[toki_core::project_runtime::ProjectFlagDefinition],
-    next: &[toki_core::project_runtime::ProjectFlagDefinition],
-) {
-    for (before, after) in previous.iter().zip(next.iter()) {
-        let old_id = before.id.trim();
-        let new_id = after.id.trim();
-        if old_id.is_empty() || new_id.is_empty() || old_id == new_id {
-            continue;
-        }
-        rename_flag_references(ui_state, old_id, new_id);
-    }
-}
-
-fn rename_flag_references(ui_state: &mut EditorUI, old_id: &str, new_id: &str) {
-    for scene in &mut ui_state.scenes {
-        for rule in &mut scene.rules.rules {
-            for condition in &mut rule.conditions {
-                rename_rule_condition_flag(condition, old_id, new_id);
+        use crate::editor_services::flags::{confirm, preview, FlagOperation};
+        let root = tempfile::tempdir().unwrap();
+        let mut project = Project::new("pond".into(), root.path().into());
+        editor.project.session = Some(project.session);
+        project.metadata.runtime.flags.declarations.push(
+            toki_core::project_runtime::ProjectFlagDefinition {
+                id: "letter".into(),
+                ..Default::default()
+            },
+        );
+        let plan = preview(
+            &editor,
+            &project,
+            FlagOperation::Rename {
+                from: "letter".into(),
+                to: "gate_open".into(),
+            },
+        )
+        .unwrap();
+        confirm(&mut editor, &mut project, plan).unwrap();
+        let expected = r#""héllo flags.letter" == "héllo flags.letter" && flags.gate_open + flags.gate_open > flags.letterbox"#;
+        assert_eq!(
+            editor.scenes[0].rules.rules[0].conditions[0],
+            RuleCondition::Expression {
+                expression: expected.into()
             }
-            for action in &mut rule.actions {
-                rename_rule_action_flag(action, old_id, new_id);
-            }
-        }
-    }
-
-    if let Some(dialog) = crate::ui::editor_context::dialog_state_mut(ui_state)
-        .draft
-        .as_mut()
-    {
-        for node in &mut dialog.nodes {
-            rename_dialog_conditions(&mut node.conditions, old_id, new_id);
-            match &mut node.kind {
-                DialogNodeKind::Choice { choices, .. } => {
-                    for choice in choices {
-                        rename_dialog_conditions(&mut choice.conditions, old_id, new_id);
-                    }
-                }
-                DialogNodeKind::Branch { branches, .. } => {
-                    for branch in branches {
-                        rename_dialog_conditions(&mut branch.conditions, old_id, new_id);
-                    }
-                }
-                DialogNodeKind::Line { .. } | DialogNodeKind::End { .. } => {}
-            }
-        }
-    }
-}
-
-fn rename_rule_condition_flag(
-    condition: &mut toki_core::rules::RuleCondition,
-    old_id: &str,
-    new_id: &str,
-) {
-    match condition {
-        toki_core::rules::RuleCondition::FlagEquals { flag, .. }
-        | toki_core::rules::RuleCondition::FlagSet { flag }
-        | toki_core::rules::RuleCondition::FlagGreaterThan { flag, .. }
-            if flag.trim() == old_id =>
-        {
-            *flag = new_id.to_string();
-        }
-        _ => {}
-    }
-}
-
-fn rename_rule_action_flag(action: &mut toki_core::rules::RuleAction, old_id: &str, new_id: &str) {
-    match action {
-        toki_core::rules::RuleAction::SetFlag { flag, .. }
-        | toki_core::rules::RuleAction::IncrementFlag { flag, .. }
-        | toki_core::rules::RuleAction::ClearFlag { flag }
-            if flag.trim() == old_id =>
-        {
-            *flag = new_id.to_string();
-        }
-        _ => {}
-    }
-}
-
-fn rename_dialog_conditions(conditions: &mut [DialogCondition], old_id: &str, new_id: &str) {
-    for condition in conditions {
-        match condition {
-            DialogCondition::FlagEquals { flag, .. }
-            | DialogCondition::FlagSet { flag }
-            | DialogCondition::FlagGreaterThan { flag, .. }
-                if flag.trim() == old_id =>
-            {
-                *flag = new_id.to_string();
-            }
-            _ => {}
-        }
+        );
+        let graph = editor_ui::rule_graph_for_scene(&editor, "pond").unwrap();
+        assert_eq!(graph.to_rule_set().unwrap(), editor.scenes[0].rules);
+        assert!(graph.nodes.iter().any(|node| node.id == id && node.position == [77.,545.] && matches!(&node.kind,crate::rule_graph::RuleGraphNodeKind::Action(RuleAction::ClearFlag { flag }) if flag == "gate_open")));
+        let hud = serde_json::to_string(&context::ui_editor_state(&editor).ui.draft).unwrap();
+        assert_eq!(hud.matches("flags.gate_open").count(), 3);
+        assert!(!hud.contains("flags.letter"));
     }
 }

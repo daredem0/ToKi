@@ -1,8 +1,7 @@
-use super::{EditorUI, MapEditorState};
+use super::EditorUI;
 use crate::config::EditorConfig;
 #[cfg(test)]
 use crate::ui::undo_redo::EditorCommand;
-use crate::ui::undo_redo::History;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use toki_core::assets::atlas::{AtlasMeta, ImportedAutoTile};
@@ -33,97 +32,9 @@ pub struct MapEditorDraft {
     pub tilemap: TileMap,
 }
 
-#[derive(Debug, Clone, PartialEq)]
-pub struct MapEditorEditCommand {
-    pub map_name: String,
-    pub is_draft: bool,
-    pub before: TileMap,
-    pub after: TileMap,
-}
-
-#[derive(Debug, Clone, Default)]
-pub struct MapEditorHistory {
-    history: History<MapEditorEditCommand>,
-}
-
-impl MapEditorHistory {
-    pub(crate) fn push(&mut self, command: MapEditorEditCommand) {
-        self.history.push(command);
-    }
-
-    pub(crate) fn undo(&mut self, map_state: &mut MapEditorState) -> bool {
-        let Some(command) = self.history.undo_entry() else {
-            return false;
-        };
-        if apply_map_editor_tilemap_snapshot(
-            map_state,
-            &command.map_name,
-            command.is_draft,
-            &command.before,
-        ) {
-            true
-        } else {
-            self.history.revert_failed_undo();
-            false
-        }
-    }
-
-    pub(crate) fn redo(&mut self, map_state: &mut MapEditorState) -> bool {
-        let Some(command) = self.history.redo_entry() else {
-            return false;
-        };
-        if apply_map_editor_tilemap_snapshot(
-            map_state,
-            &command.map_name,
-            command.is_draft,
-            &command.after,
-        ) {
-            true
-        } else {
-            self.history.revert_failed_redo();
-            false
-        }
-    }
-
-    pub(crate) fn can_undo(&self) -> bool {
-        self.history.can_undo()
-    }
-
-    pub(crate) fn can_redo(&self) -> bool {
-        self.history.can_redo()
-    }
-
-    pub(crate) fn clear(&mut self) {
-        self.history.clear();
-    }
-}
-
-fn apply_map_editor_tilemap_snapshot(
-    map_state: &mut MapEditorState,
-    map_name: &str,
-    is_draft: bool,
-    tilemap: &TileMap,
-) -> bool {
-    if map_state.active_map.as_deref() != Some(map_name) {
-        return false;
-    }
-
-    if is_draft {
-        let Some(draft) = map_state.draft.as_mut() else {
-            return false;
-        };
-        if draft.name != map_name {
-            return false;
-        }
-        draft.tilemap = tilemap.clone();
-    } else if map_state.draft.is_some() {
-        return false;
-    }
-
-    map_state.pending_tilemap_sync = Some(tilemap.clone());
-    map_state.dirty = true;
-    true
-}
+#[path = "map_history.rs"]
+mod history;
+pub(crate) use history::{MapEditorEditCommand, MapEditorHistory};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NewMapRequest {
@@ -528,19 +439,6 @@ pub(crate) fn auto_tile_entry_usage_count(tilemap: &TileMap, entry_id: &str) -> 
         .sum()
 }
 
-fn clear_auto_tile_entry_usage(tilemap: &mut TileMap, entry_id: &str) -> bool {
-    let mut changed = false;
-    for layer in &mut tilemap.layers {
-        for tile in &mut layer.tiles {
-            if tile == entry_id {
-                tile.clear();
-                changed = true;
-            }
-        }
-    }
-    changed
-}
-
 pub(crate) fn add_auto_tile_to_map_tileset(
     ui_state: &mut EditorUI,
     project_path: &Path,
@@ -571,19 +469,17 @@ pub(crate) fn add_auto_tile_to_map_tileset(
     if tileset.entries.contains_key(&entry_id) {
         return false;
     }
-    tileset.entries.insert(
-        entry_id.clone(),
-        TileSetEntry {
-            atlas_name: source.atlas_file_name,
-            kind: TileSetEntryKind::AutoTileGroup,
-            source_name: source.group_name,
-            display_name: Some(source.display_label),
-        },
-    );
-    let state = crate::ui::editor_context::map_state_mut(ui_state);
-    state.pending_tileset_sync = state.modified_tileset.clone();
-    state.dirty = true;
-    true
+    let entry = TileSetEntry {
+        atlas_name: source.atlas_file_name,
+        kind: TileSetEntryKind::AutoTileGroup,
+        source_name: source.group_name,
+        display_name: Some(source.display_label),
+    };
+    history::edit_entry(
+        crate::ui::editor_context::map_state_mut(ui_state),
+        &entry_id,
+        Some(entry),
+    )
 }
 
 pub(crate) fn rename_map_auto_tile_display_name(
@@ -602,24 +498,19 @@ pub(crate) fn rename_map_auto_tile_display_name(
     let Some(tileset) = ensure_map_editor_modified_tileset(ui_state, project_path, &tilemap) else {
         return false;
     };
-    let Some(entry) = tileset.entries.get_mut(entry_id) else {
+    let Some(mut entry) = tileset.entries.get(entry_id).cloned() else {
         return false;
     };
     if entry.kind != TileSetEntryKind::AutoTileGroup {
         return false;
     }
     let trimmed = new_display_name.trim();
-    let next_display_name = if trimmed.is_empty() {
-        None
-    } else {
-        Some(trimmed.to_string())
-    };
-    if entry.display_name == next_display_name {
-        return false;
-    }
-    entry.display_name = next_display_name;
-    crate::ui::editor_context::map_state_mut(ui_state).dirty = true;
-    true
+    entry.display_name = (!trimmed.is_empty()).then(|| trimmed.to_owned());
+    history::edit_entry(
+        crate::ui::editor_context::map_state_mut(ui_state),
+        entry_id,
+        Some(entry),
+    )
 }
 
 pub(crate) fn remove_auto_tile_from_map_tileset(
@@ -645,39 +536,14 @@ pub(crate) fn remove_auto_tile_from_map_tileset(
         return false;
     }
 
-    let usage_count = auto_tile_entry_usage_count(&tilemap, entry_id);
-    if usage_count > 0 && !clear_used_cells {
+    if !clear_used_cells && auto_tile_entry_usage_count(&tilemap, entry_id) > 0 {
         return false;
     }
-
-    let state = crate::ui::editor_context::map_state_mut(ui_state);
-    if usage_count > 0 {
-        let Some(draft) = &mut state.draft else {
-            return false;
-        };
-        let before = draft.tilemap.clone();
-        if clear_auto_tile_entry_usage(&mut draft.tilemap, entry_id) {
-            state.history.push(MapEditorEditCommand {
-                map_name: state
-                    .active_map
-                    .clone()
-                    .unwrap_or_else(|| draft.name.clone()),
-                is_draft: true,
-                before,
-                after: draft.tilemap.clone(),
-            });
-            state.pending_tilemap_sync = Some(draft.tilemap.clone());
-        }
-    }
-    state
-        .modified_tileset
-        .as_mut()
-        .expect("tileset just loaded")
-        .entries
-        .remove(entry_id);
-    state.pending_tileset_sync = state.modified_tileset.clone();
-    state.dirty = true;
-    true
+    history::edit_entry(
+        crate::ui::editor_context::map_state_mut(ui_state),
+        entry_id,
+        None,
+    )
 }
 
 pub(crate) fn load_map_editor_brush_source(
@@ -781,7 +647,18 @@ pub(crate) fn sync_map_editor_selection(ui_state: &mut EditorUI, available_map_n
     }
 }
 
+pub(crate) fn can_start_map(ui_state: &mut EditorUI) -> bool {
+    if !has_unsaved_map_editor_changes(ui_state) {
+        return true;
+    }
+    ui_state.project.error = Some("Save the current map before creating another one.".into());
+    false
+}
+
 pub(crate) fn begin_new_map_dialog(ui_state: &mut EditorUI) {
+    if !can_start_map(ui_state) {
+        return;
+    }
     crate::ui::editor_context::map_state_mut(ui_state).show_new_map_dialog = true;
     if crate::ui::editor_context::map_state_mut(ui_state)
         .new_map_name
@@ -816,6 +693,9 @@ pub(crate) fn begin_resize_map_dialog(ui_state: &mut EditorUI) {
 }
 
 pub(crate) fn submit_new_map_request(ui_state: &mut EditorUI) {
+    if !can_start_map(ui_state) {
+        return;
+    }
     let name = crate::ui::editor_context::map_state_mut(ui_state)
         .new_map_name
         .trim()
@@ -849,12 +729,7 @@ pub(crate) fn set_map_editor_draft(ui_state: &mut EditorUI, draft: MapEditorDraf
     crate::ui::editor_context::map_state_mut(ui_state).dirty = true;
     crate::ui::editor_context::map_state_mut(ui_state).selected_auto_tile_source = None;
     crate::ui::editor_context::map_state_mut(ui_state).pending_auto_tile_removal_entry_id = None;
-    crate::ui::editor_context::map_state_mut(ui_state)
-        .history
-        .clear();
-    crate::ui::editor_context::map_state_mut(ui_state).pending_tilemap_sync = None;
-    crate::ui::editor_context::map_state_mut(ui_state).pending_tileset_sync = None;
-    crate::ui::editor_context::map_state_mut(ui_state).edit_before = None;
+    clear_map_editor_history(ui_state);
 }
 
 fn resize_tilemap(tilemap: &TileMap, spec: MapResizeSpec) -> Option<TileMap> {
@@ -1016,12 +891,7 @@ pub(crate) fn finalize_saved_map_editor_draft(ui_state: &mut EditorUI, saved_nam
     crate::ui::editor_context::map_state_mut(ui_state).save_requested = false;
     crate::ui::editor_context::map_state_mut(ui_state).selected_auto_tile_source = None;
     crate::ui::editor_context::map_state_mut(ui_state).pending_auto_tile_removal_entry_id = None;
-    crate::ui::editor_context::map_state_mut(ui_state)
-        .history
-        .clear();
-    crate::ui::editor_context::map_state_mut(ui_state).pending_tilemap_sync = None;
-    crate::ui::editor_context::map_state_mut(ui_state).pending_tileset_sync = None;
-    crate::ui::editor_context::map_state_mut(ui_state).edit_before = None;
+    clear_map_editor_history(ui_state);
 }
 
 pub(crate) fn finalize_saved_existing_map(ui_state: &mut EditorUI) {
@@ -1058,25 +928,19 @@ pub(crate) fn finish_map_editor_edit(ui_state: &mut EditorUI, after: &TileMap) -
     if before == *after {
         return false;
     }
-    let map_name = ui_state
-        .context::<crate::ui::editor_context::MapEditorContext>(super::CenterPanelTab::MapEditor)
-        .expect("map editor context should exist")
-        .map
-        .active_map
-        .clone()
-        .unwrap_or_else(|| "map".to_string());
-    let is_draft = crate::ui::editor_context::map_state_mut(ui_state)
-        .draft
-        .is_some();
-    crate::ui::editor_context::map_state_mut(ui_state)
-        .history
-        .push(MapEditorEditCommand {
-            map_name,
-            is_draft,
-            before,
-            after: after.clone(),
-        });
-    crate::ui::editor_context::map_state_mut(ui_state).dirty = true;
+    let state = crate::ui::editor_context::map_state_mut(ui_state);
+    // Brush and fill operate on the viewport. Layer and resize operations use
+    // the draft, so they must see the complete stroke including overrides.
+    if let Some(draft) = &mut state.draft {
+        draft.tilemap.clone_from(after);
+    }
+    state.history.push(MapEditorEditCommand {
+        map_name: state.active_map.clone().unwrap_or_else(|| "map".into()),
+        is_draft: state.draft.is_some(),
+        before,
+        after: after.clone(),
+    });
+    state.dirty = true;
     true
 }
 
@@ -1227,22 +1091,22 @@ impl EditorUI {
 
     #[cfg(test)]
     pub fn undo(&mut self) -> bool {
-        crate::editor_services::commands::undo(self)
+        crate::editor_services::commands::undo(self, None)
     }
 
     #[cfg(test)]
     pub fn undo_with_project(&mut self, project: &mut crate::project::Project) -> bool {
-        crate::editor_services::commands::undo_with_project(self, project)
+        crate::editor_services::commands::undo(self, Some(project))
     }
 
     #[cfg(test)]
     pub fn redo(&mut self) -> bool {
-        crate::editor_services::commands::redo(self)
+        crate::editor_services::commands::redo(self, None)
     }
 
     #[cfg(test)]
     pub fn redo_with_project(&mut self, project: &mut crate::project::Project) -> bool {
-        crate::editor_services::commands::redo_with_project(self, project)
+        crate::editor_services::commands::redo(self, Some(project))
     }
 
     #[cfg(test)]

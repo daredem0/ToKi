@@ -3,8 +3,9 @@ use crate::rule_graph_ui::{
     rule_graph_action_summary, rule_graph_condition_summary, rule_graph_trigger_summary,
     RuleGraphSummaryStyle,
 };
-use toki_core::rules::{InteractionMode, RuleFlagValueSource, RuleIntSource, RuleVec2IntSource};
-use toki_core::FlagValue;
+use crate::ui::action_editor::ActionChoices;
+use strum::IntoEnumIterator;
+use toki_core::rules::{InteractionMode, RuleIntSource, RuleVec2IntSource};
 
 impl PanelSystem {
     pub(super) fn trigger_summary(trigger: RuleTrigger) -> String {
@@ -152,11 +153,15 @@ impl PanelSystem {
                 changed
             }
             RuleCondition::FlagEquals { flag, value } => {
-                let mut changed = Self::edit_flag_name(ui, flag);
-                changed |= Self::edit_flag_value(ui, &format!("{id_prefix}::flag_value"), value);
+                let mut changed = crate::ui::action_editor::flag_name(ui, flag);
+                changed |= crate::ui::action_editor::flag_value(
+                    ui,
+                    format!("{id_prefix}::flag_value"),
+                    value,
+                );
                 changed
             }
-            RuleCondition::FlagSet { flag } => Self::edit_flag_name(ui, flag),
+            RuleCondition::FlagSet { flag } => crate::ui::action_editor::flag_name(ui, flag),
             RuleCondition::WithinRange { .. } | RuleCondition::InteractionFocus { .. } => {
                 ui.push_id(id_prefix, |ui| {
                     crate::ui::spatial::edit_check(ui, condition)
@@ -167,7 +172,7 @@ impl PanelSystem {
                 crate::ui::rule_presets::entry_picker(ui, any_of)
             }
             RuleCondition::FlagGreaterThan { flag, value } => {
-                let mut changed = Self::edit_flag_name(ui, flag);
+                let mut changed = crate::ui::action_editor::flag_name(ui, flag);
                 ui.horizontal(|ui| {
                     ui.label("Threshold:");
                     changed |= ui.add(egui::DragValue::new(value).speed(1.0)).changed();
@@ -180,9 +185,10 @@ impl PanelSystem {
     pub(super) fn edit_graph_action_payload(
         ui: &mut egui::Ui,
         action: &mut RuleAction,
+        choices: ActionChoices<'_>,
         id_prefix: &str,
     ) -> bool {
-        match action {
+        let changed = match action {
             RuleAction::PlaySound { channel, sound_id } => {
                 let mut changed = false;
                 egui::ComboBox::from_id_salt((id_prefix, "channel"))
@@ -279,46 +285,23 @@ impl PanelSystem {
                 Self::edit_rule_target(ui, target, &format!("{id_prefix}::destroy_target"))
             }
             RuleAction::SwitchScene {
-                scene_name,
+                scene_name: target,
                 spawn_point_id,
+                transition,
                 duration_ms,
-                ..
-            } => {
-                let mut scene_name_value = scene_name.to_string();
-                let mut changed = ui.text_edit_singleline(&mut scene_name_value).changed();
-                if changed {
-                    *scene_name = scene_name_value.into();
-                }
-                ui.end_row();
-                ui.label("Spawn Point");
-                changed |= ui.text_edit_singleline(spawn_point_id).changed();
-                ui.end_row();
-                ui.label("Fade Override (ms)");
-                let mut value = duration_ms.unwrap_or(0) as i64;
-                if ui
-                    .add(
-                        egui::DragValue::new(&mut value)
-                            .speed(1.0)
-                            .range(0..=60_000),
-                    )
-                    .changed()
-                {
-                    *duration_ms = if value <= 0 { None } else { Some(value as u32) };
-                    changed = true;
-                }
-                changed
-            }
+            } => crate::ui::action_editor::switch_scene(
+                ui,
+                id_prefix,
+                choices.scenes,
+                target,
+                spawn_point_id,
+                crate::ui::editor_domain::FadeOverride {
+                    transition,
+                    duration_ms,
+                },
+            ),
             RuleAction::StartDialog { dialog_id } => {
-                let mut changed = false;
-                ui.horizontal(|ui| {
-                    ui.label("Dialog Id");
-                    let mut dialog_id_value = dialog_id.to_string();
-                    if ui.text_edit_singleline(&mut dialog_id_value).changed() {
-                        *dialog_id = dialog_id_value.into();
-                        changed = true;
-                    }
-                });
-                changed
+                crate::ui::action_editor::start_dialog(ui, id_prefix, dialog_id, choices.dialogs)
             }
             RuleAction::DamageEntity { target, amount } => {
                 let mut changed =
@@ -392,16 +375,10 @@ impl PanelSystem {
                 changed
             }
             RuleAction::SetFlag { flag, value } => {
-                let mut changed = Self::edit_flag_name(ui, flag);
-                changed |= Self::edit_rule_flag_value_source(
-                    ui,
-                    &format!("{id_prefix}::flag_value"),
-                    value,
-                );
-                changed
+                crate::ui::action_editor::set_flag(ui, id_prefix, flag, value)
             }
             RuleAction::IncrementFlag { flag, amount } => {
-                let mut changed = Self::edit_flag_name(ui, flag);
+                let mut changed = crate::ui::action_editor::flag_name(ui, flag);
                 changed |= Self::edit_rule_int_source(
                     ui,
                     &format!("{id_prefix}::increment"),
@@ -410,7 +387,7 @@ impl PanelSystem {
                 );
                 changed
             }
-            RuleAction::ClearFlag { flag } => Self::edit_flag_name(ui, flag),
+            RuleAction::ClearFlag { flag } => crate::ui::action_editor::flag_name(ui, flag),
             RuleAction::SaveGame { slot } | RuleAction::LoadGame { slot } => {
                 Self::edit_save_slot(ui, slot)
             }
@@ -444,87 +421,15 @@ impl PanelSystem {
                     ui.label("Binding Key:");
                     changed |= ui.text_edit_singleline(binding_key).changed();
                 });
-                changed |= Self::edit_rule_flag_value_source(
+                changed |= crate::ui::action_editor::value_source(
                     ui,
-                    &format!("{id_prefix}::ui_binding_value"),
+                    format!("{id_prefix}::ui_binding_value"),
                     value,
                 );
                 changed
             }
-        }
-    }
-
-    fn edit_flag_name(ui: &mut egui::Ui, flag: &mut String) -> bool {
-        let mut changed = false;
-        ui.horizontal(|ui| {
-            ui.label("Flag:");
-            changed |= ui.text_edit_singleline(flag).changed();
-        });
-        changed
-    }
-
-    fn edit_flag_value(ui: &mut egui::Ui, id_salt: &str, value: &mut FlagValue) -> bool {
-        #[derive(Clone, Copy, PartialEq, Eq)]
-        enum FlagValueKind {
-            Bool,
-            Int,
-            String,
-        }
-
-        let mut changed = false;
-        let current_kind = match value {
-            FlagValue::Bool(_) => FlagValueKind::Bool,
-            FlagValue::Int(_) => FlagValueKind::Int,
-            FlagValue::String(_) => FlagValueKind::String,
         };
-        let mut selected_kind = current_kind;
-        ui.horizontal(|ui| {
-            ui.label("Value Type:");
-            egui::ComboBox::from_id_salt((id_salt, "kind"))
-                .selected_text(match current_kind {
-                    FlagValueKind::Bool => "Bool",
-                    FlagValueKind::Int => "Int",
-                    FlagValueKind::String => "String",
-                })
-                .show_ui(ui, |ui| {
-                    changed |= ui
-                        .selectable_value(&mut selected_kind, FlagValueKind::Bool, "Bool")
-                        .changed();
-                    changed |= ui
-                        .selectable_value(&mut selected_kind, FlagValueKind::Int, "Int")
-                        .changed();
-                    changed |= ui
-                        .selectable_value(&mut selected_kind, FlagValueKind::String, "String")
-                        .changed();
-                });
-        });
-        if selected_kind != current_kind {
-            *value = match selected_kind {
-                FlagValueKind::Bool => FlagValue::Bool(false),
-                FlagValueKind::Int => FlagValue::Int(0),
-                FlagValueKind::String => FlagValue::String(String::new()),
-            };
-        }
-        match value {
-            FlagValue::Bool(value) => {
-                ui.horizontal(|ui| {
-                    ui.label("Value:");
-                    changed |= ui.checkbox(value, "Enabled").changed();
-                });
-            }
-            FlagValue::Int(value) => {
-                ui.horizontal(|ui| {
-                    ui.label("Value:");
-                    changed |= ui.add(egui::DragValue::new(value).speed(1.0)).changed();
-                });
-            }
-            FlagValue::String(value) => {
-                ui.horizontal(|ui| {
-                    ui.label("Value:");
-                    changed |= ui.text_edit_singleline(value).changed();
-                });
-            }
-        }
+        crate::ui::action_editor::show_issues(ui, choices, action);
         changed
     }
 
@@ -620,52 +525,6 @@ impl PanelSystem {
             RuleVec2IntSource::Expression { x, y } => {
                 changed |= Self::edit_rule_int_source(ui, &format!("{id_salt}::x"), "X:", x);
                 changed |= Self::edit_rule_int_source(ui, &format!("{id_salt}::y"), "Y:", y);
-            }
-        }
-        changed
-    }
-
-    fn edit_rule_flag_value_source(
-        ui: &mut egui::Ui,
-        id_salt: &str,
-        value: &mut RuleFlagValueSource,
-    ) -> bool {
-        let mut changed = false;
-        let is_expression = matches!(value, RuleFlagValueSource::Expression { .. });
-        let mut selected_expression = is_expression;
-        ui.horizontal(|ui| {
-            ui.label("Value Source:");
-            egui::ComboBox::from_id_salt((id_salt, "source_mode"))
-                .selected_text(if is_expression {
-                    "Expression"
-                } else {
-                    "Literal"
-                })
-                .show_ui(ui, |ui| {
-                    changed |= ui
-                        .selectable_value(&mut selected_expression, false, "Literal")
-                        .changed();
-                    changed |= ui
-                        .selectable_value(&mut selected_expression, true, "Expression")
-                        .changed();
-                });
-        });
-        if selected_expression != is_expression {
-            if selected_expression {
-                value.set_expression(String::new());
-            } else {
-                value.set_literal(FlagValue::Bool(false));
-            }
-        }
-        match value {
-            RuleFlagValueSource::Literal(literal) => {
-                changed |= Self::edit_flag_value(ui, &format!("{id_salt}::literal"), literal);
-            }
-            RuleFlagValueSource::Expression { expr } => {
-                ui.horizontal(|ui| {
-                    ui.label("Expr:");
-                    changed |= ui.text_edit_singleline(expr).changed();
-                });
             }
         }
         changed
@@ -804,6 +663,7 @@ impl PanelSystem {
         node_badges: &HashMap<u64, String>,
         node_id: u64,
         scene_name: &str,
+        choices: ActionChoices<'_>,
     ) -> Option<GraphCommand> {
         let Some(node_kind) = graph
             .nodes
@@ -960,21 +820,7 @@ impl PanelSystem {
                 egui::ComboBox::from_id_salt(kind_salt)
                     .selected_text(Self::graph_action_kind_label(kind))
                     .show_ui(ui, |ui| {
-                        for candidate in [
-                            GraphActionKind::PlaySound,
-                            GraphActionKind::PlayMusic,
-                            GraphActionKind::PlayAnimation,
-                            GraphActionKind::SetVelocity,
-                            GraphActionKind::Spawn,
-                            GraphActionKind::DestroySelf,
-                            GraphActionKind::SwitchScene,
-                            GraphActionKind::DamageEntity,
-                            GraphActionKind::HealEntity,
-                            GraphActionKind::AddInventoryItem,
-                            GraphActionKind::RemoveInventoryItem,
-                            GraphActionKind::SetEntityActive,
-                            GraphActionKind::TeleportEntity,
-                        ] {
+                        for candidate in GraphActionKind::iter() {
                             ui.selectable_value(
                                 &mut kind,
                                 candidate,
@@ -988,6 +834,7 @@ impl PanelSystem {
                 let _ = Self::edit_graph_action_payload(
                     ui,
                     &mut edited_action,
+                    choices,
                     &format!("graph_canvas_action_payload::{scene_name}::{node_id}"),
                 );
                 if command.is_none() && edited_action != action {
@@ -998,4 +845,20 @@ impl PanelSystem {
 
         command
     }
+}
+
+#[test]
+fn action_controls_on_the_scene_graph() {
+    crate::ui::action_tests::exercise(|ui, action, scenes, dialogs| {
+        PanelSystem::edit_graph_action_payload(
+            ui,
+            action,
+            ActionChoices {
+                scenes,
+                dialogs,
+                flags: &[],
+            },
+            "contract",
+        )
+    });
 }

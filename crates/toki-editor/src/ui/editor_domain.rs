@@ -471,6 +471,51 @@ pub fn rule_target_label(target: RuleTarget) -> String {
     }
 }
 
+pub(super) use super::rule_validation::ActionChoices;
+
+pub(super) struct FadeOverride<'a> {
+    pub transition: &'a mut Option<toki_core::SceneTransitionEffect>,
+    pub duration_ms: &'a mut Option<u32>,
+}
+
+impl FadeOverride<'_> {
+    const DEFAULT_MS: u32 = 250;
+
+    pub fn enabled(&self) -> bool {
+        self.transition.is_some() || self.duration_ms.is_some()
+    }
+
+    pub fn duration(&self) -> u32 {
+        self.duration_ms.unwrap_or(Self::DEFAULT_MS)
+    }
+
+    pub fn set_enabled(&mut self, enabled: bool) {
+        if enabled {
+            self.set_duration(Self::DEFAULT_MS);
+        } else {
+            *self.transition = None;
+            *self.duration_ms = None;
+        }
+    }
+
+    pub fn set_duration(&mut self, duration: u32) {
+        *self.transition = Some(toki_core::SceneTransitionEffect::Fade);
+        *self.duration_ms = Some(duration);
+    }
+}
+
+pub(super) fn scene_switch_spawn_point_ids(
+    scenes: &[toki_core::Scene],
+    target: &str,
+) -> Vec<String> {
+    let Some(scene) = scenes.iter().find(|scene| scene.name == target) else {
+        return Vec::new();
+    };
+    let mut ids = scene.spawn_point_ids();
+    ids.sort();
+    ids
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

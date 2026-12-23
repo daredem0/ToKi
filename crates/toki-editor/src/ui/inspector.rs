@@ -6,10 +6,10 @@ use super::editor_domain::{
 };
 use super::editor_ui::{EditorUI, MapEditorTool, SceneRulesGraphCommandData, Selection};
 use super::rule_graph::{RuleGraph, RuleGraphNodeKind};
+use super::rule_validation::RuleValidationIssue;
 use crate::config::EditorConfig;
 use crate::project::Project;
 use crate::ui::panel_layout::SIDE_PANEL_DEFAULT_WIDTH;
-use std::collections::HashMap;
 use toki_core::entity::EntityKind;
 use toki_core::entity::{
     AiBehavior, AiConfig, ControlRole, MovementProfile, MovementSoundTrigger, ATTACK_POWER_STAT_ID,
@@ -19,7 +19,6 @@ use toki_core::rules::{
     InteractionMode, Rule, RuleAction, RuleCondition, RuleKey, RuleSet, RuleSoundChannel,
     RuleSpawnEntityType, RuleTarget, RuleTrigger,
 };
-use toki_core::FlagValue;
 
 mod animation_editor;
 mod assets;
@@ -121,13 +120,6 @@ impl MultiEntityBatchEdit {
             && self.set_render_layer.is_none()
             && self.position_delta.is_none()
     }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct RuleValidationIssue {
-    rule_index: usize,
-    action_index: Option<usize>,
-    message: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

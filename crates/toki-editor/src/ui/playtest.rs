@@ -86,6 +86,86 @@ mod tests {
         assert!(editor.selection.is_none() && panel.error.contains("changed"));
     }
 
+    fn forge_trace(root: &std::path::Path) -> (toki_core::Scene, Report) {
+        use toki_core::{game::RuleSystem, rules::RuleAction};
+        let scene = "01_Hushport";
+        let mut game = crate::test_support::run_scene(root, scene, "kip.json");
+        let mut rules = game.scene().active_rules().clone();
+        let rule = rules.rules.iter_mut().find(|r| r.id == "sunblade").unwrap();
+        let RuleAction::RemoveInventoryItem { count, .. } = &mut rule.actions[0] else {
+            panic!("Flint's first action should debit the player's shells");
+        };
+        *count = 3;
+        let mut authored = toki_core::game::SceneSystem::active_scene(&game)
+            .unwrap()
+            .clone();
+        authored.rules = rules.clone();
+        RuleSystem::set_rules(&mut game, rules);
+        let id = game.world().player_id().unwrap();
+        let bag = game
+            .world_mut()
+            .entity_manager_mut()
+            .storage_mut()
+            .components_mut()
+            .ensure_inventory(id);
+        bag.add_item("Shell", 4);
+        bag.add_item("Reed", 1);
+        game.set_flag("started", FlagValue::Int(1));
+        RuleSystem::start_trace(&mut game, 1);
+        RuleSystem::record_dialog_completion(&mut game, "smith", "forge");
+        crate::test_support::tick(root, scene, &mut game);
+        let report = Report {
+            replay: true,
+            frame: 5,
+            difference: Some(playtest::Difference {
+                key: "bag.Shell".into(),
+                expected: "0".into(),
+                actual: "1".into(),
+            }),
+            history: RuleSystem::trace(&game).unwrap().clone(),
+            ..Default::default()
+        };
+        (authored, report)
+    }
+
+    #[test]
+    fn bellwake_replay_follows_the_shell_debit_in_both_inspectors() {
+        let copy = crate::test_support::example("Bellwake");
+        let (scene, report) = forge_trace(copy.path());
+        let tick = report.history.back().unwrap().clone();
+        let (rule, index) = tick.writer("bag.Shell").unwrap();
+        assert_eq!((rule, index), ("sunblade", 0));
+        let part = Part::Action(index);
+        let mut editor = EditorUI::new();
+        editor.load_scenes_from_project(vec![scene]);
+        let ctx = egui::Context::default();
+        focus(
+            &ctx,
+            &mut editor,
+            &tick.scene,
+            &tick.revision,
+            details::Jump::Flat(rule.into(), part),
+        )
+        .unwrap();
+        assert_eq!(
+            ctx.data(|data| data.get_temp::<Part>(focus_id(&tick.scene, rule))),
+            Some(part)
+        );
+        let mut panel = PlaytestPanel {
+            report: Some(report),
+            ..Default::default()
+        };
+        panel.follow_difference(&ctx, &mut editor);
+        assert!(panel.error.is_empty(), "{}", panel.error);
+        assert_eq!(panel.filter, "sunblade");
+        let graph = editor_ui::rule_graph_for_scene(&editor, &tick.scene).unwrap();
+        let node = resolve_node(graph, &tick.revision, rule, part).unwrap();
+        let key = graph.stable_node_key(node).unwrap();
+        assert!(matches!(editor.selection.as_ref(),
+            Some(Selection::RuleGraphNode { scene_name, node_key }) if node_key == &key && scene_name == &tick.scene
+        ));
+    }
+
     #[test]
     fn playtest_follows_compiled_conditions_and_stops_at_stale_graphs() {
         let scene: toki_core::Scene = serde_json::from_str(include_str!(
@@ -199,7 +279,7 @@ use std::{
 };
 
 struct RuntimeSession {
-    dir: tempfile::TempDir,
+    dir: std::sync::Arc<tempfile::TempDir>,
     controls: Controls,
     child: Option<Child>,
     stamp: Option<SystemTime>,
@@ -209,12 +289,35 @@ struct RuntimeSession {
     reference_owned: bool,
 }
 
+impl RuntimeSession {
+    // Switching projects must stay responsive. Keep the control directory alive
+    // until the runtime consumes Stop, including when the editor itself exits.
+    fn stop(&mut self) -> Option<std::thread::JoinHandle<()>> {
+        let mut child = self.child.take()?;
+        if let Err(error) = self.controls.send(Control::Stop) {
+            tracing::warn!("Could not ask Inspect to stop. {error}");
+        }
+        let dir = self.dir.clone();
+        Some(std::thread::spawn(move || {
+            let deadline = Instant::now() + Duration::from_secs(3);
+            while Instant::now() < deadline {
+                match child.try_wait() {
+                    Ok(Some(_)) => return,
+                    Ok(None) => std::thread::sleep(Duration::from_millis(10)),
+                    Err(_) => break,
+                }
+            }
+            tracing::warn!("Inspect did not stop in time. Closing the child process.");
+            let _ = child.kill();
+            let _ = child.wait();
+            drop(dir);
+        }))
+    }
+}
+
 impl Drop for RuntimeSession {
     fn drop(&mut self) {
-        if let Some(mut child) = self.child.take() {
-            let _ = self.controls.send(Control::Stop);
-            std::thread::spawn(move || child.wait());
-        }
+        self.stop();
     }
 }
 
@@ -224,6 +327,7 @@ pub(crate) struct PlaytestPanel {
     pub error: String,
     project: Option<PathBuf>,
     session: Option<RuntimeSession>,
+    retiring: Vec<std::thread::JoinHandle<()>>,
     pending: Option<Launch>,
     reference: Option<Recording>,
     candidate: Option<Recording>,
@@ -241,7 +345,31 @@ pub(crate) struct PlaytestPanel {
 }
 
 impl PlaytestPanel {
-    fn queue(&mut self, launch: Launch) {
+    fn retire(&mut self) {
+        self.retiring.retain(|worker| !worker.is_finished());
+        if let Some(worker) = self.session.take().and_then(|mut session| session.stop()) {
+            self.retiring.push(worker);
+        }
+    }
+
+    pub(crate) fn next_project(&mut self) -> Self {
+        self.retire();
+        Self {
+            retiring: std::mem::take(&mut self.retiring),
+            ..Self::default()
+        }
+    }
+
+    pub(crate) fn shutdown(&mut self) {
+        self.retire();
+        for worker in self.retiring.drain(..) {
+            if worker.join().is_err() {
+                tracing::warn!("An Inspect cleanup worker failed");
+            }
+        }
+    }
+
+    pub(crate) fn queue(&mut self, launch: Launch) {
         self.error.clear();
         self.pending = Some(launch);
     }
@@ -268,9 +396,10 @@ impl PlaytestPanel {
         self.candidate = None;
         self.tick = None;
         self.project = Some(project.to_path_buf());
+        self.retire();
         let session = self.session.insert(RuntimeSession {
             controls: Controls::new(dir.path()),
-            dir,
+            dir: std::sync::Arc::new(dir),
             child: None,
             stamp: None,
             checked: None,
@@ -735,4 +864,35 @@ fn focus(
     editor.visibility.show_inspector = true;
     editor.workspace.right_panel_tab = editor_ui::RightPanelTab::Inspector;
     Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn closing_inspect_keeps_controls_alive_until_the_child_exits() {
+    use std::process::{Command, Stdio};
+    let project = tempfile::tempdir().unwrap();
+    let mut panel = PlaytestPanel::default();
+    panel.queue(Launch {
+        start: Start::default(),
+        paused: true,
+        recording: None,
+    });
+    let dir = panel.prepare(project.path()).unwrap().to_path_buf();
+    // Block the fake child on a pipe so the shutdown order is deterministic.
+    let mut child = Command::new("sh")
+        .args(["-c", "read line"])
+        .stdin(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let input = child.stdin.take().unwrap();
+    panel.attach(child);
+    drop(panel);
+    let command = Controls::new(&dir).receive().unwrap();
+    drop(input);
+    assert!(matches!(command, Some(Control::Stop)));
+    let timeout = Instant::now() + Duration::from_secs(5);
+    while dir.exists() && Instant::now() < timeout {
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    assert!(!dir.exists());
 }

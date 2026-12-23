@@ -339,6 +339,10 @@ fn editor_only_toolbox_and_saved_routes_never_enter_a_pack() {
     fs::create_dir_all(root.join(".toki/toolbox")).unwrap();
     fs::write(root.join(".toki/toolbox/pad.json"), "{}").unwrap();
     fs::write(root.join("route.tokiroute"), "{}").unwrap();
+    fs::create_dir_all(root.join("captures")).unwrap();
+    fs::write(root.join("captures/failed.TOKIROUTE"), "{}").unwrap();
+    fs::write(root.join(".toki/pending-save-v1.json"), "[]").unwrap();
+    fs::write(root.join(".toki/staging"), "old dialogue").unwrap();
     fs::write(root.join("project.toml"), "").unwrap();
     assert_eq!(collect_source_files(root, None).unwrap().len(), 1);
 }
@@ -382,4 +386,25 @@ fn moved_bundles_preserve_example_rules_visuals_and_route_revisions() {
             assert!(icons.atlas("relics").unwrap().tiles.contains_key("heart"));
         }
     }
+}
+
+#[test]
+fn export_refuses_an_interrupted_save_before_touching_the_previous_bundle() {
+    let dir = tempfile::tempdir().unwrap();
+    let source = TestProjectBuilder::new(dir.path(), "pond");
+    source.write("project.toml", "");
+    source.write(".toki/pending-save-v1.json", "[]");
+    let project = Project::new("pond".into(), source.root().to_owned());
+    let binary = TestProjectBuilder::runtime_binary(dir.path());
+    let old = dir.path().join("pond-bundle");
+    fs::create_dir(&old).unwrap();
+    fs::write(old.join("game.toki.pak"), "last good export").unwrap();
+
+    let result = export_hybrid_bundle(&project, &binary, dir.path(), None, 0);
+    assert_eq!(
+        fs::read(old.join("game.toki.pak")).unwrap(),
+        b"last good export"
+    );
+    assert!(result.unwrap_err().to_string().contains("incomplete save"));
+    assert!(source.root().join(".toki/pending-save-v1.json").is_file());
 }

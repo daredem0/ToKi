@@ -30,6 +30,10 @@ impl Inspector for RuleGraphNodeInspector {
             ctx.ui_state,
             &self.scene_name,
             &self.node_key,
+            ctx.project
+                .as_deref()
+                .map(|p| p.metadata.runtime.flags.declarations.as_slice())
+                .unwrap_or_default(),
             ctx.config,
         );
 

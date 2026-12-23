@@ -95,6 +95,7 @@ fn editor_shortcut_action_maps_ctrl_z_to_undo() {
     let action = EditorApp::editor_shortcut_action(
         &winit::keyboard::Key::Character("z".into()),
         ModifiersState::CONTROL,
+        false,
     );
     assert_eq!(action, Some(super::EditorShortcutAction::Undo));
 }
@@ -104,12 +105,14 @@ fn editor_shortcut_action_maps_ctrl_y_and_ctrl_shift_z_to_redo() {
     let redo_y = EditorApp::editor_shortcut_action(
         &winit::keyboard::Key::Character("y".into()),
         ModifiersState::CONTROL,
+        false,
     );
     assert_eq!(redo_y, Some(super::EditorShortcutAction::Redo));
 
     let redo_shift_z = EditorApp::editor_shortcut_action(
         &winit::keyboard::Key::Character("z".into()),
         ModifiersState::CONTROL | ModifiersState::SHIFT,
+        false,
     );
     assert_eq!(redo_shift_z, Some(super::EditorShortcutAction::Redo));
 }
@@ -119,12 +122,14 @@ fn editor_shortcut_action_ignores_non_ctrl_sequences() {
     let no_ctrl = EditorApp::editor_shortcut_action(
         &winit::keyboard::Key::Character("z".into()),
         ModifiersState::default(),
+        false,
     );
     assert_eq!(no_ctrl, None);
 
     let other_key = EditorApp::editor_shortcut_action(
         &winit::keyboard::Key::Character("x".into()),
         ModifiersState::CONTROL,
+        false,
     );
     assert_eq!(other_key, None);
 }
@@ -204,6 +209,15 @@ fn reload_project_assets_refreshes_available_palettes_and_scene_list() {
     fs::create_dir_all(project_path.join("palettes")).expect("palettes dir should exist");
     fs::create_dir_all(project_path.join("scenes")).expect("scenes dir should exist");
 
+    crate::project::Project::new("Reload Test".to_string(), project_path.clone())
+        .save_metadata()
+        .unwrap();
+    let mut app = EditorApp::new(None);
+    app.open_project_at_path(project_path.clone());
+    assert!(app.tabs.ui.project.error.is_none());
+    assert!(app.tabs.ui.scenes.is_empty());
+    assert!(app.tabs.ui.active_scene.is_none());
+
     let scene = Scene::new("ReloadedScene".to_string());
     fs::write(
         project_path.join("scenes").join("ReloadedScene.json"),
@@ -216,14 +230,8 @@ fn reload_project_assets_refreshes_available_palettes_and_scene_list() {
     )
     .expect("palette should be written");
 
-    let mut app = EditorApp::new(None);
-    app.core.project_manager.current_project = Some(crate::project::Project::new(
-        "Reload Test".to_string(),
-        project_path.clone(),
-    ));
-    app.core.project_manager.project_assets = Some(ProjectAssets::new(project_path));
-
     app.handle_reload_project_assets_request();
+    assert_eq!(app.tabs.ui.active_scene.as_deref(), Some("ReloadedScene"));
 
     assert!(app.tabs.ui.project.available_palettes.contains_key("swamp"));
     assert!(app
@@ -507,7 +515,7 @@ fn tilemap_to_save_for_map_editor_draft_falls_back_to_original_draft_when_viewpo
 
     let saved = EditorApp::tilemap_to_save_for_map_editor_draft(&draft, None);
 
-    assert_eq!(saved, draft.tilemap);
+    assert_eq!(saved, &draft.tilemap);
 }
 
 #[test]
@@ -1784,4 +1792,30 @@ fn editor_core_has_empty_project_manager() {
 fn editor_tab_manager_has_default_ui() {
     let tabs = super::EditorTabManager::default();
     assert_eq!(tabs.ui.active_scene, Some("Main Scene".to_string()));
+}
+
+#[test]
+fn editor_shortcuts_leave_consumed_text_events_to_the_widget() {
+    for ch in ["c", "v", "z", "y"] {
+        let shortcut = EditorApp::editor_shortcut_action(
+            &winit::keyboard::Key::Character(ch.into()),
+            ModifiersState::CONTROL,
+            true,
+        );
+        assert_eq!(shortcut, None, "{ch}");
+    }
+}
+
+#[test]
+fn the_completed_validation_summary_remains_visible_after_the_worker_stops() {
+    use crate::background_tasks::{BackgroundTaskKind, BackgroundTaskUpdate};
+    let mut app = EditorApp::new(None);
+    let status = "1/2 files valid. bad.json — invalid JSON";
+    app.apply_background_task_update(BackgroundTaskUpdate::Completed {
+        kind: BackgroundTaskKind::ValidateAssets,
+        message: status.to_owned(),
+    });
+    let ui = &app.tabs.ui.project;
+    assert!(!ui.background_task_running);
+    assert_eq!(ui.background_task_status.as_deref(), Some(status));
 }

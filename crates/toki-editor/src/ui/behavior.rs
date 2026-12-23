@@ -75,6 +75,19 @@ pub(crate) fn begin(
     true
 }
 
+pub(crate) fn open_preset(
+    editor: &EditorUI,
+    project: &Path,
+    path: &Path,
+) -> anyhow::Result<Blueprint> {
+    let relative = path.strip_prefix(project)?;
+    let path = crate::project::files::checked_path(project, relative)?;
+    match editor.project.linked.pending(relative) {
+        Some(text) => Blueprint::decode(text),
+        None => Blueprint::open(&path),
+    }
+}
+
 pub(crate) fn toolbox(editor: &mut EditorUI, ui: &mut egui::Ui, project: &Path) {
     ui.collapsing("Saved interactions", |ui| {
         let files = Blueprint::saved(project);
@@ -86,12 +99,13 @@ pub(crate) fn toolbox(editor: &mut EditorUI, ui: &mut egui::Ui, project: &Path) 
                 continue;
             };
             if ui.button(name).clicked() {
-                match Blueprint::open(&path) {
+                match open_preset(editor, project, &path) {
                     Ok(recipe) => {
                         let dest = Placement::at(recipe.origin());
                         editor.behavior = BehaviorPanel {
                             recipe: Some(recipe),
                             room: editor.active_scene.clone().unwrap_or_default(),
+                            project: Some(project.to_owned()),
                             dest,
                             ..Default::default()
                         };
@@ -107,6 +121,10 @@ pub(crate) fn toolbox(editor: &mut EditorUI, ui: &mut egui::Ui, project: &Path) 
 }
 
 impl BehaviorPanel {
+    pub(crate) fn has_pending_placement(&self) -> bool {
+        self.recipe.is_some()
+    }
+
     pub(crate) fn pick_tile(&mut self, pos: glam::Vec2, grid: Grid) -> bool {
         if self.recipe.is_none() || self.dest.moving {
             return false;
@@ -181,7 +199,11 @@ pub fn show(ctx: &egui::Context, editor: &mut EditorUI, path: Option<&Path>, gri
                 ui.label("Open a room with a map to place the selection.");
                 return;
             };
-            panel.options(ui, &mut recipe, scene, grid, path);
+            let unsaved = editor.project.linked.is_dirty();
+            panel.options(ui, &mut recipe, scene, grid, path.filter(|_| !unsaved));
+            if unsaved && !panel.dest.moving {
+                ui.small("Save the project before writing a toolbox preset with these flags.");
+            }
             let result = recipe.preview(scene, grid, &panel.dest).and_then(|patch| {
                 patch.check_exits(&editor.scenes)?;
                 Ok(patch)

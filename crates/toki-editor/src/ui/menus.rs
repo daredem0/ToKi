@@ -111,10 +111,7 @@ impl MenuSystem {
                             egui::Button::new("Undo (Ctrl+Z)"),
                         )
                         .clicked()
-                        && project
-                            .as_mut()
-                            .map(|project| editor_commands::undo_with_project(ui_state, project))
-                            .unwrap_or_else(|| editor_commands::undo(ui_state))
+                        && editor_commands::undo(ui_state, project.as_deref_mut())
                     {
                         tracing::debug!("Undo command applied");
                     }
@@ -124,10 +121,7 @@ impl MenuSystem {
                             egui::Button::new("Redo (Ctrl+Y / Ctrl+Shift+Z)"),
                         )
                         .clicked()
-                        && project
-                            .as_mut()
-                            .map(|project| editor_commands::redo_with_project(ui_state, project))
-                            .unwrap_or_else(|| editor_commands::redo(ui_state))
+                        && editor_commands::redo(ui_state, project.as_deref_mut())
                     {
                         tracing::debug!("Redo command applied");
                     }
@@ -178,8 +172,18 @@ impl MenuSystem {
                     {
                         ui_state.project.cancel_background_task_requested = true;
                     }
+                    if !ui_state.project.background_task_running
+                        && ui_state.project.background_task_status.is_some()
+                        && ui
+                            .small_button("×")
+                            .on_hover_text("Dismiss validation results")
+                            .clicked()
+                    {
+                        ui_state.project.background_task_status = None;
+                    }
                     if let Some(status) = &ui_state.project.background_task_status {
-                        ui.label(status);
+                        ui.add(egui::Label::new(status).truncate())
+                            .on_hover_text(status);
                     }
                     if ui_state.project.background_task_running {
                         ui.separator();
@@ -202,7 +206,46 @@ impl MenuSystem {
         if ui_state.project.show_new_project_dialog {
             Self::render_new_project_dialog(ui_state, ctx);
         }
+        Self::render_project_switch(&mut ui_state.project, ctx);
         Self::render_pending_confirmations(ui_state, ctx, project);
+    }
+
+    fn render_project_switch(
+        state: &mut super::editor_ui::ProjectEditorState,
+        ctx: &egui::Context,
+    ) {
+        use super::editor_ui::SwitchDecision;
+        if let Some(pending) = &mut state.pending_switch {
+            let response = egui::Modal::new("switch_project".into()).show(ctx, |ui| {
+                ui.heading("Unsaved work");
+                ui.label("Save the current project before switching?");
+                if let Some(error) = &pending.error {
+                    ui.colored_label(ui.visuals().error_fg_color, error);
+                }
+                ui.horizontal(|ui| {
+                    for (label, choice) in [
+                        ("Save", SwitchDecision::Save),
+                        ("Discard", SwitchDecision::Discard),
+                        ("Cancel", SwitchDecision::Cancel),
+                    ] {
+                        if ui.button(label).clicked() {
+                            pending.decision = Some(choice);
+                        }
+                    }
+                });
+            });
+            if response.should_close() {
+                pending.decision = Some(SwitchDecision::Cancel);
+            }
+        } else if let Some(error) = &state.error {
+            let response = egui::Modal::new("project_error".into()).show(ctx, |ui| {
+                ui.label(error);
+                ui.button("Close").clicked()
+            });
+            if response.inner || response.should_close() {
+                state.error = None;
+            }
+        }
     }
 
     fn render_pending_confirmations(
@@ -225,7 +268,7 @@ impl MenuSystem {
                     .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
                     .open(&mut open)
                     .show(ctx, |ui| {
-                        ui.label("The selected Scene is not empty. Do you really want to delete it? This cannot be undone.");
+                        ui.label("Delete this scene and its file? You can undo the deletion in this project session.");
                         ui.add_space(8.0);
                         ui.horizontal(|ui| {
                             if ui.button("Yes, delete anyway").clicked() {
@@ -253,6 +296,7 @@ impl MenuSystem {
                                 editor_commands::execute_with_project(ui_state, project, command);
                         }
                         Err(error) => {
+                            ui_state.project.error = Some(error.clone());
                             tracing::error!(
                                 "Failed to build delete scene command for '{}': {}",
                                 scene_name,

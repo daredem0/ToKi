@@ -54,8 +54,8 @@ pub(crate) use editor_ui_entity_editor::{
     create_default_definition, EntityCategory, EntityEditState, EntitySummary,
 };
 pub(crate) use editor_ui_graph::{
-    build_scene_graph_layout_snapshot, clear_graph_layout_dirty, execute_scene_rules_graph_command,
-    export_graph_layouts_for_project, export_rule_graph_drafts_for_project, graph_layout_position,
+    build_scene_graph_layout_snapshot, clear_graph_layout_dirty, edit_scene_rules,
+    execute_scene_rules_graph_command, export_graph_layouts_for_project, graph_layout_position,
     graph_view_for_scene, is_graph_layout_dirty, load_graph_layouts_from_project,
     load_rule_graph_drafts_from_project, rule_graph_for_scene, set_graph_view_for_scene,
     set_rule_graph_for_scene, sync_rule_graph_with_rule_set, SceneRulesGraphCommandData,
@@ -64,7 +64,7 @@ pub(crate) use editor_ui_graph::{
 pub(crate) use editor_ui_map_editor::{
     add_auto_tile_to_map_tileset, add_layer_to_map, auto_tile_entry_usage_count,
     available_map_editor_auto_tile_sources, begin_map_editor_edit, begin_new_map_dialog,
-    begin_resize_map_dialog, build_map_editor_brush_entries, cancel_map_editor_edit,
+    begin_resize_map_dialog, build_map_editor_brush_entries, can_start_map, cancel_map_editor_edit,
     clear_map_editor_dirty, clear_map_editor_history, finalize_saved_existing_map,
     finalize_saved_map_editor_draft, finish_map_editor_edit, has_unsaved_map_editor_changes,
     has_unsaved_map_editor_draft, load_map_editor_brush_source,
@@ -239,11 +239,43 @@ impl Default for UIVisibilityState {
     }
 }
 
+#[derive(Debug, Clone)]
+pub enum ProjectDestination {
+    Open(PathBuf),
+    Create(NewProjectRequest),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SwitchDecision {
+    Save,
+    Discard,
+    Cancel,
+}
+
+#[derive(Debug, Clone)]
+pub struct PendingSwitch {
+    pub destination: ProjectDestination,
+    pub decision: Option<SwitchDecision>,
+    pub error: Option<String>,
+}
+
+#[derive(Default, Debug, Clone)]
+pub(crate) struct FlagPanel {
+    pub draft: Option<crate::editor_services::flags::FlagOperation>,
+    pub preview: Option<Box<crate::editor_services::flags::Preview>>,
+    pub error: Option<String>,
+}
+
 /// Project management state: project lifecycle, dialogs, and background tasks
 #[derive(Debug, Clone)]
 pub struct ProjectEditorState {
+    pub session: Option<crate::project::SessionId>,
+    pub pending_switch: Option<PendingSwitch>,
+    pub(crate) linked: crate::editor_services::flags::LinkedDocuments,
+    pub(crate) flag_panel: FlagPanel,
+    pub error: Option<String>,
     // Pending project request
-    pub pending_request: Option<ProjectRequest>,
+    pending_request: Option<ProjectRequest>,
 
     // New project dialog state
     pub show_new_project_dialog: bool,
@@ -269,6 +301,11 @@ pub struct ProjectEditorState {
 impl Default for ProjectEditorState {
     fn default() -> Self {
         Self {
+            session: None,
+            pending_switch: None,
+            linked: Default::default(),
+            flag_panel: Default::default(),
+            error: None,
             pending_request: None,
             show_new_project_dialog: false,
             new_project_template: ProjectTemplateKind::Empty,
@@ -314,13 +351,8 @@ impl ProjectEditorState {
         self.pending_request = Some(request);
     }
 
-    pub fn take_request(&mut self, request: ProjectRequest) -> bool {
-        if self.pending_request == Some(request) {
-            self.pending_request = None;
-            true
-        } else {
-            false
-        }
+    pub fn take_request(&mut self) -> Option<ProjectRequest> {
+        self.pending_request.take()
     }
 
     pub fn set_available_palettes(&mut self, project_palettes: &BTreeMap<String, Palette>) {
@@ -1046,9 +1078,9 @@ impl EditorUI {
             .as_ref()
             .is_none_or(|active| !self.scenes.iter().any(|scene| &scene.name == active));
 
-        if !self.scenes.is_empty() && current_active_missing {
-            self.active_scene = Some(self.scenes[0].name.clone());
-            tracing::info!("Set '{}' as active scene", self.scenes[0].name);
+        if current_active_missing {
+            self.active_scene = self.scenes.first().map(|scene| scene.name.clone());
+            self.clear_selection();
         }
     }
 
@@ -1168,7 +1200,6 @@ impl EditorUI {
             project_assets,
             available_map_names,
             config,
-            config_readonly: None,
             renderer,
         };
         let config_readonly = context_host.config.as_deref();

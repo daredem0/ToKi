@@ -1,4 +1,7 @@
 use super::*;
+use crate::project::save::MapDocuments;
+use crate::ui::{editor_context, editor_ui, EditorUI};
+use anyhow::Context;
 use toki_core::assets::tileset::TileSetMeta;
 
 impl EditorApp {
@@ -17,6 +20,14 @@ impl EditorApp {
             return Err(anyhow::anyhow!("Map name cannot contain path separators"));
         }
 
+        for folder in ["assets/tilemaps", "assets/tilesets"] {
+            crate::project::save::check_destination(
+                &project_assets.project_path,
+                folder,
+                None,
+                name.trim(),
+            )?;
+        }
         if project_assets.sprite_atlases.is_empty() {
             return Err(anyhow::anyhow!("No sprite atlases available for new map"));
         }
@@ -77,23 +88,54 @@ impl EditorApp {
         Ok(tileset)
     }
 
-    pub(super) fn tilemap_to_save_for_map_editor_draft(
-        draft: &MapEditorDraft,
-        viewport_tilemap: Option<&TileMap>,
-    ) -> TileMap {
-        viewport_tilemap
-            .cloned()
-            .unwrap_or_else(|| draft.tilemap.clone())
+    pub(super) fn tilemap_to_save_for_map_editor_draft<'a>(
+        draft: &'a MapEditorDraft,
+        viewport_tilemap: Option<&'a TileMap>,
+    ) -> &'a TileMap {
+        viewport_tilemap.unwrap_or(&draft.tilemap)
     }
 
-    fn tileset_to_save(ui: &crate::ui::EditorUI, tilemap: &TileMap) -> TileSetMeta {
-        crate::ui::editor_context::map_state(ui)
-            .modified_tileset
-            .clone()
-            .unwrap_or(TileSetMeta {
-                tile_size: tilemap.tile_size,
-                entries: std::collections::HashMap::new(),
-            })
+    pub(super) fn map_documents<'a>(
+        ui: &'a EditorUI,
+        live: Option<&'a TileMap>,
+    ) -> Result<MapDocuments<'a>> {
+        let state = editor_context::map_state(ui);
+        let live = state.pending_tilemap_sync.as_ref().or(live);
+        let (name, tilemap) = if let Some(draft) = &state.draft {
+            (
+                draft.name.as_str(),
+                Self::tilemap_to_save_for_map_editor_draft(draft, live),
+            )
+        } else {
+            (
+                state.active_map.as_deref().context("Missing map name")?,
+                live.context("Missing map contents")?,
+            )
+        };
+        let mut docs = MapDocuments::new(name, tilemap);
+        docs.tileset = state
+            .pending_tileset_sync
+            .as_ref()
+            .or(state.modified_tileset.as_ref());
+        if let Some(atlas) = &state.modified_atlas {
+            let path = state
+                .atlas_path
+                .as_deref()
+                .context("Missing path for the modified atlas")?;
+            docs.atlas = Some((path, atlas));
+        }
+        Ok(docs)
+    }
+
+    pub(super) fn acknowledge_map(ui: &mut EditorUI) {
+        let state = editor_context::map_state_mut(ui);
+        state.modified_atlas = None;
+        if let Some(draft) = &state.draft {
+            let name = draft.name.clone();
+            editor_ui::finalize_saved_map_editor_draft(ui, name);
+        } else {
+            editor_ui::finalize_saved_existing_map(ui);
+        }
     }
 
     pub(super) fn handle_map_requests(&mut self) {
@@ -158,6 +200,9 @@ impl EditorApp {
             return;
         };
 
+        if !editor_ui::can_start_map(&mut self.tabs.ui) {
+            return;
+        }
         let Some(project_assets) = self.core.project_manager.get_project_assets() else {
             tracing::warn!(
                 "No project assets available for new map request '{}'",
@@ -220,225 +265,82 @@ impl EditorApp {
                 viewport.mark_dirty();
             }
             Err(error) => {
-                tracing::error!(
-                    "Failed to create new map draft '{}': {}",
-                    request.name,
-                    error
-                );
+                let message = format!("Could not create map '{}'. {error:#}", request.name);
+                tracing::error!("{message}");
+                self.tabs.ui.project.error = Some(message);
             }
         }
     }
 
     pub(super) fn handle_save_map_editor_request(&mut self) {
-        if !crate::ui::editor_context::map_state_mut(&mut self.tabs.ui).save_requested {
+        let ui = &mut self.tabs.ui;
+        if !std::mem::take(&mut editor_context::map_state_mut(ui).save_requested) {
             return;
         }
-
-        if let Some(draft) = crate::ui::editor_context::map_state_mut(&mut self.tabs.ui)
-            .draft
-            .clone()
-        {
-            let live_tilemap = self
-                .viewport_manager
-                .map_editor
-                .as_ref()
-                .and_then(|viewport| viewport.tilemap());
-            let tilemap_to_save = Self::tilemap_to_save_for_map_editor_draft(&draft, live_tilemap);
-            let tileset_to_save = Self::tileset_to_save(&self.tabs.ui, &tilemap_to_save);
-            if let Err(error) = self
-                .core
-                .project_manager
-                .save_tileset_asset(&draft.name, &tileset_to_save)
-            {
-                tracing::error!(
-                    "Failed to save map editor tileset '{}': {}",
-                    draft.name,
-                    error
-                );
-                crate::ui::editor_context::map_state_mut(&mut self.tabs.ui).save_requested = false;
-                return;
-            }
-            match self
-                .core
-                .project_manager
-                .save_tilemap_asset(&draft.name, &tilemap_to_save)
-            {
-                Ok(_) => {
-                    tracing::info!("Saved map editor draft '{}'", draft.name);
-                    crate::ui::editor_ui::finalize_saved_map_editor_draft(
-                        &mut self.tabs.ui,
-                        draft.name,
-                    );
-                }
-                Err(error) => {
-                    tracing::error!(
-                        "Failed to save map editor draft '{}': {}",
-                        draft.name,
-                        error
-                    );
-                    crate::ui::editor_context::map_state_mut(&mut self.tabs.ui).save_requested =
-                        false;
-                }
-            }
-            return;
-        }
-
-        let Some(active_map_name) = crate::ui::editor_context::map_state_mut(&mut self.tabs.ui)
-            .active_map
-            .clone()
-        else {
-            crate::ui::editor_context::map_state_mut(&mut self.tabs.ui).save_requested = false;
-            return;
-        };
-        let Some(tilemap) = self
+        let live = self
             .viewport_manager
             .map_editor
             .as_ref()
-            .and_then(|viewport| viewport.tilemap().cloned())
-        else {
-            crate::ui::editor_context::map_state_mut(&mut self.tabs.ui).save_requested = false;
-            return;
-        };
-        let tileset_to_save = Self::tileset_to_save(&self.tabs.ui, &tilemap);
-        if let Err(error) = self
-            .core
-            .project_manager
-            .save_tileset_asset(&active_map_name, &tileset_to_save)
-        {
-            tracing::error!(
-                "Failed to save map editor tileset '{}': {}",
-                active_map_name,
-                error
-            );
-            crate::ui::editor_context::map_state_mut(&mut self.tabs.ui).save_requested = false;
-            return;
-        }
-
-        match self
-            .core
-            .project_manager
-            .save_tilemap_asset(&active_map_name, &tilemap)
-        {
-            Ok(_) => {
-                tracing::info!("Saved map editor asset '{}'", active_map_name);
-                Self::save_modified_atlas(&mut self.tabs.ui);
-                crate::ui::editor_ui::finalize_saved_existing_map(&mut self.tabs.ui);
-            }
+            .and_then(|view| view.tilemap());
+        let result = Self::map_documents(ui, live).and_then(|docs| {
+            self.core
+                .project_manager
+                .save_tilemap_asset(ui.project.session, docs)
+        });
+        match result {
+            Ok(_) => Self::acknowledge_map(ui),
             Err(error) => {
-                tracing::error!(
-                    "Failed to save map editor asset '{}': {}",
-                    active_map_name,
-                    error
-                );
-                crate::ui::editor_context::map_state_mut(&mut self.tabs.ui).save_requested = false;
+                let message = format!("Map save stopped. {error:#}");
+                tracing::error!("{message}");
+                ui.project.error = Some(message);
             }
         }
     }
 
     pub(super) fn handle_map_editor_map_requests(&mut self) {
-        if crate::ui::editor_ui::has_unsaved_map_editor_draft(&self.tabs.ui) {
-            crate::ui::editor_context::map_state_mut(&mut self.tabs.ui).map_load_requested = None;
+        let state = editor_context::map_state_mut(&mut self.tabs.ui);
+        let Some(name) = state.map_load_requested.take() else {
+            return;
+        };
+        if state.dirty {
             return;
         }
-
-        let Some(map_name) = crate::ui::editor_context::map_state_mut(&mut self.tabs.ui)
-            .map_load_requested
-            .take()
-        else {
-            return;
-        };
-
-        let Some(project_path) = self.core.config.current_project_path().cloned() else {
-            tracing::warn!(
-                "No project loaded for map editor loading request: '{}'",
-                map_name
-            );
-            return;
-        };
-
-        let Some(viewport) = &mut self.viewport_manager.map_editor else {
-            tracing::warn!(
-                "No map editor viewport available for loading map '{}'",
-                map_name
-            );
-            return;
-        };
-
-        let map_file = project_path
-            .join("assets")
-            .join("tilemaps")
-            .join(format!("{}.json", map_name));
-
-        viewport.clear_tilemap();
-        match viewport.load_tilemap(&map_file) {
-            Ok(()) => {
-                tracing::info!("Loaded map '{}' into map editor viewport", map_name);
-                if let Ok(tilemap) = toki_core::assets::tilemap::TileMap::load_from_file(&map_file)
-                {
-                    let modified_tileset = Self::resolve_tileset_path(&project_path, &tilemap)
-                        .and_then(|tileset_path| TileSetMeta::load_from_file(&tileset_path).ok());
-                    let draft = crate::ui::editor_ui::MapEditorDraft {
-                        name: map_name.clone(),
-                        tilemap,
-                    };
-                    let state = crate::ui::editor_context::map_state_mut(&mut self.tabs.ui);
-                    state.draft = Some(draft);
-                    state.modified_tileset = modified_tileset;
-                    state.atlas_path = None;
-                    state.modified_atlas = None;
-                }
-                crate::ui::editor_context::map_state_mut(&mut self.tabs.ui).active_map =
-                    Some(map_name);
-                crate::ui::editor_ui::clear_map_editor_dirty(&mut self.tabs.ui);
-                crate::ui::editor_ui::clear_map_editor_history(&mut self.tabs.ui);
-                viewport.mark_dirty();
-            }
-            Err(e) => {
-                tracing::error!(
-                    "Failed to load map '{}' into map editor viewport: {}",
-                    map_name,
-                    e
-                );
-            }
+        if let Err(error) = self.open_map_for_editing(&name) {
+            let state = editor_context::map_state_mut(&mut self.tabs.ui);
+            state.active_map = state.draft.as_ref().map(|draft| draft.name.clone());
+            let message = format!("Could not open map '{name}'. {error:#}");
+            tracing::error!("{message}");
+            self.tabs.ui.project.error = Some(message);
         }
     }
 
-    fn save_modified_atlas(ui: &mut crate::ui::EditorUI) {
-        let state = crate::ui::editor_context::map_state_mut(ui);
-        let Some(atlas) = state.modified_atlas.take() else {
-            return;
-        };
-        let Some(atlas_path) = &state.atlas_path else {
-            tracing::warn!("Modified atlas exists but no atlas_path set; cannot save");
-            return;
-        };
-        let json = match serde_json::to_string_pretty(&atlas) {
-            Ok(json) => json,
-            Err(e) => {
-                tracing::error!("Failed to serialize modified atlas: {e}");
-                return;
-            }
-        };
-        let path = atlas_path.clone();
-        if let Err(e) = std::fs::write(&path, json) {
-            tracing::error!("Failed to write atlas to {}: {e}", path.display());
-        } else {
-            tracing::info!("Saved modified atlas to {}", path.display());
-        }
-    }
-
-    fn resolve_tileset_path(
-        project_path: &std::path::Path,
-        tilemap: &toki_core::assets::tilemap::TileMap,
-    ) -> Option<std::path::PathBuf> {
-        toki_core::project_assets::resolve_tilemap_tileset_path(
-            project_path,
-            &project_path
-                .join("assets")
-                .join("tilemaps")
-                .join("__editor__.json"),
-            tilemap,
-        )
+    fn open_map_for_editing(&mut self, name: &str) -> Result<()> {
+        let viewport = self
+            .viewport_manager
+            .map_editor
+            .as_mut()
+            .context("No map editor viewport")?;
+        let manager = &mut self.core.project_manager;
+        manager.require_session(self.tabs.ui.project.session)?;
+        let loaded = manager
+            .get_project_assets_mut()
+            .context("No project assets")?
+            .load_map_for_editing(name)?;
+        viewport.set_loaded_tilemap(loaded.tilemap.clone(), loaded.path)?;
+        let ui = &mut self.tabs.ui;
+        editor_ui::set_map_editor_draft(
+            ui,
+            MapEditorDraft {
+                name: name.into(),
+                tilemap: loaded.tilemap,
+            },
+        );
+        let state = editor_context::map_state_mut(ui);
+        state.modified_tileset = loaded.tileset;
+        state.atlas_path = None;
+        state.modified_atlas = None;
+        editor_ui::clear_map_editor_dirty(ui);
+        Ok(())
     }
 
     pub(super) fn handle_pending_map_editor_tilemap_sync(&mut self) {

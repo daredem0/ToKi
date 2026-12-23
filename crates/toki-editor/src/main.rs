@@ -18,6 +18,8 @@ mod rendering;
 mod rule_graph;
 mod rule_graph_ui;
 mod scene;
+#[cfg(test)]
+mod test_support;
 mod ui;
 mod validation;
 use tracing_subscriber::prelude::*;

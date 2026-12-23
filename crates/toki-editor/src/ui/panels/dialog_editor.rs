@@ -99,7 +99,12 @@ fn render_dialog_main(
                     "Cannot save dialog with {} validation error(s)",
                     validation.errors.len()
                 ));
-            } else if let Err(error) = project_assets.save_dialog(&dialog) {
+            } else if crate::editor_services::documents::request_linked_save(ui_state) {
+                ui_state.dialog_editor_context_mut().dialog.status_message =
+                    Some("Saving linked project changes…".into());
+            } else if let Err(error) =
+                crate::editor_services::documents::save_dialog(ui_state, project_assets, &dialog)
+            {
                 ui_state.dialog_editor_context_mut().dialog.status_message =
                     Some(format!("Failed to save dialog '{}': {error}", dialog.id));
             } else {
@@ -331,9 +336,6 @@ fn render_dialog_settings(
                     }
                     if dialog_state.selected_dialog_id.as_deref() == Some(old_id.as_str()) {
                         dialog_state.selected_dialog_id = Some(dialog_id.clone());
-                    }
-                    if dialog_state.loaded_dialog_id.as_deref() == Some(old_id.as_str()) {
-                        dialog_state.loaded_dialog_id = Some(dialog_id.clone());
                     }
                     *dirty = true;
                 }
@@ -1263,14 +1265,18 @@ fn render_conditions(
                         });
                 }
                 DialogCondition::FlagEquals { flag, value } => {
-                    *dirty |= render_flag_name(ui, flag);
-                    *dirty |= render_flag_value_editor(ui, (&id_salt, "flag_value", index), value);
+                    *dirty |= crate::ui::action_editor::flag_name(ui, flag);
+                    *dirty |= crate::ui::action_editor::flag_value(
+                        ui,
+                        (&id_salt, "flag_value", index),
+                        value,
+                    );
                 }
                 DialogCondition::FlagSet { flag } => {
-                    *dirty |= render_flag_name(ui, flag);
+                    *dirty |= crate::ui::action_editor::flag_name(ui, flag);
                 }
                 DialogCondition::FlagGreaterThan { flag, value } => {
-                    *dirty |= render_flag_name(ui, flag);
+                    *dirty |= crate::ui::action_editor::flag_name(ui, flag);
                     ui.horizontal(|ui| {
                         ui.label("Threshold:");
                         *dirty |= ui.add(egui::DragValue::new(value).speed(1.0)).changed();
@@ -1285,85 +1291,6 @@ fn render_conditions(
         }
         index += 1;
     }
-}
-
-fn render_flag_name(ui: &mut Ui, flag: &mut String) -> bool {
-    let mut changed = false;
-    ui.horizontal(|ui| {
-        ui.label("Flag:");
-        changed |= ui.text_edit_singleline(flag).changed();
-    });
-    changed
-}
-
-fn render_flag_value_editor(
-    ui: &mut Ui,
-    id_salt: impl std::hash::Hash,
-    value: &mut FlagValue,
-) -> bool {
-    #[derive(Clone, Copy, PartialEq, Eq)]
-    enum FlagValueKind {
-        Bool,
-        Int,
-        String,
-    }
-
-    let mut changed = false;
-    let current_kind = match value {
-        FlagValue::Bool(_) => FlagValueKind::Bool,
-        FlagValue::Int(_) => FlagValueKind::Int,
-        FlagValue::String(_) => FlagValueKind::String,
-    };
-    let mut selected_kind = current_kind;
-
-    egui::ComboBox::from_id_salt((&id_salt, "kind"))
-        .selected_text(match current_kind {
-            FlagValueKind::Bool => "Bool",
-            FlagValueKind::Int => "Int",
-            FlagValueKind::String => "String",
-        })
-        .show_ui(ui, |ui| {
-            changed |= ui
-                .selectable_value(&mut selected_kind, FlagValueKind::Bool, "Bool")
-                .changed();
-            changed |= ui
-                .selectable_value(&mut selected_kind, FlagValueKind::Int, "Int")
-                .changed();
-            changed |= ui
-                .selectable_value(&mut selected_kind, FlagValueKind::String, "String")
-                .changed();
-        });
-
-    if selected_kind != current_kind {
-        *value = match selected_kind {
-            FlagValueKind::Bool => FlagValue::Bool(false),
-            FlagValueKind::Int => FlagValue::Int(0),
-            FlagValueKind::String => FlagValue::String(String::new()),
-        };
-    }
-
-    match value {
-        FlagValue::Bool(value) => {
-            ui.horizontal(|ui| {
-                ui.label("Value:");
-                changed |= ui.checkbox(value, "Enabled").changed();
-            });
-        }
-        FlagValue::Int(value) => {
-            ui.horizontal(|ui| {
-                ui.label("Value:");
-                changed |= ui.add(egui::DragValue::new(value).speed(1.0)).changed();
-            });
-        }
-        FlagValue::String(value) => {
-            ui.horizontal(|ui| {
-                ui.label("Value:");
-                changed |= ui.text_edit_singleline(value).changed();
-            });
-        }
-    }
-
-    changed
 }
 
 fn render_condition_target(

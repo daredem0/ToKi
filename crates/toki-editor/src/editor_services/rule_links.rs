@@ -93,6 +93,7 @@ impl Links {
             local: BTreeSet::new(),
             context: rule.trigger.provides_context(),
             replacements,
+            flags: None,
         };
         match &mut rule.trigger {
             RuleTrigger::OnCollision { entity }
@@ -139,9 +140,13 @@ struct Visitor<'a> {
     local: BTreeSet<EntityId>,
     context: bool,
     replacements: &'a BTreeMap<EntityId, EntityId>,
+    flags: Option<&'a mut FlagReferences>,
 }
 impl Visitor<'_> {
     fn target(&mut self, target: &mut RuleTarget, write: bool) {
+        if self.flags.is_some() {
+            return;
+        }
         if let RuleTarget::Entity(id) = target {
             self.local.insert(*id);
             if write {
@@ -163,7 +168,7 @@ impl Visitor<'_> {
         }
     }
 
-    fn expression(&mut self, source: &mut String) {
+    fn expression(&mut self, source: &mut String, field: &str) {
         let paths = match Expression::paths(source) {
             Ok(paths) => paths,
             Err(error) => {
@@ -193,6 +198,9 @@ impl Visitor<'_> {
             match path.accessor() {
                 ValuePathAccessor::Flag(key) => {
                     self.links.flags.insert(key.clone());
+                    if let Some(edit) = self.flags.as_mut() {
+                        edit.replace_path(source, key, span.start..span.end, field);
+                    }
                 }
                 ValuePathAccessor::InventoryCount(item) => {
                     self.links.items.insert(item.clone());
@@ -205,7 +213,7 @@ impl Visitor<'_> {
     fn condition(&mut self, condition: &mut RuleCondition) {
         use RuleCondition::*;
         match condition {
-            Expression { expression } => self.expression(expression),
+            Expression { expression } => self.expression(expression, "expression"),
             WithinRange { origin, target, .. } => {
                 self.target(origin, false);
                 self.target(target, false);
@@ -228,25 +236,33 @@ impl Visitor<'_> {
             }
             FlagEquals { flag, .. } | FlagSet { flag } | FlagGreaterThan { flag, .. } => {
                 self.links.flags.insert(flag.clone());
+                self.direct_flag(flag);
             }
             Always | KeyHeld { .. } | EntryReason { .. } => {}
         }
     }
 
-    fn number(&mut self, n: &mut RuleIntSource) {
+    fn direct_flag(&mut self, flag: &mut String) {
+        if let Some(edit) = self.flags.as_mut() {
+            edit.direct(flag);
+        }
+    }
+
+    fn number(&mut self, n: &mut RuleIntSource, field: &str) {
         if let RuleIntSource::Expression { expr } = n {
-            self.expression(expr);
+            self.expression(expr, field);
         }
     }
     fn vector(&mut self, v: &mut RuleVec2IntSource) {
         if let Some((x, y)) = v.expression_components_mut() {
-            self.number(x);
-            self.number(y);
+            self.number(x, "x.expr");
+            self.number(y, "y.expr");
         }
     }
     fn value(&mut self, v: &mut RuleFlagValueSource) {
+        let field = "value.expr";
         if let RuleFlagValueSource::Expression { expr } = v {
-            self.expression(expr);
+            self.expression(expr, field);
         }
     }
     fn action(&mut self, action: &mut RuleAction) {
@@ -266,12 +282,12 @@ impl Visitor<'_> {
                 tile_y,
             } => {
                 self.target(target, true);
-                self.number(tile_x);
-                self.number(tile_y);
+                self.number(tile_x, "tile_x.expr");
+                self.number(tile_y, "tile_y.expr");
             }
             DamageEntity { target, amount } | HealEntity { target, amount } => {
                 self.target(target, true);
-                self.number(amount);
+                self.number(amount, "amount.expr");
             }
             AddInventoryItem {
                 target, item_id, ..
@@ -296,14 +312,17 @@ impl Visitor<'_> {
             UpdateUiBinding { value, .. } => self.value(value),
             SetFlag { flag, value } => {
                 self.links.flag_writes.insert(flag.clone());
+                self.direct_flag(flag);
                 self.value(value);
             }
             IncrementFlag { flag, amount } => {
                 self.links.flag_writes.insert(flag.clone());
-                self.number(amount);
+                self.direct_flag(flag);
+                self.number(amount, "amount.expr");
             }
             ClearFlag { flag } => {
                 self.links.flag_writes.insert(flag.clone());
+                self.direct_flag(flag);
             }
             PlayMusic { .. }
             | PlaySound { .. }
@@ -311,6 +330,96 @@ impl Visitor<'_> {
             | LoadGame { .. }
             | ShowUi { .. }
             | HideUi { .. } => {}
+        }
+    }
+}
+
+/// Records each use while rewriting a private candidate. The same visitor
+/// covers flat rules, shared graph nodes and unchecked toolbox candidates.
+pub(crate) struct FlagReferences {
+    pub from: String,
+    pub to: String,
+    pub sites: Vec<String>,
+    scope: String,
+}
+
+impl FlagReferences {
+    pub fn new(from: &str, to: &str) -> Self {
+        Self {
+            from: from.into(),
+            to: to.into(),
+            sites: Vec::new(),
+            scope: String::new(),
+        }
+    }
+
+    fn visit(&mut self, scope: String, edit: impl FnOnce(&mut Visitor<'_>)) -> anyhow::Result<()> {
+        self.scope = scope;
+        let mut visitor = Visitor {
+            links: Links::default(),
+            local: BTreeSet::new(),
+            context: true,
+            replacements: &BTreeMap::new(),
+            flags: Some(self),
+        };
+        edit(&mut visitor);
+        if let Some(message) = visitor.links.invalid {
+            anyhow::bail!("{}: {message}", self.scope);
+        }
+        Ok(())
+    }
+
+    pub fn condition(
+        &mut self,
+        scope: String,
+        condition: &mut RuleCondition,
+    ) -> anyhow::Result<()> {
+        self.visit(scope, |visitor| visitor.condition(condition))
+    }
+
+    pub fn action(&mut self, scope: String, action: &mut RuleAction) -> anyhow::Result<()> {
+        self.visit(scope, |visitor| visitor.action(action))
+    }
+
+    pub fn expression(&mut self, scope: String, source: &mut String) -> anyhow::Result<()> {
+        self.visit(scope, |visitor| visitor.expression(source, "expression"))
+    }
+
+    pub fn field(&mut self, scope: String, flag: &mut String) {
+        self.scope = scope;
+        self.direct(flag);
+    }
+
+    pub fn path(&mut self, scope: String, source: &mut String) -> anyhow::Result<()> {
+        let path = toki_core::value_path::ValuePath::parse(source)
+            .map_err(|error| anyhow::anyhow!("{scope}: {error}"))?;
+        if let ValuePathAccessor::Flag(key) = path.accessor() {
+            self.scope = scope;
+            let start = source.len() - source.trim_start().len();
+            let end = source.trim_end().len();
+            self.replace_path(source, key, start..end, "path");
+        }
+        Ok(())
+    }
+
+    fn direct(&mut self, flag: &mut String) {
+        if flag.trim() == self.from {
+            self.sites.push(format!("{}.flag", self.scope));
+            flag.clone_from(&self.to);
+        }
+    }
+
+    fn replace_path(
+        &mut self,
+        source: &mut String,
+        key: &str,
+        span: std::ops::Range<usize>,
+        field: &str,
+    ) {
+        if key == self.from {
+            self.sites
+                .push(format!("{}.{} at byte {}", self.scope, field, span.start));
+            source.replace_range(span, &format!("flags.{}", self.to));
         }
     }
 }

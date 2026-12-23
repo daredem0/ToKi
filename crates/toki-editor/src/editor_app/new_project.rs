@@ -1,47 +1,21 @@
 use super::*;
 
 impl EditorApp {
-    pub(super) fn handle_new_project_requested(
-        &mut self,
-        template: ProjectTemplateKind,
-        parent_path: std::path::PathBuf,
-        project_name: String,
-    ) {
-        tracing::info!(
-            "Creating project '{}' from template '{}' in {:?}",
-            project_name,
-            template.label(),
-            parent_path
+    pub(super) fn open_creation_dialog(&mut self, template: ProjectTemplateKind) {
+        let parent = self
+            .core
+            .config
+            .current_project_path()
+            .map(|path| Self::suggested_new_project_parent_path(path));
+        let name = Self::next_available_project_name(
+            parent
+                .as_deref()
+                .unwrap_or_else(|| std::path::Path::new(".")),
+            "NewProject",
         );
-
-        let create_result = match template {
-            ProjectTemplateKind::Empty => self
-                .core
-                .project_manager
-                .create_new_project(project_name.clone(), parent_path.clone()),
-            ProjectTemplateKind::TopDownStarter => {
-                self.core.project_manager.create_new_project_with_template(
-                    project_name.clone(),
-                    parent_path.clone(),
-                    template,
-                )
-            }
-        };
-
-        match create_result {
-            Ok(game_state) => {
-                let project_path = parent_path.join(&project_name);
-                self.activate_loaded_project(game_state, project_path, "new project");
-                tracing::info!(
-                    "Created '{}' project '{}' successfully",
-                    template.label(),
-                    project_name
-                );
-            }
-            Err(error) => {
-                tracing::error!("Failed to create new project: {}", error);
-            }
-        }
+        self.tabs
+            .ui
+            .begin_new_project_dialog(template, parent, name);
     }
 
     pub(super) fn suggested_new_project_parent_path(

@@ -872,3 +872,128 @@ fn ui_rule_mutation_paths_route_through_command_history_layer() {
         "inspector should not write scene rules directly"
     );
 }
+
+#[test]
+fn default_history_evicts_only_the_oldest_of_257_edits() {
+    let mut history = History::default();
+    for edit in 0..257 {
+        history.push(edit);
+    }
+    for edit in (1..257).rev() {
+        assert_eq!(history.undo_entry(), Some(edit));
+    }
+    assert_eq!(history.undo_entry(), None);
+    assert_eq!(history.redo_len(), 256);
+}
+
+#[test]
+fn rejected_scene_deletion_preserves_scene_and_history_until_retry() {
+    let root = tempdir().unwrap();
+    let mut project = Project::new("Project".into(), root.path().into());
+    std::fs::create_dir(root.path().join("scenes")).unwrap();
+    let path = root.path().join("scenes/pond.json");
+    std::fs::write(&path, "{}").unwrap();
+    project
+        .metadata
+        .scenes
+        .insert("pond".into(), "scenes/pond.json".into());
+    let file = project.project_file_path();
+    project.save_metadata().unwrap();
+    let mut editor = EditorUI::new();
+    editor.scenes = vec![
+        toki_core::Scene::new("pond".into()),
+        toki_core::Scene::new("town".into()),
+    ];
+    editor.active_scene = Some("pond".into());
+    let cmd = build_delete_scene_command(&editor, &project, "pond").unwrap();
+    let original = root.path().join("original");
+    std::fs::rename(&file, &original).unwrap();
+    std::fs::create_dir(&file).unwrap();
+    let mut history = UndoRedoHistory::default();
+    assert!(!history.execute(cmd.clone(), &mut editor, Some(&mut project)));
+    assert_eq!(
+        (editor.scenes.len(), path.exists(), history.can_undo()),
+        (2, true, false)
+    );
+    assert_eq!(editor.active_scene.as_deref(), Some("pond"));
+    assert!(project.metadata.scenes.contains_key("pond"));
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), "{}");
+    std::fs::remove_dir(&file).unwrap();
+    std::fs::rename(original, &file).unwrap();
+    assert!(history.execute(cmd, &mut editor, Some(&mut project)));
+    assert_eq!(history.undo_len(), 1);
+    assert!(!path.exists());
+}
+
+#[test]
+fn refused_undo_and_redo_preserve_selection_files_and_retryable_history() {
+    use crate::ui::editor_ui::Selection;
+    use std::fs;
+    let root = tempdir().unwrap();
+    let mut project = Project::new("project".into(), root.path().into());
+    project.save_metadata().unwrap();
+    let path = root.path().join("scenes/main.json");
+    fs::create_dir(path.parent().unwrap()).unwrap();
+    fs::write(&path, "original scene").unwrap();
+    let mut editor = EditorUI::new();
+    editor.scenes = vec![
+        toki_core::Scene::new("main".into()),
+        toki_core::Scene::new("backup".into()),
+    ];
+    editor.active_scene = Some("main".into());
+    editor.set_selection(Selection::Scene("main".into()));
+    let mut history = UndoRedoHistory::default();
+    let cmd = build_delete_scene_command(&editor, &project, "main").unwrap();
+    assert!(history.execute(cmd, &mut editor, Some(&mut project)));
+    let deleted = fs::read(project.project_file_path()).unwrap();
+    fs::create_dir(&path).unwrap();
+    assert!(!history.undo(&mut editor, Some(&mut project)));
+    assert_eq!(editor.scenes.len(), 1);
+    assert_eq!(editor.active_scene.as_deref(), Some("backup"));
+    assert_eq!(editor.selection, Some(Selection::Scene("backup".into())));
+    assert_eq!(fs::read(project.project_file_path()).unwrap(), deleted);
+    assert_eq!((history.undo_len(), history.redo_len()), (1, 0));
+    fs::remove_dir(&path).unwrap();
+    assert!(history.undo(&mut editor, Some(&mut project)));
+    fs::write(&path, "intervening edit").unwrap();
+    assert!(!history.redo(&mut editor, Some(&mut project)));
+    assert_eq!(editor.scenes.len(), 2);
+    assert_eq!(editor.selection, Some(Selection::Scene("main".into())));
+    assert_eq!(fs::read_to_string(&path).unwrap(), "intervening edit");
+    assert_eq!((history.undo_len(), history.redo_len()), (0, 1));
+    fs::write(&path, "original scene").unwrap();
+    assert!(history.redo(&mut editor, Some(&mut project)));
+    assert_eq!(editor.scenes.len(), 1);
+    assert!(!path.exists());
+}
+
+#[test]
+fn delete_restores_only_the_removed_scenes_graph_and_layout_on_undo() {
+    let dir = tempdir().unwrap();
+    let mut project = Project::new("pond".into(), dir.path().into());
+    project.save_metadata().unwrap();
+    let mut ui = EditorUI::new();
+    let mut graph = RuleGraph::from_rule_set(&ui.scenes[0].rules);
+    graph.add_condition_node(RuleCondition::Always).unwrap();
+    let state = crate::ui::editor_context::graph_state_mut(&mut ui);
+    state
+        .rule_graphs_by_scene
+        .insert("Main Scene".into(), graph.clone());
+    state.layouts_by_scene.insert(
+        "Main Scene".into(),
+        SceneGraphLayout {
+            zoom: 1.8,
+            ..Default::default()
+        },
+    );
+    let cmd = build_delete_scene_command(&ui, &project, "Main Scene").unwrap();
+    let mut history = UndoRedoHistory::default();
+    assert!(history.execute(cmd, &mut ui, Some(&mut project)));
+    let state = crate::ui::editor_context::graph_state(&ui);
+    assert!(!state.rule_graphs_by_scene.contains_key("Main Scene"));
+    assert!(!state.layouts_by_scene.contains_key("Main Scene"));
+    assert!(history.undo(&mut ui, Some(&mut project)));
+    let state = crate::ui::editor_context::graph_state(&ui);
+    assert_eq!(state.rule_graphs_by_scene["Main Scene"], graph);
+    assert_eq!(state.layouts_by_scene["Main Scene"].zoom, 1.8);
+}

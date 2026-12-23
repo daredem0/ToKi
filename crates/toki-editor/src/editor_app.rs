@@ -46,6 +46,8 @@ mod map_editor;
 mod new_project;
 #[path = "editor_app/project_requests.rs"]
 mod project_requests;
+#[path = "editor_app/project_switch.rs"]
+mod project_switch;
 #[path = "editor_app/runtime.rs"]
 mod runtime;
 #[path = "editor_app/session.rs"]
@@ -101,6 +103,12 @@ pub(crate) struct EditorViewportManager {
 
 pub(crate) struct EditorTabManager {
     pub ui: EditorUI,
+}
+
+impl Drop for EditorTabManager {
+    fn drop(&mut self) {
+        self.ui.playtest.shutdown();
+    }
 }
 
 impl Default for EditorTabManager {
@@ -295,8 +303,11 @@ impl EditorApp {
     fn editor_shortcut_action(
         logical_key: &winit::keyboard::Key,
         modifiers: ModifiersState,
+        consumed: bool,
     ) -> Option<EditorShortcutAction> {
-        if !modifiers.control_key() {
+        if consumed
+            || !(modifiers.control_key() || (cfg!(target_os = "macos") && modifiers.super_key()))
+        {
             return None;
         }
 
@@ -311,6 +322,35 @@ impl EditorApp {
             "c" => Some(EditorShortcutAction::Copy),
             "v" => Some(EditorShortcutAction::Paste),
             _ => None,
+        }
+    }
+
+    fn apply_editor_shortcut(&mut self, shortcut: EditorShortcutAction) {
+        let ui = &mut self.tabs.ui;
+        let project = self.core.project_manager.current_project.as_mut();
+        match shortcut {
+            EditorShortcutAction::Undo => {
+                editor_commands::undo(ui, project);
+            }
+            EditorShortcutAction::Redo => {
+                editor_commands::redo(ui, project);
+            }
+            EditorShortcutAction::Copy | EditorShortcutAction::Paste => {
+                if ui.workspace.center_panel_tab != CenterPanelTab::SpriteEditor {
+                    return;
+                }
+                let sprite = crate::ui::editor_context::sprite_state_mut(ui);
+                if shortcut == EditorShortcutAction::Copy {
+                    sprite.copy_selection();
+                    return;
+                }
+                let side = sprite.active_canvas;
+                sprite
+                    .canvas_state_mut(side)
+                    .cursor_canvas_pos
+                    .get_or_insert(IVec2::ZERO);
+                sprite.paste_at_cursor(side);
+            }
         }
     }
 
@@ -442,12 +482,12 @@ impl ApplicationHandler for EditorApp {
     ) {
         // Handle egui events first
         let mut needs_repaint = false;
+        let mut consumed = false;
         if let Some(egui_winit) = &mut self.platform.egui_winit {
             if let Some(window) = &self.platform.window {
                 let event_response = egui_winit.on_window_event(window, &event);
-                if event_response.repaint {
-                    needs_repaint = true;
-                }
+                needs_repaint = event_response.repaint;
+                consumed = event_response.consumed;
             }
         }
 
@@ -490,85 +530,9 @@ impl ApplicationHandler for EditorApp {
 
                     // Layout-aware editor shortcuts use logical key values.
                     if let Some(shortcut) =
-                        Self::editor_shortcut_action(&event.logical_key, self.modifiers)
+                        Self::editor_shortcut_action(&event.logical_key, self.modifiers, consumed)
                     {
-                        match shortcut {
-                            EditorShortcutAction::Undo => {
-                                let undone = self
-                                    .core
-                                    .project_manager
-                                    .current_project
-                                    .as_mut()
-                                    .map(|project| {
-                                        editor_commands::undo_with_project(
-                                            &mut self.tabs.ui,
-                                            project,
-                                        )
-                                    })
-                                    .unwrap_or_else(|| editor_commands::undo(&mut self.tabs.ui));
-                                if undone {
-                                    tracing::debug!("Undo applied via Ctrl+Z");
-                                }
-                            }
-                            EditorShortcutAction::Redo => {
-                                let redone = self
-                                    .core
-                                    .project_manager
-                                    .current_project
-                                    .as_mut()
-                                    .map(|project| {
-                                        editor_commands::redo_with_project(
-                                            &mut self.tabs.ui,
-                                            project,
-                                        )
-                                    })
-                                    .unwrap_or_else(|| editor_commands::redo(&mut self.tabs.ui));
-                                if redone {
-                                    tracing::debug!("Redo applied via Ctrl+Y/Ctrl+Shift+Z");
-                                }
-                            }
-                            EditorShortcutAction::Copy => {
-                                // Copy only applies to sprite editor
-                                if self.tabs.ui.workspace.center_panel_tab
-                                    == CenterPanelTab::SpriteEditor
-                                    && crate::ui::editor_context::sprite_state_mut(
-                                        &mut self.tabs.ui,
-                                    )
-                                    .copy_selection()
-                                {
-                                    tracing::debug!("Sprite editor: copied selection to clipboard");
-                                }
-                            }
-                            EditorShortcutAction::Paste => {
-                                // Paste only applies to sprite editor
-                                if self.tabs.ui.workspace.center_panel_tab
-                                    == CenterPanelTab::SpriteEditor
-                                {
-                                    let side = crate::ui::editor_context::sprite_state_mut(
-                                        &mut self.tabs.ui,
-                                    )
-                                    .active_canvas;
-                                    let sprite = crate::ui::editor_context::sprite_state_mut(
-                                        &mut self.tabs.ui,
-                                    );
-                                    // Use (0, 0) as fallback if no cursor position
-                                    if sprite.canvas_state(side).cursor_canvas_pos.is_none() {
-                                        sprite.canvas_state_mut(side).cursor_canvas_pos =
-                                            Some(IVec2::new(0, 0));
-                                    }
-                                    if crate::ui::editor_context::sprite_state_mut(
-                                        &mut self.tabs.ui,
-                                    )
-                                    .paste_at_cursor(side)
-                                    {
-                                        tracing::info!(
-                                            "Sprite editor: pasted at cursor on {:?}",
-                                            side
-                                        );
-                                    }
-                                }
-                            }
-                        }
+                        self.apply_editor_shortcut(shortcut);
                         if let Some(window) = &self.platform.window {
                             window.request_redraw();
                         }
@@ -603,7 +567,7 @@ impl ApplicationHandler for EditorApp {
                                     return;
                                 }
                             }
-                            KeyCode::Delete => {
+                            KeyCode::Delete if !consumed => {
                                 if self.tabs.ui.workspace.center_panel_tab
                                     == CenterPanelTab::SceneViewport
                                 {
@@ -773,7 +737,7 @@ impl EditorApp {
         );
 
         self.request_redraw_if_needed(&window, &egui_ctx);
-        self.handle_post_render_requests(event_loop);
+        self.handle_post_render_requests();
     }
 
     fn render_window_and_ctx(
@@ -1130,9 +1094,8 @@ impl EditorApp {
         }
     }
 
-    fn handle_post_render_requests(&mut self, event_loop: &ActiveEventLoop) {
-        self.handle_project_requests(event_loop);
-        self.handle_play_scene_request();
+    fn handle_post_render_requests(&mut self) {
+        self.handle_project_requests();
         self.handle_active_scene_map_loading();
         self.handle_map_requests();
         self.handle_new_map_editor_requests();
@@ -1146,10 +1109,10 @@ impl EditorApp {
     /// Handle sprite asset rescan request (after saving new sprites)
     fn handle_sprite_asset_rescan(&mut self) {
         if crate::ui::editor_context::sprite_state_mut(&mut self.tabs.ui).needs_asset_rescan {
-            if let Err(e) = self.core.project_manager.rescan_assets() {
+            if let Err(e) = self.core.project_manager.rescan_assets(false) {
                 tracing::error!("Failed to rescan assets: {}", e);
             } else {
-                self.refresh_project_assets_after_rescan();
+                self.refresh_project_assets_after_rescan(false);
             }
             crate::ui::editor_context::sprite_state_mut(&mut self.tabs.ui).needs_asset_rescan =
                 false;

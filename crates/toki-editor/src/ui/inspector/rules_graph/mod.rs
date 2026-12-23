@@ -31,6 +31,7 @@ impl InspectorSystem {
         ui_state: &mut EditorUI,
         scene_name: &str,
         node_key: &str,
+        flags: &[toki_core::project_runtime::ProjectFlagDefinition],
         config: Option<&EditorConfig>,
     ) -> bool {
         let Some((mut graph, ctx)) = NodeEditorContext::new(ui_state, scene_name, node_key, config)
@@ -62,6 +63,7 @@ impl InspectorSystem {
 
         super::compiled_node_hints(ui, &graph, node_id);
         let params = NodeEditParams {
+            flags,
             scene_name,
             node_key,
             node_id,
@@ -173,7 +175,7 @@ impl InspectorSystem {
         ctx: &NodeEditorContext,
     ) -> bool {
         let mut edited_trigger = trigger.clone();
-        let map_size = Self::extract_map_size(ui_state, ctx.scene_index);
+        let map_size = Self::rule_map_size(ui_state, ctx.scene_index);
         let changed = Self::render_rule_graph_trigger_editor(
             ui,
             params.scene_name,
@@ -239,8 +241,11 @@ impl InspectorSystem {
                 scene_name: params.scene_name,
                 node_key: params.node_key,
                 audio_choices: &ctx.audio_choices,
-                available_dialog_outcomes: &ui_state.project.available_dialog_outcomes,
-                scenes: &ui_state.scenes,
+                choices: crate::ui::editor_domain::ActionChoices {
+                    scenes: &ui_state.scenes,
+                    dialogs: &ui_state.project.available_dialog_outcomes,
+                    flags: params.flags,
+                },
             },
         );
 
@@ -257,7 +262,10 @@ impl InspectorSystem {
         false
     }
 
-    fn extract_map_size(ui_state: &EditorUI, scene_index: usize) -> Option<(u32, u32)> {
+    pub(in crate::ui::inspector) fn rule_map_size(
+        ui_state: &EditorUI,
+        scene_index: usize,
+    ) -> Option<(u32, u32)> {
         let scene = ui_state.scenes.get(scene_index)?;
         let map_name = scene.maps.first()?;
         if crate::ui::editor_context::map_state(ui_state)

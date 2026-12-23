@@ -13,8 +13,7 @@ pub(in super::super) struct RuleEditorContext<'a> {
     pub rule_index: usize,
     pub validation_issues: &'a [RuleValidationIssue],
     pub audio_choices: &'a RuleAudioChoices,
-    pub scenes: &'a [toki_core::Scene],
-    pub available_dialog_outcomes: &'a std::collections::BTreeMap<String, Vec<String>>,
+    pub choices: crate::ui::editor_domain::ActionChoices<'a>,
     pub map_size: Option<(u32, u32)>,
 }
 
@@ -38,10 +37,10 @@ impl InspectorSystem {
             rule_index,
             validation_issues,
             audio_choices,
-            scenes,
-            available_dialog_outcomes,
+            choices,
             map_size,
         } = ctx;
+        let available_dialog_outcomes = choices.dialogs;
         let mut outcome = RuleEditorOutcome::default();
         let has_rule_issues = validation_issues
             .iter()
@@ -335,10 +334,8 @@ impl InspectorSystem {
                                 action_index,
                             },
                             action,
-                            validation_issues,
                             audio_choices,
-                            scenes,
-                            available_dialog_outcomes,
+                            choices,
                         );
                     });
                 }
@@ -365,10 +362,8 @@ impl InspectorSystem {
         ui: &mut egui::Ui,
         ctx: RuleActionEditorContext<'_>,
         action: &mut RuleAction,
-        validation_issues: &[RuleValidationIssue],
         audio_choices: &RuleAudioChoices,
-        scenes: &[toki_core::Scene],
-        available_dialog_outcomes: &std::collections::BTreeMap<String, Vec<String>>,
+        choices: crate::ui::editor_domain::ActionChoices<'_>,
     ) -> bool {
         let mut changed = false;
         let id_salt = ctx.id_salt();
@@ -412,31 +407,26 @@ impl InspectorSystem {
                 changed |= Self::render_target_only_action_editor(ui, &ctx, target);
             }
             RuleAction::SwitchScene {
-                scene_name,
+                scene_name: target,
                 spawn_point_id,
                 transition,
                 duration_ms,
             } => {
-                changed |= Self::render_switch_scene_editor(
-                    ui,
-                    format!(
-                        "switch_scene_{}_{}_{}",
-                        ctx.scene_name, ctx.rule_index, ctx.action_index
-                    ),
-                    scene_name,
-                    spawn_point_id,
-                    transition,
-                    duration_ms,
-                    scenes,
-                );
-            }
-            RuleAction::StartDialog { dialog_id } => {
-                changed |= Self::render_start_dialog_action_editor(
+                changed |= crate::ui::action_editor::switch_scene(
                     ui,
                     &id_salt,
-                    dialog_id,
-                    available_dialog_outcomes,
-                );
+                    choices.scenes,
+                    target,
+                    spawn_point_id,
+                    crate::ui::editor_domain::FadeOverride {
+                        transition,
+                        duration_ms,
+                    },
+                )
+            }
+            RuleAction::StartDialog { dialog_id } => {
+                changed |=
+                    crate::ui::action_editor::start_dialog(ui, &id_salt, dialog_id, choices.dialogs)
             }
             RuleAction::DamageEntity { target, amount } => {
                 changed |= Self::render_targeted_amount_action_editor(ui, &ctx, target, amount);
@@ -469,15 +459,10 @@ impl InspectorSystem {
                 changed |= Self::render_teleport_action_editor(ui, &ctx, target, tile_x, tile_y);
             }
             RuleAction::SetFlag { flag, value } => {
-                changed |= Self::render_flag_name_editor(ui, flag);
-                changed |= Self::render_rule_flag_value_source_editor(
-                    ui,
-                    format!("{id_salt}_set_flag"),
-                    value,
-                );
+                changed |= crate::ui::action_editor::set_flag(ui, &id_salt, flag, value)
             }
             RuleAction::IncrementFlag { flag, amount } => {
-                changed |= Self::render_flag_name_editor(ui, flag);
+                changed |= crate::ui::action_editor::flag_name(ui, flag);
                 changed |= Self::render_rule_int_source_editor(
                     ui,
                     format!("{id_salt}_increment_flag"),
@@ -486,7 +471,7 @@ impl InspectorSystem {
                 );
             }
             RuleAction::ClearFlag { flag } => {
-                changed |= Self::render_flag_name_editor(ui, flag);
+                changed |= crate::ui::action_editor::flag_name(ui, flag);
             }
             RuleAction::SaveGame { slot } | RuleAction::LoadGame { slot } => {
                 changed |= Self::render_save_slot_editor(ui, slot);
@@ -518,7 +503,7 @@ impl InspectorSystem {
                     ui.label("Binding Key:");
                     changed |= ui.text_edit_singleline(binding_key).changed();
                 });
-                changed |= Self::render_rule_flag_value_source_editor(
+                changed |= crate::ui::action_editor::value_source(
                     ui,
                     format!("{id_salt}_ui_binding_value"),
                     value,
@@ -526,12 +511,7 @@ impl InspectorSystem {
             }
         }
 
-        for issue in validation_issues.iter().filter(|issue| {
-            issue.rule_index == ctx.rule_index && issue.action_index == Some(ctx.action_index)
-        }) {
-            ui.colored_label(egui::Color32::from_rgb(255, 210, 80), &issue.message);
-        }
-
+        crate::ui::action_editor::show_issues(ui, choices, action);
         changed
     }
 
@@ -717,44 +697,6 @@ impl InspectorSystem {
             ctx.action_index,
             target,
         )
-    }
-
-    fn render_start_dialog_action_editor(
-        ui: &mut egui::Ui,
-        id_salt: &str,
-        dialog_id: &mut toki_core::DialogId,
-        available_dialog_outcomes: &std::collections::BTreeMap<String, Vec<String>>,
-    ) -> bool {
-        let mut changed = false;
-        ui.horizontal(|ui| {
-            ui.label("Dialog Id:");
-            if available_dialog_outcomes.is_empty() {
-                let mut dialog_id_value = dialog_id.to_string();
-                if ui.text_edit_singleline(&mut dialog_id_value).changed() {
-                    *dialog_id = dialog_id_value.into();
-                    changed = true;
-                }
-            } else {
-                egui::ComboBox::from_id_salt(format!("rule_start_dialog_{id_salt}"))
-                    .selected_text(if dialog_id.is_empty() {
-                        "<select dialog>"
-                    } else {
-                        dialog_id.as_str()
-                    })
-                    .show_ui(ui, |ui| {
-                        for candidate in available_dialog_outcomes.keys() {
-                            changed |= ui
-                                .selectable_value(
-                                    dialog_id,
-                                    candidate.clone().into(),
-                                    candidate.as_str(),
-                                )
-                                .changed();
-                        }
-                    });
-            }
-        });
-        changed
     }
 
     fn render_targeted_amount_action_editor(
@@ -1032,15 +974,15 @@ impl InspectorSystem {
                 });
             }
             RuleCondition::FlagEquals { flag, value } => {
-                changed |= Self::render_flag_name_editor(ui, flag);
-                changed |= Self::render_flag_value_editor(
+                changed |= crate::ui::action_editor::flag_name(ui, flag);
+                changed |= crate::ui::action_editor::flag_value(
                     ui,
                     format!("flag_equals_{scene_name}_{rule_index}_{condition_index}"),
                     value,
                 );
             }
             RuleCondition::FlagSet { flag } => {
-                changed |= Self::render_flag_name_editor(ui, flag);
+                changed |= crate::ui::action_editor::flag_name(ui, flag);
             }
             RuleCondition::WithinRange { .. } | RuleCondition::InteractionFocus { .. } => {
                 changed |= ui
@@ -1053,7 +995,7 @@ impl InspectorSystem {
                 changed |= crate::ui::rule_presets::entry_picker(ui, any_of);
             }
             RuleCondition::FlagGreaterThan { flag, value } => {
-                changed |= Self::render_flag_name_editor(ui, flag);
+                changed |= crate::ui::action_editor::flag_name(ui, flag);
                 ui.horizontal(|ui| {
                     ui.label("Threshold:");
                     changed |= ui.add(egui::DragValue::new(value).speed(1.0)).changed();
@@ -1276,4 +1218,25 @@ impl InspectorSystem {
 
         changed
     }
+}
+
+#[test]
+fn action_controls_in_the_flat_inspector() {
+    crate::ui::action_tests::exercise(|ui, action, scenes, dialogs| {
+        InspectorSystem::render_rule_action_editor(
+            ui,
+            RuleActionEditorContext {
+                scene_name: "Pond",
+                rule_index: 0,
+                action_index: 1,
+            },
+            action,
+            &Default::default(),
+            crate::ui::editor_domain::ActionChoices {
+                scenes,
+                dialogs,
+                flags: &[],
+            },
+        )
+    });
 }

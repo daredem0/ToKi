@@ -9,6 +9,8 @@ use crate::project::ProjectAssets;
 use toki_core::entity::validate_entity_definition_warnings;
 use toki_core::Scene;
 
+pub(crate) mod layout;
+
 pub struct AssetValidator {
     schemas: HashMap<String, JSONSchema>,
 }

@@ -559,10 +559,6 @@ fn apply_project_settings_draft_updates_metadata_and_marks_project_dirty() {
         post_process_quantize_palette_id: "gray".to_string(),
         post_process_gb_contrast_percent: 0,
         post_process_vignette_strength_percent: 60,
-        flag_declarations: vec![toki_core::project_runtime::ProjectFlagDefinition {
-            id: "quest_done".to_string(),
-            default_value: toki_core::FlagValue::Bool(false),
-        }],
         ui_event_declarations: vec![toki_core::project_runtime::ProjectUiEventDefinition {
             id: "open_inventory".to_string(),
         }],
@@ -582,10 +578,7 @@ fn apply_project_settings_draft_updates_metadata_and_marks_project_dirty() {
     assert!(!project.metadata.runtime.display.show_ground_shadows);
     assert_eq!(project.metadata.runtime.audio.master_percent, 85);
     assert_eq!(project.metadata.runtime.audio.music_percent, 70);
-    assert_eq!(
-        project.metadata.runtime.flags.declarations,
-        draft.flag_declarations
-    );
+    assert!(project.metadata.runtime.flags.declarations.is_empty());
     assert_eq!(
         project.metadata.runtime.ui.event_declarations,
         draft.ui_event_declarations
@@ -1279,7 +1272,12 @@ fn validate_rule_set_reports_duplicate_ids_and_invalid_action_payloads() {
         rules: vec![first, second],
     };
 
-    let issues = InspectorSystem::validate_rule_set(&rules);
+    let issues = crate::ui::editor_domain::ActionChoices {
+        scenes: &[],
+        dialogs: &Default::default(),
+        flags: &[],
+    }
+    .validate(&rules);
     assert!(issues
         .iter()
         .any(|issue| issue.message.contains("Duplicate rule id 'dupe'")));
@@ -1320,7 +1318,12 @@ fn validate_rule_set_reports_empty_play_music_track() {
         }],
     };
 
-    let issues = InspectorSystem::validate_rule_set(&rules);
+    let issues = crate::ui::editor_domain::ActionChoices {
+        scenes: &[],
+        dialogs: &Default::default(),
+        flags: &[],
+    }
+    .validate(&rules);
     assert!(issues.iter().any(|issue| issue
         .message
         .contains("PlayMusic requires a non-empty track id")));
@@ -1348,15 +1351,15 @@ fn validate_rule_set_for_scene_warns_for_undeclared_flags() {
         }],
     };
 
-    let issues = InspectorSystem::validate_rule_set_for_scene(
-        &rules,
-        "Main Scene",
-        &[],
-        &[toki_core::project_runtime::ProjectFlagDefinition {
+    let issues = crate::ui::editor_domain::ActionChoices {
+        scenes: &[],
+        dialogs: &Default::default(),
+        flags: &[toki_core::project_runtime::ProjectFlagDefinition {
             id: "declared_flag".to_string(),
             default_value: toki_core::FlagValue::Bool(false),
         }],
-    );
+    }
+    .validate(&rules);
 
     assert!(issues.iter().any(|issue| issue
         .message
@@ -1403,7 +1406,12 @@ fn validate_rule_set_for_scene_reports_invalid_switch_scene_targets() {
         }],
     };
 
-    let issues = InspectorSystem::validate_rule_set_for_scene(&rules, "Main Scene", &scenes, &[]);
+    let issues = crate::ui::editor_domain::ActionChoices {
+        scenes: &scenes,
+        dialogs: &Default::default(),
+        flags: &[],
+    }
+    .validate(&rules);
     assert!(issues.iter().any(|issue| issue
         .message
         .contains("SwitchScene target scene 'Missing Scene' does not exist")));
@@ -1429,7 +1437,7 @@ fn scene_switch_spawn_point_ids_returns_sorted_scene_spawn_ids() {
     });
 
     assert_eq!(
-        InspectorSystem::scene_switch_spawn_point_ids(&[scene], "Target Scene"),
+        crate::ui::editor_domain::scene_switch_spawn_point_ids(&[scene], "Target Scene"),
         vec!["spawn_a".to_string(), "spawn_b".to_string()]
     );
 }
@@ -1598,4 +1606,45 @@ fn entity_property_draft_uses_collision_draft() {
     assert_eq!(draft.collision.size_x, 16);
     assert_eq!(draft.collision.size_y, 16);
     assert!(!draft.collision.trigger);
+}
+
+#[test]
+fn rule_diagnostics_keep_the_rule_and_action_locations_for_all_three_editors() {
+    let rules: RuleSet = serde_json::from_str(
+        r#"{"rules":[
+      {"id":"start","trigger":"OnStart","actions":[{"ClearFlag":{"flag":"known"}}]},
+      {"id":"route","trigger":"OnUpdate","actions":[
+        {"SwitchScene":{"scene_name":"Bay","spawn_point_id":"gone","duration_ms":0}},
+        {"SetFlag":{"flag":"absent","value":{"type":"int","value":2}}},
+        {"StartDialog":{"dialog_id":"missing"}},
+        {"RemoveInventoryItem":{"target":"Player","item_id":"","count":0}},
+        {"SaveGame":{"slot":0}}
+      ]}
+    ]}"#,
+    )
+    .unwrap();
+    let scenes = [Scene::new("Bay".into())];
+    let dialogs = std::collections::BTreeMap::from([("post".into(), vec![])]);
+    let flags = [toki_core::project_runtime::ProjectFlagDefinition {
+        id: "known".into(),
+        default_value: toki_core::FlagValue::Int(1),
+    }];
+    let issues = crate::ui::editor_domain::ActionChoices {
+        scenes: &scenes,
+        dialogs: &dialogs,
+        flags: &flags,
+    }
+    .validate(&rules);
+    let locations = issues
+        .iter()
+        .map(|issue| (issue.rule_index, issue.action_index.unwrap()))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        locations,
+        [(1, 0), (1, 0), (1, 1), (1, 2), (1, 3), (1, 3), (1, 4)]
+    );
+    assert!(issues[0].message.contains("gone"));
+    assert!(issues[2].message.contains("absent"));
+    assert!(issues[3].message.contains("missing"));
+    assert!(issues[6].message.contains("slot"));
 }

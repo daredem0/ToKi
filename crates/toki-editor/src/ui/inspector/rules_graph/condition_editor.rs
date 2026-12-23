@@ -155,8 +155,8 @@ impl InspectorSystem {
                 changed |= Self::render_min_count_editor(ui, min_count);
             }
             RuleCondition::FlagEquals { flag, value } => {
-                changed |= Self::render_flag_name_editor(ui, flag);
-                changed |= Self::render_flag_value_editor(
+                changed |= crate::ui::action_editor::flag_name(ui, flag);
+                changed |= crate::ui::action_editor::flag_value(
                     ui,
                     format!(
                         "graph_node_condition_flag_equals_{}_{}",
@@ -166,7 +166,7 @@ impl InspectorSystem {
                 );
             }
             RuleCondition::FlagSet { flag } => {
-                changed |= Self::render_flag_name_editor(ui, flag);
+                changed |= crate::ui::action_editor::flag_name(ui, flag);
             }
             RuleCondition::WithinRange { .. } | RuleCondition::InteractionFocus { .. } => {
                 changed |= ui
@@ -179,7 +179,7 @@ impl InspectorSystem {
                 changed |= crate::ui::rule_presets::entry_picker(ui, any_of);
             }
             RuleCondition::FlagGreaterThan { flag, value } => {
-                changed |= Self::render_flag_name_editor(ui, flag);
+                changed |= crate::ui::action_editor::flag_name(ui, flag);
                 changed |= Self::render_threshold_editor(ui, value);
             }
         }

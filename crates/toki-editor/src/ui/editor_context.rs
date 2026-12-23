@@ -19,7 +19,6 @@ pub(crate) struct CenterPanelHost<'a> {
     pub project_assets: Option<&'a mut ProjectAssets>,
     pub available_map_names: Option<Vec<String>>,
     pub config: Option<&'a mut EditorConfig>,
-    pub config_readonly: Option<&'a EditorConfig>,
     pub renderer: Option<&'a mut crate::rendering::WindowRenderer>,
 }
 
@@ -395,14 +394,12 @@ impl EditorContext for RuleGraphContext {
         _egui_ctx: &egui::Context,
         host: &mut CenterPanelHost<'_>,
     ) {
-        PanelSystem::render_scene_graph(
-            ui,
-            shell,
-            host.config_readonly
-                .as_ref()
-                .copied()
-                .or(host.config.as_deref()),
-        );
+        let flags = host
+            .project
+            .as_deref()
+            .map(|p| p.metadata.runtime.flags.declarations.as_slice())
+            .unwrap_or_default();
+        PanelSystem::render_scene_graph(ui, shell, flags);
     }
 
     fn as_any(&self) -> &dyn Any {

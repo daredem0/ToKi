@@ -1,7 +1,9 @@
 use super::*;
+use crate::ui::action_editor::ActionChoices;
 use crate::ui::editor_ui::SceneEditorSubView;
 use crate::ui::graph_canvas::GraphCanvasAction;
 use crate::ui::EditorUI;
+use strum::IntoEnumIterator;
 
 #[derive(Default)]
 struct GraphCommandFlags {
@@ -15,7 +17,7 @@ impl PanelSystem {
     pub(crate) fn render_scene_graph(
         ui: &mut egui::Ui,
         ui_state: &mut EditorUI,
-        _config: Option<&EditorConfig>,
+        flags: &[toki_core::project_runtime::ProjectFlagDefinition],
     ) {
         let show_scene_rules = {
             let sub_view = &mut crate::ui::editor_context::graph_state_mut(ui_state).sub_view;
@@ -245,44 +247,36 @@ impl PanelSystem {
                 } else if let Some(node_id) = selected_graph_node {
                     ui.separator();
                     ui.strong("Selected Node");
-                    if pending_command.is_none() {
-                        pending_command = Self::render_graph_selected_node_editor(
-                            ui,
-                            &graph,
-                            &node_badges,
-                            node_id,
-                            &active_scene_name,
-                        );
-                    } else {
-                        let _ = Self::render_graph_selected_node_editor(
-                            ui,
-                            &graph,
-                            &node_badges,
-                            node_id,
-                            &active_scene_name,
-                        );
-                    }
+                    let selected = Self::render_graph_selected_node_editor(
+                        ui,
+                        &graph,
+                        &node_badges,
+                        node_id,
+                        &active_scene_name,
+                        ActionChoices {
+                            scenes: &ui_state.scenes,
+                            dialogs: &ui_state.project.available_dialog_outcomes,
+                            flags,
+                        },
+                    );
+                    pending_command = pending_command.or(selected);
                 }
             }
 
             if show_scene_rules {
-                if pending_command.is_none() {
-                    pending_command = Self::render_scene_rules_list(
-                        ui,
-                        &graph,
-                        &node_badges,
-                        &active_scene_name,
-                        &mut selected_graph_node,
-                    );
-                } else {
-                    let _ = Self::render_scene_rules_list(
-                        ui,
-                        &graph,
-                        &node_badges,
-                        &active_scene_name,
-                        &mut selected_graph_node,
-                    );
-                }
+                let edit = Self::render_scene_rules_list(
+                    ui,
+                    &graph,
+                    &node_badges,
+                    &active_scene_name,
+                    &mut selected_graph_node,
+                    ActionChoices {
+                        scenes: &ui_state.scenes,
+                        dialogs: &ui_state.project.available_dialog_outcomes,
+                        flags,
+                    },
+                );
+                pending_command = pending_command.or(edit);
             }
 
             if let Some(command) = pending_command {
@@ -384,6 +378,7 @@ impl PanelSystem {
         node_badges: &HashMap<u64, String>,
         active_scene_name: &str,
         selected_graph_node: &mut Option<u64>,
+        choices: ActionChoices<'_>,
     ) -> Option<GraphCommand> {
         let node_by_id = graph
             .nodes
@@ -605,21 +600,7 @@ impl PanelSystem {
                                         .show_ui(
                                             ui,
                                             |ui| {
-                                                for candidate in [
-                                                    GraphActionKind::PlaySound,
-                                                    GraphActionKind::PlayMusic,
-                                                    GraphActionKind::PlayAnimation,
-                                                    GraphActionKind::SetVelocity,
-                                                    GraphActionKind::Spawn,
-                                                    GraphActionKind::DestroySelf,
-                                                    GraphActionKind::SwitchScene,
-                                                    GraphActionKind::DamageEntity,
-                                                    GraphActionKind::HealEntity,
-                                                    GraphActionKind::AddInventoryItem,
-                                                    GraphActionKind::RemoveInventoryItem,
-                                                    GraphActionKind::SetEntityActive,
-                                                    GraphActionKind::TeleportEntity,
-                                                ] {
+                                                for candidate in GraphActionKind::iter() {
                                                     ui.selectable_value(
                                                         &mut kind,
                                                         candidate,
@@ -635,6 +616,7 @@ impl PanelSystem {
                                         let payload_changed = Self::edit_graph_action_payload(
                                             ui,
                                             &mut edited_action,
+                                            choices,
                                             &format!(
                                                 "graph_action_payload::{}::{}",
                                                 active_scene_name, node_id

@@ -12,7 +12,6 @@ use toki_core::assets::autotile::{canonical_8bit_mask_for_slot, AutoTileMode};
 use toki_core::graphics::image::DecodedImage;
 use toki_core::palette::Palette;
 
-use super::shortcuts::handle_undo_redo_shortcuts;
 use super::tools::{handle_tool_interaction, handle_tool_shortcuts};
 
 #[allow(clippy::needless_option_as_deref)]
@@ -100,7 +99,6 @@ pub fn render_canvas_viewport(
 
         handle_floating_shortcuts(ui_state, ui);
         handle_tool_shortcuts(ui_state, ui);
-        handle_undo_redo_shortcuts(ui_state, ui);
     }
 
     // Update cursor position
@@ -1742,4 +1740,53 @@ mod tests {
         assert_eq!(ne, egui::pos2(39.5, 22.5));
         assert_eq!(sw, egui::pos2(13.0, 49.0));
     }
+}
+
+#[test]
+fn one_sprite_shortcut_only_undoes_one_stroke_when_the_canvas_draws() {
+    use crate::{
+        editor_services::commands,
+        ui::{editor_context::sprite_state_mut, editor_ui::CenterPanelTab},
+    };
+    let mut editor = EditorUI::new();
+    editor.set_active_tab(CenterPanelTab::SpriteEditor);
+    let sprite = sprite_state_mut(&mut editor);
+    sprite.new_canvas(4, 4);
+    let red = PixelColor::rgb(255, 0, 0);
+    for color in [red, PixelColor::rgb(0, 0, 255)] {
+        let before = sprite.active().canvas.clone().unwrap();
+        sprite
+            .active_mut()
+            .canvas
+            .as_mut()
+            .unwrap()
+            .set_pixel(0, 0, color);
+        sprite.push_undo_state(before);
+    }
+    // The window handler has already dispatched this same Ctrl+Z to the active editor.
+    assert!(commands::undo(&mut editor, None));
+    let modifiers = egui::Modifiers::CTRL;
+    let input = egui::RawInput {
+        modifiers,
+        events: vec![egui::Event::Key {
+            key: egui::Key::Z,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers,
+        }],
+        ..Default::default()
+    };
+    let ctx = egui::Context::default();
+    let _ = ctx.run(input, |ctx| {
+        egui::CentralPanel::default().show(ctx, |ui| {
+            render_canvas_viewport(ui, &mut editor, ctx, None, None);
+        });
+    });
+    let sprite = sprite_state_mut(&mut editor);
+    assert_eq!(
+        sprite.active().canvas.as_ref().unwrap().get_pixel(0, 0),
+        Some(red)
+    );
+    assert!(sprite.active().history.can_undo() && sprite.active().history.can_redo());
 }

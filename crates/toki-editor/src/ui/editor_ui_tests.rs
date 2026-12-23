@@ -695,7 +695,7 @@ fn active_context_undo_prefers_map_history_when_map_tab_is_active() {
         });
     ui.set_active_tab(super::CenterPanelTab::MapEditor);
 
-    assert!(crate::editor_services::commands::undo(&mut ui));
+    assert!(crate::editor_services::commands::undo(&mut ui, None));
     assert_eq!(
         crate::ui::editor_context::map_state_mut(&mut ui)
             .draft
@@ -1036,6 +1036,21 @@ fn add_auto_tile_to_map_tileset_updates_modified_tileset_and_pending_sync() {
     assert_eq!(entry.display_name.as_deref(), Some("AutoGrass"));
     assert!(state.pending_tileset_sync.is_some());
     assert!(state.dirty);
+    ui.set_active_tab(super::CenterPanelTab::MapEditor);
+    assert!(ui.undo());
+    assert!(crate::ui::editor_context::map_state(&ui)
+        .modified_tileset
+        .as_ref()
+        .unwrap()
+        .entries
+        .is_empty());
+    assert!(ui.redo());
+    assert!(crate::ui::editor_context::map_state(&ui)
+        .modified_tileset
+        .as_ref()
+        .unwrap()
+        .entries
+        .contains_key(&entry_id));
 }
 
 #[test]
@@ -1077,6 +1092,21 @@ fn rename_map_auto_tile_display_name_only_updates_label() {
     assert_eq!(entry.display_name.as_deref(), Some("Meadow"));
     assert_eq!(entry.atlas_name, "AutoGrass.json");
     assert_eq!(entry.source_name, "terrain");
+    ui.set_active_tab(super::CenterPanelTab::MapEditor);
+    assert!(ui.undo());
+    let state = crate::ui::editor_context::map_state(&ui);
+    assert_eq!(
+        state.modified_tileset.as_ref().unwrap().entries[&entry_id]
+            .display_name
+            .as_deref(),
+        Some("Old")
+    );
+    assert!(ui.redo());
+    let update = crate::ui::editor_ui::take_pending_map_editor_tileset_sync(&mut ui).unwrap();
+    assert_eq!(
+        update.entries[&entry_id].display_name.as_deref(),
+        Some("Meadow")
+    );
 }
 
 #[test]
@@ -1112,12 +1142,14 @@ fn remove_auto_tile_from_map_tileset_clears_used_cells_across_layers() {
         draft.layers[1].tiles[3] = entry_id.clone();
     }
 
+    crate::ui::editor_context::map_state_mut(&mut ui).selected_tile = Some(entry_id.clone());
     assert!(!crate::ui::editor_ui::remove_auto_tile_from_map_tileset(
         &mut ui,
         temp_dir.path(),
         &entry_id,
         false,
     ));
+    assert!(!crate::ui::editor_context::map_state(&ui).history.can_undo());
     assert!(crate::ui::editor_ui::remove_auto_tile_from_map_tileset(
         &mut ui,
         temp_dir.path(),
@@ -1140,6 +1172,38 @@ fn remove_auto_tile_from_map_tileset_clears_used_cells_across_layers() {
     assert!(state.pending_tilemap_sync.is_some());
     assert!(state.pending_tileset_sync.is_some());
     assert!(state.history.can_undo());
+
+    ui.set_active_tab(super::CenterPanelTab::MapEditor);
+    assert!(ui.undo());
+    let restored = crate::ui::editor_context::map_state(&ui);
+    let tileset = restored.modified_tileset.as_ref().unwrap();
+    assert!(
+        tileset.entries.contains_key(&entry_id),
+        "restored a dangling cell reference"
+    );
+    assert_eq!(restored.selected_tile.as_ref(), Some(&entry_id));
+    let tilemap = &restored.draft.as_ref().unwrap().tilemap;
+    assert_eq!(tilemap.layers[0].tiles[0], entry_id);
+    assert_eq!(tilemap.layers[1].tiles[3], entry_id);
+    assert!(restored
+        .pending_tileset_sync
+        .as_ref()
+        .unwrap()
+        .entries
+        .contains_key(&entry_id));
+    assert!(ui.redo());
+    let removed = crate::ui::editor_context::map_state(&ui);
+    assert!(!removed
+        .modified_tileset
+        .as_ref()
+        .unwrap()
+        .entries
+        .contains_key(&entry_id));
+    assert_ne!(removed.selected_tile.as_ref(), Some(&entry_id));
+    assert_eq!(
+        removed.draft.as_ref().unwrap().tilemap.layers[1].tiles[3],
+        ""
+    );
 }
 
 #[test]
@@ -1558,7 +1622,8 @@ fn project_editor_state_pending_request_round_trips() {
         ui.project.pending_request,
         Some(ProjectRequest::SaveProject)
     );
-    assert!(ui.project.take_request(ProjectRequest::SaveProject));
+    assert_eq!(ui.project.take_request(), Some(ProjectRequest::SaveProject));
+    assert_eq!(ui.project.take_request(), None);
     assert!(ui.project.pending_request.is_none());
 }
 
@@ -2034,4 +2099,112 @@ fn resize_map_undo_and_redo_round_trip() {
     let redone = crate::ui::editor_ui::take_pending_map_editor_tilemap_sync(&mut ui)
         .expect("redo should queue tilemap sync");
     assert_eq!(redone.size, UVec2::new(5, 4));
+}
+
+#[test]
+fn graph_sync_preserves_a_detached_node_when_executable_rules_change() {
+    let mut ui = EditorUI::new();
+    let mut rules: RuleSet = serde_json::from_str(
+        r#"{"rules":[{"id":"gate","trigger":"OnStart","actions":[{"ClearFlag":{"flag":"B"}}]}]}"#,
+    )
+    .unwrap();
+    let mut graph = RuleGraph::from_rule_set(&rules);
+    let id = graph.add_condition_node(RuleCondition::Always).unwrap();
+    crate::ui::editor_ui::set_rule_graph_for_scene(&mut ui, "pond".into(), graph);
+    rules.rules[0].priority = 17;
+    crate::ui::editor_ui::sync_rule_graph_with_rule_set(&mut ui, "pond", &rules);
+    let live = crate::ui::editor_ui::rule_graph_for_scene(&ui, "pond").unwrap();
+    assert!(
+        live.nodes.iter().any(|node| node.id == id),
+        "detached node lost"
+    );
+    assert_eq!(live.to_rule_set().unwrap(), rules);
+}
+
+#[test]
+fn local_history_exhaustion_never_consumes_scene_commands_in_either_direction() {
+    use super::CenterPanelTab;
+    use crate::editor_services::commands;
+    for tab in [CenterPanelTab::MapEditor, CenterPanelTab::SpriteEditor] {
+        let mut ui = EditorUI::new();
+        let mut project = Project::new("history".into(), Default::default());
+        let add = EditorCommand::add_entity("Main Scene", sample_entity(42, IVec2::ZERO));
+        assert!(commands::execute_with_project(&mut ui, &mut project, add));
+        ui.set_active_tab(tab);
+        assert!(!commands::can_undo(&ui));
+        assert!(!commands::undo(&mut ui, Some(&mut project)));
+        assert!(!commands::undo(&mut ui, None));
+        assert!(ui.get_scene("Main Scene").unwrap().entity(42).is_some());
+        ui.set_active_tab(CenterPanelTab::SceneViewport);
+        assert!(commands::can_undo(&ui) && commands::undo(&mut ui, None));
+        ui.set_active_tab(tab);
+        assert!(!commands::can_redo(&ui));
+        assert!(!commands::redo(&mut ui, Some(&mut project)));
+        assert!(!commands::redo(&mut ui, None));
+        assert!(ui.get_scene("Main Scene").unwrap().entity(42).is_none());
+        ui.set_active_tab(CenterPanelTab::SceneViewport);
+        assert!(commands::can_redo(&ui) && commands::redo(&mut ui, Some(&mut project)));
+        assert!(ui.get_scene("Main Scene").unwrap().entity(42).is_some());
+    }
+}
+
+#[test]
+fn a_finished_stroke_survives_layer_commands_resize_and_local_history() {
+    use crate::ui::{editor_context::map_state, editor_ui as editor};
+    let mut ui = setup_layer_test();
+    ui.set_active_tab(super::CenterPanelTab::MapEditor);
+    let mut live = layer_test_draft().tilemap;
+    editor::begin_map_editor_edit(&mut ui, &live);
+    use crate::ui::interactions::MapPaintInteraction as Paint;
+    let pos = UVec2::new(1, 0);
+    assert!(Paint::paint_brush(&mut live, 0, pos, "stone", 1));
+    assert!(Paint::stamp_collision_override(&mut live, 0, pos, true));
+    assert!(editor::finish_map_editor_edit(&mut ui, &live));
+    editor::add_layer_to_map(&mut ui, "plants");
+    let layered = editor::take_pending_map_editor_tilemap_sync(&mut ui).unwrap();
+    assert_eq!(layered.layers[0], live.layers[0]);
+    editor::toggle_layer_visibility(&mut ui, 1);
+    assert!(editor::resize_map(
+        &mut ui,
+        editor::MapResizeSpec {
+            add_east: 1,
+            ..Default::default()
+        }
+    ));
+    let resized = editor::take_pending_map_editor_tilemap_sync(&mut ui).unwrap();
+    assert_eq!(&resized.layers[0].tiles[1], "stone");
+    assert_eq!(resized.layers[0].collision_overrides.get(&1), Some(&true));
+    assert!(!resized.layers[1].visible);
+    // Visibility alone does not consume an undo step. Undo the resize and added layer.
+    for _ in 0..2 {
+        assert!(ui.undo());
+    }
+    assert_eq!(map_state(&ui).active_layer, 0);
+    assert_eq!(
+        editor::take_pending_map_editor_tilemap_sync(&mut ui).unwrap(),
+        live
+    );
+    for _ in 0..2 {
+        assert!(ui.redo());
+    }
+    assert_eq!(
+        editor::take_pending_map_editor_tilemap_sync(&mut ui).unwrap(),
+        resized
+    );
+}
+
+#[test]
+fn a_new_map_request_does_not_replace_a_dirty_working_map() {
+    use crate::ui::{editor_context::map_state, editor_ui as editor};
+    let mut ui = setup_layer_test();
+    editor::begin_new_map_dialog(&mut ui);
+    editor::submit_new_map_request(&mut ui);
+    assert!(map_state(&ui).new_map_requested.is_none());
+    assert_eq!(map_state(&ui).draft, Some(layer_test_draft()));
+    assert!(map_state(&ui).dirty);
+    assert!(ui
+        .project
+        .error
+        .as_ref()
+        .is_some_and(|msg| msg.contains("Save")));
 }

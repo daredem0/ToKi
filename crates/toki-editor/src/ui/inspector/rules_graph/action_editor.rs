@@ -7,8 +7,7 @@ pub(in super::super) struct RuleGraphActionEditorContext<'a> {
     pub scene_name: &'a str,
     pub node_key: &'a str,
     pub audio_choices: &'a RuleAudioChoices,
-    pub available_dialog_outcomes: &'a std::collections::BTreeMap<String, Vec<String>>,
-    pub scenes: &'a [toki_core::Scene],
+    pub choices: crate::ui::editor_domain::ActionChoices<'a>,
 }
 
 impl InspectorSystem {
@@ -50,9 +49,9 @@ impl InspectorSystem {
             ctx.node_key,
             action,
             ctx.audio_choices,
-            ctx.available_dialog_outcomes,
-            ctx.scenes,
+            ctx.choices,
         );
+        crate::ui::action_editor::show_issues(ui, ctx.choices, action);
 
         changed
     }
@@ -63,8 +62,7 @@ impl InspectorSystem {
         node_key: &str,
         action: &mut RuleAction,
         audio_choices: &RuleAudioChoices,
-        available_dialog_outcomes: &std::collections::BTreeMap<String, Vec<String>>,
-        scenes: &[toki_core::Scene],
+        choices: crate::ui::editor_domain::ActionChoices<'_>,
     ) -> bool {
         match action {
             RuleAction::PlaySound { channel, sound_id } => Self::render_play_sound_params(
@@ -94,54 +92,27 @@ impl InspectorSystem {
                 target,
             ),
             RuleAction::SwitchScene {
-                scene_name: scene,
+                scene_name: target,
                 spawn_point_id,
                 transition,
                 duration_ms,
-            } => Self::render_switch_scene_editor(
+            } => crate::ui::action_editor::switch_scene(
                 ui,
-                format!("graph_switch_scene_{}_{}", scene_name, node_key),
-                scene,
+                (scene_name, node_key),
+                choices.scenes,
+                target,
                 spawn_point_id,
-                transition,
-                duration_ms,
-                scenes,
+                crate::ui::editor_domain::FadeOverride {
+                    transition,
+                    duration_ms,
+                },
             ),
-            RuleAction::StartDialog { dialog_id } => {
-                let mut changed = false;
-                ui.horizontal(|ui| {
-                    ui.label("Dialog Id:");
-                    if available_dialog_outcomes.is_empty() {
-                        let mut dialog_id_value = dialog_id.to_string();
-                        if ui.text_edit_singleline(&mut dialog_id_value).changed() {
-                            *dialog_id = dialog_id_value.into();
-                            changed = true;
-                        }
-                    } else {
-                        egui::ComboBox::from_id_salt(format!(
-                            "graph_start_dialog_{}_{}",
-                            scene_name, node_key
-                        ))
-                        .selected_text(if dialog_id.is_empty() {
-                            "<select dialog>"
-                        } else {
-                            dialog_id.as_str()
-                        })
-                        .show_ui(ui, |ui| {
-                            for candidate in available_dialog_outcomes.keys() {
-                                changed |= ui
-                                    .selectable_value(
-                                        dialog_id,
-                                        candidate.clone().into(),
-                                        candidate.as_str(),
-                                    )
-                                    .changed();
-                            }
-                        });
-                    }
-                });
-                changed
-            }
+            RuleAction::StartDialog { dialog_id } => crate::ui::action_editor::start_dialog(
+                ui,
+                (scene_name, node_key),
+                dialog_id,
+                choices.dialogs,
+            ),
             RuleAction::DamageEntity { target, amount } => {
                 Self::render_damage_heal_params(ui, scene_name, node_key, target, amount, "damage")
             }
@@ -171,16 +142,10 @@ impl InspectorSystem {
                 tile_y,
             } => Self::render_teleport_params(ui, scene_name, node_key, target, tile_x, tile_y),
             RuleAction::SetFlag { flag, value } => {
-                let mut changed = Self::render_flag_name_editor(ui, flag);
-                changed |= Self::render_rule_flag_value_source_editor(
-                    ui,
-                    format!("graph_node_set_flag_{}_{}", scene_name, node_key),
-                    value,
-                );
-                changed
+                crate::ui::action_editor::set_flag(ui, (scene_name, node_key), flag, value)
             }
             RuleAction::IncrementFlag { flag, amount } => {
-                let mut changed = Self::render_flag_name_editor(ui, flag);
+                let mut changed = crate::ui::action_editor::flag_name(ui, flag);
                 changed |= Self::render_rule_int_source_editor(
                     ui,
                     format!("graph_node_inc_flag_{}_{}", scene_name, node_key),
@@ -189,7 +154,7 @@ impl InspectorSystem {
                 );
                 changed
             }
-            RuleAction::ClearFlag { flag } => Self::render_flag_name_editor(ui, flag),
+            RuleAction::ClearFlag { flag } => crate::ui::action_editor::flag_name(ui, flag),
             RuleAction::SaveGame { slot } | RuleAction::LoadGame { slot } => {
                 Self::render_save_slot_editor(ui, slot)
             }
@@ -223,7 +188,7 @@ impl InspectorSystem {
                     ui.label("Binding Key:");
                     changed |= ui.text_edit_singleline(binding_key).changed();
                 });
-                changed |= Self::render_rule_flag_value_source_editor(
+                changed |= crate::ui::action_editor::value_source(
                     ui,
                     format!("graph_node_ui_binding_{}_{}", scene_name, node_key),
                     value,
@@ -474,4 +439,24 @@ impl InspectorSystem {
         );
         changed
     }
+}
+
+#[test]
+fn action_controls_in_the_graph_inspector() {
+    crate::ui::action_tests::exercise(|ui, action, scenes, dialogs| {
+        InspectorSystem::render_rule_graph_action_editor(
+            ui,
+            action,
+            RuleGraphActionEditorContext {
+                scene_name: "Pond",
+                node_key: "node:5",
+                choices: crate::ui::editor_domain::ActionChoices {
+                    scenes,
+                    dialogs,
+                    flags: &[],
+                },
+                audio_choices: &Default::default(),
+            },
+        )
+    });
 }

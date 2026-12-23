@@ -1,8 +1,8 @@
 use chrono::Utc;
 use toki_core::palette::PaletteMismatchStrategy;
 use toki_core::project_runtime::{
-    IntegerScaleFactor, PostProcessMode, ProjectFlagDefinition, ProjectUiEventDefinition,
-    QuantizeStrategy, RuntimeViewportMode,
+    IntegerScaleFactor, PostProcessMode, ProjectUiEventDefinition, QuantizeStrategy,
+    RuntimeViewportMode,
 };
 
 use super::Project;
@@ -41,7 +41,6 @@ pub struct ProjectSettingsDraft {
     pub post_process_quantize_palette_id: String,
     pub post_process_gb_contrast_percent: i16,
     pub post_process_vignette_strength_percent: u8,
-    pub flag_declarations: Vec<ProjectFlagDefinition>,
     pub ui_event_declarations: Vec<ProjectUiEventDefinition>,
     pub transition_default_duration_ms: u32,
 }
@@ -166,7 +165,6 @@ impl ProjectSettingsDraft {
                 .display
                 .post_process
                 .vignette_strength_percent,
-            flag_declarations: project.metadata.runtime.flags.declarations.clone(),
             ui_event_declarations: project.metadata.runtime.ui.event_declarations.clone(),
             transition_default_duration_ms: project
                 .metadata
@@ -387,10 +385,6 @@ pub fn apply_project_settings_draft(project: &mut Project, draft: &ProjectSettin
             .vignette_strength_percent = draft.post_process_vignette_strength_percent;
         changed = true;
     }
-    if project.metadata.runtime.flags.declarations != draft.flag_declarations {
-        project.metadata.runtime.flags.declarations = draft.flag_declarations.clone();
-        changed = true;
-    }
     if project.metadata.runtime.ui.event_declarations != draft.ui_event_declarations {
         project.metadata.runtime.ui.event_declarations = draft.ui_event_declarations.clone();
         changed = true;
@@ -505,10 +499,6 @@ mod tests {
             post_process_quantize_palette_id: "poison".to_string(),
             post_process_gb_contrast_percent: 12,
             post_process_vignette_strength_percent: 72,
-            flag_declarations: vec![ProjectFlagDefinition {
-                id: "quest_done".to_string(),
-                default_value: toki_core::FlagValue::Bool(false),
-            }],
             ui_event_declarations: vec![ProjectUiEventDefinition {
                 id: "open_inventory".to_string(),
             }],
@@ -609,10 +599,7 @@ mod tests {
                 .vignette_strength_percent,
             72
         );
-        assert_eq!(
-            project.metadata.runtime.flags.declarations,
-            draft.flag_declarations
-        );
+        assert!(project.metadata.runtime.flags.declarations.is_empty());
         assert_eq!(
             project.metadata.runtime.ui.event_declarations,
             draft.ui_event_declarations

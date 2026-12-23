@@ -5,27 +5,6 @@ use crate::ui::EditorUI;
 
 use super::canvas::{invalidate_canvas_texture, invalidate_canvas_texture_for_side};
 
-pub fn handle_undo_redo_shortcuts(ui_state: &mut EditorUI, ui: &egui::Ui) {
-    let ctrl = ui.input(|i| i.modifiers.ctrl || i.modifiers.mac_cmd);
-    let shift = ui.input(|i| i.modifiers.shift);
-
-    // Ctrl+Z for undo (without shift)
-    if ctrl
-        && !shift
-        && ui.input(|i| i.key_pressed(egui::Key::Z))
-        && crate::ui::editor_context::sprite_state_mut(ui_state).undo()
-    {
-        invalidate_canvas_texture(ui_state);
-    }
-
-    // Ctrl+Y or Ctrl+Shift+Z for redo
-    let redo_pressed = ui.input(|i| i.key_pressed(egui::Key::Y))
-        || (shift && ui.input(|i| i.key_pressed(egui::Key::Z)));
-    if ctrl && redo_pressed && crate::ui::editor_context::sprite_state_mut(ui_state).redo() {
-        invalidate_canvas_texture(ui_state);
-    }
-}
-
 pub fn handle_copy_paste_shortcuts(ui_state: &mut EditorUI, ctx: &egui::Context) {
     let (ctrl, c_pressed, x_pressed, v_pressed, delete_pressed) = ctx.input(|i| {
         let ctrl = i.modifiers.ctrl || i.modifiers.mac_cmd;

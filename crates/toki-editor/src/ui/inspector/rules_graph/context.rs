@@ -14,6 +14,7 @@ pub(super) struct NodeEditParams<'a> {
     pub scene_name: &'a str,
     pub node_key: &'a str,
     pub node_id: u64,
+    pub flags: &'a [toki_core::project_runtime::ProjectFlagDefinition],
 }
 
 /// Context for node editor operations, captures state before modifications.
