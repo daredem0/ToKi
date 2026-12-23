@@ -113,3 +113,56 @@ impl InspectorSystem {
         changed
     }
 }
+
+fn rule_hints(ui: &mut egui::Ui, rule: &Rule) {
+    let links = crate::editor_services::rule_links::Links::inspect(rule);
+    for warning in &links.warnings {
+        ui.colored_label(ui.visuals().warn_fg_color, warning);
+    }
+    if matches!(
+        rule.trigger,
+        RuleTrigger::OnKey { .. } | RuleTrigger::OnInteract { .. }
+    ) || rule
+        .conditions
+        .iter()
+        .any(|c| matches!(c, RuleCondition::KeyHeld { .. }))
+    {
+        ui.small("E is held for interactions. Space requests a primary attack. Use OnDamaged to react to a hit.");
+    }
+    if matches!(
+        rule.trigger,
+        RuleTrigger::OnDeath { .. } | RuleTrigger::OnDamaged { .. }
+    ) {
+        ui.small("Self is the victim. Other is the attacker, if one exists.");
+    }
+    if matches!(rule.trigger, RuleTrigger::OnInteract { .. }) {
+        ui.small("Self is the interactor. Other is the object being used.");
+    }
+}
+
+fn compiled_node_hints(ui: &mut egui::Ui, graph: &crate::rule_graph::RuleGraph, selected: u64) {
+    use crate::rule_graph::RulePart;
+    let mut hits = Vec::new();
+    let Ok(rules) = graph.compile_with_origins(|i, node, part| {
+        if node == selected {
+            hits.push((i, part));
+        }
+    }) else {
+        return;
+    };
+    hits.sort_by_key(|(i, _)| {
+        let rule = &rules.rules[*i];
+        (std::cmp::Reverse(rule.priority), &rule.id)
+    });
+    for (i, part) in hits {
+        let rule = &rules.rules[i];
+        let part = match part {
+            RulePart::Trigger => "Trigger".into(),
+            RulePart::Condition(n) => format!("Condition {} of {}", n + 1, rule.conditions.len()),
+            RulePart::Action(n) => format!("Action {} of {}", n + 1, rule.actions.len()),
+        };
+        ui.label(format!("{} · priority {} · {part}", rule.id, rule.priority));
+        rule_hints(ui, rule);
+    }
+    ui.small("All conditions run before actions. For each trigger, priority descends and ties use rule ID.");
+}

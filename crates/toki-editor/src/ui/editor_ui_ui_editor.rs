@@ -24,6 +24,7 @@ pub(crate) enum UiCanvasInteraction {
 
 #[derive(Debug, Clone, Default)]
 pub(crate) struct UiEditorState {
+    pub preview: crate::ui::hud_preview::HudPreview,
     pub selected_layout_id: Option<String>,
     pub loaded_layout_id: Option<String>,
     pub draft: Option<UiLayoutAsset>,
@@ -111,6 +112,7 @@ impl UiEditorState {
             canvas_interaction: None,
             views_by_layout: HashMap::new(),
             view_dirty: false,
+            preview: Default::default(),
         };
         state.persist_active_view_into_layout();
         state

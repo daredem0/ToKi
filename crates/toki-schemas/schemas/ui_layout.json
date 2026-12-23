@@ -82,10 +82,11 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "fill_color": { "$ref": "#/$defs/rgba" },
-        "border_color": { "$ref": "#/$defs/rgba" },
-        "text_color": { "$ref": "#/$defs/rgba" },
-        "accent_color": { "$ref": "#/$defs/rgba" },
+        "fill_color": { "anyOf": [{ "$ref": "#/$defs/rgba" }, { "type": "null" }] },
+        "border_color": { "anyOf": [{ "$ref": "#/$defs/rgba" }, { "type": "null" }] },
+        "text_color": { "anyOf": [{ "$ref": "#/$defs/rgba" }, { "type": "null" }] },
+        "accent_color": { "anyOf": [{ "$ref": "#/$defs/rgba" }, { "type": "null" }] },
+        "text_wrap": { "type": "boolean" },
         "typography": {
           "type": "object",
           "additionalProperties": false,
@@ -257,10 +258,61 @@
         {
           "type": "object",
           "additionalProperties": false,
+          "required": ["kind", "label"],
+          "properties": {
+            "kind": { "const": "button" },
+            "label": { "$ref": "#/$defs/textTemplate" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "value", "step_percent", "show_value"],
+          "properties": {
+            "kind": { "const": "slider" },
+            "value": { "$ref": "#/$defs/progressBinding" },
+            "step_percent": { "type": "integer", "minimum": 1, "maximum": 100 },
+            "show_value": { "type": "boolean" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "atlas", "tile"],
+          "properties": {
+            "kind": { "const": "image" },
+            "atlas": { "type": "string", "minLength": 1 },
+            "tile": { "type": "string", "minLength": 1 },
+            "scale": { "type": "integer", "minimum": 1, "maximum": 255 },
+            "index": { "$ref": "#/$defs/binding" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "atlas", "full", "count", "units", "stride", "value"],
+          "properties": {
+            "kind": { "const": "icon_meter" },
+            "atlas": { "type": "string", "minLength": 1 },
+            "full": { "type": "string", "minLength": 1 },
+            "partial": { "type": "string", "minLength": 1 },
+            "empty": { "type": "string", "minLength": 1 },
+            "scale": { "type": "integer", "minimum": 1, "maximum": 255 },
+            "count": { "type": "integer", "minimum": 1, "maximum": 255 },
+            "units": { "type": "integer", "minimum": 1, "maximum": 65535 },
+            "stride": { "type": "integer", "minimum": 1, "maximum": 65535 },
+            "value": { "$ref": "#/$defs/binding" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
           "required": ["kind", "image_id"],
           "properties": {
             "kind": { "const": "image" },
-            "image_id": { "type": "string", "minLength": 1 }
+            "image_id": { "type": "string", "minLength": 1 },
+            "scale": { "type": "integer", "minimum": 1, "maximum": 255 },
+            "index": { "$ref": "#/$defs/binding" }
           }
         },
         {

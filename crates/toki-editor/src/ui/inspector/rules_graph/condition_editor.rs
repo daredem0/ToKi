@@ -168,6 +168,16 @@ impl InspectorSystem {
             RuleCondition::FlagSet { flag } => {
                 changed |= Self::render_flag_name_editor(ui, flag);
             }
+            RuleCondition::WithinRange { .. } | RuleCondition::InteractionFocus { .. } => {
+                changed |= ui
+                    .push_id((scene_name, node_key), |ui| {
+                        crate::ui::spatial::edit_check(ui, condition)
+                    })
+                    .inner;
+            }
+            RuleCondition::EntryReason { any_of } => {
+                changed |= crate::ui::rule_presets::entry_picker(ui, any_of);
+            }
             RuleCondition::FlagGreaterThan { flag, value } => {
                 changed |= Self::render_flag_name_editor(ui, flag);
                 changed |= Self::render_threshold_editor(ui, value);

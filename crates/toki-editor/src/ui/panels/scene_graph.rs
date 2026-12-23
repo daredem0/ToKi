@@ -209,6 +209,7 @@ impl PanelSystem {
                         &node_badges,
                         &mut canvas_state,
                         selected_graph_node,
+                        crate::ui::playtest::take_graph_focus(ui.ctx(), &active_scene_name),
                     );
                     for action in actions {
                         match action {

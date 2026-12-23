@@ -733,6 +733,7 @@ fn render_ui_composition_dispatches_rectangles_and_text() {
 
     let mut composition = UiComposition::default();
     composition.push(UiBlock {
+        image: None,
         rect: UiRect {
             x: 16.0,
             y: 24.0,

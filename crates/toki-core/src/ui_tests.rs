@@ -37,6 +37,7 @@ fn ui_text_block_converts_to_screen_text_item() {
 fn ui_composition_preserves_block_order() {
     let mut composition = UiComposition::default();
     composition.push(UiBlock {
+        image: None,
         rect: UiRect {
             x: 8.0,
             y: 16.0,
@@ -49,6 +50,7 @@ fn ui_composition_preserves_block_order() {
         text: None,
     });
     composition.push(UiBlock {
+        image: None,
         rect: UiRect {
             x: 8.0,
             y: 60.0,
@@ -99,6 +101,7 @@ fn logical_ui_transform_scales_rects_borders_and_text() {
 
     let mut composition = UiComposition::default();
     composition.push(UiBlock {
+        image: None,
         rect: UiRect {
             x: 10.0,
             y: 12.0,
@@ -175,6 +178,7 @@ fn ui_presentation_transform_matches_runtime_text_scale_and_rect_transform() {
 
     let mut composition = UiComposition::default();
     composition.push(UiBlock {
+        image: None,
         rect: UiRect {
             x: 8.0,
             y: 12.0,
@@ -196,4 +200,85 @@ fn ui_presentation_transform_matches_runtime_text_scale_and_rect_transform() {
 
     let transformed = transform_logical_ui_composition_with_transform(&composition, transform);
     assert_eq!(transformed.blocks[0].rect, rect);
+}
+
+#[test]
+fn atlas_images_expand_in_place_at_integer_scale_with_transparent_gaps() {
+    use crate::{graphics::image::save_image_rgba8, ui::UiImage, ui_icons::UiIconCache};
+    let project = tempfile::tempdir().unwrap();
+    let dir = project.path().join("assets/sprites");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("test.json"),r#"{"image":"test.png","tile_size":[3,1],"tiles":{"a":{"position":[1,0]},"outside":{"position":[8,0]}}}"#).unwrap();
+    save_image_rgba8(
+        dir.join("test.png"),
+        6,
+        1,
+        &[
+            0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 0, 255, 64, 0, 255, 255, 64, 0, 255,
+        ],
+    )
+    .unwrap();
+    let mut icons = UiIconCache::from_project(project.path(), None).unwrap();
+    let icon = |tile: &str| UiBlock {
+        image: Some(UiImage {
+            atlas: "test.json".into(),
+            widget_id: crate::ids::UiWidgetId::new("life"),
+            tile: tile.into(),
+            scale: 3,
+        }),
+        rect: UiRect {
+            x: 2.,
+            y: 1.,
+            width: 1.,
+            height: 1.,
+        },
+        fill_color: None,
+        border_color: None,
+        border_thickness: 0.,
+        text: None,
+    };
+    let mut first = icon("a");
+    first.image = None;
+    first.fill_color = Some([0., 0., 0., 1.]);
+    let mut composition = UiComposition {
+        blocks: vec![first.clone(), icon("a"), first.clone()],
+    };
+    assert!(icons.materialize(&mut composition).is_empty());
+    assert_eq!(composition.blocks.len(), 3);
+    let colored = &composition.blocks[1];
+    assert_eq!(
+        colored.rect,
+        UiRect {
+            x: 5.,
+            y: 1.,
+            width: 6.,
+            height: 3.
+        }
+    );
+    assert_eq!(colored.fill_color, Some([1., 64. / 255., 0., 1.]));
+    assert_eq!(composition.blocks[0], first);
+    assert_eq!(composition.blocks[2], first);
+    let mut gpu = UiComposition {
+        blocks: vec![icon("a")],
+    };
+    assert!(icons.materialize_linear(&mut gpu).is_empty());
+    let rgba = gpu.blocks[0].fill_color.unwrap();
+    assert!(
+        (rgba[1] - 0.05126946).abs() < 0.00001,
+        "GPU must receive linear RGB: {rgba:?}"
+    );
+    assert_eq!(rgba[3], 1.);
+    for tile in ["missing", "outside"] {
+        let mut bad = UiComposition {
+            blocks: vec![icon(tile)],
+        };
+        let errors = icons.materialize(&mut bad);
+        assert!(
+            errors
+                .iter()
+                .any(|e| e.contains(tile) && e.contains("life") && e.contains("test")),
+            "{errors:?}"
+        );
+        assert!(bad.blocks.is_empty());
+    }
 }

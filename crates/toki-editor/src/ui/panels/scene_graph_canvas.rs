@@ -15,9 +15,21 @@ impl PanelSystem {
         node_badges: &HashMap<u64, String>,
         canvas_state: &mut GraphCanvasState,
         selected_node_id: Option<u64>,
+        focus: Option<(u64, Option<egui::Rect>)>,
     ) -> Vec<GraphCanvasAction> {
         let (nodes, edges) = rule_graph_to_canvas(graph, node_badges, selected_node_id);
         let selected_str = selected_node_id.map(|id| id.to_string());
+        if let Some((id, window)) = focus.filter(|(id, _)| Some(*id) == selected_node_id) {
+            let key = id.to_string();
+            if let Some(node) = nodes.iter().find(|node| node.id == key) {
+                let canvas = ui.available_rect_before_wrap();
+                let visible = canvas.intersect(ui.clip_rect());
+                let size = crate::ui::graph_canvas::node_canvas_size(ui.painter(), node, 1.0);
+                let offset = focus_position(visible, window, size) - canvas.min;
+                canvas_state.zoom = 1.0;
+                canvas_state.pan = [offset.x - node.position[0], offset.y - node.position[1]];
+            }
+        }
         render_graph_canvas(ui, canvas_state, &nodes, &edges, selected_str.as_deref())
     }
 }
@@ -100,4 +112,50 @@ fn node_style_colors(kind: &RuleGraphNodeKind) -> (egui::Color32, egui::Color32)
             egui::Color32::from_rgb(133, 208, 154),
         ),
     }
+}
+
+#[test]
+fn the_selected_condition_fits_beside_or_below_the_playtest_window() {
+    use egui::{pos2, vec2, Rect};
+    let size = vec2(256.0, 86.0);
+    let viewport = Rect::from_min_max(pos2(258., 166.), pos2(896., 836.));
+    for overlay in [
+        Rect::from_min_max(pos2(16., 38.), pos2(539., 615.)),
+        Rect::from_min_max(pos2(545., 85.), pos2(1060., 809.)),
+        Rect::from_min_max(pos2(360., 300.), pos2(844., 800.)),
+    ] {
+        let center = focus_position(viewport, Some(overlay), size);
+        let selected = Rect::from_center_size(center, size);
+        assert!(viewport.contains_rect(selected), "{selected:?}");
+        assert!(
+            !selected.intersects(overlay),
+            "{selected:?} covered by {overlay:?}"
+        );
+    }
+    assert_eq!(focus_position(viewport, None, size), viewport.center());
+}
+
+/// Pick the space that fits the most of the selected node. This is a
+/// one-shot pan, so the creator can still move or zoom the graph afterwards.
+fn focus_position(
+    viewport: egui::Rect,
+    window: Option<egui::Rect>,
+    size: egui::Vec2,
+) -> egui::Pos2 {
+    let Some(window) = window.filter(|w| w.intersects(viewport)) else {
+        return viewport.center();
+    };
+    let covered = window.expand(8.).intersect(viewport);
+    let regions = [
+        viewport.with_max_x(covered.left()),
+        viewport.with_min_x(covered.right()),
+        viewport.with_max_y(covered.top()),
+        viewport.with_min_y(covered.bottom()),
+    ];
+    let fit = |r: &egui::Rect| (r.width() / size.x).min(r.height() / size.y);
+    regions
+        .iter()
+        .filter(|r| r.is_positive())
+        .max_by(|a, b| fit(a).total_cmp(&fit(b)))
+        .map_or_else(|| viewport.center(), |r| r.center())
 }

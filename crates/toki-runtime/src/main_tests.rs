@@ -718,3 +718,20 @@ fn apply_project_runtime_settings_loads_flag_registry_and_transition_defaults() 
     );
     assert_eq!(updated.transition.fade_duration_ms, 420);
 }
+
+#[test]
+fn playtest_and_project_paths_survive_runtime_chdir() {
+    let mut options = parse_launch_options(vec![
+        "--project".into(),
+        "example_project/Bellwake".into(),
+        "--playtest".into(),
+        "scratch/my route".into(),
+    ]);
+    let cwd = std::env::current_dir().unwrap();
+    super::resolve_launch_paths(&mut options).unwrap();
+    assert_eq!(options.playtest.unwrap(), cwd.join("scratch/my route"));
+    assert_eq!(
+        options.project_path.unwrap(),
+        cwd.join("example_project/Bellwake")
+    );
+}

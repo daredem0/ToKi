@@ -234,6 +234,25 @@ pub fn rule_graph_condition_summary(
             format!("FlagEquals({}, {})", flag, flag_value_summary(value))
         }
         RuleCondition::FlagSet { flag } => format!("FlagSet({flag})"),
+        RuleCondition::WithinRange {
+            origin,
+            target,
+            area,
+            inside,
+        } => format!(
+            "{origin:?} {} {area:?} of {target:?}",
+            if *inside { "within" } else { "outside" }
+        ),
+        RuleCondition::InteractionFocus {
+            target,
+            radius,
+            focused,
+            ..
+        } => format!(
+            "{target:?} {} nearest · {radius}px",
+            if *focused { "is" } else { "is not" }
+        ),
+        RuleCondition::EntryReason { any_of } => format!("Entry · {any_of:?}"),
         RuleCondition::FlagGreaterThan { flag, value } => {
             format!("FlagGreaterThan({}, {})", flag, value)
         }
@@ -409,7 +428,7 @@ pub fn rule_graph_action_summary(action: &RuleAction, style: RuleGraphSummarySty
     }
 }
 
-fn flag_value_summary(value: &FlagValue) -> String {
+pub(crate) fn flag_value_summary(value: &FlagValue) -> String {
     match value {
         FlagValue::Bool(value) => value.to_string(),
         FlagValue::Int(value) => value.to_string(),

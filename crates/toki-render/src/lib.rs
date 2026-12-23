@@ -29,5 +29,5 @@ pub use scene::{
     SceneTilemapBatch, SpriteInstance,
 };
 pub use targets::{OffscreenTarget, RenderTarget, SurfaceProvider};
-pub use text::{GlyphonTextRenderer, TextBackgroundRect};
+pub use text::{GlyphonTextRenderer, TextBackgroundRect, TextPreview};
 pub use vertex::VertexLayout;

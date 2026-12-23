@@ -4580,6 +4580,8 @@ version = "0.2.5"
 dependencies = [
  "jsonschema",
  "serde_json",
+ "tempfile",
+ "toki-core",
 ]
 
 [[package]]

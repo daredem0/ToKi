@@ -164,6 +164,13 @@ impl MenuSystem {
                 {
                     ui_state.project.request(ProjectRequest::PlayScene);
                 }
+                if ui
+                    .add_enabled(can_play_scene, egui::Button::new("Inspect play"))
+                    .on_hover_text("Record, pause and follow a rule back to its scene")
+                    .clicked()
+                {
+                    ui_state.playtest.open = true;
+                }
 
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if ui_state.project.background_task_running

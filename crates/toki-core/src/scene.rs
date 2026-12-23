@@ -33,6 +33,15 @@ pub struct ScenePlayerEntry {
     pub spawn_point_id: String,
 }
 
+/// Opt in to replacing older saved rules and retiring specific stale entities.
+/// Equal revisions preserve all runtime state, including reused entity IDs.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SceneSaveUpgrade {
+    pub revision: u32,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub retired_entities: Vec<EntityId>,
+}
+
 /// Represents a game scene - a complete game environment with entities, maps, and metadata.
 ///
 /// A scene is a self-contained game environment that can be loaded, saved, and edited.
@@ -54,6 +63,7 @@ pub struct Scene {
 
     /// Data-driven rules authored for this scene.
     pub rules: RuleSet,
+    pub save_upgrade: Option<SceneSaveUpgrade>,
 
     /// Scene-specific camera settings (optional override)
     pub camera_position: Option<glam::IVec2>,
@@ -75,6 +85,8 @@ pub struct Scene {
 
 #[derive(Serialize, Deserialize)]
 struct SceneWire {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    save_upgrade: Option<SceneSaveUpgrade>,
     pub name: String,
     pub description: Option<String>,
     pub maps: Vec<String>,
@@ -106,6 +118,7 @@ impl Serialize for Scene {
             })
             .collect::<Vec<_>>();
         SceneWire {
+            save_upgrade: self.save_upgrade.clone(),
             name: self.name.clone(),
             description: self.description.clone(),
             maps: self.maps.clone(),
@@ -131,6 +144,7 @@ impl<'de> Deserialize<'de> for Scene {
         scene.description = wire.description;
         scene.maps = wire.maps;
         scene.rules = wire.rules;
+        scene.save_upgrade = wire.save_upgrade;
         scene.camera_position = wire.camera_position;
         scene.camera_scale = wire.camera_scale;
         scene.background_music_track_id = wire.background_music_track_id;
@@ -153,6 +167,7 @@ impl Scene {
             entities: Vec::new(),
             components: OptionalComponentRegistry::default(),
             rules: RuleSet::default(),
+            save_upgrade: None,
             camera_position: None,
             camera_scale: None,
             background_music_track_id: None,
@@ -170,6 +185,7 @@ impl Scene {
             entities: Vec::new(),
             components: OptionalComponentRegistry::default(),
             rules: RuleSet::default(),
+            save_upgrade: None,
             camera_position: None,
             camera_scale: None,
             background_music_track_id: None,

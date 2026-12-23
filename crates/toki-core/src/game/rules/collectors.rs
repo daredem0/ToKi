@@ -9,7 +9,6 @@ use crate::rules::{RuleAction, RuleTarget, RuleTrigger, TriggerContext};
 
 use super::events::{
     CollisionEvent, DamageEvent, DeathEvent, DialogCompletionEvent, InteractionEvent,
-    InteractionSpatial,
 };
 #[cfg(test)]
 use super::GameState;
@@ -57,12 +56,16 @@ impl RuleEngine<'_> {
                 if rule.log_enabled {
                     info!(rule_id = %rule.id, trigger = ?rule.trigger, "Rule trigger passed");
                 }
-                let conditions_result = self.rule_conditions_match(
+                let mut observer = self.rule_runtime.trace.take();
+                let observed = observer.as_mut().and_then(|t| t.evaluation(rule, context));
+                let conditions_result = self.check_conditions(
                     &rule.id,
                     rule.log_enabled,
                     &rule.conditions,
                     context,
+                    observed,
                 );
+                self.rule_runtime.trace = observer;
                 log_rule(rule, conditions_result);
                 if !conditions_result {
                     None
@@ -80,7 +83,19 @@ impl RuleEngine<'_> {
 
             for action in &actions {
                 log_action(&rule_id, action);
-                self.buffer_rule_action(&rule_id, log_enabled, action, context, command_buffer);
+                let previous = command_buffer.len();
+                let mut reads = self.rule_runtime.trace.as_ref().map(|_| Vec::new());
+                self.buffer_rule_action(
+                    &rule_id,
+                    log_enabled,
+                    action,
+                    context,
+                    command_buffer,
+                    reads.as_mut(),
+                );
+                if let (Some(trace), Some(reads)) = (&mut self.rule_runtime.trace, reads) {
+                    trace.buffered(command_buffer.get(previous), self.entity_manager, reads);
+                }
             }
 
             if rule_once {
@@ -177,7 +192,7 @@ impl RuleEngine<'_> {
                     return false;
                 }
                 let mode = rule.trigger.interaction_mode().unwrap_or_default();
-                Self::interaction_mode_matches(mode, event.spatial)
+                event.spatial.accepts(mode)
                     && state.entity_filter_matches(
                         rule.trigger.interact_entity_filter(),
                         event.interactable,
@@ -199,23 +214,6 @@ impl RuleEngine<'_> {
                 debug!(rule_id = %rule_id, action = ?action, "Executing action");
             },
         );
-    }
-
-    /// Checks if an interaction mode matches a spatial relationship.
-    fn interaction_mode_matches(
-        mode: crate::rules::InteractionMode,
-        spatial: InteractionSpatial,
-    ) -> bool {
-        use crate::rules::InteractionMode;
-
-        match mode {
-            InteractionMode::Overlap => matches!(spatial, InteractionSpatial::Overlap),
-            InteractionMode::Adjacent => true,
-            InteractionMode::InFront => matches!(
-                spatial,
-                InteractionSpatial::InFront | InteractionSpatial::Overlap
-            ),
-        }
     }
 
     pub(in crate::game) fn collect_rule_commands_for_dialog_completion(

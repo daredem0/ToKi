@@ -17,7 +17,6 @@ pub use toki_core::project_assets::{
     resolve_tilemap_tileset_path, resolve_tileset_atlas_paths, ResolvedProjectResourcePaths,
     SpriteMetadataFileKind,
 };
-use toki_core::project_runtime::ProjectRuntimeMetadata;
 use toki_core::sprite_render::{
     resolve_atlas_tile_frame, resolve_object_sheet_frame, ResolvedSpriteVisual,
     SpriteAssetResolver, SpriteRenderMaterial, SpriteResolveError,
@@ -464,31 +463,13 @@ struct LoadedPaletteSettings {
 fn load_palette_settings(project_path: &std::path::Path) -> Result<LoadedPaletteSettings, String> {
     let project_palettes =
         load_project_palettes(project_path).map_err(|error| error.to_string())?;
-    let project_file = project_path.join("project.toml");
-    if !project_file.exists() {
-        return Ok(LoadedPaletteSettings {
-            palettes: project_palettes,
-            override_id: None,
-            mismatch_strategy: PaletteMismatchStrategy::default(),
-        });
-    }
-
-    let metadata = std::fs::metadata(&project_file).map_err(|error| error.to_string())?;
-    if metadata.len() > 1024 * 1024 {
-        return Err(format!(
-            "project runtime settings are too large to load safely: {} ({} bytes, max {})",
-            project_file.display(),
-            metadata.len(),
-            1024 * 1024
-        ));
-    }
-    let content = std::fs::read_to_string(&project_file).map_err(|error| error.to_string())?;
-    let metadata =
-        toml::from_str::<ProjectRuntimeMetadata>(&content).map_err(|error| error.to_string())?;
+    let settings = toki_core::project_assets::load_runtime_settings(project_path)
+        .map_err(|error| error.to_string())?
+        .unwrap_or_default();
     Ok(LoadedPaletteSettings {
         palettes: project_palettes,
-        override_id: metadata.runtime.display.indexed_palette_override,
-        mismatch_strategy: metadata.runtime.display.palette_mismatch_strategy,
+        override_id: settings.display.indexed_palette_override,
+        mismatch_strategy: settings.display.palette_mismatch_strategy,
     })
 }
 

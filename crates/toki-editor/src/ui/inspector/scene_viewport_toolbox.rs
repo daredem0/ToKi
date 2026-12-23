@@ -36,6 +36,7 @@ impl InspectorSystem {
             return;
         };
 
+        crate::ui::behavior::toolbox(ui_state, ui, &project_path);
         let tab = ui_state.scene_viewport_context().toolbox.selected_tab;
         let definitions = collect_entity_definitions_for_toolbox(ui_state, project_assets);
         match tab {

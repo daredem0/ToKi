@@ -45,6 +45,9 @@ impl App {
     pub(super) fn resolve_save_root_for_launch_options(
         launch_options: &super::RuntimeLaunchOptions,
     ) -> std::path::PathBuf {
+        if let Some(dir) = &launch_options.playtest {
+            return dir.join("saves");
+        }
         let data_dir =
             ProjectDirs::from("", "", "toki").map(|dirs| dirs.data_local_dir().to_path_buf());
         Self::resolve_save_root_from_base(
@@ -76,95 +79,60 @@ impl App {
     }
 
     fn handle_keyboard_input_event(&mut self, event: winit::event::KeyEvent) {
-        match event.state {
-            ElementState::Pressed => {
-                if Self::event_matches_key(&event, KeyCode::F3, NamedKey::F3) {
-                    self.performance.toggle_hud_display();
-                    return;
-                }
-                if Self::event_matches_key(&event, KeyCode::F7, NamedKey::F7) {
-                    self.performance.toggle_console_display();
-                    return;
-                }
-                if Self::event_matches_key(&event, KeyCode::F5, NamedKey::F5) {
-                    tracing::info!("Hotkey requested save to slot 1");
-                    if let Err(e) = self.save_to_slot(1) {
-                        tracing::error!("Failed to save game: {}", e);
-                    }
-                    return;
-                }
-                if Self::event_matches_key(&event, KeyCode::F6, NamedKey::F6) {
-                    tracing::info!("Hotkey requested load from slot 1");
-                    match self.load_from_slot(1) {
-                        Ok(()) => {}
-                        Err(e) => tracing::error!("Failed to load game: {}", e),
-                    }
-                    return;
-                }
+        let pressed = event.state == ElementState::Pressed;
+        if pressed && Self::event_matches_key(&event, KeyCode::F3, NamedKey::F3) {
+            self.performance.toggle_hud_display();
+            return;
+        }
+        if pressed && Self::event_matches_key(&event, KeyCode::F7, NamedKey::F7) {
+            self.performance.toggle_console_display();
+            return;
+        }
+        let key = if Self::event_matches_key(&event, KeyCode::F5, NamedKey::F5) {
+            KeyCode::F5
+        } else if Self::event_matches_key(&event, KeyCode::F6, NamedKey::F6) {
+            KeyCode::F6
+        } else if let PhysicalKey::Code(code) = event.physical_key {
+            code
+        } else {
+            return;
+        };
+        if self.playtest.is_some() && self.intercept_playtest_key(key, pressed, event.repeat) {
+            return;
+        }
+        self.dispatch_runtime_key(key, pressed);
+    }
 
-                if let PhysicalKey::Code(keycode) = event.physical_key {
-                    match keycode {
-                        KeyCode::Escape => {
-                            if self.is_dialog_open() || self.is_menu_open() {
-                                self.handle_menu_input(MenuInput::Back);
-                            } else {
-                                self.open_pause_menu();
-                            }
-                        }
-                        KeyCode::ArrowUp | KeyCode::KeyW
-                            if self.is_dialog_open() || self.is_menu_open() =>
-                        {
-                            self.handle_menu_input(MenuInput::Up);
-                        }
-                        KeyCode::ArrowDown | KeyCode::KeyS
-                            if self.is_dialog_open() || self.is_menu_open() =>
-                        {
-                            self.handle_menu_input(MenuInput::Down);
-                        }
-                        KeyCode::ArrowLeft | KeyCode::KeyA
-                            if self.is_dialog_open() || self.is_menu_open() =>
-                        {
-                            self.handle_menu_input(MenuInput::Left);
-                        }
-                        KeyCode::ArrowRight | KeyCode::KeyD
-                            if self.is_dialog_open() || self.is_menu_open() =>
-                        {
-                            self.handle_menu_input(MenuInput::Right);
-                        }
-                        KeyCode::Enter | KeyCode::Space
-                            if self.is_dialog_open() || self.is_menu_open() =>
-                        {
-                            self.handle_menu_input(MenuInput::Confirm);
-                        }
-                        KeyCode::Tab if !self.is_dialog_open() && !self.is_menu_open() => {
-                            if self.focus_next_authored_ui_widget() {
-                                return;
-                            }
-                            self.game_system.handle_keyboard_input(keycode, true);
-                        }
-                        KeyCode::Enter | KeyCode::Space
-                            if !self.is_dialog_open() && !self.is_menu_open() =>
-                        {
-                            if self.activate_focused_authored_ui_widget() {
-                                return;
-                            }
-                            self.game_system.handle_keyboard_input(keycode, true);
-                        }
-                        _ => {
-                            if !self.is_dialog_open() && !self.is_menu_open() {
-                                self.game_system.handle_keyboard_input(keycode, true);
-                            }
-                        }
-                    }
+    pub(super) fn dispatch_runtime_key(&mut self, key: KeyCode, pressed: bool) {
+        let menu = self.is_dialog_open() || self.is_menu_open();
+        if !pressed {
+            if !menu {
+                self.game_system.handle_keyboard_input(key, false);
+            }
+            return;
+        }
+        match key {
+            KeyCode::F5 => {
+                if let Err(e) = self.save_to_slot(1) {
+                    tracing::error!("Failed to save game: {}", e);
                 }
             }
-            ElementState::Released => {
-                if let PhysicalKey::Code(keycode) = event.physical_key {
-                    if !self.is_dialog_open() && !self.is_menu_open() {
-                        self.game_system.handle_keyboard_input(keycode, false);
-                    }
+            KeyCode::F6 => {
+                if let Err(e) = self.load_from_slot(1) {
+                    tracing::error!("Failed to load game: {}", e);
                 }
             }
+            KeyCode::Escape if menu => self.handle_menu_input(MenuInput::Back),
+            KeyCode::Escape => self.open_pause_menu(),
+            KeyCode::ArrowUp | KeyCode::KeyW if menu => self.handle_menu_input(MenuInput::Up),
+            KeyCode::ArrowDown | KeyCode::KeyS if menu => self.handle_menu_input(MenuInput::Down),
+            KeyCode::ArrowLeft | KeyCode::KeyA if menu => self.handle_menu_input(MenuInput::Left),
+            KeyCode::ArrowRight | KeyCode::KeyD if menu => self.handle_menu_input(MenuInput::Right),
+            KeyCode::Enter | KeyCode::Space if menu => self.handle_menu_input(MenuInput::Confirm),
+            _ if menu => (),
+            KeyCode::Tab if self.focus_next_authored_ui_widget() => (),
+            KeyCode::Enter | KeyCode::Space if self.activate_focused_authored_ui_widget() => (),
+            _ => self.game_system.handle_keyboard_input(key, true),
         }
     }
 
@@ -430,7 +398,11 @@ impl ApplicationHandler for App {
         }
     }
 
-    fn about_to_wait(&mut self, _event_loop: &ActiveEventLoop) {
+    fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
+        if self.playtest.as_ref().is_some_and(|p| p.exit) || self.menu_coordinator.exit_requested {
+            event_loop.exit();
+            return;
+        }
         if self.render_coordinator.splash_active && self.rendering.has_gpu() {
             self.platform.request_redraw();
             return;
@@ -474,9 +446,25 @@ impl ApplicationHandler for App {
         self.platform.request_redraw();
     }
 
+    fn exiting(&mut self, _: &ActiveEventLoop) {
+        if let Some(play) = &self.playtest {
+            play.report(&self.game_system.game_state, true);
+        }
+    }
+
     fn window_event(&mut self, event_loop: &ActiveEventLoop, _: WindowId, event: WindowEvent) {
         tracing::trace!("{event:?}");
 
+        if matches!(
+            event,
+            WindowEvent::MouseInput { .. } | WindowEvent::CursorMoved { .. }
+        ) && self
+            .playtest
+            .as_ref()
+            .is_some_and(|p| p.session.replaying() || p.session.finished())
+        {
+            return;
+        }
         match event {
             WindowEvent::KeyboardInput { event, .. } => {
                 self.handle_keyboard_input_event(event);

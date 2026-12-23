@@ -198,9 +198,45 @@ pub enum RuleKey {
     Pause,
 }
 
+/// Reason for installing the current scene, exposed for one simulation tick.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, EnumIter)]
+pub enum EntryReason {
+    Start,
+    Transition,
+    Restore,
+    #[default]
+    Later,
+}
+impl EntryReason {
+    pub const VISIT: [Self; 2] = [Self::Start, Self::Transition];
+    pub const RESUME: [Self; 2] = [Self::Restore, Self::Later];
+}
+
+/// Inclusive distance measured between sprite centers, in game pixels.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum RangeArea {
+    Circle { radius: u32 },
+    Rectangle { half_width: u32, half_height: u32 },
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum RuleCondition {
     Always,
+    EntryReason {
+        any_of: Vec<EntryReason>,
+    },
+    WithinRange {
+        origin: RuleTarget,
+        target: RuleTarget,
+        area: RangeArea,
+        inside: bool,
+    },
+    InteractionFocus {
+        target: RuleTarget,
+        radius: u32,
+        mode: InteractionMode,
+        focused: bool,
+    },
     Expression {
         expression: String,
     },
@@ -279,15 +315,25 @@ impl RuleIntSource {
     }
 
     pub fn resolve(&self, context: ValuePathContext<'_, '_>) -> Result<i32, ExpressionError> {
+        self.resolve_observed(context, None)
+    }
+
+    pub(crate) fn resolve_observed(
+        &self,
+        context: ValuePathContext<'_, '_>,
+        reads: Option<&mut Vec<String>>,
+    ) -> Result<i32, ExpressionError> {
         match self {
             Self::Literal(value) => Ok(*value),
-            Self::Expression { expr } => match Expression::parse(expr)?.evaluate(context)? {
-                crate::value_path::ResolvedValue::Int(value) => Ok(value),
-                value => Err(ExpressionError::Evaluation {
-                    span: crate::expression::TextSpan { start: 0, end: 0 },
-                    message: format!("expected int expression result, got {:?}", value),
-                }),
-            },
+            Self::Expression { expr } => {
+                match Expression::parse(expr)?.evaluate_observed(context, reads)? {
+                    crate::value_path::ResolvedValue::Int(value) => Ok(value),
+                    value => Err(ExpressionError::Evaluation {
+                        span: crate::expression::TextSpan { start: 0, end: 0 },
+                        message: format!("expected int expression result, got {:?}", value),
+                    }),
+                }
+            }
         }
     }
 
@@ -359,10 +405,18 @@ pub enum RuleFlagValueSource {
 
 impl RuleFlagValueSource {
     pub fn resolve(&self, context: ValuePathContext<'_, '_>) -> Result<FlagValue, ExpressionError> {
+        self.resolve_observed(context, None)
+    }
+
+    pub(crate) fn resolve_observed(
+        &self,
+        context: ValuePathContext<'_, '_>,
+        reads: Option<&mut Vec<String>>,
+    ) -> Result<FlagValue, ExpressionError> {
         match self {
             Self::Literal(value) => Ok(value.clone()),
             Self::Expression { expr } => Ok(Expression::parse(expr)?
-                .evaluate(context)?
+                .evaluate_observed(context, reads)?
                 .into_flag_value()),
         }
     }
@@ -403,9 +457,20 @@ impl RuleVec2IntSource {
     }
 
     pub fn resolve(&self, context: ValuePathContext<'_, '_>) -> Result<[i32; 2], ExpressionError> {
+        self.resolve_observed(context, None)
+    }
+
+    pub(crate) fn resolve_observed(
+        &self,
+        context: ValuePathContext<'_, '_>,
+        mut reads: Option<&mut Vec<String>>,
+    ) -> Result<[i32; 2], ExpressionError> {
         match self {
             Self::Literal(value) => Ok(*value),
-            Self::Expression { x, y } => Ok([x.resolve(context)?, y.resolve(context)?]),
+            Self::Expression { x, y } => Ok([
+                x.resolve_observed(context, reads.as_deref_mut())?,
+                y.resolve_observed(context, reads)?,
+            ]),
         }
     }
 

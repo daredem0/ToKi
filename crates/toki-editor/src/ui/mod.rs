@@ -20,3 +20,8 @@ pub mod widgets;
 
 pub(crate) use crate::rule_graph;
 pub use editor_ui::EditorUI;
+pub(crate) mod behavior;
+pub(crate) mod hud_preview;
+pub(crate) mod playtest;
+pub(crate) mod rule_presets;
+pub(crate) mod spatial;

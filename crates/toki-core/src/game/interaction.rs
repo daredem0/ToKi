@@ -295,3 +295,93 @@ impl GameState {
         InteractionService::new(&mut self.world, &mut self.runtime)
     }
 }
+
+use super::spatial::{center, square_distance};
+use crate::{
+    entity::{EntityId, EntityManager},
+    rules::InteractionMode,
+};
+
+impl InteractionSpatial {
+    pub(crate) fn accepts(self, mode: InteractionMode) -> bool {
+        match mode {
+            InteractionMode::Adjacent => true,
+            InteractionMode::Overlap => self == Self::Overlap,
+            InteractionMode::InFront => matches!(self, Self::InFront | Self::Overlap),
+        }
+    }
+}
+
+impl InteractionSystem {
+    /// Apply the regular interaction reach and facing filter, then select the
+    /// nearest active candidate within the requested center-to-center radius.
+    pub fn nearest(
+        entities: &EntityManager,
+        player_id: EntityId,
+        radius: u32,
+        mode: InteractionMode,
+    ) -> Option<EntityId> {
+        let player = entities.get_entity(player_id).filter(|p| p.active)?;
+        let facing = player
+            .rendering
+            .animation_controller
+            .as_ref()
+            .map(|a| GameState::facing_from_animation_state(a.current_clip_state))
+            .unwrap_or(super::animation::FacingDirection::Down);
+        entities
+            .storage()
+            .components()
+            .interaction_ids()
+            .filter_map(|id| {
+                let other = entities
+                    .get_entity(id)
+                    .filter(|e| e.active && e.id != player_id)?;
+                let distance = square_distance(center(player), center(other));
+                if distance > u128::from(radius).pow(2) {
+                    return None;
+                }
+                let reach = entities.interaction(id)?.interaction_reach as i32;
+                let spatial = InteractionService::determine_interaction_spatial(
+                    player.position,
+                    player.size,
+                    facing,
+                    other.position,
+                    other.size,
+                    reach,
+                )?;
+                spatial.accepts(mode).then_some((distance, id))
+            })
+            .min()
+            .map(|(_, id)| id)
+    }
+}
+
+/// One result per distinct query for the entire tick, including held-key rules.
+#[derive(Debug)]
+pub(super) struct Focus {
+    pub radius: u32,
+    pub mode: InteractionMode,
+    pub target: Option<EntityId>,
+}
+impl Focus {
+    pub fn queries(rules: &crate::rules::RuleSet) -> Vec<Self> {
+        let mut queries = Vec::<Self>::new();
+        for condition in rules
+            .rules
+            .iter()
+            .filter(|r| r.enabled)
+            .flat_map(|r| &r.conditions)
+        {
+            if let crate::rules::RuleCondition::InteractionFocus { radius, mode, .. } = *condition {
+                if !queries.iter().any(|q| q.radius == radius && q.mode == mode) {
+                    queries.push(Self {
+                        radius,
+                        mode,
+                        target: None,
+                    });
+                }
+            }
+        }
+        queries
+    }
+}

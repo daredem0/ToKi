@@ -9,6 +9,7 @@ use tracing::info;
 use super::RuleEngine;
 
 impl RuleEngine<'_> {
+    #[cfg(test)]
     pub(super) fn rule_conditions_match(
         &self,
         rule_id: &str,
@@ -16,8 +17,27 @@ impl RuleEngine<'_> {
         conditions: &[RuleCondition],
         context: &TriggerContext,
     ) -> bool {
-        conditions.iter().all(|condition| {
-            let result = self.evaluate_condition(condition, context);
+        self.check_conditions(rule_id, log_enabled, conditions, context, None)
+    }
+
+    pub(super) fn check_conditions(
+        &self,
+        rule_id: &str,
+        log_enabled: bool,
+        conditions: &[RuleCondition],
+        context: &TriggerContext,
+        mut trace: Option<&mut super::trace::Evaluation>,
+    ) -> bool {
+        conditions.iter().enumerate().all(|(i, condition)| {
+            let result = if let Some(record) = trace.as_deref_mut() {
+                let check = &mut record.conditions[i];
+                let passed = self.evaluate_observed(condition, context, Some(&mut check.reads));
+                check.passed = Some(passed);
+                self.describe_check(condition, context, &mut check.reads);
+                passed
+            } else {
+                self.evaluate_condition(condition, context)
+            };
             tracing::trace!(condition = ?condition, result, "Condition evaluated");
             if result && log_enabled {
                 info!(rule_id = %rule_id, condition = ?condition, "Rule condition passed");
@@ -31,14 +51,78 @@ impl RuleEngine<'_> {
         condition: &RuleCondition,
         context: &TriggerContext,
     ) -> bool {
+        self.evaluate_observed(condition, context, None)
+    }
+
+    fn evaluate_observed(
+        &self,
+        condition: &RuleCondition,
+        context: &TriggerContext,
+        mut reads: Option<&mut Vec<String>>,
+    ) -> bool {
         match condition {
             RuleCondition::Always => true,
+            RuleCondition::EntryReason { any_of } => any_of.contains(&self.rule_runtime.entry),
+            RuleCondition::WithinRange {
+                origin,
+                target,
+                area,
+                inside,
+            } => {
+                let Some((a, b)) = self
+                    .resolve_entity(*origin, context)
+                    .zip(self.resolve_entity(*target, context))
+                else {
+                    if let Some(reads) = reads {
+                        reads.push("Unresolved range target".into());
+                    }
+                    return false;
+                };
+                let (from, to) = (
+                    crate::game::spatial::center(a),
+                    crate::game::spatial::center(b),
+                );
+                let hit = area.contains(from, to);
+                if let Some(reads) = reads {
+                    reads.push(format!(
+                        "#{} {from} → #{} {to} · Δ {} · {area:?} · inside {hit}",
+                        a.id,
+                        b.id,
+                        to - from
+                    ));
+                }
+                hit == *inside
+            }
+            RuleCondition::InteractionFocus {
+                target,
+                radius,
+                mode,
+                focused,
+            } => {
+                let pick = self
+                    .rule_runtime
+                    .focus
+                    .iter()
+                    .find(|q| q.radius == *radius && q.mode == *mode)
+                    .and_then(|q| q.target);
+                let candidate = self.resolve_rule_target(*target, context);
+                if let Some(reads) = reads {
+                    reads.push(format!(
+                        "Nearest {mode:?} within {radius}px · {} · looking for {target:?}",
+                        pick.map_or("none".into(), |id| format!("#{id}"))
+                    ));
+                }
+                candidate.is_some() && (candidate == pick) == *focused
+            }
             RuleCondition::Expression { expression } => {
-                match crate::expression::Expression::parse(expression)
-                    .and_then(|expr| expr.evaluate(self.value_path_context(context)))
-                {
+                match crate::expression::Expression::parse(expression).and_then(|expr| {
+                    expr.evaluate_observed(self.value_path_context(context), reads.as_deref_mut())
+                }) {
                     Ok(crate::value_path::ResolvedValue::Bool(value)) => value,
                     Ok(other) => {
+                        if let Some(reads) = reads {
+                            reads.push(format!("Expected boolean, got {other:?}"));
+                        }
                         tracing::warn!(
                             condition = %expression,
                             result = ?other,
@@ -47,6 +131,9 @@ impl RuleEngine<'_> {
                         false
                     }
                     Err(error) => {
+                        if let Some(reads) = reads {
+                            reads.push(error.to_string());
+                        }
                         tracing::warn!(
                             condition = %expression,
                             error = %error,

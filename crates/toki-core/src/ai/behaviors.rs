@@ -107,7 +107,7 @@ impl BehaviorUpdate for WanderHandler {
             return None;
         }
 
-        let direction = match fastrand::u32(0..5) {
+        let direction = match crate::random::draw_u32(0..5) {
             0 => IVec2::new(0, -1),
             1 => IVec2::new(0, 1),
             2 => IVec2::new(-1, 0),
@@ -152,7 +152,7 @@ impl BehaviorUpdate for IdleWanderHandler {
                 }
 
                 let direction = random_cardinal_direction();
-                let tiles = fastrand::u32(
+                let tiles = crate::random::draw_u32(
                     super::constants::WANDER_MIN_TILES..=super::constants::WANDER_MAX_TILES,
                 );
 
@@ -232,7 +232,8 @@ impl IdleWanderHandler {
         }
 
         ai_state.wander_phase = WanderPhase::Waiting;
-        ai_state.wait_frames_remaining = fastrand::u32(IDLE_WAIT_MIN_FRAMES..=IDLE_WAIT_MAX_FRAMES);
+        ai_state.wait_frames_remaining =
+            crate::random::draw_u32(IDLE_WAIT_MIN_FRAMES..=IDLE_WAIT_MAX_FRAMES);
 
         if can_move {
             Some(build_movement_intent_result(

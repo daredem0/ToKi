@@ -71,6 +71,14 @@ impl SceneSystem {
     }
 
     pub fn load(state: &mut GameState, scene_name: &str) -> Result<(), SceneLoadError> {
+        Self::load_at(state, scene_name, None)
+    }
+
+    pub fn load_at(
+        state: &mut GameState,
+        scene_name: &str,
+        spawn: Option<&str>,
+    ) -> Result<(), SceneLoadError> {
         let scene_id = SceneId::from(scene_name);
         let scene = state
             .scene
@@ -82,8 +90,8 @@ impl SceneSystem {
             .clone();
 
         let prepared = SceneTransitionPlanner::new(&state.world.entity_definitions)
-            .prepare_scene_load(scene, None, None)?;
-        state.apply_prepared_scene_load(&scene_id, prepared)
+            .prepare_scene_load(scene, spawn, None)?;
+        state.apply_prepared_scene_load(&scene_id, prepared, crate::rules::EntryReason::Start)
     }
 
     pub fn transition(
@@ -107,7 +115,7 @@ impl SceneSystem {
         let prepared = SceneTransitionPlanner::new(&state.world.entity_definitions)
             .prepare_scene_load(scene, Some(spawn_point_id), preserved_player)?;
 
-        state.apply_prepared_scene_load(&scene_id, prepared)
+        state.apply_prepared_scene_load(&scene_id, prepared, crate::rules::EntryReason::Transition)
     }
 
     pub fn sync_entities_to_active_scene(state: &mut GameState) {
@@ -266,6 +274,7 @@ impl GameState {
         &mut self,
         scene_name: &SceneId,
         prepared: super::transition::PreparedSceneLoad,
+        entry: crate::rules::EntryReason,
     ) -> Result<(), SceneLoadError> {
         self.scene
             .scene_manager
@@ -280,6 +289,7 @@ impl GameState {
         self.runtime.ai.delta_accumulator_ms = 0.0;
         self.world.entity_manager = prepared.entity_manager;
         super::RuleSystem::set_rules(self, prepared.rules);
+        self.runtime.rules.entry = entry;
         Ok(())
     }
 

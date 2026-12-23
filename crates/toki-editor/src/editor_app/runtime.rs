@@ -32,7 +32,12 @@ impl EditorApp {
     }
 
     pub(super) fn handle_play_scene_request(&mut self) {
-        if !self.tabs.ui.project.take_request(ProjectRequest::PlayScene) {
+        let inspect = self
+            .tabs
+            .ui
+            .project
+            .take_request(ProjectRequest::InspectScene);
+        if !inspect && !self.tabs.ui.project.take_request(ProjectRequest::PlayScene) {
             return;
         }
 
@@ -40,34 +45,23 @@ impl EditorApp {
             tracing::warn!("Cannot play scene: no project is currently open");
             return;
         };
-        let Some(active_scene_name) = self.tabs.ui.active_scene.clone() else {
+        let scene = if inspect {
+            self.tabs.ui.playtest.requested_scene()
+        } else {
+            self.tabs.ui.active_scene.clone()
+        };
+        let Some(active_scene_name) = scene else {
             tracing::warn!("Cannot play scene: no active scene is selected");
             return;
         };
 
-        if let Err(error) = self.persist_dirty_ui_layout_draft() {
-            tracing::error!(
-                "Cannot play scene '{}': failed to save current UI layout draft: {}",
-                active_scene_name,
-                error
-            );
-            return;
-        }
-
-        if let Some(project) = self.core.project_manager.current_project.as_mut() {
-            crate::editor_services::graph_metadata::copy_ui_into_project(&self.tabs.ui, project);
-        }
-
-        if let Err(error) = self
-            .core
-            .project_manager
-            .save_current_project(&self.tabs.ui.scenes)
-        {
-            tracing::error!(
-                "Cannot play scene '{}': failed to save current project state: {}",
-                active_scene_name,
-                error
-            );
+        if let Err(error) = self.save_working_project() {
+            let message =
+                format!("Cannot play scene '{active_scene_name}'. Project save failed. {error}");
+            tracing::error!("{message}");
+            if inspect {
+                self.tabs.ui.playtest.error = message;
+            }
             return;
         }
 
@@ -89,19 +83,40 @@ impl EditorApp {
             .as_ref()
             .map(|project| project.metadata.runtime.splash.duration_ms);
 
-        if let Err(error) = Self::launch_runtime_process(
+        let inspect_dir = if inspect {
+            match self.tabs.ui.playtest.prepare(&project_path) {
+                Ok(dir) => Some(dir.to_owned()),
+                Err(error) => {
+                    self.tabs.ui.playtest.error = error.to_string();
+                    return;
+                }
+            }
+        } else {
+            None
+        };
+        let child = Self::launch_runtime_process(
             &project_path,
             &active_scene_name,
             map_name.as_deref(),
             splash_duration_ms,
-        ) {
-            tracing::error!(
-                "Failed to launch runtime for scene '{}' from '{}': {}",
-                active_scene_name,
-                project_path.display(),
-                error
-            );
-            return;
+            inspect_dir.as_deref(),
+        );
+        match child {
+            Ok(child) if inspect => self.tabs.ui.playtest.attach(child),
+            Ok(mut child) => {
+                std::thread::spawn(move || child.wait());
+            }
+            Err(error) => {
+                tracing::error!(
+                    "Failed to launch runtime for scene '{}': {}",
+                    active_scene_name,
+                    error
+                );
+                if inspect {
+                    self.tabs.ui.playtest.error = error.to_string();
+                }
+                return;
+            }
         }
 
         tracing::info!(
@@ -131,27 +146,8 @@ impl EditorApp {
             return;
         };
 
-        if let Err(error) = self.persist_dirty_ui_layout_draft() {
-            tracing::error!(
-                "Cannot export game: failed to save current UI layout draft: {}",
-                error
-            );
-            return;
-        }
-
-        if let Some(project) = self.core.project_manager.current_project.as_mut() {
-            crate::editor_services::graph_metadata::copy_ui_into_project(&self.tabs.ui, project);
-        }
-
-        if let Err(error) = self
-            .core
-            .project_manager
-            .save_current_project(&self.tabs.ui.scenes)
-        {
-            tracing::error!(
-                "Cannot export game: failed to save current project state: {}",
-                error
-            );
+        if let Err(error) = self.save_working_project() {
+            tracing::error!("Cannot export game. Project save failed. {error}");
             return;
         }
 
@@ -213,9 +209,23 @@ impl EditorApp {
         scene_name: &str,
         map_name: Option<&str>,
         splash_duration_ms: Option<u64>,
-    ) -> Result<()> {
-        let runtime_args =
-            Self::build_runtime_launch_args(project_path, scene_name, map_name, splash_duration_ms);
+        inspect_dir: Option<&std::path::Path>,
+    ) -> Result<std::process::Child> {
+        let mut runtime_args = Self::build_runtime_launch_args(
+            &std::path::absolute(project_path)?,
+            scene_name,
+            map_name,
+            splash_duration_ms,
+        );
+        if let Some(dir) = inspect_dir {
+            runtime_args.extend([
+                "--playtest".into(),
+                dir.display().to_string(),
+                "--hide-stats".into(),
+                "--window-scale".into(),
+                "2".into(),
+            ]);
+        }
 
         let mut cargo_command = Command::new("cargo");
         cargo_command
@@ -227,7 +237,7 @@ impl EditorApp {
             .args(&runtime_args);
 
         match cargo_command.spawn() {
-            Ok(_) => return Ok(()),
+            Ok(child) => return Ok(child),
             Err(cargo_error) => {
                 tracing::warn!(
                     "Failed to launch runtime via cargo ({}), trying direct binary fallback",
@@ -242,8 +252,7 @@ impl EditorApp {
             .and_then(|exe| exe.parent().map(|parent| parent.join(runtime_bin_name)))
             .ok_or_else(|| anyhow::anyhow!("Could not resolve runtime binary path"))?;
 
-        Command::new(runtime_bin_path).args(&runtime_args).spawn()?;
-        Ok(())
+        Ok(Command::new(runtime_bin_path).args(&runtime_args).spawn()?)
     }
 
     pub(super) fn build_runtime_launch_args(

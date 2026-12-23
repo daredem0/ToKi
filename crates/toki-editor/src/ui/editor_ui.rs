@@ -54,11 +54,11 @@ pub(crate) use editor_ui_entity_editor::{
     create_default_definition, EntityCategory, EntityEditState, EntitySummary,
 };
 pub(crate) use editor_ui_graph::{
-    clear_graph_layout_dirty, execute_scene_rules_graph_command, export_graph_layouts_for_project,
-    export_rule_graph_drafts_for_project, graph_layout_position, graph_view_for_scene,
-    is_graph_layout_dirty, load_graph_layouts_from_project, load_rule_graph_drafts_from_project,
-    rule_graph_for_scene, set_graph_view_for_scene, set_rule_graph_for_scene,
-    sync_rule_graph_with_rule_set, SceneRulesGraphCommandData,
+    build_scene_graph_layout_snapshot, clear_graph_layout_dirty, execute_scene_rules_graph_command,
+    export_graph_layouts_for_project, export_rule_graph_drafts_for_project, graph_layout_position,
+    graph_view_for_scene, is_graph_layout_dirty, load_graph_layouts_from_project,
+    load_rule_graph_drafts_from_project, rule_graph_for_scene, set_graph_view_for_scene,
+    set_rule_graph_for_scene, sync_rule_graph_with_rule_set, SceneRulesGraphCommandData,
 };
 #[allow(unused_imports)]
 pub(crate) use editor_ui_map_editor::{
@@ -304,6 +304,7 @@ pub enum ProjectRequest {
     SaveProject,
     ExportProject,
     PlayScene,
+    InspectScene,
     InitConfig,
     ValidateAssets,
 }
@@ -591,6 +592,8 @@ pub struct GraphEditorState {
     pub sub_view: SceneEditorSubView,
     pub layouts_by_scene: HashMap<String, SceneGraphLayout>,
     pub layout_dirty: bool,
+    /// Drafts that refer to scene content can only be saved alongside the scene.
+    pub awaiting_scene_save: std::collections::HashSet<String>,
     pub rule_graphs_by_scene: HashMap<String, RuleGraph>,
 }
 
@@ -730,6 +733,9 @@ pub struct EditorUI {
     pub menu_preview_font_families: Vec<String>,
 
     // Collision box visual editor state
+    pub(crate) show_reach: bool,
+    pub(crate) behavior: super::behavior::BehaviorPanel,
+    pub(crate) playtest: super::playtest::PlaytestPanel,
     pub collision_preview:
         crate::ui::panels::entity_editor::collision_preview::CollisionPreviewState,
 }
@@ -987,6 +993,9 @@ impl EditorUI {
                 "Serif".to_string(),
                 "Mono".to_string(),
             ],
+            show_reach: false,
+            behavior: Default::default(),
+            playtest: Default::default(),
             collision_preview: Default::default(),
         }
     }
@@ -1171,6 +1180,33 @@ impl EditorUI {
             busy_logo_texture,
         );
 
+        super::playtest::show(
+            ctx,
+            self,
+            config_readonly
+                .and_then(|c| c.current_project_path())
+                .map(|p| p.as_path()),
+            context_host.project.as_deref(),
+        );
+        super::behavior::show(
+            ctx,
+            self,
+            config_readonly
+                .and_then(|c| c.current_project_path())
+                .map(|p| p.as_path()),
+            context_host
+                .scene_viewport
+                .as_deref()
+                .and_then(|v| v.tilemap())
+                .map(Into::into),
+        );
+        if matches!(
+            self.selection,
+            Some(Selection::Scene(_) | Selection::RuleGraphNode { .. })
+        ) || self.active_tab() == CenterPanelTab::SceneGraph
+        {
+            super::spatial::refresh_targets(ctx, self, context_host.scene_viewport.as_deref());
+        }
         // Render log panel first to claim full width at bottom
         if self.visibility.show_console {
             PanelSystem::render_log_panel(self, ctx, log_capture);

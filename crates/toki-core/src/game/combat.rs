@@ -107,14 +107,6 @@ impl<'a> CombatService<'a> {
             .unwrap_or(10)
     }
 
-    fn primary_action_hitbox(
-        entity: &Entity,
-        facing: FacingDirection,
-    ) -> (glam::IVec2, glam::UVec2) {
-        let (origin, size) = entity.interaction_bounds();
-        facing.offset_bounds(origin, size, size.y.max(size.x) as i32)
-    }
-
     fn collect_primary_action_stat_changes(
         &self,
         attacker_id: EntityId,
@@ -129,7 +121,8 @@ impl<'a> CombatService<'a> {
             return Vec::new();
         }
 
-        let (hitbox_pos, hitbox_size) = Self::primary_action_hitbox(attacker, facing);
+        let (hitbox_pos, hitbox_size) =
+            super::spatial::melee_box(attacker.interaction_bounds(), facing);
         let mut target_ids = self.world.entity_manager.active_entities();
         target_ids.sort_unstable();
 
@@ -153,6 +146,7 @@ impl<'a> CombatService<'a> {
                     return None;
                 }
                 Some(StatChangeRequest {
+                    origin: None,
                     target_entity_id: target_id,
                     stat_id: HEALTH_STAT_ID.to_string(),
                     delta: -damage,

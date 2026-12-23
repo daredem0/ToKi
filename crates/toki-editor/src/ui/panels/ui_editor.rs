@@ -1,6 +1,7 @@
 use crate::fonts::resolve_preview_font_family;
 use crate::project::{Project, ProjectAssets};
 use crate::ui::editor_ui::{sync_ui_layout_registry, EditorUI, UiCanvasInteraction};
+use crate::ui::hud_preview::HudPreview;
 use crate::ui::ui_event_registry::{
     render_optional_ui_event_id_editor, validate_ui_event_reference,
 };
@@ -10,7 +11,11 @@ use egui::{
 };
 use std::collections::{BTreeSet, HashMap};
 use toki_core::expression::Expression;
-use toki_core::flags::{FlagValue, GameFlags};
+use toki_core::flags::FlagValue;
+use toki_core::ui_icons::UiIconCache;
+use toki_core::ui_layout::UiImageSource;
+#[path = "ui_icon_editor.rs"]
+mod ui_icon_editor;
 use toki_core::rules::TriggerContext;
 use toki_core::text::{TextAnchor, TextSlant, TextWeight};
 use toki_core::ui::{
@@ -19,7 +24,7 @@ use toki_core::ui::{
 };
 use toki_core::ui_layout::{
     UiAnchor, UiBinding, UiBindingContext, UiLayoutAsset, UiLayoutEngine, UiProgressBinding,
-    UiSpacing, UiTextSegment, UiTextTemplate, UiTheme, UiTypography, UiWidgetFrame, UiWidgetKind,
+    UiSpacing, UiTextSegment, UiTextTemplate, UiTypography, UiWidgetFrame, UiWidgetKind,
     UiWidgetNode,
 };
 use toki_core::value_path::{ValuePath, ValuePathContext};
@@ -37,6 +42,8 @@ const ZERO_SPACING: UiSpacing = UiSpacing {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum WidgetKindChoice {
+    Image,
+    IconMeter,
     Label,
     Button,
     ProgressBar,
@@ -79,6 +86,11 @@ pub(crate) fn render_ui_editor(
         .as_ref()
         .map(|project| project.metadata.runtime.ui.event_declarations.as_slice())
         .unwrap_or(&[]);
+    ui_state
+        .ui_editor_context_mut()
+        .ui
+        .preview
+        .sync(&project_assets.project_path, project.as_deref());
     render_ui_editor_main(
         ui,
         ui_state,
@@ -117,12 +129,10 @@ pub(crate) fn render_ui_editor_inspector_panel(
     ui.heading("UI Editor");
     ui.separator();
     {
-        let layout = ui_state
-            .ui_editor_context_mut()
-            .ui
-            .draft
-            .as_mut()
-            .expect("checked above");
+        let editor = &mut ui_state.ui_editor_context_mut().ui;
+        editor.preview.sync(&project_assets.project_path, project);
+        editor.preview.controls(ui, declared_flags);
+        let layout = editor.draft.as_mut().expect("checked above");
         ui.collapsing("Widget Tree", |ui| {
             let mut remove_widget_id = None::<String>;
             render_widget_tree(
@@ -152,6 +162,7 @@ pub(crate) fn render_ui_editor_inspector_panel(
             layout,
             inspector_selected_widget_id.as_deref(),
             &UiEditorAuthoringContext {
+                icons: &editor.preview.icons,
                 declared_flags,
                 declared_ui_events,
                 font_choices: &font_choices,
@@ -186,8 +197,6 @@ pub(crate) fn render_ui_editor_inspector_panel(
         ui.separator();
         ui.small(status);
     }
-
-    let _ = project_assets;
 }
 
 fn render_ui_editor_main(
@@ -313,11 +322,15 @@ fn handle_ui_editor_shortcuts(
     if focus_pressed {
         if let Some(selected_widget_id) = ui_state.ui_editor_context().ui.selected_widget_id.clone()
         {
-            if let Some(frame) =
-                compute_preview(&layout.root, declared_flags_stub(), preview_viewport_size)
-                    .frames
-                    .into_iter()
-                    .find(|frame| frame.widget_id.as_str() == selected_widget_id)
+            if let Some(frame) = compute_preview(
+                &layout.root,
+                declared_flags_stub(),
+                preview_viewport_size,
+                &ui_state.ui_editor_context().ui.preview,
+            )
+            .frames
+            .into_iter()
+            .find(|frame| frame.widget_id.as_str() == selected_widget_id)
             {
                 let editor_state = &mut ui_state.ui_editor_context_mut().ui;
                 editor_state.pan = [
@@ -398,6 +411,8 @@ fn render_ui_toolbar(ui: &mut Ui, ui_state: &mut EditorUI, layout: &mut UiLayout
         ui.separator();
         ui.strong("Advanced:");
         for kind in [
+            WidgetKindChoice::Image,
+            WidgetKindChoice::IconMeter,
             WidgetKindChoice::Button,
             WidgetKindChoice::ProgressBar,
             WidgetKindChoice::Slider,
@@ -478,7 +493,9 @@ fn render_ui_layout_canvas(
         }
     }
 
-    let preview = compute_preview(&layout.root, declared_flags, preview_viewport_size);
+    let sample = &mut ui_state.ui_editor_context_mut().ui.preview;
+    let mut preview = compute_preview(&layout.root, declared_flags, preview_viewport_size, sample);
+    sample.warnings = sample.icons.materialize(&mut preview.composition);
     let origin = Vec2::new(rect.left() + pan[0], rect.top() + pan[1]);
     let viewport_rect = Rect::from_min_size(
         Pos2::new(origin.x, origin.y),
@@ -569,7 +586,10 @@ fn render_ui_layout_canvas(
                 } else {
                     Color32::from_rgb(255, 210, 90)
                 };
-            painter.rect_filled(handle_rect, 1.0, handle_color);
+            painter.line_segment(
+                [handle_rect.left_bottom(), handle_rect.right_top()],
+                Stroke::new(2., handle_color),
+            );
         }
     }
 
@@ -836,6 +856,10 @@ fn render_selected_widget_inspector(
                 .show_ui(ui, |ui| {
                     for candidate in [
                         WidgetKindChoice::Label,
+                        WidgetKindChoice::Image,
+                        WidgetKindChoice::IconMeter,
+                        WidgetKindChoice::Button,
+                        WidgetKindChoice::Slider,
                         WidgetKindChoice::ProgressBar,
                         WidgetKindChoice::GridContainer,
                     ] {
@@ -916,6 +940,7 @@ fn render_selected_widget_inspector(
             widget,
             authoring.declared_flags,
             authoring.declared_ui_events,
+            authoring.icons,
         );
     }
     changed |= *widget != widget_before;
@@ -1086,8 +1111,12 @@ fn render_widget_kind_editor(
     widget: &mut UiWidgetNode,
     declared_flags: &[toki_core::project_runtime::ProjectFlagDefinition],
     declared_ui_events: &[toki_core::project_runtime::ProjectUiEventDefinition],
+    icons: &UiIconCache,
 ) {
     match &mut widget.kind {
+        kind @ (UiWidgetKind::Image { .. } | UiWidgetKind::IconMeter { .. }) => {
+            ui_icon_editor::edit(ui, kind, icons, declared_flags)
+        }
         UiWidgetKind::Label { content } => render_text_template_editor(ui, content, declared_flags),
         UiWidgetKind::Button { label } => render_text_template_editor(ui, label, declared_flags),
         UiWidgetKind::ProgressBar { value } => {
@@ -1560,6 +1589,7 @@ struct PreviewOutput {
 }
 
 struct UiEditorAuthoringContext<'a> {
+    icons: &'a UiIconCache,
     declared_flags: &'a [toki_core::project_runtime::ProjectFlagDefinition],
     declared_ui_events: &'a [toki_core::project_runtime::ProjectUiEventDefinition],
     font_choices: &'a [String],
@@ -1570,9 +1600,9 @@ fn compute_preview(
     root: &UiWidgetNode,
     declared_flags: &[toki_core::project_runtime::ProjectFlagDefinition],
     preview_viewport_size: glam::Vec2,
+    sample: &HudPreview,
 ) -> PreviewOutput {
-    let entity_manager = toki_core::entity::EntityManager::default();
-    let flags = GameFlags::default();
+    let (state, player) = sample.world(declared_flags);
     let trigger = TriggerContext::default();
     let overrides = HashMap::<String, FlagValue>::new();
     let layout = UiLayoutAsset {
@@ -1584,13 +1614,13 @@ fn compute_preview(
     };
     let output = UiLayoutEngine::compose(
         &layout,
-        &UiTheme::default(),
+        &sample.theme,
         preview_viewport_size,
         UiBindingContext {
             value_paths: ValuePathContext {
-                entity_manager: &entity_manager,
-                game_flags: &flags,
-                player_id: None,
+                entity_manager: state.world().entity_manager(),
+                game_flags: state.game_flags(),
+                player_id: Some(player),
                 trigger_context: &trigger,
             },
             binding_overrides: &overrides,
@@ -1612,6 +1642,9 @@ fn validate_ui_layout(
     let mut issues = Vec::new();
     if layout.id.as_str().trim().is_empty() {
         issues.push("Layout id must not be empty".to_string());
+    }
+    if let Err(e) = layout.root.validate_icons() {
+        issues.push(e);
     }
     let mut seen = BTreeSet::<String>::new();
     validate_widget_recursive(
@@ -1669,6 +1702,12 @@ fn validate_widget(
         }
     }
     match &widget.kind {
+        UiWidgetKind::Image { index, .. } => {
+            if let Some(value) = index {
+                validate_binding(value, &mut issues, &widget.id);
+            }
+        }
+        UiWidgetKind::IconMeter { value, .. } => validate_binding(value, &mut issues, &widget.id),
         UiWidgetKind::Label { content } => {
             for segment in &content.segments {
                 if let UiTextSegment::Binding { binding } = segment {
@@ -1740,6 +1779,8 @@ fn validate_binding(
 
 fn widget_kind_choice(widget: &UiWidgetNode) -> WidgetKindChoice {
     match widget.kind {
+        UiWidgetKind::Image { .. } => WidgetKindChoice::Image,
+        UiWidgetKind::IconMeter { .. } => WidgetKindChoice::IconMeter,
         UiWidgetKind::Label { .. } => WidgetKindChoice::Label,
         UiWidgetKind::Button { .. } => WidgetKindChoice::Button,
         UiWidgetKind::ProgressBar { .. } => WidgetKindChoice::ProgressBar,
@@ -1750,6 +1791,8 @@ fn widget_kind_choice(widget: &UiWidgetNode) -> WidgetKindChoice {
 
 fn widget_kind_choice_label(kind: WidgetKindChoice) -> &'static str {
     match kind {
+        WidgetKindChoice::Image => "Icon",
+        WidgetKindChoice::IconMeter => "Icon meter",
         WidgetKindChoice::Label => "Label",
         WidgetKindChoice::Button => "Button",
         WidgetKindChoice::ProgressBar => "ProgressBar",
@@ -1777,6 +1820,28 @@ fn widget_position_label(preset: WidgetPositionPreset) -> &'static str {
 
 fn default_widget_kind(kind: WidgetKindChoice) -> UiWidgetKind {
     match kind {
+        WidgetKindChoice::Image => UiWidgetKind::Image {
+            source: UiImageSource::Tile {
+                atlas: String::new(),
+                tile: String::new(),
+            },
+            index: None,
+            scale: 1,
+        },
+        WidgetKindChoice::IconMeter => UiWidgetKind::IconMeter {
+            atlas: String::new(),
+            full: String::new(),
+            partial: None,
+            empty: None,
+            count: 6,
+            units: 2,
+            stride: 16,
+            scale: 1,
+            value: UiBinding::ValuePath {
+                path: "player.health".into(),
+                key: None,
+            },
+        },
         WidgetKindChoice::Label => UiWidgetKind::Label {
             content: UiTextTemplate {
                 segments: vec![UiTextSegment::Literal {
@@ -1866,6 +1931,8 @@ fn create_widget_preset(preset: WidgetPreset, layout: &UiLayoutAsset) -> UiWidge
 fn ui_layout_spec_for_kind(kind: WidgetKindChoice) -> toki_core::ui_layout::UiLayoutSpec {
     toki_core::ui_layout::UiLayoutSpec {
         size: match kind {
+            WidgetKindChoice::Image => [16., 16.],
+            WidgetKindChoice::IconMeter => [96., 16.],
             WidgetKindChoice::Label => [96.0, 18.0],
             WidgetKindChoice::Button => [96.0, 22.0],
             WidgetKindChoice::ProgressBar => [80.0, 12.0],
@@ -1881,6 +1948,7 @@ fn ui_layout_spec_for_kind(kind: WidgetKindChoice) -> toki_core::ui_layout::UiLa
 
 fn hud_widget_style(kind: WidgetKindChoice) -> toki_core::ui_layout::UiWidgetStyle {
     let font_size_px = match kind {
+        WidgetKindChoice::Image | WidgetKindChoice::IconMeter => None,
         WidgetKindChoice::Label => Some(8),
         WidgetKindChoice::Button => Some(8),
         WidgetKindChoice::ProgressBar => Some(8),
@@ -1954,6 +2022,7 @@ fn insert_new_widget_under_parent(
 
 fn minimum_widget_size(widget: &UiWidgetNode) -> [f32; 2] {
     match widget.kind {
+        UiWidgetKind::Image { .. } | UiWidgetKind::IconMeter { .. } => [1., 1.],
         UiWidgetKind::Label { .. } => [48.0, 16.0],
         UiWidgetKind::Button { .. } => [56.0, 18.0],
         UiWidgetKind::ProgressBar { .. } => [48.0, 12.0],
@@ -2032,6 +2101,8 @@ fn can_have_children(widget: &UiWidgetNode) -> bool {
 
 fn unique_widget_id(root: &UiWidgetNode, kind: WidgetKindChoice) -> String {
     let prefix = match kind {
+        WidgetKindChoice::Image => "icon",
+        WidgetKindChoice::IconMeter => "meter",
         WidgetKindChoice::Label => "label",
         WidgetKindChoice::Button => "button",
         WidgetKindChoice::ProgressBar => "progress",
@@ -2303,9 +2374,10 @@ fn scaled_rect_for_viewport(
 }
 
 fn resize_handle_rect(screen_rect: Rect) -> Rect {
+    let side = (screen_rect.width().min(screen_rect.height()) * 0.35).clamp(0., 16.);
     Rect::from_min_size(
-        screen_rect.right_bottom() - Vec2::splat(16.0),
-        Vec2::splat(16.0),
+        screen_rect.right_bottom() - Vec2::splat(side),
+        Vec2::splat(side),
     )
 }
 
@@ -2377,6 +2449,36 @@ mod tests {
     };
 
     #[test]
+    fn hud_sample_preview_reads_player_inventory_and_flags_without_gameplay() {
+        let layout:toki_core::ui_layout::UiLayoutAsset=serde_json::from_value(serde_json::json!({
+            "id":"vitals","root":{"id":"root","kind":{"kind":"grid_container","columns":1,"spacing":{}},"children":[
+                {"id":"hp","kind":{"kind":"icon_meter","atlas":"icons","full":"heart","count":6,"units":2,"stride":12,"value":{"kind":"value_path","path":"player.health"}}},
+                {"id":"wallet","visible_if":"flags.found == 1","kind":{"kind":"image","atlas":"icons","tile":"coin","index":{"kind":"value_path","path":"player.inventory.Shell"}}}
+            ]}
+        })).unwrap();
+        let mut sample = super::HudPreview::default();
+        sample.health = 4;
+        sample.inventory.push(("Shell".into(), 10));
+        sample.flags.insert("found".to_owned(), FlagValue::Int(1));
+        let output = super::compute_preview(&layout.root, &[], glam::vec2(320., 240.), &sample);
+        let tiles = output
+            .composition
+            .blocks
+            .iter()
+            .map(|b| b.image.as_ref().unwrap().tile.as_str())
+            .collect::<Vec<_>>();
+        assert_eq!(tiles, ["heart", "heart", "coin10"]);
+        sample.flags.insert("found".to_owned(), FlagValue::Int(0));
+        assert_eq!(
+            super::compute_preview(&layout.root, &[], glam::vec2(320., 240.), &sample)
+                .composition
+                .blocks
+                .len(),
+            2
+        );
+    }
+
+    #[test]
     fn child_widget_wins_hit_test_over_root() {
         let frames = vec![
             UiWidgetFrame {
@@ -2422,6 +2524,17 @@ mod tests {
             ),
             None
         );
+    }
+
+    #[test]
+    fn resize_handle_leaves_the_last_icon_and_the_center_draggable() {
+        for width in [16., 92.] {
+            let rect = egui::Rect::from_min_size(pos2(20., 60.), vec2(width, 16.));
+            let handle = resize_handle_rect(rect);
+            assert!(rect.contains_rect(handle));
+            assert!(!handle.contains(rect.right_bottom() - vec2(8., 8.)));
+            assert!(handle.height() <= 6.);
+        }
     }
 
     #[test]

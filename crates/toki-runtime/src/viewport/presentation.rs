@@ -203,6 +203,7 @@ mod tests {
 
         let mut composition = UiComposition::default();
         composition.push(UiBlock {
+            image: None,
             rect: UiRect {
                 x: 10.0,
                 y: 12.0,
@@ -263,6 +264,7 @@ mod tests {
 
         let mut composition = UiComposition::default();
         composition.push(UiBlock {
+            image: None,
             rect: UiRect {
                 x: 10.0,
                 y: 12.0,

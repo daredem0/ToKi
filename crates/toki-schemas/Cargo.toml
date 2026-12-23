@@ -13,5 +13,7 @@ name = "toki_schemas"
 path = "src/lib.rs"
 
 [dev-dependencies]
+toki-core = { path = "../toki-core", version = "0.2.5" }
+tempfile = "3"
 jsonschema = "0.18"
 serde_json = "1.0"

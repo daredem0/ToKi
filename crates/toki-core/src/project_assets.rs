@@ -59,6 +59,22 @@ pub enum ProjectAssetError {
     Validation(String),
 }
 
+/// Read the same project metadata from a project folder or a mounted export.
+pub fn load_runtime_settings(
+    root: &Path,
+) -> Result<Option<crate::project_runtime::RuntimeSettings>, ProjectAssetError> {
+    let path = root.join("project.toml");
+    if !path.try_exists()? {
+        return Ok(None);
+    }
+    let content = read_text_file_with_limit(&path, 1024 * 1024, |path, size, limit| {
+        too_large_io_error(path, size, limit, "project runtime settings")
+    })?;
+    let metadata = toml::from_str::<crate::project_runtime::ProjectRuntimeMetadata>(&content)
+        .map_err(|error| ProjectAssetError::Validation(format!("{}: {error}", path.display())))?;
+    Ok(Some(metadata.runtime))
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SpriteMetadataFileKind {
     Atlas,
@@ -288,7 +304,31 @@ pub fn load_ui_layout_from_path(path: &Path) -> Result<UiLayoutAsset, ProjectAss
             too_large_io_error(path, size_bytes, max_bytes, "ui layout file")
         },
     )?;
-    Ok(serde_json::from_str::<UiLayoutAsset>(&json).map_err(CoreError::from)?)
+    let layout: UiLayoutAsset = serde_json::from_str(&json).map_err(|error| {
+        let detail = serde_json::from_str::<serde_json::Value>(&json)
+            .ok()
+            .and_then(|doc| invalid_widget(&doc["root"]))
+            .unwrap_or_else(|| error.to_string());
+        ProjectAssetError::Validation(format!("Invalid UI layout {}: {detail}", path.display()))
+    })?;
+    layout.root.validate_icons().map_err(|reason| {
+        ProjectAssetError::Validation(format!("Invalid UI layout {}: {reason}", path.display()))
+    })?;
+    Ok(layout)
+}
+
+// Keep the successful path a single deserialize. On failure check leaves first
+// so the diagnostic identifies the offending widget even in nested grids.
+fn invalid_widget(value: &serde_json::Value) -> Option<String> {
+    if let Some(reason) = value["children"]
+        .as_array()
+        .and_then(|children| children.iter().find_map(invalid_widget))
+    {
+        return Some(reason);
+    }
+    let error = serde_json::from_value::<crate::ui_layout::UiWidgetNode>(value.clone()).err()?;
+    let id = value["id"].as_str().unwrap_or("<unnamed>");
+    Some(format!("widget {id}: {error}"))
 }
 
 pub fn save_dialog_to_path(path: &Path, dialog: &DialogTree) -> Result<(), ProjectAssetError> {

@@ -2,7 +2,7 @@ use super::GameState;
 use crate::animation::{AnimationController, AnimationState};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum FacingDirection {
+pub enum FacingDirection {
     Down,
     Up,
     Left,

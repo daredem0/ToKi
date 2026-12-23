@@ -67,6 +67,16 @@ pub enum ExpressionError {
 }
 
 impl Expression {
+    /// Validated references in source order. Spans are UTF-8 byte offsets so
+    /// authoring tools can replace one path without reformatting the expression.
+    pub fn paths(source: &str) -> Result<Vec<(TextSpan, ValuePath)>, ExpressionError> {
+        let mut parser = Parser::new(source)?;
+        parser.paths = Some(Vec::new());
+        parser.parse_expression()?;
+        parser.expect_end()?;
+        Ok(parser.paths.unwrap_or_default())
+    }
+
     pub fn parse(source: &str) -> Result<Self, ExpressionError> {
         let mut parser = Parser::new(source)?;
         let root = parser.parse_expression()?;
@@ -78,7 +88,15 @@ impl Expression {
         &self,
         context: ValuePathContext<'_, '_>,
     ) -> Result<ResolvedValue, ExpressionError> {
-        evaluate_node(&self.root, context).map(EvalValue::into_owned)
+        self.evaluate_observed(context, None)
+    }
+
+    pub(crate) fn evaluate_observed(
+        &self,
+        context: ValuePathContext<'_, '_>,
+        mut reads: Option<&mut Vec<String>>,
+    ) -> Result<ResolvedValue, ExpressionError> {
+        evaluate_node(&self.root, context, &mut reads).map(EvalValue::into_owned)
     }
 }
 
@@ -87,14 +105,19 @@ type EvalValue<'a> = ResolvedValueRef<'a>;
 fn evaluate_node<'a>(
     node: &'a ExprNode,
     context: ValuePathContext<'a, '_>,
+    reads: &mut Option<&mut Vec<String>>,
 ) -> Result<EvalValue<'a>, ExpressionError> {
     match node {
         ExprNode::Literal(value) => Ok(borrow_resolved_value(value)),
-        ExprNode::Path(path) => path
-            .resolve_borrowed(context)
-            .map_err(ExpressionError::from),
+        ExprNode::Path(path) => {
+            let value = path.resolve_borrowed(context)?;
+            if let Some(reads) = reads {
+                reads.push(format!("{path} = {value:?}"));
+            }
+            Ok(value)
+        }
         ExprNode::Unary { op, expr } => {
-            let value = evaluate_node(expr, context)?;
+            let value = evaluate_node(expr, context, reads)?;
             match (op, value) {
                 (UnaryOp::Not, EvalValue::Bool(value)) => Ok(EvalValue::Bool(!value)),
                 (UnaryOp::Negate, EvalValue::Int(value)) => {
@@ -111,11 +134,11 @@ fn evaluate_node<'a>(
             }
         }
         ExprNode::Binary { left, op, right } => {
-            let left = evaluate_node(left, context)?;
-            let right = evaluate_node(right, context)?;
+            let left = evaluate_node(left, context, reads)?;
+            let right = evaluate_node(right, context, reads)?;
             evaluate_binary(*op, left, right)
         }
-        ExprNode::Call { name, args } => evaluate_call(name, args, context),
+        ExprNode::Call { name, args } => evaluate_call(name, args, context, reads),
     }
 }
 
@@ -156,28 +179,33 @@ fn evaluate_call<'a>(
     name: &str,
     args: &'a [ExprNode],
     context: ValuePathContext<'a, '_>,
+    reads: &mut Option<&mut Vec<String>>,
 ) -> Result<EvalValue<'static>, ExpressionError> {
     match name {
         "min" => {
-            let values = eval_int_args(args, context, 2, "min")?;
+            let values = eval_int_args(args, context, reads, 2, "min")?;
             Ok(EvalValue::Int(values[0].min(values[1])))
         }
         "max" => {
-            let values = eval_int_args(args, context, 2, "max")?;
+            let values = eval_int_args(args, context, reads, 2, "max")?;
             Ok(EvalValue::Int(values[0].max(values[1])))
         }
         "abs" => {
-            let values = eval_int_args(args, context, 1, "abs")?;
+            let values = eval_int_args(args, context, reads, 1, "abs")?;
             Ok(EvalValue::Int(values[0].abs()))
         }
         "random" => {
-            let values = eval_int_args(args, context, 2, "random")?;
+            let values = eval_int_args(args, context, reads, 2, "random")?;
             let lo = values[0];
             let hi = values[1];
             if hi < lo {
                 return Err(eval_error("random(lo, hi) requires hi >= lo"));
             }
-            Ok(EvalValue::Int(fastrand::i32(lo..=hi)))
+            let draw = crate::random::draw_i32(lo..=hi);
+            if let Some(reads) = reads {
+                reads.push(format!("random({lo}, {hi}) = {draw}"));
+            }
+            Ok(EvalValue::Int(draw))
         }
         other => Err(eval_error(format!("unknown function '{other}'"))),
     }
@@ -186,6 +214,7 @@ fn evaluate_call<'a>(
 fn eval_int_args<'a>(
     args: &'a [ExprNode],
     context: ValuePathContext<'a, '_>,
+    reads: &mut Option<&mut Vec<String>>,
     expected_len: usize,
     fn_name: &str,
 ) -> Result<Vec<i32>, ExpressionError> {
@@ -196,7 +225,7 @@ fn eval_int_args<'a>(
         )));
     }
     args.iter()
-        .map(|arg| match evaluate_node(arg, context)? {
+        .map(|arg| match evaluate_node(arg, context, reads)? {
             EvalValue::Int(value) => Ok(value),
             value => Err(eval_error(format!(
                 "{fn_name} expects int arguments, got {:?}",
@@ -558,13 +587,18 @@ fn is_ident_continue(ch: char) -> bool {
 struct Parser<'a> {
     lexer: Lexer<'a>,
     current: Token,
+    paths: Option<Vec<(TextSpan, ValuePath)>>,
 }
 
 impl<'a> Parser<'a> {
     fn new(source: &'a str) -> Result<Self, ExpressionError> {
         let mut lexer = Lexer::new(source);
         let current = lexer.next_token()?;
-        Ok(Self { lexer, current })
+        Ok(Self {
+            lexer,
+            current,
+            paths: None,
+        })
     }
 
     fn parse_expression(&mut self) -> Result<ExprNode, ExpressionError> {
@@ -716,6 +750,7 @@ impl<'a> Parser<'a> {
             }
             TokenKind::Ident(ident) => {
                 let ident = ident.clone();
+                let span = self.current.span;
                 self.advance()?;
                 if matches!(self.current.kind, TokenKind::LeftParen) {
                     self.advance()?;
@@ -733,7 +768,11 @@ impl<'a> Parser<'a> {
                     self.expect(TokenKind::RightParen, "expected ')' after function call")?;
                     Ok(ExprNode::Call { name: ident, args })
                 } else {
-                    Ok(ExprNode::Path(ValuePath::parse(&ident)?))
+                    let path = ValuePath::parse(&ident)?;
+                    if let Some(paths) = &mut self.paths {
+                        paths.push((span, path.clone()));
+                    }
+                    Ok(ExprNode::Path(path))
                 }
             }
             TokenKind::LeftParen => {
@@ -915,5 +954,19 @@ mod tests {
             .evaluate(empty_context(&flags))
             .expect_err("invalid operation should fail");
         assert!(matches!(error, super::ExpressionError::Evaluation { .. }));
+    }
+    #[test]
+    fn authoring_paths_skip_literals_and_preserve_byte_ranges() {
+        let source = r#"flags.name == "é entity.54.health" && abs(entity.54.center_x - player.center_x) < 54"#;
+        let paths = Expression::paths(source).unwrap();
+        let slices = paths
+            .iter()
+            .map(|(range, _)| &source[range.start..range.end])
+            .collect::<Vec<_>>();
+        assert_eq!(
+            slices,
+            ["flags.name", "entity.54.center_x", "player.center_x"]
+        );
+        assert!(Expression::paths("entity.54.center_x +").is_err());
     }
 }

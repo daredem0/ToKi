@@ -112,7 +112,7 @@ impl AiSystem {
         }
 
         let entity = ctx.entity_manager.get_entity(entity_id)?;
-        let random_direction = match fastrand::u32(0..5) {
+        let random_direction = match crate::random::draw_u32(0..5) {
             0 => IVec2::new(0, -1),
             1 => IVec2::new(0, 1),
             2 => IVec2::new(-1, 0),
@@ -213,7 +213,7 @@ impl AiSystem {
         }
 
         let direction = random_cardinal_direction();
-        let tiles = fastrand::u32(WANDER_MIN_TILES..=WANDER_MAX_TILES);
+        let tiles = crate::random::draw_u32(WANDER_MIN_TILES..=WANDER_MAX_TILES);
 
         state.wander_phase = WanderPhase::Walking {
             direction,
@@ -264,7 +264,7 @@ impl AiSystem {
             ));
         }
 
-        let wait_frames = fastrand::u32(IDLE_WAIT_MIN_FRAMES..=IDLE_WAIT_MAX_FRAMES);
+        let wait_frames = crate::random::draw_u32(IDLE_WAIT_MIN_FRAMES..=IDLE_WAIT_MAX_FRAMES);
         state.wander_phase = WanderPhase::Waiting;
         state.wait_frames_remaining = wait_frames;
 

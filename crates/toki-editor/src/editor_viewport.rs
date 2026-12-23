@@ -2,7 +2,7 @@ use crate::config::EditorConfig;
 use crate::editor_grid::GridInteraction;
 use glam::{IVec2, UVec2, Vec2};
 use toki_core::assets::tilemap::TileMap;
-use toki_core::camera::viewport_to_world;
+use toki_core::camera::{viewport_to_world, world_to_viewport};
 
 #[derive(Debug, Clone, Copy)]
 pub struct EditorViewportContext {
@@ -58,21 +58,22 @@ impl EditorViewportContext {
         world_top_left: UVec2,
         world_size: UVec2,
     ) -> Option<egui::Rect> {
-        if self.camera_scale <= 0.0 {
+        self.bounds_to_screen(world_top_left.as_ivec2(), world_size)
+    }
+
+    /// Keep signed origins until clipping so that attack boxes can cross map edges.
+    pub fn bounds_to_screen(&self, origin: IVec2, size: UVec2) -> Option<egui::Rect> {
+        if self.camera_scale <= 0.0 || self.viewport_size.0 == 0 || self.viewport_size.1 == 0 {
             return None;
         }
-
-        let screen_min_x = self.display_rect.min.x
-            + (world_top_left.x as f32 - self.camera_position.x as f32) / self.camera_scale;
-        let screen_min_y = self.display_rect.min.y
-            + (world_top_left.y as f32 - self.camera_position.y as f32) / self.camera_scale;
-        let screen_size = egui::vec2(
-            world_size.x as f32 / self.camera_scale,
-            world_size.y as f32 / self.camera_scale,
-        );
+        let content = compute_display_rect(self.display_rect, self.viewport_size, false);
+        let scale = content.width() / self.viewport_size.0 as f32;
+        let pos =
+            world_to_viewport(origin.as_vec2(), self.camera_position, self.camera_scale) * scale;
+        let dimensions = size.as_vec2() * (scale / self.camera_scale);
         Some(egui::Rect::from_min_size(
-            egui::pos2(screen_min_x, screen_min_y),
-            screen_size,
+            content.min + egui::vec2(pos.x, pos.y),
+            egui::vec2(dimensions.x, dimensions.y),
         ))
     }
 
@@ -191,6 +192,25 @@ mod tests {
         );
         assert_eq!(left.x, 0.0);
         assert_eq!(right.x, 160.0);
+    }
+
+    #[test]
+    fn reach_and_copy_rects_follow_a_scaled_letterboxed_preview() {
+        let outer = egui::Rect::from_min_size(egui::pos2(258., 90.), egui::vec2(744., 746.));
+        for (camera, zoom, responsive) in
+            [(IVec2::ZERO, 1.0, false), (IVec2::new(72, 32), 1.25, true)]
+        {
+            let view = EditorViewportContext::new(outer, (320, 240), responsive, camera, zoom);
+            let hit = view
+                .world_rect_to_screen_rect(UVec2::new(130, 97), UVec2::splat(30))
+                .unwrap();
+            let center = view.screen_to_world(hit.center());
+            assert!(
+                center.abs_diff_eq(Vec2::new(145., 112.), 0.001),
+                "{center:?}"
+            );
+            assert!((hit.width() - 30. * 744. / 320. / zoom).abs() < 0.001);
+        }
     }
 
     #[test]

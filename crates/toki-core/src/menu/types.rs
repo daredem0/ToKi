@@ -131,6 +131,30 @@ pub struct MenuAppearance {
     pub dialog_body_text: MenuTextAppearance,
 }
 
+impl MenuAppearance {
+    pub fn scaled(&self, scale: f32) -> Self {
+        let mut scaled = self.clone();
+        scaled.font_size_px = ((scaled.font_size_px as f32 * scale).round().max(3.0)) as u16;
+        scaled.title_spacing_px =
+            ((scaled.title_spacing_px as f32 * scale).round().max(2.0)) as u16;
+        scaled.button_spacing_px =
+            ((scaled.button_spacing_px as f32 * scale).round().max(2.0)) as u16;
+        scaled.footer_spacing_px =
+            ((scaled.footer_spacing_px as f32 * scale).round().max(2.0)) as u16;
+        scaled.border_thickness_px =
+            ((scaled.border_thickness_px as f32 * scale).round().max(1.0)) as u16;
+        scaled.dialog_speaker_text.font_size_px = ((scaled.dialog_speaker_text.font_size_px as f32
+            * scale)
+            .round()
+            .max(3.0)) as u16;
+        scaled.dialog_body_text.font_size_px = ((scaled.dialog_body_text.font_size_px as f32
+            * scale)
+            .round()
+            .max(3.0)) as u16;
+        scaled
+    }
+}
+
 impl Default for MenuAppearance {
     fn default() -> Self {
         resolve_menu_appearance(&UiTheme::default(), &MenuThemeOverride::default())

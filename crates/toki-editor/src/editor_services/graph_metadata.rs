@@ -37,7 +37,17 @@ pub fn persist_if_dirty(
         return;
     };
 
+    // A layout-only autosave must never reference objects that are still
+    // pending in memory. Keep the last saved pair for those scenes.
+    let saved = &mut project.metadata.editor;
+    let old_layouts = std::mem::take(&mut saved.graph_layouts);
+    let old_drafts = std::mem::take(&mut saved.rule_graph_drafts);
     copy_ui_into_project(ui_state, project);
+    let next = &mut project.metadata.editor;
+    for name in &crate::ui::editor_context::graph_state(ui_state).awaiting_scene_save {
+        restore_key(&mut next.graph_layouts, &old_layouts, name);
+        restore_key(&mut next.rule_graph_drafts, &old_drafts, name);
+    }
     match project.save_metadata() {
         Ok(()) => {
             crate::ui::editor_ui::clear_graph_layout_dirty(ui_state);
@@ -60,4 +70,16 @@ pub fn copy_ui_into_project(ui_state: &EditorUI, project: &mut Project) {
         crate::ui::editor_ui::export_dialog_graph_layouts_for_project(ui_state);
     project.metadata.editor.ui_layout_views =
         crate::ui::editor_ui::export_ui_layout_views_for_project(ui_state);
+}
+
+fn restore_key<V: Clone>(
+    next: &mut std::collections::HashMap<String, V>,
+    saved: &std::collections::HashMap<String, V>,
+    key: &str,
+) {
+    if let Some(value) = saved.get(key) {
+        next.insert(key.to_owned(), value.clone());
+    } else {
+        next.remove(key);
+    }
 }

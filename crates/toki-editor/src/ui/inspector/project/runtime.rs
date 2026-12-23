@@ -15,6 +15,7 @@ pub(super) fn render_runtime_section(
             )
             .changed();
 
+        ui.small("Entry reason identifies a project start, a transition or a slot restore on the first tick. Open the scene inspector for Reset on visit.");
         ui.separator();
         ui.collapsing("Authored UI Events", |ui| {
             for issue in validate_ui_event_registry(&draft.ui_event_declarations) {

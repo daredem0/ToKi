@@ -258,6 +258,7 @@ impl EditorCommand {
         after_layout: Option<SceneGraphLayout>,
     ) -> Self {
         Self::UpdateSceneRulesGraph(Box::new(UpdateSceneRulesGraphCommand {
+            entities: None,
             scene_name: scene_name.into(),
             before_rule_set,
             after_rule_set,
@@ -615,6 +616,7 @@ impl DeleteSceneCommand {
 
 #[derive(Debug, Clone)]
 pub struct UpdateSceneRulesGraphCommand {
+    entities: Option<(Vec<StoredEntity>, Vec<StoredEntity>)>,
     scene_name: String,
     before_rule_set: RuleSet,
     after_rule_set: RuleSet,
@@ -624,8 +626,52 @@ pub struct UpdateSceneRulesGraphCommand {
     after_layout: Option<SceneGraphLayout>,
 }
 
+impl EditorCommand {
+    pub fn edit_scene_content(
+        before: &Scene,
+        after: &Scene,
+        before_graph: Option<RuleGraph>,
+        after_graph: RuleGraph,
+        before_layout: Option<SceneGraphLayout>,
+        after_layout: SceneGraphLayout,
+    ) -> Self {
+        fn capture(scene: &Scene) -> Vec<StoredEntity> {
+            scene
+                .entities()
+                .iter()
+                .filter_map(|e| scene.stored_entity(e.id))
+                .collect()
+        }
+        Self::UpdateSceneRulesGraph(Box::new(UpdateSceneRulesGraphCommand {
+            scene_name: before.name.clone(),
+            before_rule_set: before.rules.clone(),
+            after_rule_set: after.rules.clone(),
+            before_graph,
+            after_graph: Some(after_graph),
+            before_layout,
+            after_layout: Some(after_layout),
+            entities: Some((capture(before), capture(after))),
+        }))
+    }
+}
+
 impl UpdateSceneRulesGraphCommand {
+    fn restore_objects(&self, ui_state: &mut EditorUI, forward: bool) {
+        if let Some((before, after)) = &self.entities {
+            if let Some(scene) = scene_mut(ui_state, &self.scene_name) {
+                scene.clear_entities();
+                for stored in if forward { after } else { before } {
+                    scene.add_stored_entity(stored.clone());
+                }
+                crate::ui::editor_context::graph_state_mut(ui_state)
+                    .awaiting_scene_save
+                    .insert(self.scene_name.clone());
+                ui_state.clear_selection();
+            }
+        }
+    }
     fn apply(&self, ui_state: &mut EditorUI) -> bool {
+        self.restore_objects(ui_state, true);
         apply_scene_rules_graph_snapshot(
             ui_state,
             &self.scene_name,
@@ -636,6 +682,7 @@ impl UpdateSceneRulesGraphCommand {
     }
 
     fn undo(&self, ui_state: &mut EditorUI) -> bool {
+        self.restore_objects(ui_state, false);
         apply_scene_rules_graph_snapshot(
             ui_state,
             &self.scene_name,

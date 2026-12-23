@@ -143,3 +143,34 @@ fn measure_buffer_size_uses_actual_shaped_line_width() {
     assert!(measured.x > 1.0);
     assert!(measured.y >= style.size_px * 1.25);
 }
+
+#[test]
+fn preview_shares_runtime_shaping_wrapping_and_actual_anchors() {
+    let mut preview = super::TextPreview::new();
+    let mut item = TextItem::new_screen(
+        "Kip’s voyage to the Belfry",
+        glam::vec2(200., 40.),
+        TextStyle {
+            size_px: 16.,
+            ..Default::default()
+        },
+    )
+    .with_anchor(TextAnchor::TopCenter);
+    let viewport = glam::vec2(640., 480.);
+    let one = preview.measure(&item, viewport);
+    assert_eq!(one.height, 20.);
+    assert_eq!(one.center_x(), 200.);
+    item.max_width = Some(70.);
+    let wrapped = preview.measure(&item, viewport);
+    assert!(wrapped.height > one.height);
+    assert!(wrapped.width <= 70.);
+    let mut ink = Vec::new();
+    let rendered = preview.draw(&item, viewport, |x, y, color| {
+        if color[3] > 0 {
+            ink.push((x, y));
+        }
+    });
+    assert_eq!(rendered, wrapped);
+    assert!(ink.len() > 20);
+    assert!(ink.iter().any(|&(_, y)| y >= 60));
+}

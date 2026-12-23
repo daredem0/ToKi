@@ -56,10 +56,28 @@ impl PanelSystem {
                 .scene_viewport_context()
                 .viewport_cursor
                 .world_position;
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 toolbar_changed = Self::render_grid_toolbar_contents(ui, cfg);
                 ui.separator();
+                ui.checkbox(&mut ui_state.show_reach, "Reach")
+                    .on_hover_text(
+                        "Inspect attack areas, distances and teleport landings for the selection",
+                    );
                 ui.label(format!("Mode: {current_mode_label}"));
+                if let Some(map) = viewport.tilemap() {
+                    let has_selection = !ui_state.selected_entity_ids().is_empty();
+                    if ui
+                        .add_enabled(has_selection, egui::Button::new("Copy with rules"))
+                        .on_hover_text("Select objects to preview a copy with their interactions.")
+                        .clicked()
+                    {
+                        ui_state
+                            .scene_viewport_context_mut()
+                            .placement
+                            .exit_placement_mode();
+                        crate::ui::behavior::begin(ui_state, map.into(), None);
+                    }
+                }
                 if ui
                     .add_enabled(object_tool_ready, egui::Button::new("Object Tool"))
                     .clicked()
@@ -95,14 +113,14 @@ impl PanelSystem {
                         .exit_placement_mode();
                     toolbar_changed = true;
                 }
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.checkbox(&mut show_tiles, "P/T");
-                    ui.label(Self::viewport_cursor_status_label(
-                        cursor_world_position,
-                        show_tiles,
-                        grid_size,
-                    ));
-                });
+                ui.separator();
+                ui.checkbox(&mut show_tiles, "P/T")
+                    .on_hover_text("Switch between pixels and tiles");
+                ui.label(Self::viewport_cursor_status_label(
+                    cursor_world_position,
+                    show_tiles,
+                    grid_size,
+                ));
             });
             if show_tiles != ui_state.scene_viewport_context().viewport_cursor.show_tiles {
                 ui_state
@@ -245,6 +263,12 @@ impl PanelSystem {
             if let Some(click_pos) = response.hover_pos() {
                 if !viewport_ctx.contains_screen_pos(click_pos) {
                     // Ignore clicks in the letterboxed area.
+                } else if viewport.tilemap().is_some_and(|map| {
+                    ui_state
+                        .behavior
+                        .pick_tile(viewport_ctx.screen_to_world(click_pos), map.into())
+                }) {
+                    // The preview owns this click until placed or cancelled.
                 } else if ui_state
                     .scene_viewport_context()
                     .placement
@@ -294,6 +318,11 @@ impl PanelSystem {
         if let Some(cfg) = config.as_deref() {
             Self::paint_viewport_grid_overlay(ui, rect, viewport, cfg);
         }
+        ui_state.behavior.paint(ui, &viewport_ctx);
+        if ui_state.show_reach {
+            crate::ui::spatial::draw_scene(ui, ui_state, viewport, &viewport_ctx);
+        }
+        crate::ui::playtest::paint_marker(ui, ui_state, &viewport_ctx);
         Self::paint_marquee_selection_overlay(ui, ui_state);
     }
 }

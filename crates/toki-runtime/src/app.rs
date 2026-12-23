@@ -41,6 +41,8 @@ const COMMUNITY_SPLASH_LOGO_PNG: &[u8] = include_bytes!("../../../assets/TokiLog
 mod app_bootstrap;
 #[path = "app_lifecycle.rs"]
 mod app_lifecycle;
+#[path = "app_playtest.rs"]
+mod app_playtest;
 #[path = "app_presenter.rs"]
 mod app_presenter;
 #[path = "app_runtime_display_settings.rs"]
@@ -161,6 +163,7 @@ impl Default for RuntimeTransitionOptions {
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct RuntimeLaunchOptions {
+    pub playtest: Option<PathBuf>,
     /// Initial window scale, independent of the logical camera resolution.
     pub window_scale: Option<u8>,
     pub hide_stats: bool,
@@ -214,6 +217,7 @@ struct PersistenceCoordinator;
 
 #[derive(Debug)]
 struct App {
+    playtest: Option<app_playtest::Playtest>,
     // Core systems
     game_system: GameManager,
     camera_system: CameraManager,
@@ -230,6 +234,8 @@ struct App {
     menu_system: MenuController,
     dialog_system: DialogController,
     ui_controller: UiController,
+    ui_icons: toki_core::ui_icons::UiIconCache,
+    ui_icon_warnings: std::collections::BTreeSet<String>,
     startup: StartupCoordinator,
     tick_coordinator: TickCoordinator,
     render_coordinator: RenderCoordinator,
@@ -273,7 +279,7 @@ impl AppBuilder {
         self.splash_policy.resolve(&self.launch_options.splash)
     }
 
-    fn build_startup_state(&self) -> BuiltStartupState {
+    fn build_startup_state(&mut self) -> BuiltStartupState {
         let (
             resources,
             game_state,
@@ -282,7 +288,7 @@ impl AppBuilder {
             pack_mount,
             asset_load_plan,
             decoded_project_cache,
-        ) = App::build_startup_state(&self.launch_options);
+        ) = App::build_startup_state(&mut self.launch_options);
         BuiltStartupState {
             resources,
             game_state,
@@ -303,11 +309,29 @@ impl AppBuilder {
         rendering
     }
 
-    fn build(mut self) -> App {
+    fn build(mut self) -> Result<App, RenderError> {
+        let mut playtest = self
+            .launch_options
+            .playtest
+            .as_deref()
+            .map(app_playtest::Playtest::open)
+            .transpose()
+            .map_err(|error| RenderError::Other(format!("Cannot open playtest: {error}")))?;
+        if let Some(play) = &playtest {
+            play.select_scene(&mut self.launch_options);
+        }
         self.apply_persisted_runtime_settings();
         let splash_config = self.resolve_splash_config();
         let startup = self.build_startup_state();
-        let game_system = GameManager::new(startup.game_state);
+        if playtest.is_some() {
+            self.launch_options.display.timing_mode = toki_core::TimingMode::Fixed;
+        }
+        let mut game_system = GameManager::new(startup.game_state);
+        if let Some(play) = &mut playtest {
+            if let Err(e) = play.attach(&mut game_system.game_state) {
+                play.fail(&game_system.game_state, e.to_string());
+            }
+        }
         let camera_system = App::build_camera_system(&self.launch_options, &game_system);
         let mut audio_system = App::build_audio_system(
             &self.launch_options,
@@ -316,6 +340,21 @@ impl AppBuilder {
         );
         let menu_system = MenuController::new(self.launch_options.menu.clone());
         let dialog_system = DialogController::new(startup.dialogs);
+        let ui_icons = startup
+            .pack_mount
+            .as_ref()
+            .map(tempfile::TempDir::path)
+            .or(self.launch_options.project_path.as_deref())
+            .filter(|_| !startup.ui_layouts.is_empty())
+            .and_then(|path| {
+                toki_core::ui_icons::UiIconCache::from_project(
+                    path,
+                    self.launch_options.display.indexed_palette_override.clone(),
+                )
+                .inspect_err(|error| tracing::warn!("Failed to load UI atlases: {error}"))
+                .ok()
+            })
+            .unwrap_or_default();
         let ui_controller = UiController::new(startup.ui_layouts);
         let mut scene_transition =
             SceneTransitionController::new(self.launch_options.transition.clone());
@@ -332,7 +371,8 @@ impl AppBuilder {
             performance.toggle_hud_display();
         }
 
-        App {
+        Ok(App {
+            playtest,
             game_system,
             camera_system,
             resources: startup.resources,
@@ -346,6 +386,8 @@ impl AppBuilder {
             menu_system,
             dialog_system,
             ui_controller,
+            ui_icons,
+            ui_icon_warnings: Default::default(),
             startup: StartupCoordinator::new(self.splash_policy),
             tick_coordinator: TickCoordinator::default(),
             render_coordinator: RenderCoordinator::new(splash_config),
@@ -356,7 +398,7 @@ impl AppBuilder {
             decoded_project_cache: startup.decoded_project_cache,
             tile_animation_clock: TileAnimationClock::new(),
             pack_mount: startup.pack_mount,
-        }
+        })
     }
 }
 
@@ -495,7 +537,7 @@ impl App {
             .or(self.launch_options.project_path.as_deref())
     }
 
-    fn new(launch_options: RuntimeLaunchOptions) -> Self {
+    fn new(launch_options: RuntimeLaunchOptions) -> Result<Self, RenderError> {
         AppBuilder::new(launch_options).build()
     }
 }
@@ -510,7 +552,7 @@ pub fn run_minimal_window_with_options(
     let event_loop = EventLoop::new()?;
 
     // Create an instance of the App struct
-    let mut app = App::new(launch_options);
+    let mut app = App::new(launch_options)?;
 
     // Run the application
     event_loop.run_app(&mut app)?;

@@ -225,6 +225,13 @@ impl App {
     }
 
     fn tick_internal(&mut self, delta_ms: Option<f32>) {
+        if self.playtest.is_some() && !self.prepare_playtest_frame() {
+            self.render_frame_if_ready(false, 0.0);
+            return;
+        }
+        let simulation_ran = self.playtest.is_some()
+            && !self.should_gate_gameplay_for_menu()
+            && !self.scene_transition.is_active();
         let tick_start = Instant::now();
         tracing::trace!("TICK @ {:?}", tick_start);
 
@@ -238,6 +245,18 @@ impl App {
         let cam_changed =
             self.update_camera_and_projection(world_bounds, result.player_moved, viewport_changed);
         let effective_delta = delta_ms.unwrap_or(DEFAULT_TIMESTEP_MS);
+        let menu_wait = self
+            .playtest
+            .as_ref()
+            .is_some_and(|p| !p.session.replaying())
+            && self.is_menu_open();
+        if let Some(play) = &mut self.playtest {
+            play.finish(
+                &self.game_system.game_state,
+                self.dialog_system.playtest_cursor(),
+                simulation_ran || menu_wait,
+            );
+        }
         self.render_frame_if_ready(cam_changed, effective_delta);
 
         self.platform.request_redraw();

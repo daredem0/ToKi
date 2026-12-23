@@ -161,7 +161,18 @@ pub fn render_rules_editor_section(
         .as_ref()
         .map(|project| project.metadata.runtime.flags.declarations.as_slice())
         .unwrap_or(&[]);
-    let rules_changed = InspectorSystem::render_scene_rules_editor(
+    let persistent = ctx
+        .project
+        .as_ref()
+        .is_some_and(|p| p.metadata.runtime.scene_persistence);
+    let mut rules_changed = crate::ui::rule_presets::visit_section(
+        ui,
+        &ctx.ui_state.scenes[scene_index],
+        &mut edited_rules,
+        declared_flags,
+        persistent,
+    );
+    rules_changed |= InspectorSystem::render_scene_rules_editor(
         ui,
         SceneRulesEditorParams {
             scene_name,

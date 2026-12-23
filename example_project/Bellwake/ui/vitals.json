@@ -1,0 +1,284 @@
+{
+  "id": "vitals",
+  "title": "Bellwake · Kip’s satchel",
+  "startup_visible": false,
+  "root": {
+    "id": "root",
+    "title": "Status strip",
+    "layout": {
+      "anchor": "stretch",
+      "size": [
+        320,
+        240
+      ],
+      "padding": {},
+      "margin": {}
+    },
+    "kind": {
+      "kind": "grid_container",
+      "columns": 1,
+      "spacing": {}
+    },
+    "children": [
+      {
+        "id": "hearts",
+        "title": "Kip’s health",
+        "layout": {
+          "offset": [
+            2,
+            1
+          ],
+          "size": [
+            91,
+            16
+          ],
+          "margin": {},
+          "padding": {}
+        },
+        "kind": {
+          "atlas": "relics",
+          "kind": "icon_meter",
+          "full": "heart",
+          "count": 6,
+          "units": 2,
+          "stride": 15,
+          "value": {
+            "kind": "value_path",
+            "path": "player.health"
+          },
+          "empty": "empty",
+          "partial": "half"
+        }
+      },
+      {
+        "id": "charge",
+        "title": "Bell or bow recharge",
+        "layout": {
+          "offset": [
+            122,
+            1
+          ],
+          "size": [
+            48,
+            16
+          ],
+          "margin": {},
+          "padding": {}
+        },
+        "kind": {
+          "atlas": "relics",
+          "kind": "icon_meter",
+          "full": "charge",
+          "count": 5,
+          "units": 1,
+          "stride": 8,
+          "value": {
+            "kind": "expression",
+            "expression": "5 - (flags.charge + (20 - 10 * flags.letter + 3 * flags.bow) - 1) / (20 - 10 * flags.letter + 3 * flags.bow)"
+          }
+        }
+      },
+      {
+        "id": "echo",
+        "title": "Echo",
+        "layout": {
+          "offset": [
+            103,
+            1
+          ],
+          "size": [
+            16,
+            16
+          ],
+          "margin": {},
+          "padding": {}
+        },
+        "kind": {
+          "atlas": "relics",
+          "kind": "image",
+          "tile": "echo"
+        },
+        "visible_if": "flags.letter == 1 && flags.bow == 0"
+      },
+      {
+        "id": "equipped",
+        "title": "Equipped",
+        "layout": {
+          "offset": [
+            103,
+            1
+          ],
+          "size": [
+            16,
+            16
+          ],
+          "margin": {},
+          "padding": {}
+        },
+        "kind": {
+          "atlas": "relics",
+          "kind": "image",
+          "tile": "equipped"
+        },
+        "visible_if": "flags.bow == 1"
+      },
+      {
+        "id": "ward",
+        "title": "Ward",
+        "layout": {
+          "offset": [
+            258,
+            1
+          ],
+          "size": [
+            16,
+            16
+          ],
+          "margin": {},
+          "padding": {}
+        },
+        "kind": {
+          "atlas": "relics",
+          "kind": "image",
+          "tile": "ward"
+        },
+        "visible_if": "flags.ward == 1"
+      },
+      {
+        "id": "cinder",
+        "title": "Cinder",
+        "layout": {
+          "offset": [
+            258,
+            1
+          ],
+          "size": [
+            16,
+            16
+          ],
+          "margin": {},
+          "padding": {}
+        },
+        "kind": {
+          "atlas": "relics",
+          "kind": "image",
+          "tile": "cinder"
+        },
+        "visible_if": "flags.ember == 1"
+      },
+      {
+        "id": "sabre",
+        "title": "Sabre",
+        "layout": {
+          "offset": [
+            174,
+            1
+          ],
+          "size": [
+            16,
+            16
+          ],
+          "margin": {},
+          "padding": {}
+        },
+        "kind": {
+          "atlas": "relics",
+          "kind": "image",
+          "tile": "sabre"
+        },
+        "visible_if": "flags.forged == 1"
+      },
+      {
+        "id": "tonic",
+        "title": "Tonic",
+        "layout": {
+          "offset": [
+            244,
+            1
+          ],
+          "size": [
+            16,
+            16
+          ],
+          "margin": {},
+          "padding": {}
+        },
+        "kind": {
+          "atlas": "relics",
+          "kind": "image",
+          "tile": "tonic"
+        },
+        "visible_if": "player.inventory.Tonic >= 1"
+      },
+      {
+        "id": "leaf",
+        "title": "Leaf",
+        "layout": {
+          "offset": [
+            273,
+            1
+          ],
+          "size": [
+            16,
+            16
+          ],
+          "margin": {},
+          "padding": {}
+        },
+        "kind": {
+          "atlas": "relics",
+          "kind": "image",
+          "tile": "leaf"
+        },
+        "visible_if": "flags.grove == 1"
+      },
+      {
+        "id": "glass",
+        "title": "Glass",
+        "layout": {
+          "offset": [
+            295,
+            1
+          ],
+          "size": [
+            16,
+            16
+          ],
+          "margin": {},
+          "padding": {}
+        },
+        "kind": {
+          "atlas": "relics",
+          "kind": "image",
+          "tile": "glass"
+        },
+        "visible_if": "flags.mine == 1"
+      },
+      {
+        "id": "purse",
+        "title": "Shell purse",
+        "layout": {
+          "offset": [
+            216,
+            1
+          ],
+          "size": [
+            16,
+            16
+          ],
+          "margin": {},
+          "padding": {}
+        },
+        "kind": {
+          "atlas": "relics",
+          "kind": "image",
+          "tile": "num",
+          "index": {
+            "kind": "expression",
+            "expression": "min(10, player.inventory.Shell)"
+          }
+        }
+      }
+    ]
+  }
+}

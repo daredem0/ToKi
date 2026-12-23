@@ -1,4 +1,5 @@
 mod prepare;
+pub use prepare::TextPreview;
 
 use crate::RenderError;
 use glyphon::{

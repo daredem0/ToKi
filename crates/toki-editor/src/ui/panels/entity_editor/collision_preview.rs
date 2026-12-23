@@ -76,6 +76,58 @@ pub fn render_collision_preview(
         .unwrap();
 
     draw_and_handle_collision_box(ui, edit, canvas_rect, scale_x, scale_y, &response);
+    if let Some(footprint) = edit.definition.rendering.grounding.footprint {
+        ui.small("The grounding footprint supplies the effective collision box. Dragging here updates both.");
+        if footprint.offset != edit.definition.collision.offset
+            || footprint.size != edit.definition.collision.size
+        {
+            ui.colored_label(
+                ui.visuals().warn_fg_color,
+                "The stored collision fields differ from the footprint used in play.",
+            );
+        }
+    }
+    if let Some(collision) = edit.definition.get_collision_box() {
+        let bounds = collision.world_bounds(glam::IVec2::ZERO);
+        ui.label(format!(
+            "Effective box {} at {} · center ({}, {})",
+            bounds.1,
+            bounds.0,
+            sprite_size[0] / 2,
+            sprite_size[1] / 2
+        ));
+        ui.collapsing("Four attack areas", |ui| {
+            use toki_core::game::spatial::{melee_box, DIRECTIONS};
+            let (rect, _) = ui.allocate_exact_size(
+                egui::vec2(ui.available_width(), 138.),
+                egui::Sense::hover(),
+            );
+            let scale = rect.width().min(rect.height()) / (bounds.1.max_element().max(1) as f32 * 3.3);
+            let base = bounds.0.as_vec2() + bounds.1.as_vec2() / 2.;
+            for dir in DIRECTIONS {
+                let (p, s) = melee_box(bounds, dir);
+                let offset = (p.as_vec2() + s.as_vec2() / 2. - base) * scale;
+                let area = egui::Rect::from_center_size(
+                    rect.center() + egui::vec2(offset.x, offset.y),
+                    egui::vec2(s.x as f32, s.y as f32) * scale,
+                );
+                ui.painter().rect_stroke(
+                    area,
+                    0.,
+                    egui::Stroke::new(1.3, egui::Color32::LIGHT_RED),
+                    egui::StrokeKind::Inside,
+                );
+                ui.painter().text(
+                    area.center(),
+                    egui::Align2::CENTER_CENTER,
+                    format!("{dir:?}"),
+                    egui::FontId::proportional(11.),
+                    egui::Color32::WHITE,
+                );
+            }
+            ui.small("Offsets use the sprite’s top left. An attack has to overlap the target by at least one pixel.");
+        });
+    }
 
     ui.add_space(4.0);
 }
@@ -252,8 +304,11 @@ fn draw_and_handle_collision_box(
     scale_y: f32,
     response: &egui::Response,
 ) {
-    let offset = edit.definition.collision.offset;
-    let size = edit.definition.collision.size;
+    let Some(collision) = edit.definition.get_collision_box() else {
+        return;
+    };
+    let offset = collision.offset.to_array();
+    let size = collision.size.to_array();
 
     let box_screen = egui::Rect::from_min_size(
         egui::pos2(
@@ -336,6 +391,10 @@ fn detect_edge(pointer: egui::Pos2, rect: egui::Rect) -> Edge {
 }
 
 fn apply_drag_snapped(edit: &mut EntityEditState, edge: Edge, pixel_x: i32, pixel_y: i32) {
+    if let Some(effective) = edit.definition.get_collision_box() {
+        edit.definition.collision.offset = effective.offset.to_array();
+        edit.definition.collision.size = effective.size.to_array();
+    }
     let offset = &mut edit.definition.collision.offset;
     let size = &mut edit.definition.collision.size;
 

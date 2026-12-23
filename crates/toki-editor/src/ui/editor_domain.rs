@@ -76,6 +76,9 @@ pub enum RuleActionEditorKind {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, EnumIter)]
 pub enum RuleConditionEditorKind {
     Always,
+    EntryReason,
+    WithinRange,
+    InteractionFocus,
     TargetExists,
     KeyHeld,
     EntityActive,
@@ -267,6 +270,9 @@ pub fn rule_condition_kind(condition: &RuleCondition) -> RuleConditionEditorKind
         RuleCondition::Expression { .. } => RuleConditionEditorKind::Expression,
         RuleCondition::FlagEquals { .. } => RuleConditionEditorKind::FlagEquals,
         RuleCondition::FlagSet { .. } => RuleConditionEditorKind::FlagSet,
+        RuleCondition::WithinRange { .. } => RuleConditionEditorKind::WithinRange,
+        RuleCondition::InteractionFocus { .. } => RuleConditionEditorKind::InteractionFocus,
+        RuleCondition::EntryReason { .. } => RuleConditionEditorKind::EntryReason,
         RuleCondition::FlagGreaterThan { .. } => RuleConditionEditorKind::FlagGreaterThan,
     }
 }
@@ -288,6 +294,9 @@ pub fn rule_condition_kind_label(kind: RuleConditionEditorKind) -> &'static str 
         RuleConditionEditorKind::Expression => "Expression",
         RuleConditionEditorKind::FlagEquals => "FlagEquals",
         RuleConditionEditorKind::FlagSet => "FlagSet",
+        RuleConditionEditorKind::WithinRange => "Within range",
+        RuleConditionEditorKind::InteractionFocus => "Nearest interaction",
+        RuleConditionEditorKind::EntryReason => "Entry reason",
         RuleConditionEditorKind::FlagGreaterThan => "FlagGreaterThan",
     }
 }
@@ -340,6 +349,21 @@ pub fn default_rule_condition(kind: RuleConditionEditorKind) -> RuleCondition {
         },
         RuleConditionEditorKind::FlagSet => RuleCondition::FlagSet {
             flag: String::new(),
+        },
+        RuleConditionEditorKind::WithinRange => RuleCondition::WithinRange {
+            origin: RuleTarget::Player,
+            target: RuleTarget::TriggerOther,
+            area: toki_core::rules::RangeArea::Circle { radius: 32 },
+            inside: true,
+        },
+        RuleConditionEditorKind::InteractionFocus => RuleCondition::InteractionFocus {
+            target: RuleTarget::TriggerOther,
+            radius: 32,
+            mode: Default::default(),
+            focused: true,
+        },
+        RuleConditionEditorKind::EntryReason => RuleCondition::EntryReason {
+            any_of: toki_core::rules::EntryReason::VISIT.to_vec(),
         },
         RuleConditionEditorKind::FlagGreaterThan => RuleCondition::FlagGreaterThan {
             flag: String::new(),

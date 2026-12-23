@@ -86,7 +86,7 @@ pub fn distance_between(a: IVec2, b: IVec2) -> f32 {
 
 /// Generate a random cardinal direction (up, down, left, right).
 pub fn random_cardinal_direction() -> IVec2 {
-    match fastrand::u32(0..4) {
+    match crate::random::draw_u32(0..4) {
         0 => IVec2::new(0, -1), // Up
         1 => IVec2::new(0, 1),  // Down
         2 => IVec2::new(-1, 0), // Left

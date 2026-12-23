@@ -31,7 +31,7 @@ pub(super) fn restore_from_save_data(
         .map_err(|source| RestoreError::PrepareSceneLoad { source })?;
 
     state
-        .apply_prepared_scene_load(&scene_id, prepared)
+        .apply_prepared_scene_load(&scene_id, prepared, crate::rules::EntryReason::Restore)
         .map_err(|source| RestoreError::ApplySceneLoad { source })?;
 
     restore_saved_player(state, save_data);
@@ -46,9 +46,30 @@ fn restore_scene_snapshots(state: &mut GameState, save_data: &SaveData) {
     }
 
     for scene_snapshot in &save_data.scene_snapshots {
-        state.scene.scene_manager.add_scene(scene_snapshot.clone());
+        let mut restored = scene_snapshot.clone();
+        if let Some(authored) = state.scene.scene_manager.get_scene(&restored.name) {
+            upgrade_snapshot(&mut restored, authored);
+        }
+        state.scene.scene_manager.add_scene(restored);
     }
     state.rebuild_persistent_scene_tracking();
+}
+
+fn upgrade_snapshot(saved: &mut crate::Scene, authored: &crate::Scene) {
+    let Some(upgrade) = &authored.save_upgrade else {
+        return;
+    };
+    let version = saved.save_upgrade.as_ref().map_or(0, |v| v.revision);
+    if version >= upgrade.revision {
+        return;
+    }
+    for id in &upgrade.retired_entities {
+        if authored.entity(*id).is_none() {
+            saved.remove_entity(*id);
+        }
+    }
+    saved.rules = authored.rules.clone();
+    saved.save_upgrade = Some(upgrade.clone());
 }
 
 fn restore_legacy_persisted_entities(state: &mut GameState, save_data: &SaveData) {
@@ -57,6 +78,20 @@ fn restore_legacy_persisted_entities(state: &mut GameState, save_data: &SaveData
     }
 
     for persisted in &save_data.persisted_entities {
+        if state
+            .scene
+            .scene_manager
+            .get_scene_by_id(&persisted.scene_name)
+            .is_some_and(|scene| {
+                scene.entity(persisted.entity_id).is_none()
+                    && scene
+                        .save_upgrade
+                        .as_ref()
+                        .is_some_and(|u| u.retired_entities.contains(&persisted.entity_id))
+            })
+        {
+            continue;
+        }
         state
             .scene
             .persistent_scene_entities

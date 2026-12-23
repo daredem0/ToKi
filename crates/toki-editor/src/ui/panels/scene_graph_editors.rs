@@ -157,6 +157,15 @@ impl PanelSystem {
                 changed
             }
             RuleCondition::FlagSet { flag } => Self::edit_flag_name(ui, flag),
+            RuleCondition::WithinRange { .. } | RuleCondition::InteractionFocus { .. } => {
+                ui.push_id(id_prefix, |ui| {
+                    crate::ui::spatial::edit_check(ui, condition)
+                })
+                .inner
+            }
+            RuleCondition::EntryReason { any_of } => {
+                crate::ui::rule_presets::entry_picker(ui, any_of)
+            }
             RuleCondition::FlagGreaterThan { flag, value } => {
                 let mut changed = Self::edit_flag_name(ui, flag);
                 ui.horizontal(|ui| {

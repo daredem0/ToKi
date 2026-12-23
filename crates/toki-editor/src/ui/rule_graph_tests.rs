@@ -486,6 +486,22 @@ fn from_rule_set_merges_shared_condition_and_action_suffixes() {
 
     assert_eq!(condition_nodes.len(), 1);
     assert_eq!(action_nodes.len(), 1);
+    let mut positions = vec![];
+    let compiled = graph
+        .compile_with_origins(|rule, node, part| {
+            if node == action_nodes[0] {
+                positions.push((rule, part));
+            }
+        })
+        .unwrap();
+    assert_eq!(compiled, rules);
+    assert_eq!(
+        positions,
+        [
+            (0, super::RulePart::Action(0)),
+            (1, super::RulePart::Action(0))
+        ]
+    );
     assert!(graph
         .edges
         .iter()

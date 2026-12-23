@@ -73,7 +73,9 @@ impl Default for AiRuntimeState {
             frame_counter: 0,
             wander_phase: WanderPhase::Waiting,
             // Start with random wait so entities don't all move at once
-            wait_frames_remaining: fastrand::u32(INITIAL_WAIT_MIN_FRAMES..=INITIAL_WAIT_MAX_FRAMES),
+            wait_frames_remaining: crate::random::draw_u32(
+                INITIAL_WAIT_MIN_FRAMES..=INITIAL_WAIT_MAX_FRAMES,
+            ),
             seeking_mate: None,
             separation_state: None,
         }

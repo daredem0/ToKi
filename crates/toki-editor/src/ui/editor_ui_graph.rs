@@ -22,7 +22,9 @@ pub(crate) fn load_graph_layouts_from_project(
     graph_layouts: &HashMap<String, SceneGraphLayout>,
 ) {
     crate::ui::editor_context::graph_state_mut(ui_state).layouts_by_scene = graph_layouts.clone();
-    crate::ui::editor_context::graph_state_mut(ui_state).layout_dirty = false;
+    let state = crate::ui::editor_context::graph_state_mut(ui_state);
+    state.layout_dirty = false;
+    state.awaiting_scene_save.clear();
 }
 
 pub(crate) fn load_rule_graph_drafts_from_project(

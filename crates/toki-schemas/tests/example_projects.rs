@@ -20,7 +20,11 @@ fn game_examples_match_the_asset_schemas() {
             ("assets/tilemaps", "map"),
             ("assets/tilesets", "tileset"),
             ("assets/sprites", "atlas"),
+            ("ui", "ui_layout"),
         ] {
+            if dir == "ui" && !examples.join(game).join(dir).exists() {
+                continue;
+            }
             for entry in fs::read_dir(examples.join(game).join(dir)).unwrap() {
                 let path = entry.unwrap().path();
                 if path.extension().is_none_or(|ext| ext != "json") {
@@ -32,6 +36,14 @@ fn game_examples_match_the_asset_schemas() {
                     "atlas" if doc["sheet_type"] == "objects" => "object_sheet",
                     _ => kind,
                 };
+                if kind == "ui_layout" {
+                    let loaded =
+                        toki_core::project_assets::load_ui_layout_from_path(&path).unwrap();
+                    let saved = serde_json::to_value(loaded).unwrap();
+                    schemas[kind].validate(&saved).unwrap_or_else(|mut errors| {
+                        panic!("Reopening {}: {}", path.display(), errors.next().unwrap())
+                    });
+                }
                 schemas[kind].validate(&doc).unwrap_or_else(|mut errors| {
                     let err = errors.next().unwrap();
                     panic!("{} at {}: {err}", path.display(), err.instance_path);

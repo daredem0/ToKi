@@ -71,9 +71,89 @@ impl Default for UiWidgetNode {
     }
 }
 
+impl UiWidgetNode {
+    pub fn validate_icons(&self) -> Result<(), String> {
+        let valid = match &self.kind {
+            UiWidgetKind::Image { source, scale, .. } => {
+                let (atlas, tile) = source.parts();
+                *scale > 0
+                    && !tile.trim().is_empty()
+                    && (!atlas.trim().is_empty() || matches!(source, UiImageSource::Legacy { .. }))
+            }
+            UiWidgetKind::IconMeter {
+                atlas,
+                full,
+                partial,
+                empty,
+                count,
+                units,
+                stride,
+                scale,
+                ..
+            } => {
+                *count > 0
+                    && *units > 0
+                    && *stride > 0
+                    && *scale > 0
+                    && [Some(atlas), Some(full), partial.as_ref(), empty.as_ref()]
+                        .into_iter()
+                        .flatten()
+                        .all(|s| !s.trim().is_empty())
+            }
+            _ => true,
+        };
+        if !valid {
+            return Err(format!("widget {}: supply atlas and tile names and positive whole numbers for scale, count, units and stride",self.id));
+        }
+        self.children.iter().try_for_each(Self::validate_icons)
+    }
+}
+
+/// Older schemas used one image_id. A bare tile name is valid if it is unique.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(untagged, deny_unknown_fields)]
+pub enum UiImageSource {
+    Tile { atlas: String, tile: String },
+    Legacy { image_id: String },
+}
+impl UiImageSource {
+    pub fn parts(&self) -> (&str, &str) {
+        match self {
+            Self::Tile { atlas, tile } => (atlas, tile),
+            Self::Legacy { image_id } => image_id.split_once('/').unwrap_or(("", image_id)),
+        }
+    }
+}
+const fn single_pixel() -> u8 {
+    1
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum UiWidgetKind {
+    Image {
+        #[serde(flatten)]
+        source: UiImageSource,
+        #[serde(default = "single_pixel")]
+        scale: u8,
+        /// Optional integer suffix, e.g. coin0..coin10.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        index: Option<UiBinding>,
+    },
+    IconMeter {
+        atlas: String,
+        full: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        partial: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        empty: Option<String>,
+        #[serde(default = "single_pixel")]
+        scale: u8,
+        count: u8,
+        units: u16,
+        stride: u16,
+        value: UiBinding,
+    },
     Label {
         content: UiTextTemplate,
     },
@@ -493,7 +573,84 @@ impl UiLayoutEngine {
             .and_then(|state| state.focused_widget_id.as_ref())
             .is_some_and(|focused_id| focused_id == &widget.id);
 
+        let push_image =
+            |atlas: &str, tile: &str, scale: u8, offset: f32, output: &mut UiLayoutOutput| {
+                output.composition.push(UiBlock {
+                    image: Some(crate::ui::UiImage {
+                        widget_id: widget.id.clone(),
+                        atlas: atlas.to_owned(),
+                        tile: tile.to_owned(),
+                        scale,
+                    }),
+                    rect: UiRect {
+                        x: (rect.x + offset).round(),
+                        y: rect.y.round(),
+                        ..rect
+                    },
+                    fill_color: None,
+                    border_color: None,
+                    border_thickness: 0.,
+                    text: None,
+                });
+            };
+        let read_int = |binding: &UiBinding| {
+            binding
+                .resolve(*context)
+                .ok()
+                .and_then(value_as_int)
+                .unwrap_or_default()
+        };
         match &widget.kind {
+            UiWidgetKind::Image {
+                source,
+                scale,
+                index,
+            } => {
+                let (atlas, tile) = source.parts();
+                if let Some(binding) = index {
+                    push_image(
+                        atlas,
+                        &format!("{tile}{}", read_int(binding)),
+                        *scale,
+                        0.,
+                        output,
+                    );
+                } else {
+                    push_image(atlas, tile, *scale, 0., output);
+                }
+            }
+            UiWidgetKind::IconMeter {
+                atlas,
+                full,
+                partial,
+                empty,
+                scale,
+                count,
+                units,
+                stride,
+                value,
+            } => {
+                let total = read_int(value).max(0);
+                for i in 0..*count {
+                    let remaining = total - i32::from(i) * i32::from(*units);
+                    let tile = if remaining >= i32::from(*units) {
+                        Some(full)
+                    } else if remaining > 0 {
+                        partial.as_ref().or(empty.as_ref())
+                    } else {
+                        empty.as_ref()
+                    };
+                    if let Some(tile) = tile {
+                        push_image(
+                            atlas,
+                            tile,
+                            *scale,
+                            f32::from(i) * f32::from(*stride),
+                            output,
+                        );
+                    }
+                }
+            }
             UiWidgetKind::Label { content } => {
                 let text = render_text_template(content, *context);
                 let mut block = make_panel_block(widget, rect, theme, highlighted);
@@ -542,6 +699,7 @@ impl UiLayoutEngine {
                     height: content_rect.height,
                 };
                 output.composition.push(UiBlock {
+                    image: None,
                     rect: fill_rect,
                     fill_color: Some(color_to_f32(fill_color)),
                     border_color: None,
@@ -572,6 +730,7 @@ impl UiLayoutEngine {
                     theme.border_color,
                 );
                 output.composition.push(UiBlock {
+                    image: None,
                     rect: track_rect,
                     fill_color: Some(color_to_f32(track_color)),
                     border_color: Some(color_to_f32(
@@ -581,6 +740,7 @@ impl UiLayoutEngine {
                     text: None,
                 });
                 output.composition.push(UiBlock {
+                    image: None,
                     rect: UiRect {
                         x: track_rect.x,
                         y: track_rect.y,
@@ -595,6 +755,7 @@ impl UiLayoutEngine {
                 if *show_value {
                     let percent = (fraction * 100.0).round() as i32;
                     let mut label_block = UiBlock {
+                        image: None,
                         rect,
                         fill_color: None,
                         border_color: None,
@@ -973,6 +1134,7 @@ fn make_panel_block(
     highlighted: bool,
 ) -> UiBlock {
     UiBlock {
+        image: None,
         rect,
         fill_color: Some(color_to_f32(
             widget.style.fill_color.unwrap_or(theme.background_color),
@@ -1239,6 +1401,72 @@ mod tests {
             },
             binding_overrides,
             declared_flags,
+        }
+    }
+
+    #[test]
+    fn icon_meter_draws_each_heart_with_a_single_binding() {
+        let mut layout:UiLayoutAsset=serde_json::from_value(serde_json::json!({
+            "id":"hud","root":{"id":"hearts","layout":{"offset":[2,1],"margin":{}},
+             "kind":{"kind":"icon_meter","atlas":"relics","full":"heart","partial":"half","empty":"empty","count":6,"units":2,"stride":15,"value":{"kind":"value_path","path":"player.health"}}}
+        })).unwrap();
+        let mut state = crate::game::GameState::new_empty();
+        let player = crate::game::SceneSystem::spawn_player_at(&mut state, glam::IVec2::ZERO);
+        for (hp, tiles) in [
+            (0, "eeeeee"),
+            (1, "peeeee"),
+            (2, "heeeee"),
+            (11, "hhhhhp"),
+            (12, "hhhhhh"),
+            (13, "hhhhhh"),
+        ] {
+            let combat = state
+                .world_mut()
+                .entity_manager_mut()
+                .combat_mut(player)
+                .unwrap();
+            combat.stats = crate::entity::EntityStats::from_legacy_health(Some(hp));
+            let output = UiLayoutEngine::compose(
+                &layout,
+                &UiTheme::default(),
+                glam::vec2(320., 240.),
+                binding_context(
+                    state.world().entity_manager(),
+                    state.game_flags(),
+                    Some(player),
+                    &HashMap::new(),
+                    &[],
+                ),
+                None,
+            );
+            assert_eq!(output.composition.blocks.len(), 6);
+            for (i, (block, expected)) in output
+                .composition
+                .blocks
+                .iter()
+                .zip(tiles.chars())
+                .enumerate()
+            {
+                let icon = block.image.as_ref().unwrap();
+                assert_eq!(block.rect.x, 2. + 15. * i as f32);
+                assert_eq!(block.rect.y, 1.);
+                assert_eq!(icon.atlas, "relics");
+                assert_eq!(
+                    icon.tile,
+                    match expected {
+                        'h' if hp == 13 => "new_heart",
+                        'h' => "heart",
+                        'p' => "half",
+                        _ => "empty",
+                    },
+                    "hp={hp}"
+                );
+            }
+            if hp == 12 {
+                if let UiWidgetKind::IconMeter { full, .. } = &mut layout.root.kind {
+                    *full = "new_heart".into();
+                }
+            }
         }
     }
 

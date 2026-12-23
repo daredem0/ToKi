@@ -68,6 +68,13 @@ impl DialogController {
         self.active.is_some()
     }
 
+    /// Identifies a choice even when several inputs occur between simulation ticks.
+    pub fn playtest_cursor(&self) -> Option<String> {
+        self.active
+            .as_ref()
+            .map(|a| format!("{}/{}/{}", a.dialog_id, a.current_node_id, a.selected_index))
+    }
+
     pub fn active_dialog_id(&self) -> Option<&DialogId> {
         self.active.as_ref().map(|active| &active.dialog_id)
     }
@@ -111,60 +118,7 @@ impl DialogController {
         let active = self.active.as_ref()?;
         let dialog = self.dialogs.get(&active.dialog_id)?;
         let node = dialog.node(&active.current_node_id)?;
-        let body = match &node.kind {
-            DialogNodeKind::Line { body, .. }
-            | DialogNodeKind::Choice { body, .. }
-            | DialogNodeKind::End { body, .. } => body.clone(),
-            DialogNodeKind::Branch { .. } => String::new(),
-        };
-        let title = node
-            .speaker_name
-            .clone()
-            .filter(|speaker| !speaker.trim().is_empty())
-            .unwrap_or_else(|| dialog.title.clone());
-        let entries = match &node.kind {
-            DialogNodeKind::Line { next_node_id, .. } => line_entries(
-                dialog.allow_cancel,
-                next_node_id.is_some(),
-                active.selected_index,
-            ),
-            DialogNodeKind::Choice { choices, .. } => {
-                let choice_entries =
-                    choices
-                        .iter()
-                        .enumerate()
-                        .map(|(index, choice)| MenuViewEntry {
-                            text: choice.label.clone(),
-                            selected: index == active.selected_index,
-                            selectable: true,
-                            border_style_override: None,
-                        });
-                if dialog.allow_cancel {
-                    choice_entries
-                        .chain(std::iter::once(MenuViewEntry {
-                            text: "Cancel".to_string(),
-                            selected: active.selected_index == choices.len(),
-                            selectable: true,
-                            border_style_override: None,
-                        }))
-                        .collect()
-                } else {
-                    choice_entries.collect()
-                }
-            }
-            DialogNodeKind::End { .. } => {
-                line_entries(dialog.allow_cancel, false, active.selected_index)
-            }
-            DialogNodeKind::Branch { .. } => Vec::new(),
-        };
-
-        Some(MenuDialogView {
-            dialog_id: dialog.id.to_string(),
-            title,
-            body,
-            entries,
-            hide_main_menu: true,
-        })
+        Some(dialog_node_view(dialog, node, active.selected_index))
     }
 
     pub fn handle_input(
@@ -549,6 +503,64 @@ fn resolve_dialog_target(
         DialogConditionTarget::Player => game_state.world().player_id(),
         DialogConditionTarget::Interactor => context.interactor,
         DialogConditionTarget::Speaker => context.speaker,
+    }
+}
+
+/// Produce the exact rows (including cancel and default labels) used by
+/// runtime play and the editor's per-node preview.
+pub fn dialog_node_view(
+    dialog: &DialogTree,
+    node: &crate::dialog::DialogNode,
+    selected_index: usize,
+) -> MenuDialogView {
+    let body = match &node.kind {
+        DialogNodeKind::Line { body, .. }
+        | DialogNodeKind::Choice { body, .. }
+        | DialogNodeKind::End { body, .. } => body.clone(),
+        DialogNodeKind::Branch { .. } => String::new(),
+    };
+    let title = node
+        .speaker_name
+        .clone()
+        .filter(|speaker| !speaker.trim().is_empty())
+        .unwrap_or_else(|| dialog.title.clone());
+    let entries = match &node.kind {
+        DialogNodeKind::Line { next_node_id, .. } => {
+            line_entries(dialog.allow_cancel, next_node_id.is_some(), selected_index)
+        }
+        DialogNodeKind::Choice { choices, .. } => {
+            let choice_entries = choices
+                .iter()
+                .enumerate()
+                .map(|(index, choice)| MenuViewEntry {
+                    text: choice.label.clone(),
+                    selected: index == selected_index,
+                    selectable: true,
+                    border_style_override: None,
+                });
+            if dialog.allow_cancel {
+                choice_entries
+                    .chain(std::iter::once(MenuViewEntry {
+                        text: "Cancel".to_string(),
+                        selected: selected_index == choices.len(),
+                        selectable: true,
+                        border_style_override: None,
+                    }))
+                    .collect()
+            } else {
+                choice_entries.collect()
+            }
+        }
+        DialogNodeKind::End { .. } => line_entries(dialog.allow_cancel, false, selected_index),
+        DialogNodeKind::Branch { .. } => Vec::new(),
+    };
+
+    MenuDialogView {
+        dialog_id: dialog.id.to_string(),
+        title,
+        body,
+        entries,
+        hide_main_menu: true,
     }
 }
 

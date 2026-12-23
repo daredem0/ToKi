@@ -31,6 +31,7 @@ impl RuleEngine<'_> {
         action: &RuleAction,
         context: &TriggerContext,
         command_buffer: &mut Vec<RuleCommand>,
+        reads: Option<&mut Vec<String>>,
     ) {
         if log_enabled {
             info!(rule_id = %rule_id, action = ?action, "Rule action passed");
@@ -41,7 +42,7 @@ impl RuleEngine<'_> {
             | RuleAction::PlayMusic { .. }
             | RuleAction::PlayAnimation { .. }
             | RuleAction::SetVelocity { .. } => {
-                self.buffer_audio_or_motion_action(action, context, command_buffer);
+                self.buffer_audio_or_motion_action(action, context, command_buffer, reads);
             }
             RuleAction::SwitchScene { .. }
             | RuleAction::StartDialog { .. }
@@ -50,7 +51,12 @@ impl RuleEngine<'_> {
             | RuleAction::UpdateUiBinding { .. }
             | RuleAction::SaveGame { .. }
             | RuleAction::LoadGame { .. } => {
-                self.buffer_scene_dialog_or_persistence_action(action, context, command_buffer);
+                self.buffer_scene_dialog_or_persistence_action(
+                    action,
+                    context,
+                    command_buffer,
+                    reads,
+                );
             }
             RuleAction::Spawn { .. }
             | RuleAction::DestroySelf { .. }
@@ -58,14 +64,14 @@ impl RuleEngine<'_> {
             | RuleAction::HealEntity { .. }
             | RuleAction::SetEntityActive { .. }
             | RuleAction::TeleportEntity { .. } => {
-                self.buffer_entity_mutation_action(action, context, command_buffer);
+                self.buffer_entity_mutation_action(action, context, command_buffer, reads);
             }
             RuleAction::AddInventoryItem { .. }
             | RuleAction::RemoveInventoryItem { .. }
             | RuleAction::SetFlag { .. }
             | RuleAction::IncrementFlag { .. }
             | RuleAction::ClearFlag { .. } => {
-                self.buffer_inventory_or_flag_action(action, context, command_buffer);
+                self.buffer_inventory_or_flag_action(action, context, command_buffer, reads);
             }
         }
     }
@@ -75,6 +81,7 @@ impl RuleEngine<'_> {
         action: &RuleAction,
         context: &TriggerContext,
         command_buffer: &mut Vec<RuleCommand>,
+        reads: Option<&mut Vec<String>>,
     ) {
         match action {
             RuleAction::PlaySound { channel, sound_id } => {
@@ -87,7 +94,7 @@ impl RuleEngine<'_> {
                 self.buffer_play_animation(*target, *state, context, command_buffer);
             }
             RuleAction::SetVelocity { target, velocity } => {
-                self.buffer_set_velocity(*target, velocity, context, command_buffer);
+                self.buffer_set_velocity(*target, velocity, context, command_buffer, reads);
             }
             _ => unreachable!("audio or motion helper only handles audio or motion actions"),
         }
@@ -98,6 +105,7 @@ impl RuleEngine<'_> {
         action: &RuleAction,
         context: &TriggerContext,
         command_buffer: &mut Vec<RuleCommand>,
+        reads: Option<&mut Vec<String>>,
     ) {
         match action {
             RuleAction::SwitchScene {
@@ -151,7 +159,7 @@ impl RuleEngine<'_> {
             } => {
                 let binding_key = binding_key.trim();
                 if !ui_id.as_str().trim().is_empty() && !binding_key.is_empty() {
-                    match value.resolve(self.value_path_context(context)) {
+                    match value.resolve_observed(self.value_path_context(context), reads) {
                         Ok(value) => {
                             command_buffer.push(RuleCommand::Ui(UiCommand::UpdateUiBinding {
                                 ui_id: ui_id.clone(),
@@ -186,12 +194,13 @@ impl RuleEngine<'_> {
         action: &RuleAction,
         context: &TriggerContext,
         command_buffer: &mut Vec<RuleCommand>,
+        mut reads: Option<&mut Vec<String>>,
     ) {
         match action {
             RuleAction::Spawn {
                 entity_type,
                 position,
-            } => match position.resolve(self.value_path_context(context)) {
+            } => match position.resolve_observed(self.value_path_context(context), reads) {
                 Ok(position) => command_buffer.push(RuleCommand::Entity(EntityCommand::Spawn {
                     entity_type: *entity_type,
                     position: glam::IVec2::new(position[0], position[1]),
@@ -208,7 +217,7 @@ impl RuleEngine<'_> {
                 });
             }
             RuleAction::DamageEntity { target, amount } => {
-                match amount.resolve(self.value_path_context(context)) {
+                match amount.resolve_observed(self.value_path_context(context), reads) {
                     Ok(amount) => {
                         self.resolve_and_push(*target, context, command_buffer, |entity_id| {
                             RuleCommand::Entity(EntityCommand::DamageEntity { entity_id, amount })
@@ -222,7 +231,7 @@ impl RuleEngine<'_> {
                 }
             }
             RuleAction::HealEntity { target, amount } => {
-                match amount.resolve(self.value_path_context(context)) {
+                match amount.resolve_observed(self.value_path_context(context), reads) {
                     Ok(amount) => {
                         self.resolve_and_push(*target, context, command_buffer, |entity_id| {
                             RuleCommand::Entity(EntityCommand::HealEntity { entity_id, amount })
@@ -248,8 +257,9 @@ impl RuleEngine<'_> {
                 tile_x,
                 tile_y,
             } => {
-                let resolved_x = tile_x.resolve(self.value_path_context(context));
-                let resolved_y = tile_y.resolve(self.value_path_context(context));
+                let resolved_x =
+                    tile_x.resolve_observed(self.value_path_context(context), reads.as_deref_mut());
+                let resolved_y = tile_y.resolve_observed(self.value_path_context(context), reads);
                 match (resolved_x, resolved_y) {
                     (Ok(tile_x), Ok(tile_y)) if tile_x >= 0 && tile_y >= 0 => {
                         self.resolve_and_push(*target, context, command_buffer, |entity_id| {
@@ -280,6 +290,7 @@ impl RuleEngine<'_> {
         action: &RuleAction,
         context: &TriggerContext,
         command_buffer: &mut Vec<RuleCommand>,
+        reads: Option<&mut Vec<String>>,
     ) {
         match action {
             RuleAction::AddInventoryItem {
@@ -311,7 +322,7 @@ impl RuleEngine<'_> {
             RuleAction::SetFlag { flag, value } => {
                 let flag = flag.trim();
                 if !flag.is_empty() {
-                    match value.resolve(self.value_path_context(context)) {
+                    match value.resolve_observed(self.value_path_context(context), reads) {
                         Ok(value) => {
                             command_buffer.push(RuleCommand::Progress(ProgressCommand::SetFlag {
                                 flag: flag.to_string(),
@@ -329,7 +340,7 @@ impl RuleEngine<'_> {
             RuleAction::IncrementFlag { flag, amount } => {
                 let flag = flag.trim();
                 if !flag.is_empty() {
-                    match amount.resolve(self.value_path_context(context)) {
+                    match amount.resolve_observed(self.value_path_context(context), reads) {
                         Ok(amount) => command_buffer.push(RuleCommand::Progress(
                             ProgressCommand::IncrementFlag {
                                 flag: flag.to_string(),
@@ -406,8 +417,9 @@ impl RuleEngine<'_> {
         velocity: &crate::rules::RuleVec2IntSource,
         context: &TriggerContext,
         command_buffer: &mut Vec<RuleCommand>,
+        reads: Option<&mut Vec<String>>,
     ) {
-        match velocity.resolve(self.value_path_context(context)) {
+        match velocity.resolve_observed(self.value_path_context(context), reads) {
             Ok(velocity) => self.resolve_and_push(target, context, command_buffer, |entity_id| {
                 RuleCommand::Motion(MotionCommand::SetVelocity {
                     entity_id,
@@ -468,7 +480,7 @@ mod tests {
         let mut runtime = RuleRuntimeState::default();
         let engine = make_engine(manager, &rules, &flags, &mut runtime);
         let mut commands = Vec::new();
-        engine.buffer_rule_action("r", false, action, context, &mut commands);
+        engine.buffer_rule_action("r", false, action, context, &mut commands, None);
         commands
     }
 

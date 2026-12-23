@@ -369,7 +369,11 @@ pub(crate) fn render_graph_canvas(
     actions
 }
 
-fn node_canvas_size(painter: &egui::Painter, node: &GraphCanvasNode, scale: f32) -> Vec2 {
+pub(super) fn node_canvas_size(
+    painter: &egui::Painter,
+    node: &GraphCanvasNode,
+    scale: f32,
+) -> Vec2 {
     let height =
         BASE_NODE_HEIGHT + node.output_ports.len().saturating_sub(1) as f32 * PORT_ROW_HEIGHT;
     Vec2::new(

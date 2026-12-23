@@ -52,7 +52,13 @@ impl InspectorSystem {
         } else {
             format!("{} ({:?})", rule.id, rule.trigger)
         };
+        let jump = ui.ctx().data_mut(|d| {
+            d.remove_temp::<crate::ui::playtest::Part>(crate::ui::playtest::focus_id(
+                scene_name, &rule.id,
+            ))
+        });
         egui::CollapsingHeader::new(header)
+            .open(jump.map(|_| true))
             .id_salt(format!("rule_header_{}_{}", scene_name, rule_index))
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
@@ -88,6 +94,9 @@ impl InspectorSystem {
                 });
 
                 ui.horizontal(|ui| {
+                    if jump == Some(crate::ui::playtest::Part::Trigger) {
+                        ui.scroll_to_cursor(Some(egui::Align::Center));
+                    }
                     ui.label("Trigger:");
                     let mut trigger_kind = Self::trigger_kind(&rule.trigger);
                     egui::ComboBox::from_id_salt(format!(
@@ -255,12 +264,17 @@ impl InspectorSystem {
                     outcome.changed = true;
                 }
                 ui.separator();
+                super::rule_hints(ui, rule);
                 ui.label("Conditions");
 
                 let mut remove_condition_index = None;
                 for (condition_index, condition) in rule.conditions.iter_mut().enumerate() {
                     ui.group(|ui| {
                         ui.horizontal(|ui| {
+                            if jump == Some(crate::ui::playtest::Part::Condition(condition_index)) {
+                                ui.scroll_to_cursor(Some(egui::Align::Center));
+                                ui.strong("Inspected");
+                            }
                             ui.label(format!("Condition {}", condition_index + 1));
                             if ui.small_button("✕").clicked() {
                                 remove_condition_index = Some(condition_index);
@@ -304,6 +318,10 @@ impl InspectorSystem {
                 for (action_index, action) in rule.actions.iter_mut().enumerate() {
                     ui.group(|ui| {
                         ui.horizontal(|ui| {
+                            if jump == Some(crate::ui::playtest::Part::Action(action_index)) {
+                                ui.scroll_to_cursor(Some(egui::Align::Center));
+                                ui.strong("Inspected");
+                            }
                             ui.label(format!("Action {}", action_index + 1));
                             if ui.small_button("✕").clicked() {
                                 remove_action_index = Some(action_index);
@@ -1023,6 +1041,16 @@ impl InspectorSystem {
             }
             RuleCondition::FlagSet { flag } => {
                 changed |= Self::render_flag_name_editor(ui, flag);
+            }
+            RuleCondition::WithinRange { .. } | RuleCondition::InteractionFocus { .. } => {
+                changed |= ui
+                    .push_id((scene_name, rule_index, condition_index), |ui| {
+                        crate::ui::spatial::edit_check(ui, condition)
+                    })
+                    .inner;
+            }
+            RuleCondition::EntryReason { any_of } => {
+                changed |= crate::ui::rule_presets::entry_picker(ui, any_of);
             }
             RuleCondition::FlagGreaterThan { flag, value } => {
                 changed |= Self::render_flag_name_editor(ui, flag);

@@ -28,6 +28,7 @@ pub(crate) mod rules;
 mod scene;
 mod scene_restore;
 mod simulation;
+pub mod spatial;
 mod stat_effects;
 mod transition;
 mod world_context;
@@ -42,11 +43,11 @@ pub use interaction::{InteractionService, InteractionSystem};
 pub use movement::{MovementService, MovementSystem};
 pub use render_queries::GroundShadow;
 pub use render_queries::RenderQueryService;
+pub use rules::{trace, RuleEvaluationService, RuleSystem};
 pub use rules::{
     CollisionEvent, DamageEvent, DeathEvent, InteractionEvent, InteractionSpatial,
     TileTransitionEvent,
 };
-pub use rules::{RuleEvaluationService, RuleSystem};
 pub use scene::{RestoreError, SceneLoadError, SceneSystem};
 pub(crate) use world_context::WorldContext;
 

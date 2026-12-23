@@ -4,6 +4,7 @@ use toki_core::menu::{
     dialog_entry_index_from_widget_id, menu_entry_index_from_widget_id, resolve_dialog_appearance,
     resolve_menu_appearance, DialogThemeOverride, MenuAppearance, MenuInput, MenuThemeOverride,
 };
+use toki_core::playtest::Button;
 use toki_core::ui::UiCommand;
 use toki_core::ui_layout::UiBindingContext;
 use toki_core::DialogStartRequest;
@@ -39,10 +40,21 @@ impl App {
             viewport,
             self.authored_ui_binding_context(&std::collections::HashMap::new()),
         );
-        for surface in surfaces {
+        let mut warnings = std::collections::BTreeSet::new();
+        for mut surface in surfaces {
+            for warning in self
+                .ui_icons
+                .materialize_linear(&mut surface.output.composition)
+            {
+                warnings.insert(format!("Layout {}: {warning}", surface.layout_id));
+            }
             self.rendering
                 .render_logical_viewport_ui_composition(&surface.output.composition);
         }
+        for warning in warnings.difference(&self.ui_icon_warnings) {
+            tracing::warn!("{warning}");
+        }
+        self.ui_icon_warnings = warnings;
     }
 
     pub(super) fn handle_authored_ui_pointer_click(&mut self, position: glam::Vec2) -> bool {
@@ -139,26 +151,7 @@ impl App {
         &self,
         appearance: &MenuAppearance,
     ) -> MenuAppearance {
-        let scale = self.runtime_ui_scale_factor();
-        let mut scaled = appearance.clone();
-        scaled.font_size_px = ((scaled.font_size_px as f32 * scale).round().max(3.0)) as u16;
-        scaled.title_spacing_px =
-            ((scaled.title_spacing_px as f32 * scale).round().max(2.0)) as u16;
-        scaled.button_spacing_px =
-            ((scaled.button_spacing_px as f32 * scale).round().max(2.0)) as u16;
-        scaled.footer_spacing_px =
-            ((scaled.footer_spacing_px as f32 * scale).round().max(2.0)) as u16;
-        scaled.border_thickness_px =
-            ((scaled.border_thickness_px as f32 * scale).round().max(1.0)) as u16;
-        scaled.dialog_speaker_text.font_size_px = ((scaled.dialog_speaker_text.font_size_px as f32
-            * scale)
-            .round()
-            .max(3.0)) as u16;
-        scaled.dialog_body_text.font_size_px = ((scaled.dialog_body_text.font_size_px as f32
-            * scale)
-            .round()
-            .max(3.0)) as u16;
-        scaled
+        appearance.scaled(self.runtime_ui_scale_factor())
     }
 
     pub(super) fn resolved_runtime_menu_appearance(
@@ -260,7 +253,11 @@ impl App {
         };
 
         if self.menu_coordinator.runtime_overlay.is_some() {
-            return self.handle_runtime_overlay_pointer_click(position, viewport);
+            let handled = self.handle_runtime_overlay_pointer_click(position, viewport);
+            if handled {
+                self.unsupported_pointer();
+            }
+            return handled;
         }
 
         if self.dialog_system.is_open() {
@@ -271,6 +268,7 @@ impl App {
                 self.resolved_runtime_dialog_appearance(&self.launch_options.dialog_theme_override);
             let layout = build_dialog_layout(&dialog_view, &appearance, viewport);
             if let Some(entry_index) = dialog_entry_at_position(&layout, &appearance, position) {
+                self.record_button(Button::Choice(entry_index), true);
                 let result = self
                     .dialog_system
                     .activate_entry(entry_index, &self.game_system.game_state);
@@ -281,7 +279,11 @@ impl App {
         }
 
         if self.menu_coordinator.runtime_overlay.is_some() || !self.menu_system.is_open() {
-            return self.handle_authored_ui_pointer_click(position);
+            let handled = self.handle_authored_ui_pointer_click(position);
+            if handled {
+                self.unsupported_pointer();
+            }
+            return handled;
         }
 
         if let Some(dialog_view) = self.menu_system.current_dialog_view() {
@@ -289,10 +291,7 @@ impl App {
                 self.resolved_runtime_menu_appearance(&self.menu_system.settings().theme_override);
             let layout = build_dialog_layout(&dialog_view, &appearance, viewport);
             if let Some(entry_index) = dialog_entry_at_position(&layout, &appearance, position) {
-                if let Some(command) = self.menu_system.activate_dialog_entry(entry_index) {
-                    self.apply_menu_command(command);
-                }
-                return true;
+                return self.dispatch_menu_entry(entry_index, true, true);
             }
             return false;
         }
@@ -305,15 +304,7 @@ impl App {
             self.resolved_runtime_menu_appearance(&self.menu_system.settings().theme_override);
         let layout = build_menu_layout(&menu_view, &appearance, viewport);
         if let Some(entry_index) = menu_entry_at_position(&layout, &appearance, position) {
-            if self
-                .menu_system
-                .select_screen_view_entry(&inventory, entry_index)
-            {
-                if let Some(command) = self.menu_system.handle_input(MenuInput::Confirm) {
-                    self.apply_menu_command(command);
-                }
-                return true;
-            }
+            return self.dispatch_menu_entry(entry_index, true, false);
         }
         false
     }
@@ -336,6 +327,7 @@ impl App {
                 self.resolved_runtime_dialog_appearance(&self.launch_options.dialog_theme_override);
             let layout = build_dialog_layout(&dialog_view, &appearance, viewport);
             if let Some(entry_index) = dialog_entry_at_position(&layout, &appearance, position) {
+                self.record_button(Button::Highlight(entry_index), true);
                 self.dialog_system.select_entry(entry_index);
                 return true;
             }
@@ -351,8 +343,7 @@ impl App {
                 self.resolved_runtime_menu_appearance(&self.menu_system.settings().theme_override);
             let layout = build_dialog_layout(&dialog_view, &appearance, viewport);
             if let Some(entry_index) = dialog_entry_at_position(&layout, &appearance, position) {
-                self.menu_system.select_dialog_entry(entry_index);
-                return true;
+                return self.dispatch_menu_entry(entry_index, false, true);
             }
             return false;
         }
@@ -364,10 +355,44 @@ impl App {
         let appearance =
             self.resolved_runtime_menu_appearance(&self.menu_system.settings().theme_override);
         let layout = build_menu_layout(&menu_view, &appearance, viewport);
-        menu_entry_at_position(&layout, &appearance, position).is_some_and(|entry_index| {
-            self.menu_system
-                .select_screen_view_entry(&inventory, entry_index)
-        })
+        menu_entry_at_position(&layout, &appearance, position)
+            .is_some_and(|entry_index| self.dispatch_menu_entry(entry_index, false, false))
+    }
+
+    pub(super) fn dispatch_menu_entry(
+        &mut self,
+        index: usize,
+        confirm: bool,
+        dialog: bool,
+    ) -> bool {
+        self.record_button(
+            Button::MenuEntry {
+                index,
+                confirm,
+                dialog,
+            },
+            true,
+        );
+        if dialog {
+            if confirm {
+                if let Some(command) = self.menu_system.activate_dialog_entry(index) {
+                    self.apply_menu_command(command);
+                }
+            } else {
+                self.menu_system.select_dialog_entry(index);
+            }
+            return true;
+        }
+        let inventory = self.game_system.game_state.player_inventory_entries();
+        if !self.menu_system.select_screen_view_entry(&inventory, index) {
+            return false;
+        }
+        if confirm {
+            if let Some(command) = self.menu_system.handle_input(MenuInput::Confirm) {
+                self.apply_menu_command(command);
+            }
+        }
+        true
     }
 
     pub(super) fn handle_menu_pointer_drag(&mut self, position: glam::Vec2) -> bool {
@@ -375,7 +400,11 @@ impl App {
         let Some(position) = self.runtime_menu_position(position) else {
             return false;
         };
-        self.handle_runtime_overlay_pointer_drag(position, viewport)
+        let handled = self.handle_runtime_overlay_pointer_drag(position, viewport);
+        if handled {
+            self.unsupported_pointer();
+        }
+        handled
     }
 
     pub(super) fn clear_menu_pointer_drag(&mut self) {
@@ -411,7 +440,7 @@ impl App {
         true
     }
 
-    fn apply_dialog_advance_result(
+    pub(super) fn apply_dialog_advance_result(
         &mut self,
         result: toki_core::dialog_runtime::DialogAdvanceResult,
     ) {

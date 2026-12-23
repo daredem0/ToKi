@@ -55,3 +55,48 @@ fn save_and_restore_keeps_inactive_decorations_renderable() {
         "inactive decorations should still be renderable after save/load"
     );
 }
+
+#[test]
+fn upgrades_remove_only_explicitly_retired_entities_from_older_slots() {
+    let mut before = Scene::new("pond".into());
+    for id in [5, 8] {
+        before.add_entity(build_decoration_entity(
+            id,
+            DecorationSpec::new(IVec2::new(32, 48), UVec2::splat(16), "decor", "tree"),
+        ));
+    }
+    let mut game = GameState::new_empty();
+    SceneSystem::add_scene(&mut game, before.clone());
+    SceneSystem::load(&mut game, "pond").unwrap();
+    let slot = toki_core::serialization::SaveData::capture(&game, 1).unwrap();
+    let mut after = Scene::new("pond".into());
+    after.save_upgrade = Some(toki_core::scene::SceneSaveUpgrade {
+        revision: 1,
+        retired_entities: vec![5],
+    });
+    let mut newer = GameState::new_empty();
+    SceneSystem::add_scene(&mut newer, after);
+    SceneSystem::restore_from_save_data(&mut newer, &slot).unwrap();
+    let scene = SceneSystem::active_scene(&newer).unwrap();
+    assert!(scene.entity(5).is_none());
+    assert!(scene.entity(8).is_some());
+    assert_eq!(scene.save_upgrade.as_ref().unwrap().revision, 1);
+    let mut same = toki_core::serialization::SaveData::capture(&newer, 1).unwrap();
+    same.scene_snapshots[0].add_entity(before.entity(5).unwrap().clone());
+    SceneSystem::restore_from_save_data(&mut newer, &same).unwrap();
+    assert!(
+        SceneSystem::active_scene(&newer)
+            .unwrap()
+            .entity(5)
+            .is_some(),
+        "current slots preserve newly allocated entities"
+    );
+    SceneSystem::restore_from_save_data(&mut game, &slot).unwrap();
+    assert!(
+        SceneSystem::active_scene(&game)
+            .unwrap()
+            .entity(5)
+            .is_some(),
+        "no opt-in preserves prior behavior"
+    );
+}

@@ -10,6 +10,19 @@
     "entities"
   ],
   "properties": {
+    "save_upgrade": {
+      "type": "object",
+      "description": "On loading an older save, use current rules and remove only the listed obsolete entities.",
+      "required": ["revision"],
+      "additionalProperties": false,
+      "properties": {
+        "revision": {"type": "integer", "minimum": 1, "maximum": 4294967295},
+        "retired_entities": {
+          "type": "array", "uniqueItems": true,
+          "items": {"type": "integer", "minimum": 0, "maximum": 4294967295}
+        }
+      }
+    },
     "name": {
       "type": "string",
       "description": "The name of the scene"
@@ -672,6 +685,59 @@
               },
               {
                 "type": "object",
+                "required": ["WithinRange"],
+                "additionalProperties": false,
+                "properties": {
+                  "WithinRange": {
+                    "type": "object",
+                    "required": ["origin", "target", "area", "inside"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "origin": {"$ref": "#/definitions/ruleTarget"},
+                      "target": {"$ref": "#/definitions/ruleTarget"},
+                      "area": {
+                        "oneOf": [{"type": "object", "required": ["Circle"], "additionalProperties": false, "properties": {"Circle": {"type": "object", "required": ["radius"], "additionalProperties": false, "properties": {"radius": {"type": "integer", "minimum": 0, "maximum": 4294967295}}}}}, {"type": "object", "required": ["Rectangle"], "additionalProperties": false, "properties": {"Rectangle": {"type": "object", "required": ["half_width", "half_height"], "additionalProperties": false, "properties": {"half_width": {"type": "integer", "minimum": 0, "maximum": 4294967295}, "half_height": {"type": "integer", "minimum": 0, "maximum": 4294967295}}}}}]
+                      },
+                      "inside": {"type": "boolean"}
+                    }
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": ["InteractionFocus"],
+                "additionalProperties": false,
+                "properties": {
+                  "InteractionFocus": {
+                    "type": "object",
+                    "required": ["target", "radius", "mode", "focused"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "target": {"$ref": "#/definitions/ruleTarget"},
+                      "radius": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+                      "mode": {"enum": ["Overlap", "Adjacent", "InFront"]},
+                      "focused": {"type": "boolean"}
+                    }
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": ["EntryReason"],
+                "additionalProperties": false,
+                "properties": {
+                  "EntryReason": {
+                    "type": "object",
+                    "required": ["any_of"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "any_of": {"type": "array", "items": {"enum": ["Start", "Transition", "Restore", "Later"]}}
+                    }
+                  }
+                }
+              },
+              {
+                "type": "object",
                 "required": ["FlagGreaterThan"],
                 "additionalProperties": false,
                 "properties": {
@@ -958,6 +1024,53 @@
                   "type": "string",
                   "minLength": 1
                 }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["ShowUi"],
+          "additionalProperties": false,
+          "properties": {
+            "ShowUi": {
+              "type": "object",
+              "required": ["ui_id"],
+              "additionalProperties": false,
+              "properties": {
+                "ui_id": {"type": "string", "minLength": 1}
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["HideUi"],
+          "additionalProperties": false,
+          "properties": {
+            "HideUi": {
+              "type": "object",
+              "required": ["ui_id"],
+              "additionalProperties": false,
+              "properties": {
+                "ui_id": {"type": "string", "minLength": 1}
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["UpdateUiBinding"],
+          "additionalProperties": false,
+          "properties": {
+            "UpdateUiBinding": {
+              "type": "object",
+              "required": ["ui_id", "binding_key", "value"],
+              "additionalProperties": false,
+              "properties": {
+                "ui_id": {"type": "string", "minLength": 1},
+                "binding_key": {"type": "string", "minLength": 1},
+                "value": {"$ref": "#/definitions/ruleFlagValueSource"}
               }
             }
           }
@@ -1264,19 +1377,6 @@
     "ruleFlagValueSource": {
       "oneOf": [
         {"$ref": "#/definitions/flagValue"},
-        {
-          "oneOf": [
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "integer"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
         {
           "type": "object",
           "required": [

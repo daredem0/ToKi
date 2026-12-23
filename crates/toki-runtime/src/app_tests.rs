@@ -533,6 +533,23 @@ fn build_startup_state_loads_resources_and_scene_from_pack_mount() {
         &pack_path,
         &[
             ("scenes/Main Scene.json".to_string(), scene_json),
+            (
+                "project.toml".into(),
+                br#"
+[runtime]
+scene_persistence = true
+[[runtime.flags.declarations]]
+id = "started"
+default_value = { type = "int", value = 0 }
+[runtime.ui.theme]
+dialog_body_font_size_px = 42
+[runtime.dialog_theme_override]
+width_percent = 88
+[runtime.scene_transitions]
+default_duration_ms = 87
+"#
+                .to_vec(),
+            ),
             ("assets/sprites/creatures.json".to_string(), creatures_atlas),
             ("assets/tilemaps/demo_map.json".to_string(), map_json),
             ("assets/tilesets/demo_map.json".to_string(), terrain_tileset),
@@ -556,8 +573,25 @@ fn build_startup_state_loads_resources_and_scene_from_pack_mount() {
         ..RuntimeLaunchOptions::default()
     };
 
-    let (resources, game_state, _dialogs, _ui_layouts, pack_mount, asset_load_plan, _) =
-        App::build_startup_state(&launch_options);
+    let mut builder = super::AppBuilder::new(launch_options);
+    let super::BuiltStartupState {
+        resources,
+        game_state,
+        pack_mount,
+        asset_load_plan,
+        ..
+    } = builder.build_startup_state();
+    assert_eq!(
+        game_state.flag("started"),
+        Some(&toki_core::FlagValue::Int(0))
+    );
+    assert_eq!(builder.launch_options.ui.theme.dialog_body_font_size_px, 42);
+    assert_eq!(
+        builder.launch_options.dialog_theme_override.width_percent,
+        88
+    );
+    assert_eq!(builder.launch_options.transition.fade_duration_ms, 87);
+    assert!(builder.launch_options.scene_persistence);
 
     assert!(pack_mount.is_some(), "pack mount should be retained");
     assert_eq!(
@@ -630,7 +664,7 @@ fn build_startup_state_uses_scene_player_entry_and_preloads_all_scenes() {
     .expect("creatures atlas");
     write_runtime_map_assets(&project_dir, "demo_map");
 
-    let launch_options = RuntimeLaunchOptions {
+    let mut launch_options = RuntimeLaunchOptions {
         project_path: Some(project_dir.clone()),
         pack_path: None,
         scene_name: Some("Main".to_string()),
@@ -647,7 +681,7 @@ fn build_startup_state_uses_scene_player_entry_and_preloads_all_scenes() {
     };
 
     let (_resources, game_state, _dialogs, _ui_layouts, _pack_mount, asset_load_plan, _) =
-        App::build_startup_state(&launch_options);
+        App::build_startup_state(&mut launch_options);
 
     assert_eq!(
         game_state.scene().scene_manager().active_scene_name(),
@@ -715,7 +749,7 @@ fn build_startup_state_tolerates_stale_scene_manifest_paths() {
     .expect("creatures atlas");
     write_runtime_map_assets(&project_dir, "demo_map");
 
-    let launch_options = RuntimeLaunchOptions {
+    let mut launch_options = RuntimeLaunchOptions {
         project_path: Some(project_dir),
         pack_path: None,
         scene_name: Some("Main Scene".to_string()),
@@ -732,7 +766,7 @@ fn build_startup_state_tolerates_stale_scene_manifest_paths() {
     };
 
     let (_resources, game_state, _dialogs, _ui_layouts, _mount, asset_load_plan, _) =
-        App::build_startup_state(&launch_options);
+        App::build_startup_state(&mut launch_options);
 
     assert_eq!(
         game_state.scene().scene_manager().active_scene_name(),
@@ -842,7 +876,7 @@ fn app_defers_scene_switch_until_fade_out_completes_then_fades_back_in() {
     .expect("creatures atlas");
     write_runtime_map_assets(&project_dir, "demo_map");
 
-    let launch_options = RuntimeLaunchOptions {
+    let mut launch_options = RuntimeLaunchOptions {
         project_path: Some(project_dir),
         pack_path: None,
         scene_name: Some("Main".to_string()),
@@ -860,7 +894,7 @@ fn app_defers_scene_switch_until_fade_out_completes_then_fades_back_in() {
         ..RuntimeLaunchOptions::default()
     };
     let (resources, mut game_state, _dialogs, _ui_layouts, _mount, _asset_load_plan, _) =
-        App::build_startup_state(&launch_options);
+        App::build_startup_state(&mut launch_options);
     let mut transition =
         super::app_transition::SceneTransitionController::new(launch_options.transition.clone());
     let mut audio = FakeAudioSink;
@@ -945,7 +979,7 @@ fn build_startup_state_from_pack_returns_error_when_required_assets_are_missing(
         ],
     );
 
-    let launch_options = RuntimeLaunchOptions {
+    let mut launch_options = RuntimeLaunchOptions {
         project_path: None,
         pack_path: Some(pack_path.clone()),
         scene_name: Some("Main Scene".to_string()),
@@ -961,7 +995,7 @@ fn build_startup_state_from_pack_returns_error_when_required_assets_are_missing(
         ..RuntimeLaunchOptions::default()
     };
 
-    let error = App::build_startup_state_from_pack(&launch_options, &pack_path)
+    let error = App::build_startup_state_from_pack(&mut launch_options, &pack_path)
         .expect_err("missing pack assets should fail startup");
     let text = error.to_string();
     assert!(
@@ -1122,4 +1156,159 @@ fn splash_version_style_shrinks_long_version_to_fit_default_view_width() {
         assert!(style.size_px >= SPLASH_VERSION_MIN_SIZE_PX);
     }
     assert!(estimated_width <= 160.0 - SPLASH_TEXT_HORIZONTAL_PADDING_PX);
+}
+
+#[test]
+fn playtest_pauses_steps_and_preserves_a_private_replay_and_save_root() {
+    use super::app_playtest::Playtest;
+    use toki_core::playtest::{publish, read, Control, Controls, Launch, Recording, Report};
+    let temp = tempfile::tempdir().unwrap();
+    let dir = temp.path();
+    let options = RuntimeLaunchOptions {
+        playtest: Some(dir.into()),
+        ..Default::default()
+    };
+    assert_eq!(
+        App::resolve_save_root_for_launch_options(&options),
+        dir.join("saves")
+    );
+    publish(
+        &dir.join("launch.json"),
+        &Launch {
+            paused: true,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let mut play = Playtest::open(dir).unwrap();
+    let mut state = toki_core::GameState::new_empty();
+    SceneSystem::add_scene(&mut state, Scene::new("pond".into()));
+    SceneSystem::load(&mut state, "pond").unwrap();
+    play.attach(&mut state).unwrap();
+    let mut controls = Controls::new(dir);
+    assert!(!play.advance(&state));
+    controls.send(Control::Step).unwrap();
+    assert!(play.advance(&state));
+    play.finish(&state, None, true);
+    assert!(!play.advance(&state));
+    let report: Report = read(&dir.join("status.json")).unwrap();
+    assert!(report.paused);
+    assert_eq!(report.frame, 1);
+    controls.send(Control::Checkpoint).unwrap();
+    assert!(!play.advance(&state));
+    let saved: Recording = read(&dir.join("recording.json")).unwrap();
+    assert!(saved.frames[0].checkpoint);
+}
+
+#[test]
+fn playtest_records_only_bound_actions_and_checks_the_dialog_before_dispatch() {
+    use super::app_playtest::{button_for_key, key_for_button, verify_cursor};
+    use toki_core::playtest::{Button, Press};
+    use winit::keyboard::KeyCode;
+    for key in [
+        KeyCode::KeyD,
+        KeyCode::KeyE,
+        KeyCode::Space,
+        KeyCode::Enter,
+        KeyCode::F5,
+        KeyCode::F6,
+    ] {
+        assert_eq!(
+            key_for_button(button_for_key(key, false).unwrap()),
+            Some(key)
+        );
+    }
+    assert_eq!(button_for_key(KeyCode::ArrowRight, false), None);
+    assert_eq!(
+        button_for_key(KeyCode::ArrowRight, true),
+        Some(Button::Right)
+    );
+    let input = Press {
+        key: Button::Choice(1),
+        pressed: true,
+        dialog: Some("smith/start/1".into()),
+    };
+    assert!(verify_cursor(4, &input, Some("smith/start/1")).is_ok());
+    let explanation = verify_cursor(4, &input, Some("smith/start/0")).unwrap_err();
+    assert!(explanation.contains("Frame 4"));
+    assert!(explanation.contains("smith/start/1"));
+    assert!(explanation.contains("smith/start/0"));
+}
+
+#[test]
+fn inspection_steps_past_render_only_transition_frames_and_waits_for_dialogue_input() {
+    use super::app_playtest::Playtest;
+    use toki_core::playtest::{publish, Control, Launch};
+    let temp = tempfile::tempdir().unwrap();
+    publish(&temp.path().join("launch.json"), &Launch::default()).unwrap();
+    let mut play = Playtest::open(temp.path()).unwrap();
+    let mut state = toki_core::GameState::new_empty();
+    SceneSystem::add_scene(&mut state, Scene::new("pond".into()));
+    SceneSystem::load(&mut state, "pond").unwrap();
+    play.attach(&mut state).unwrap();
+    play.control(Control::Step, &state);
+    play.finish(&state, None, false);
+    assert!(
+        play.advance(&state),
+        "the transition has no simulation tick yet"
+    );
+    play.finish(&state, None, true);
+    assert!(!play.advance(&state));
+    play.control(Control::Step, &state);
+    play.finish(&state, Some("smith/accept/0".into()), false);
+    assert!(!play.advance(&state), "wait for a creator choice");
+}
+
+#[test]
+fn playtest_refuses_the_wrong_room_before_changing_flags_or_inventory() {
+    use super::app_playtest::Playtest;
+    use toki_core::playtest::{publish, Launch, Start};
+    let temp = tempfile::tempdir().unwrap();
+    let mut launch = Launch {
+        start: Start {
+            scene: "removed".into(),
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    launch
+        .start
+        .flags
+        .insert("keys".into(), toki_core::FlagValue::Int(7));
+    publish(&temp.path().join("launch.json"), &launch).unwrap();
+    let mut play = Playtest::open(temp.path()).unwrap();
+    let mut state = toki_core::GameState::new_empty();
+    SceneSystem::add_scene(&mut state, Scene::new("pond".into()));
+    SceneSystem::load(&mut state, "pond").unwrap();
+    let error = play.attach(&mut state).unwrap_err().to_string();
+    assert!(
+        error.contains("removed") && error.contains("pond"),
+        "{error}"
+    );
+    assert!(state.flag("keys").is_none());
+}
+
+#[test]
+fn playtest_rejects_an_anchor_that_the_scene_cannot_use() {
+    use super::app_playtest::Playtest;
+    use toki_core::playtest::{publish, Launch, Start};
+    let temp = tempfile::tempdir().unwrap();
+    let launch = Launch {
+        start: Start {
+            scene: "pond".into(),
+            anchor: Some("removed".into()),
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    publish(&temp.path().join("launch.json"), &launch).unwrap();
+    let mut play = Playtest::open(temp.path()).unwrap();
+    let mut state = toki_core::GameState::new_empty();
+    SceneSystem::add_scene(&mut state, Scene::new("pond".into()));
+    SceneSystem::load(&mut state, "pond").unwrap();
+    assert!(play
+        .attach(&mut state)
+        .unwrap_err()
+        .to_string()
+        .contains("removed"));
 }

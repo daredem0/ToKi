@@ -91,12 +91,63 @@ impl StartupBundle {
     }
 }
 
+impl RuntimeLaunchOptions {
+    /// Apply project defaults before building the scene and registering flag declarations.
+    pub fn apply_project_settings(
+        &mut self,
+        root: &Path,
+    ) -> Result<(), toki_core::project_assets::ProjectAssetError> {
+        use super::{MenuSettings, RuntimeAudioMixOptions, RuntimeDisplayOptions};
+        let Some(settings) = toki_core::project_assets::load_runtime_settings(root)? else {
+            return Ok(());
+        };
+        let should_apply_audio = self.audio_mix == RuntimeAudioMixOptions::default();
+        let should_apply_display = self.display == RuntimeDisplayOptions::default();
+        let should_apply_menu = self.menu == MenuSettings::default();
+        let should_apply_dialog_theme_override =
+            self.dialog_theme_override == toki_core::menu::DialogThemeOverride::default();
+        let should_apply_ui = self.ui == toki_core::project_runtime::RuntimeUiSettings::default();
+        if should_apply_audio {
+            self.audio_mix.music_percent = settings.audio.music_percent.min(100);
+            self.audio_mix.master_percent = settings.audio.master_percent.min(100);
+            self.audio_mix.movement_percent = settings.audio.movement_percent.min(100);
+            self.audio_mix.collision_percent = settings.audio.collision_percent.min(100);
+        }
+        self.scene_persistence = settings.scene_persistence;
+        if should_apply_display {
+            self.display.show_entity_health_bars = settings.display.show_entity_health_bars;
+            self.display.show_ground_shadows = settings.display.show_ground_shadows;
+            self.display.indexed_palette_override = settings.display.indexed_palette_override;
+            self.display.post_process = settings.display.post_process;
+            self.display.resolution_width = settings.display.resolution_width;
+            self.display.resolution_height = settings.display.resolution_height;
+            self.display.zoom_percent = settings.display.zoom_percent;
+            self.display.viewport = settings.display.viewport;
+            self.display.vsync = settings.display.vsync;
+            self.display.target_fps = settings.display.target_fps;
+            self.display.timing_mode = settings.display.timing_mode;
+        }
+        self.transition.fade_duration_ms = settings.scene_transitions.default_duration_ms.max(1);
+        self.flags = settings.flags;
+        if should_apply_menu {
+            self.menu = settings.menu;
+        }
+        if should_apply_dialog_theme_override {
+            self.dialog_theme_override = settings.dialog_theme_override;
+        }
+        if should_apply_ui {
+            self.ui = settings.ui;
+        }
+        Ok(())
+    }
+}
+
 struct StartupCoordinator<'a> {
-    launch_options: &'a RuntimeLaunchOptions,
+    launch_options: &'a mut RuntimeLaunchOptions,
 }
 
 impl<'a> StartupCoordinator<'a> {
-    fn new(launch_options: &'a RuntimeLaunchOptions) -> Self {
+    fn new(launch_options: &'a mut RuntimeLaunchOptions) -> Self {
         Self { launch_options }
     }
 
@@ -123,9 +174,9 @@ impl<'a> StartupCoordinator<'a> {
         }
     }
 
-    fn build(&self) -> StartupBundle {
-        if let Some(pack_path) = &self.launch_options.pack_path {
-            return self.build_from_pack(pack_path).unwrap_or_else(|error| {
+    fn build(&mut self) -> StartupBundle {
+        if let Some(pack_path) = self.launch_options.pack_path.clone() {
+            return self.build_from_pack(&pack_path).unwrap_or_else(|error| {
                 panic!(
                     "Failed to initialize runtime from pack '{}': {}",
                     pack_path.display(),
@@ -177,8 +228,9 @@ impl<'a> StartupCoordinator<'a> {
         }
     }
 
-    fn build_from_pack(&self, pack_path: &Path) -> anyhow::Result<StartupBundle> {
+    fn build_from_pack(&mut self, pack_path: &Path) -> anyhow::Result<StartupBundle> {
         let mount = crate::pack::extract_pak_to_tempdir(pack_path)?;
+        self.launch_options.apply_project_settings(mount.path())?;
         let startup_root = ResolvedStartupRoot::pack(mount);
         let mut decoded_project_cache = DecodedProjectCache::default();
         self.build_from_content_root(
@@ -300,13 +352,15 @@ impl<'a> StartupCoordinator<'a> {
 }
 
 impl App {
-    pub(super) fn build_startup_state(launch_options: &RuntimeLaunchOptions) -> StartupStateParts {
+    pub(super) fn build_startup_state(
+        launch_options: &mut RuntimeLaunchOptions,
+    ) -> StartupStateParts {
         StartupCoordinator::new(launch_options).build().into_parts()
     }
 
     #[cfg_attr(not(test), allow(dead_code))]
     pub(super) fn build_startup_state_from_pack(
-        launch_options: &RuntimeLaunchOptions,
+        launch_options: &mut RuntimeLaunchOptions,
         pack_path: &Path,
     ) -> anyhow::Result<StartupStateParts> {
         Ok(StartupCoordinator::new(launch_options)
@@ -597,11 +651,11 @@ mod tests {
         fs::write(scenes_dir.join("broken.json"), "{not valid json").expect("write broken scene");
         write_minimal_entity_definition(temp.path(), "player");
 
-        let launch_options = RuntimeLaunchOptions {
+        let mut launch_options = RuntimeLaunchOptions {
             project_path: Some(temp.path().to_path_buf()),
             ..RuntimeLaunchOptions::default()
         };
-        let coordinator = StartupCoordinator::new(&launch_options);
+        let coordinator = StartupCoordinator::new(&mut launch_options);
         let mut cache = DecodedProjectCache::default();
 
         let content = coordinator
@@ -620,8 +674,8 @@ mod tests {
         fs::create_dir_all(&scenes_dir).expect("scenes dir");
         fs::write(scenes_dir.join("broken.json"), "{not valid json").expect("write broken scene");
 
-        let launch_options = RuntimeLaunchOptions::default();
-        let coordinator = StartupCoordinator::new(&launch_options);
+        let mut launch_options = RuntimeLaunchOptions::default();
+        let coordinator = StartupCoordinator::new(&mut launch_options);
         let mut cache = DecodedProjectCache::default();
 
         let error = coordinator

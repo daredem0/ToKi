@@ -331,3 +331,55 @@ fn export_hybrid_bundle_compresses_text_assets_and_stores_already_compressed_ass
     assert_eq!(image_entry.compression, PackCompression::Store);
     assert_eq!(image_entry.stored_size, image_entry.size);
 }
+
+#[test]
+fn editor_only_toolbox_and_saved_routes_never_enter_a_pack() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    fs::create_dir_all(root.join(".toki/toolbox")).unwrap();
+    fs::write(root.join(".toki/toolbox/pad.json"), "{}").unwrap();
+    fs::write(root.join("route.tokiroute"), "{}").unwrap();
+    fs::write(root.join("project.toml"), "").unwrap();
+    assert_eq!(collect_source_files(root, None).unwrap().len(), 1);
+}
+
+#[test]
+fn moved_bundles_preserve_example_rules_visuals_and_route_revisions() {
+    for (name, scene) in [
+        ("StarfallFerry", "04_Undertow"),
+        ("Bellwake", "01_Hushport"),
+    ] {
+        let temp = tempfile::tempdir().unwrap();
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../example_project")
+            .join(name);
+        let mut project = Project::new(name.into(), root.clone());
+        project.load_metadata().unwrap();
+        let binary = TestProjectBuilder::runtime_binary(temp.path());
+        let bundle =
+            export_hybrid_bundle(&project, &binary, temp.path(), Some(scene), 3000).unwrap();
+        let relocated = temp.path().join("moved game");
+        fs::rename(bundle, &relocated).unwrap();
+        let path = relocated.join("game.toki.pak");
+        let mut pak = fs::File::open(&path).unwrap();
+        let unpack = temp.path().join("mount");
+        for entry in read_pak_manifest(&path).entries {
+            let target = unpack.join(entry.path);
+            pak.seek(SeekFrom::Start(entry.offset)).unwrap();
+            let mut stored = vec![0; entry.stored_size as usize];
+            pak.read_exact(&mut stored).unwrap();
+            fs::create_dir_all(target.parent().unwrap()).unwrap();
+            fs::write(target, entry.compression.decompress(&stored).unwrap()).unwrap();
+        }
+        let revision = toki_core::playtest::project_revision;
+        assert_eq!(revision(&root).unwrap(), revision(&unpack).unwrap());
+        if name == "Bellwake" {
+            let layout =
+                toki_core::project_assets::load_ui_layout_from_path(&unpack.join("ui/vitals.json"))
+                    .unwrap();
+            assert_eq!(layout.id.as_str(), "vitals");
+            let icons = toki_core::ui_icons::UiIconCache::from_project(&unpack, None).unwrap();
+            assert!(icons.atlas("relics").unwrap().tiles.contains_key("heart"));
+        }
+    }
+}

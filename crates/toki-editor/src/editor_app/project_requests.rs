@@ -208,28 +208,31 @@ impl EditorApp {
         }
     }
 
+    pub(super) fn save_working_project(&mut self) -> anyhow::Result<()> {
+        self.persist_dirty_ui_layout_draft()?;
+        let manager = &mut self.core.project_manager;
+        let project = manager
+            .current_project
+            .as_mut()
+            .ok_or_else(|| anyhow::anyhow!("No project is open"))?;
+        let previous = project.metadata.editor.clone();
+        graph_metadata::copy_ui_into_project(&self.tabs.ui, project);
+        if let Err(error) = manager.save_current_project(&self.tabs.ui.scenes) {
+            if let Some(project) = manager.current_project.as_mut() {
+                project.metadata.editor = previous;
+            }
+            return Err(error);
+        }
+        let graph = crate::ui::editor_context::graph_state_mut(&mut self.tabs.ui);
+        graph.awaiting_scene_save.clear();
+        graph.layout_dirty = false;
+        Ok(())
+    }
+
     pub(super) fn handle_save_project_request(&mut self) {
-        if let Err(error) = self.persist_dirty_ui_layout_draft() {
-            tracing::error!(
-                "Failed to save UI layout draft before project save: {}",
-                error
-            );
-            return;
-        }
-
-        if let Some(project) = self.core.project_manager.current_project.as_mut() {
-            graph_metadata::copy_ui_into_project(&self.tabs.ui, project);
-        }
-
-        let scenes = &self.tabs.ui.scenes;
-        match self.core.project_manager.save_current_project(scenes) {
-            Ok(_) => {
-                tracing::info!("Project saved successfully");
-                crate::ui::editor_ui::clear_graph_layout_dirty(&mut self.tabs.ui);
-            }
-            Err(error) => {
-                tracing::error!("Failed to save project: {}", error);
-            }
+        match self.save_working_project() {
+            Ok(()) => tracing::info!("Project saved successfully"),
+            Err(error) => tracing::error!("Failed to save project: {error}"),
         }
     }
 

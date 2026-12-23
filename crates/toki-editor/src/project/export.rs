@@ -256,6 +256,11 @@ fn collect_source_files_recursive(
     for entry in fs::read_dir(current_dir)? {
         let entry = entry?;
         let path = entry.path();
+        if (current_dir == project_root && entry.file_name() == ".toki")
+            || toki_core::playtest::is_route(&path)
+        {
+            continue;
+        }
 
         if let Some(exclude) = exclude_dir {
             if path.starts_with(exclude) {

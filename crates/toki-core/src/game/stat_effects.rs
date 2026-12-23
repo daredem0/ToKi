@@ -10,6 +10,7 @@ pub(super) struct StatChangeRequest {
     pub(super) stat_id: String,
     pub(super) delta: i32,
     pub(super) source_entity_id: Option<EntityId>,
+    pub(super) origin: Option<super::trace::Origin>,
 }
 
 pub(super) struct StatEffectService<'a> {
@@ -44,6 +45,7 @@ impl<'a> StatEffectService<'a> {
             target_entity_id: entity_id,
             stat_id: HEALTH_STAT_ID.to_string(),
             delta: -amount,
+            origin: None,
             source_entity_id,
         });
     }
@@ -60,6 +62,7 @@ impl<'a> StatEffectService<'a> {
                 target_entity_id: entity_id,
                 stat_id: HEALTH_STAT_ID.to_string(),
                 delta: capped_heal,
+                origin: None,
                 source_entity_id: None,
             });
         }
@@ -124,9 +127,9 @@ impl<'a> StatEffectService<'a> {
         tilemap: &TileMap,
     ) {
         if let Some(entity) = self.entity_manager.get_entity_mut(entity_id) {
-            entity.position = glam::IVec2::new(
-                (tile_x * tilemap.tile_size.x) as i32,
-                (tile_y * tilemap.tile_size.y) as i32,
+            entity.position = super::spatial::landing_position(
+                glam::UVec2::new(tile_x, tile_y),
+                tilemap.tile_size,
             );
         }
     }
@@ -139,16 +142,39 @@ impl<'a> StatEffectService<'a> {
 
         let mut despawn_ids = Vec::new();
         for change in pending_stat_changes {
-            let Some(_entity) = self.entity_manager.get_entity_mut(change.target_entity_id) else {
+            let applied = self
+                .entity_manager
+                .combat_mut(change.target_entity_id)
+                .and_then(|combat| {
+                    let before = combat.current_stat(&change.stat_id);
+                    combat
+                        .apply_stat_delta(&change.stat_id, change.delta)
+                        .map(|after| (before, after))
+                });
+            let Some((previous_value, new_value)) = applied else {
+                if let Some(trace) = &mut self.rule_runtime.trace {
+                    trace.skipped(change.origin);
+                }
                 continue;
             };
-            let Some(combat) = self.entity_manager.combat_mut(change.target_entity_id) else {
-                continue;
-            };
-            let previous_value = combat.current_stat(&change.stat_id);
-            let Some(new_value) = combat.apply_stat_delta(&change.stat_id, change.delta) else {
-                continue;
-            };
+
+            if let Some(trace) = &mut self.rule_runtime.trace {
+                if let Some(target) = self.entity_manager.get_entity(change.target_entity_id) {
+                    trace.stat(
+                        change.origin,
+                        super::trace::StatChange {
+                            rule: None,
+                            source: change.source_entity_id,
+                            target: change.target_entity_id,
+                            stat: change.stat_id.clone(),
+                            before: previous_value,
+                            after: new_value,
+                            center: super::spatial::center(target).to_array(),
+                        },
+                        super::trace::entity_key(target, self.entity_manager.get_player_id()),
+                    );
+                }
+            }
 
             tracing::debug!(
                 "Applied stat change: source={:?} target={} stat={} delta={} previous={:?} new={}",
@@ -280,6 +306,7 @@ mod tests {
         );
         let mut rule_runtime = RuleRuntimeState::default();
         let mut pending_stat_changes = vec![super::StatChangeRequest {
+            origin: None,
             target_entity_id: entity_id,
             stat_id: crate::entity::HEALTH_STAT_ID.to_string(),
             delta: -10,

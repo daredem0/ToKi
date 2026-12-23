@@ -74,11 +74,7 @@ impl GlyphonTextRenderer {
                 continue;
             };
 
-            let estimated_size = estimate_text_size(item);
-            let estimated_anchored_pos = apply_anchor(base_pos, estimated_size, item.anchor);
-            let max_width = item
-                .max_width
-                .unwrap_or_else(|| (surface_width - estimated_anchored_pos.x).max(1.0));
+            let max_width = layout_width(item, base_pos, surface_width);
             let key = borrowed_buffer_key(item, max_width, surface_height);
             let buffer_index = self.upsert_buffer(item, max_width, surface_height, key);
             if buffer_index >= used_buffer_indices.len() {
@@ -125,24 +121,7 @@ impl GlyphonTextRenderer {
             return existing_index;
         }
 
-        let mut buffer = Buffer::new(
-            &mut self.font_system,
-            Metrics::new(item.style.size_px, item.style.size_px * 1.25),
-        );
-        buffer.set_size(
-            &mut self.font_system,
-            Some(max_width.max(1.0)),
-            Some(layout_height.max(1.0)),
-        );
-        let attrs = attrs_for_style(&item.style);
-        let shaping = if item.content.is_ascii() {
-            Shaping::Basic
-        } else {
-            Shaping::Advanced
-        };
-        buffer.set_text(&mut self.font_system, &item.content, &attrs, shaping);
-        buffer.shape_until_scroll(&mut self.font_system, false);
-
+        let buffer = shape_text(&mut self.font_system, item, max_width, layout_height);
         self.cached_buffers.push(CachedTextBuffer {
             key: key.into_owned(),
             buffer,
@@ -174,4 +153,102 @@ fn build_text_areas<'a>(
             custom_glyphs: &[],
         })
         .collect()
+}
+
+fn layout_width(item: &TextItem, base_pos: glam::Vec2, surface_width: f32) -> f32 {
+    let estimated_size = estimate_text_size(item);
+    let estimated_anchored_pos = apply_anchor(base_pos, estimated_size, item.anchor);
+    item.max_width
+        .unwrap_or_else(|| (surface_width - estimated_anchored_pos.x).max(1.0))
+}
+
+fn shape_text(
+    fonts: &mut FontSystem,
+    item: &TextItem,
+    max_width: f32,
+    layout_height: f32,
+) -> Buffer {
+    let mut buffer = Buffer::new(
+        fonts,
+        Metrics::new(item.style.size_px, item.style.size_px * 1.25),
+    );
+    buffer.set_size(
+        fonts,
+        Some(max_width.max(1.0)),
+        Some(layout_height.max(1.0)),
+    );
+    let attrs = attrs_for_style(&item.style);
+    let shaping = if item.content.is_ascii() {
+        Shaping::Basic
+    } else {
+        Shaping::Advanced
+    };
+    buffer.set_text(fonts, &item.content, &attrs, shaping);
+    buffer.shape_until_scroll(fonts, false);
+
+    buffer
+}
+
+/// CPU preview shares font selection, shaping, wrapping, and anchors with the
+/// GPU text renderer. No window or graphics device is required.
+pub struct TextPreview {
+    fonts: FontSystem,
+    cache: SwashCache,
+}
+
+impl Default for TextPreview {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl TextPreview {
+    pub fn new() -> Self {
+        Self {
+            fonts: FontSystem::new(),
+            cache: SwashCache::new(),
+        }
+    }
+    pub fn load_font_file(&mut self, path: &std::path::Path) -> std::io::Result<()> {
+        self.fonts.db_mut().load_font_file(path)
+    }
+    fn layout(&mut self, item: &TextItem, viewport: glam::Vec2) -> (Buffer, toki_core::ui::UiRect) {
+        let max_width = layout_width(item, item.position, viewport.x);
+        let buffer = shape_text(&mut self.fonts, item, max_width, viewport.y);
+        let size = measure_buffer_size(&buffer);
+        let pos = apply_anchor(item.position, size, item.anchor);
+        (
+            buffer,
+            toki_core::ui::UiRect {
+                x: pos.x,
+                y: pos.y,
+                width: size.x,
+                height: size.y,
+            },
+        )
+    }
+    pub fn measure(&mut self, item: &TextItem, viewport: glam::Vec2) -> toki_core::ui::UiRect {
+        self.layout(item, viewport).1
+    }
+    pub fn draw(
+        &mut self,
+        item: &TextItem,
+        viewport: glam::Vec2,
+        mut pixel: impl FnMut(i32, i32, [u8; 4]),
+    ) -> toki_core::ui::UiRect {
+        let (buffer, rect) = self.layout(item, viewport);
+        let color = color_from_rgba(item.style.color);
+        buffer.draw(
+            &mut self.fonts,
+            &mut self.cache,
+            color,
+            |x, y, _, _, coverage| {
+                pixel(
+                    x + rect.x.round() as i32,
+                    y + rect.y.round() as i32,
+                    [coverage.r(), coverage.g(), coverage.b(), coverage.a()],
+                );
+            },
+        );
+        rect
+    }
 }

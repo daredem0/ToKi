@@ -397,6 +397,22 @@ impl SelectionInteraction {
         let can_drop =
             Self::can_drop_dragged_entities(viewport, &drag_state.dragged_entities, drop_delta);
         if can_drop {
+            let ids = drag_state
+                .dragged_entities
+                .iter()
+                .map(|e| e.id)
+                .collect::<Vec<_>>();
+            if viewport.tilemap().is_some_and(|map| {
+                crate::ui::behavior::begin(ui_state, map.into(), Some((&ids, drop_delta)))
+            }) {
+                ui_state
+                    .scene_viewport_context_mut()
+                    .placement
+                    .exit_placement_mode();
+                viewport.clear_suppressed_entity_rendering();
+                viewport.mark_dirty();
+                return;
+            }
             let before_positions = drag_state
                 .dragged_entities
                 .iter()

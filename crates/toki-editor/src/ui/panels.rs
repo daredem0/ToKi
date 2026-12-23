@@ -33,6 +33,7 @@ use toki_core::rules::{
 #[path = "panels/animation_editor/mod.rs"]
 pub(crate) mod animation_editor;
 pub(crate) mod dialog_editor;
+mod dialog_preview;
 #[path = "panels/entity_editor/mod.rs"]
 pub(crate) mod entity_editor;
 mod map_editor;

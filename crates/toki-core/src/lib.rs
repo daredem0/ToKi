@@ -24,9 +24,11 @@ pub mod flags;
 pub mod indexed_presentation;
 pub mod pack;
 pub mod palette;
+pub mod playtest;
 pub mod project_assets;
 pub mod project_content;
 pub mod project_runtime;
+pub mod random;
 pub use project_runtime::{SceneTransitionEffect, TimingMode};
 
 pub mod fonts;
@@ -35,7 +37,9 @@ pub mod sprite;
 pub mod sprite_render;
 pub mod text;
 pub mod ui;
+pub mod ui_icons;
 pub mod ui_layout;
+pub mod viewport;
 pub use ui_layout::{
     UiBinding, UiController, UiLayoutAsset, UiLayoutEngine, UiRequest, UiTheme, UiWidgetNode,
 };
@@ -106,3 +110,6 @@ pub use serialization::{
 
 pub mod asset_cache;
 pub use asset_cache::AssetCache;
+
+#[cfg(test)]
+mod playtest_tests;

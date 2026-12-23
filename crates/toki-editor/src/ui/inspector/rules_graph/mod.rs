@@ -60,6 +60,7 @@ impl InspectorSystem {
             return false;
         };
 
+        super::compiled_node_hints(ui, &graph, node_id);
         let params = NodeEditParams {
             scene_name,
             node_key,

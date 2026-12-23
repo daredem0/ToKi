@@ -54,7 +54,16 @@ impl UiTextBlock {
 }
 
 #[derive(Debug, Clone, PartialEq)]
+pub struct UiImage {
+    pub widget_id: crate::ids::UiWidgetId,
+    pub atlas: String,
+    pub tile: String,
+    pub scale: u8,
+}
+
+#[derive(Debug, Clone, PartialEq)]
 pub struct UiBlock {
+    pub image: Option<UiImage>,
     pub rect: UiRect,
     pub fill_color: Option<[f32; 4]>,
     pub border_color: Option<[f32; 4]>,

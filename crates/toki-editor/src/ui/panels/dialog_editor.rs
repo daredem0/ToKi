@@ -45,19 +45,21 @@ pub(crate) fn render_dialog_editor(
     };
 
     sync_dialog_registry(ui_state, project_assets);
-    let declared_flags = project
+    let defaults = Default::default();
+    let settings = project
         .as_ref()
-        .map(|project| project.metadata.runtime.flags.declarations.as_slice())
-        .unwrap_or(&[]);
-    render_dialog_main(ui, ui_state, project_assets, declared_flags);
+        .map(|p| &p.metadata.runtime)
+        .unwrap_or(&defaults);
+    render_dialog_main(ui, ui_state, project_assets, settings);
 }
 
 fn render_dialog_main(
     ui: &mut Ui,
     ui_state: &mut EditorUI,
     project_assets: &mut ProjectAssets,
-    declared_flags: &[toki_core::project_runtime::ProjectFlagDefinition],
+    settings: &toki_core::project_runtime::RuntimeSettings,
 ) {
+    let declared_flags = &settings.flags.declarations;
     let Some(mut dialog) = ui_state.dialog_editor_context_mut().dialog.draft.take() else {
         ui.label("No dialog selected.");
         return;
@@ -114,6 +116,13 @@ fn render_dialog_main(
             }
         }
 
+        super::dialog_preview::show(
+            ui,
+            &mut ui_state.dialog_editor_context_mut().dialog,
+            &dialog,
+            &project_assets.project_path,
+            settings,
+        );
         if let Some(status) = &ui_state.dialog_editor_context().dialog.status_message {
             ui.label(status);
         }

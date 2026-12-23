@@ -31,7 +31,32 @@ impl RuleEvaluationService<'_> {
         let mut pending_persistence = None;
         let mut pending_ui_requests = Vec::new();
 
-        for command in &commands {
+        for (index, command) in commands.iter().enumerate() {
+            let observation = self
+                .runtime
+                .rules
+                .trace
+                .as_ref()
+                .map(|_| super::trace::Observation::before(self, command));
+            let superseded = self.runtime.rules.trace.is_some()
+                && match command {
+                    RuleCommand::Scene(SceneCommand::SwitchScene { .. }) => {
+                        pending_scene_switch.is_some()
+                    }
+                    RuleCommand::Scene(SceneCommand::StartDialog { .. }) => {
+                        pending_dialog_start.is_some()
+                    }
+                    RuleCommand::Progress(
+                        ProgressCommand::SaveGame { .. } | ProgressCommand::LoadGame { .. },
+                    ) => pending_persistence.is_some(),
+                    RuleCommand::Motion(MotionCommand::SetVelocity { entity_id, .. }) => {
+                        buffered_velocities.contains_key(entity_id)
+                    }
+                    RuleCommand::Animation(AnimationCommand::PlayAnimation {
+                        entity_id, ..
+                    }) => buffered_animations.contains_key(entity_id),
+                    _ => false,
+                };
             match command {
                 RuleCommand::Audio(command) => self.apply_audio_command(command, result),
                 RuleCommand::Animation(command) => {
@@ -55,6 +80,9 @@ impl RuleEvaluationService<'_> {
                 RuleCommand::Entity(command) => self.apply_entity_command(command, tilemap),
                 RuleCommand::Inventory(command) => self.apply_inventory_command(command),
             };
+            if let Some(before) = observation {
+                before.finish(self, command, index, superseded);
+            }
         }
 
         for (entity_id, velocity) in buffered_velocities {

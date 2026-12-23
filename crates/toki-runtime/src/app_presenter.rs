@@ -5,6 +5,8 @@ use toki_core::sprite_render::{
 use toki_core::text::{TextAnchor, TextItem, TextStyle, TextWeight};
 
 use crate::systems::{GameManager, PerformanceMonitor, RenderingSystem, ResourceManager};
+#[path = "reach_overlay.rs"]
+mod reach_overlay;
 
 use super::{RuntimeDisplayOptions, SceneTransitionController};
 
@@ -52,14 +54,15 @@ impl<'a> WorldFramePresenter<'a> {
         self.render_world_sprites();
 
         self.rendering.clear_debug_shapes();
+        self.rendering.clear_ui_shapes();
         if self.display.show_entity_health_bars {
             self.render_entity_health_bars();
         }
         if self.game_system.is_debug_collision_rendering_enabled() {
             self.render_debug_collision_overlay();
+            reach_overlay::paint(self.game_system, self.resources, self.rendering);
         }
         self.rendering.finalize_debug_shapes();
-        self.rendering.clear_ui_shapes();
 
         if let Some(stats_line) = self.performance.stats_line() {
             let ui_scale = self

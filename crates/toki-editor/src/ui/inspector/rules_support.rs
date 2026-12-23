@@ -519,6 +519,18 @@ impl InspectorSystem {
                     | RuleCondition::TriggerOtherIsPlayer
                     | RuleCondition::TriggerOtherIsKind { .. }
                     | RuleCondition::TriggerOtherHasTag { .. } => {}
+                    RuleCondition::EntryReason { any_of } => {
+                        if any_of.is_empty() {
+                            issues.push(RuleValidationIssue {
+                                rule_index,
+                                action_index: None,
+                                message: format!(
+                                    "Condition {} needs an entry reason",
+                                    condition_index + 1
+                                ),
+                            });
+                        }
+                    }
                     RuleCondition::Expression { expression } => {
                         if expression.trim().is_empty() {
                             issues.push(RuleValidationIssue {
@@ -542,6 +554,8 @@ impl InspectorSystem {
                         }
                     }
                     RuleCondition::TargetExists { target }
+                    | RuleCondition::InteractionFocus { target, .. }
+                    | RuleCondition::WithinRange { target, .. }
                     | RuleCondition::EntityActive { target, .. }
                     | RuleCondition::HealthBelow { target, .. }
                     | RuleCondition::HealthAbove { target, .. }

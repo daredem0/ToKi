@@ -40,6 +40,7 @@ mod evaluation;
 mod reactive;
 mod spawning;
 mod tiles;
+pub mod trace;
 mod transitions;
 
 // Re-export event types for public use
@@ -70,6 +71,34 @@ pub struct RuleSystem;
 
 impl RuleSystem {
     pub(in crate::game) fn begin_frame(state: &mut GameState) {
+        if state.runtime.rules.trace.is_some() {
+            let scene = state
+                .scene
+                .scene_manager
+                .active_scene()
+                .map(|s| s.name.to_string())
+                .unwrap_or_default();
+            let runtime = &mut state.runtime.rules;
+            if let Some(trace) = &mut runtime.trace {
+                trace.begin(
+                    scene,
+                    &state.scene.active_rules,
+                    &runtime.fired_once_rules,
+                    &state.world.entity_manager,
+                    runtime.entry,
+                );
+            }
+        }
+        for query in &mut state.runtime.rules.focus {
+            query.target = state.world.player_id().and_then(|id| {
+                super::InteractionSystem::nearest(
+                    &state.world.entity_manager,
+                    id,
+                    query.radius,
+                    query.mode,
+                )
+            });
+        }
         state.runtime.rules.frame_collisions.clear();
         state.runtime.rules.frame_damage_events.clear();
         state.runtime.rules.frame_death_events.clear();
@@ -115,14 +144,29 @@ impl RuleSystem {
         tilemap: &crate::assets::tilemap::TileMap,
         tileset: &crate::assets::tileset::TileSetResolver<'_>,
     ) -> Vec<RuleCommand> {
+        if let Some(trace) = &mut state.runtime.rules.trace {
+            trace.reactions();
+        }
         state
             .rule_evaluation_service()
             .collect_reactive_rule_commands(player_moved, tilemap, tileset)
     }
 
+    pub fn entry_reason(state: &GameState) -> crate::rules::EntryReason {
+        state.runtime.rules.entry
+    }
+
     pub fn set_rules(state: &mut GameState, rules: RuleSet) {
+        if let Some(trace) = &mut state.runtime.rules.trace {
+            trace.revision = None;
+        }
         state.scene.active_rules = rules;
-        state.runtime.rules = RuleRuntimeState::default();
+        state.runtime.rules = RuleRuntimeState {
+            trace: state.runtime.rules.trace.take(),
+            entry: state.runtime.rules.entry,
+            focus: super::interaction::Focus::queries(&state.scene.active_rules),
+            ..RuleRuntimeState::default()
+        };
     }
 
     pub fn record_dialog_completion(
@@ -169,6 +213,9 @@ impl<'a> RuleEvaluationService<'a> {
 #[derive(Debug, Default)]
 pub(super) struct RuleRuntimeState {
     pub(super) started: bool,
+    pub(super) entry: crate::rules::EntryReason,
+    focus: Vec<super::interaction::Focus>,
+    pub(super) trace: Option<Box<trace::Recorder>>,
     pub(super) fired_once_rules: HashSet<String>,
     pub(super) velocities: HashMap<EntityId, glam::IVec2>,
     /// Collision events that occurred this frame.

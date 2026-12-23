@@ -26,6 +26,8 @@ struct Voyage {
     game: GameManager,
     dialogs: DialogController,
     maps: HashMap<String, ResourceManager>,
+    hud: toki_core::ui_layout::UiController,
+    coins: usize,
 }
 
 impl Voyage {
@@ -59,6 +61,15 @@ impl Voyage {
             game: GameManager::new(state),
             dialogs: DialogController::new(dialogs),
             maps: HashMap::new(),
+            hud: toki_core::ui_layout::UiController::new(
+                toki_core::project_assets::discover_project_ui_paths(root)
+                    .unwrap()
+                    .into_iter()
+                    .map(|path| {
+                        toki_core::project_assets::load_ui_layout_from_path(&path).unwrap()
+                    }),
+            ),
+            coins: 0,
         }
     }
 
@@ -79,6 +90,12 @@ impl Voyage {
             map,
             &resources.tileset_resolver(),
         );
+        self.coins += result.events.iter().filter(|e| {
+            matches!(e, toki_core::game::AudioEvent::PlaySound { sound_id, .. } if sound_id == "coin")
+        }).count();
+        for request in result.ui_requests {
+            self.hud.apply_request(request);
+        }
         if let Some(req) = result.dialog_start_request {
             self.dialogs
                 .start_dialog(&self.game.game_state, &req.dialog_id, req.context)
@@ -160,6 +177,37 @@ impl Voyage {
         let dir = tempfile::tempdir().unwrap();
         save_game_to_slot(&mut self.game.game_state, dir.path(), 1).unwrap();
         load_save_data_from_slot(dir.path(), 1).unwrap()
+    }
+
+    fn hud_tiles(&self) -> Vec<String> {
+        let state = &self.game.game_state;
+        let surfaces = self.hud.render_visible_surfaces(
+            &Default::default(),
+            glam::vec2(320., 240.),
+            toki_core::ui_layout::UiBindingContext {
+                value_paths: toki_core::value_path::ValuePathContext {
+                    entity_manager: state.world().entity_manager(),
+                    game_flags: state.game_flags(),
+                    player_id: state.world().player_id(),
+                    trigger_context: &Default::default(),
+                },
+                binding_overrides: &HashMap::new(),
+                declared_flags: &[],
+            },
+        );
+        assert!(surfaces.len() <= 1, "multiple HUDs");
+        surfaces
+            .into_iter()
+            .flat_map(|surface| surface.output.composition.blocks)
+            .filter_map(|block| block.image.map(|icon| icon.tile))
+            .collect()
+    }
+
+    fn icons(&self, tile: &str) -> usize {
+        self.hud_tiles()
+            .iter()
+            .filter(|name| name.as_str() == tile)
+            .count()
     }
 
     fn load(&mut self, save: &SaveData) {
@@ -434,9 +482,11 @@ fn post_office_puzzle_weapon_swap_and_rescue() {
     v.play("A30 E");
     v.finish("post", &[Confirm, Confirm]);
     assert_eq!(v.flag("bow"), 0);
+    assert_eq!(v.icons("equipped"), 0);
     v.play(". E");
     v.finish("post", &[Down, Confirm, Confirm]);
     assert_eq!(v.flag("bow"), 1);
+    assert_eq!(v.icons("equipped"), 1);
 
     // From the shore the distant crab lines up with the shot, the near one doesn't.
     v.play(". W14 D118 . E .");
@@ -457,9 +507,12 @@ fn post_office_puzzle_weapon_swap_and_rescue() {
     assert_eq!(v.hp(), before + 6);
     v.play(".700");
     v.at("10_Lifeboat");
+    assert!(v.hud_tiles().is_empty());
     v.play("E .");
     v.at("01_Hushport");
     assert_eq!(v.flag("falls"), 1);
+    assert_eq!(v.icons("tonic"), 1);
+    assert_eq!(v.icons("heart"), 6);
     assert_eq!(v.bag("Shell"), 0);
     assert_eq!(v.hp(), 12);
     for id in ["Reed", "Echo", "Leaf", "Starbow", "Tonic"] {
@@ -492,4 +545,488 @@ fn glass_eye_marks_the_original_tile_so_the_cross_can_be_dodged() {
     let mut dodge = Voyage::new("05_Glassworks");
     dodge.play(".26 D19 W18 .16");
     assert_eq!(dodge.hp(), 12);
+}
+
+#[test]
+fn inspection_reports_the_read_before_both_charge_writes() {
+    let mut v = Voyage::new("02_Mosswalk");
+    let state = &mut v.game.game_state;
+    state.set_flag("charge", FlagValue::Int(12));
+    let mut rules = SceneSystem::active_scene(state).unwrap().rules.clone();
+    let tick = rules
+        .rules
+        .iter_mut()
+        .find(|r| r.id == "tick_charge")
+        .unwrap();
+    tick.conditions
+        .retain(|c| matches!(c, toki_core::rules::RuleCondition::FlagGreaterThan { .. }));
+    RuleSystem::set_rules(state, rules);
+    RuleSystem::start_trace(state, 2);
+    v.tick();
+    let trace = RuleSystem::trace(&v.game.game_state)
+        .unwrap()
+        .back()
+        .unwrap();
+    let find = |id: &str| {
+        trace
+            .rules
+            .iter()
+            .find(|r| r.id == id && r.fired())
+            .unwrap()
+    };
+    let reset = find("enter_battle")
+        .actions
+        .iter()
+        .find(|a| a.command.contains("charge"))
+        .unwrap();
+    let decrement = find("tick_charge");
+    assert!(decrement.conditions[0]
+        .reads
+        .iter()
+        .any(|s| s.contains("12")));
+    assert!(reset.order < decrement.actions[0].order);
+    assert!(reset.result.contains("0"));
+    assert!(decrement.actions[0].result.contains("-1"));
+    assert_eq!(v.flag("charge"), -1);
+}
+
+#[test]
+fn first_tick_reports_a_visit_or_a_restore_then_clears_the_reason() {
+    use toki_core::rules::{EntryReason as E, RuleCondition};
+    let mut v = Voyage::new("02_Mosswalk");
+    let state = &mut v.game.game_state;
+    assert_eq!(RuleSystem::entry_reason(state), E::Start);
+    let mut room = SceneSystem::active_scene(state).unwrap().clone();
+    room.rules
+        .rules
+        .iter_mut()
+        .find(|r| r.id == "enter_battle")
+        .unwrap()
+        .conditions = vec![RuleCondition::EntryReason {
+        any_of: vec![E::Start, E::Transition],
+    }];
+    room.rules
+        .rules
+        .iter_mut()
+        .find(|r| r.id == "tick_charge")
+        .unwrap()
+        .conditions[0] = RuleCondition::EntryReason {
+        any_of: vec![E::Restore, E::Later],
+    };
+    SceneSystem::add_scene(state, room);
+    SceneSystem::load(state, "02_Mosswalk").unwrap();
+    RuleSystem::start_trace(state, 6);
+    state.set_flag("charge", FlagValue::Int(12));
+    v.tick();
+    assert_eq!(v.flag("charge"), 0);
+    assert_eq!(RuleSystem::entry_reason(&v.game.game_state), E::Later);
+    v.game.game_state.set_flag("charge", FlagValue::Int(12));
+    v.game.game_state.set_flag("won", FlagValue::Int(1));
+    let save = v.save();
+    SceneSystem::transition(&mut v.game.game_state, "02_Mosswalk", "start").unwrap();
+    assert_eq!(RuleSystem::entry_reason(&v.game.game_state), E::Transition);
+    v.tick();
+    assert_eq!(v.flag("charge"), 0);
+    SceneSystem::restore_from_save_data(&mut v.game.game_state, &save).unwrap();
+    assert_eq!(RuleSystem::entry_reason(&v.game.game_state), E::Restore);
+    v.tick();
+    assert_eq!(v.flag("charge"), 11);
+    assert_eq!(v.flag("won"), 1);
+    v.tick();
+    assert_eq!(v.flag("charge"), 10);
+    let history = RuleSystem::trace(&v.game.game_state).unwrap();
+    assert_eq!(
+        history.iter().map(|t| t.entry).collect::<Vec<_>>(),
+        [E::Start, E::Transition, E::Restore, E::Later]
+    );
+}
+
+#[test]
+fn visits_reset_charge_even_when_the_decorative_glint_is_active() {
+    let mut v = Voyage::new("02_Mosswalk");
+    let state = &mut v.game.game_state;
+    state
+        .world_mut()
+        .entity_manager_mut()
+        .set_entity_active(51, true);
+    state.set_flag("charge", FlagValue::Int(12));
+    v.tick();
+    assert_eq!(v.flag("charge"), 0);
+    let state = &mut v.game.game_state;
+    state
+        .world_mut()
+        .entity_manager_mut()
+        .set_entity_active(51, false);
+    state.set_flag("charge", FlagValue::Int(12));
+    let save = v.save();
+    v.load(&save);
+    assert_eq!(v.flag("charge"), 11);
+}
+
+#[test]
+fn reed_preview_predicts_the_one_pixel_boundary_in_mosswalk() {
+    use toki_core::{
+        animation::AnimationState,
+        game::spatial::{FacingDirection, Geometry},
+    };
+    for (distance, hp) in [(27, 2), (28, 6)] {
+        let mut v = Voyage::new("02_Mosswalk");
+        let p = v.game.player_id().unwrap();
+        let em = v.game.game_state.world_mut().entity_manager_mut();
+        let kip = em.get_entity_mut(p).unwrap();
+        kip.rendering
+            .animation_controller
+            .as_mut()
+            .unwrap()
+            .current_clip_state = AnimationState::IdleLeft;
+        let pip = Geometry::new(kip, glam::UVec2::splat(16));
+        let sprout = em.get_entity_mut(54).unwrap();
+        sprout.position = pip.center - glam::IVec2::new(distance, 0) - sprout.size.as_ivec2() / 2;
+        assert_eq!(pip.hits(FacingDirection::Left, sprout), distance == 27);
+        RuleSystem::start_trace(&mut v.game.game_state, 2);
+        v.play("X");
+        let health = v
+            .game
+            .game_state
+            .world()
+            .entity_manager()
+            .combat(54)
+            .unwrap()
+            .current_stat("health");
+        assert_eq!(health, Some(hp), "distance {distance}");
+        let tick = RuleSystem::trace(&v.game.game_state)
+            .unwrap()
+            .back()
+            .unwrap();
+        let damage = tick.stats.iter().find(|e| e.target == 54);
+        if distance == 27 {
+            let hit = damage.unwrap();
+            assert_eq!((hit.before, hit.after, hit.source), (Some(6), 2, Some(p)));
+        } else {
+            assert!(damage.is_none());
+        }
+    }
+}
+
+#[test]
+fn focused_prompt_and_dialog_agree_at_32_and_33_pixels_and_ignore_inactive_pip() {
+    for (distance, active, expected) in [(32, true, true), (33, true, false), (28, false, false)] {
+        let mut v = Voyage::new("01_Hushport");
+        let p = v.game.player_id().unwrap();
+        let state = &mut v.game.game_state;
+        // The first visit opens the introduction before any talk request.
+        state.set_flag("started", FlagValue::Int(1));
+        let em = state.world_mut().entity_manager_mut();
+        em.set_entity_active(52, active);
+        let pip = em.get_entity(52).unwrap();
+        let center = pip.position + pip.size.as_ivec2() / 2;
+        let kip = em.get_entity_mut(p).unwrap();
+        kip.position = center + glam::IVec2::new(distance, 0) - kip.size.as_ivec2() / 2;
+        v.play("E");
+        let em = v.game.game_state.world().entity_manager();
+        assert_eq!(
+            em.get_entity(53).unwrap().active,
+            expected,
+            "prompt at {distance}"
+        );
+        assert_eq!(
+            v.dialogs.active_dialog_id().map(|id| id.as_str()),
+            expected.then_some("post"),
+            "talk at {distance}"
+        );
+    }
+}
+
+#[test]
+fn nearest_interactable_uses_an_id_tie_break_and_a_facing_constraint() {
+    use toki_core::{animation::AnimationState, game::InteractionSystem, rules::InteractionMode};
+    let mut v = Voyage::new("01_Hushport");
+    let p = v.game.player_id().unwrap();
+    let em = v.game.game_state.world_mut().entity_manager_mut();
+    let kip = em.get_entity_mut(p).unwrap();
+    kip.rendering
+        .animation_controller
+        .as_mut()
+        .unwrap()
+        .current_clip_state = AnimationState::IdleRight;
+    let center = kip.position + kip.size.as_ivec2() / 2;
+    for (id, delta) in [(48, -32), (52, 32)] {
+        let e = em.get_entity_mut(id).unwrap();
+        e.position = center + glam::IVec2::new(delta, 0) - e.size.as_ivec2() / 2;
+    }
+    assert_eq!(
+        InteractionSystem::nearest(em, p, 32, InteractionMode::Adjacent),
+        Some(48)
+    );
+    assert_eq!(
+        InteractionSystem::nearest(em, p, 32, InteractionMode::InFront),
+        Some(52)
+    );
+    em.set_entity_active(48, false);
+    assert_eq!(
+        InteractionSystem::nearest(em, p, 32, InteractionMode::Adjacent),
+        Some(52)
+    );
+}
+
+#[test]
+fn shared_hud_follows_the_scene_and_the_bound_state() {
+    let mut v = sail();
+    assert_eq!(v.icons("heart"), 6);
+    let player = v.game.player_id().unwrap();
+    for (count, chimes) in [(9, 1), (10, 2), (4, 2)] {
+        v.game
+            .game_state
+            .world_mut()
+            .entity_manager_mut()
+            .storage_mut()
+            .components_mut()
+            .ensure_inventory(player)
+            .items
+            .insert("Shell".into(), count);
+        v.tick();
+        assert_eq!(v.icons(&format!("num{count}")), 1);
+        assert_eq!(v.coins, chimes);
+        v.tick();
+        assert_eq!(v.coins, chimes);
+    }
+    for (letter, bow, step) in [(0, 0, 20), (1, 0, 10), (1, 1, 13)] {
+        v.game.game_state.set_flag("letter", FlagValue::Int(letter));
+        v.game.game_state.set_flag("bow", FlagValue::Int(bow));
+        for charge in 0..=step * 5 {
+            v.game.game_state.set_flag("charge", FlagValue::Int(charge));
+            assert_eq!(
+                v.icons("charge"),
+                (0..5).filter(|i| charge <= i * step).count(),
+                "step {step} charge {charge}"
+            );
+        }
+    }
+    for id in [
+        "00_Overture",
+        "01_Hushport",
+        "02_Mosswalk",
+        "03_BriarCourt",
+        "04_Glowmine",
+        "05_Glassworks",
+        "06_Skybridge",
+        "07_Belfry",
+        "08_Daybreak",
+        "09_StarTide",
+        "11_SunkenPost",
+        "10_Lifeboat",
+    ] {
+        SceneSystem::load(&mut v.game.game_state, id).unwrap();
+        v.tick();
+        let hidden = matches!(
+            id,
+            "00_Overture" | "08_Daybreak" | "09_StarTide" | "10_Lifeboat"
+        );
+        assert_eq!(v.hud_tiles().is_empty(), hidden, "{id}");
+        if !hidden {
+            assert_eq!(v.icons("heart"), 6, "{id}");
+            let scene = SceneSystem::active_scene(&v.game.game_state).unwrap();
+            assert!(
+                scene.entities().iter().all(|e| !(10..=45).contains(&e.id)),
+                "{id}"
+            );
+            assert!(scene.rules.rules.iter().all(|r| !r.id.starts_with("hp_")));
+        }
+    }
+}
+
+#[test]
+fn a_direct_slot_load_and_an_older_scene_snapshot_show_one_hud() {
+    let mut v = Voyage::new("02_Mosswalk");
+    v.tick();
+    v.game.game_state.set_flag("won", FlagValue::Int(1));
+    v.game.game_state.set_flag("charge", FlagValue::Int(12));
+    let save = v.save();
+    let mut fresh = Voyage::new("00_Overture");
+    fresh.load(&save);
+    assert_eq!(fresh.icons("heart"), 6);
+    assert_eq!(fresh.flag("charge"), 11);
+    let mut old = serde_json::to_value(&save).unwrap();
+    let room = old["scene_snapshots"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|r| r["name"] == "02_Mosswalk")
+        .unwrap();
+    room.as_object_mut().unwrap().remove("save_upgrade");
+    let mut heart = room["entities"][0].clone();
+    heart["id"] = 10.into();
+    heart["category"] = "half".into();
+    room["entities"].as_array_mut().unwrap().push(heart);
+    room["rules"]["rules"] = serde_json::json!([{"id":"hp_1","trigger":"OnUpdate","conditions":[],"actions":[{"SetEntityActive":{"target":{"Entity":10},"active":true}}]}]);
+    fresh.load(&serde_json::from_value(old).unwrap());
+    assert_eq!(fresh.icons("heart"), 6);
+    assert!(fresh
+        .game
+        .game_state
+        .world()
+        .entity_manager()
+        .get_entity(10)
+        .is_none());
+    assert_eq!(fresh.flag("won"), 1);
+    assert_eq!(fresh.flag("charge"), 11);
+    assert!(!fresh
+        .game
+        .game_state
+        .scene()
+        .active_rules()
+        .rules
+        .iter()
+        .any(|r| r.id == "hp_1"));
+}
+
+#[test]
+fn replay_of_flints_offer_links_the_debit_to_the_forge_outcome() {
+    use toki_core::{
+        playtest::{snapshot, Launch, Session},
+        rules::RuleAction,
+    };
+    fn shop(shells: u32, price: u32, run: &mut Session) -> Voyage {
+        let mut v = sail();
+        let state = &mut v.game.game_state;
+        let mut rules = state.scene().active_rules().clone();
+        let blade = rules.rules.iter_mut().find(|r| r.id == "sunblade").unwrap();
+        let RuleAction::RemoveInventoryItem { count, .. } = &mut blade.actions[0] else {
+            panic!()
+        };
+        *count = price;
+        RuleSystem::set_rules(state, rules);
+        RuleSystem::start_trace(state, 4);
+        let id = state.world().player_id().unwrap();
+        let entities = state.world_mut().entity_manager_mut();
+        entities.get_entity_mut(id).unwrap().position = glam::ivec2(72, 90);
+        entities
+            .storage_mut()
+            .components_mut()
+            .ensure_inventory(id)
+            .add_item("Shell", shells);
+        v.play("E");
+        run.finish_tick(
+            snapshot(&v.game.game_state, v.dialogs.playtest_cursor()),
+            vec![],
+        );
+        if shells == 4 {
+            v.finish("smith", &[Confirm, Confirm]);
+        } else {
+            v.finish("smith", &[Confirm]);
+        }
+        run.finish_tick(
+            snapshot(&v.game.game_state, v.dialogs.playtest_cursor()),
+            vec![],
+        );
+        v
+    }
+    let mut recording = Session::new(Launch::default());
+    let good = shop(4, 4, &mut recording);
+    assert_eq!((good.bag("Shell"), good.bag("Sunblade")), (0, 1));
+    let broke = shop(3, 4, &mut Session::new(Launch::default()));
+    assert_eq!((broke.bag("Shell"), broke.bag("Reed")), (3, 1));
+    let mut replay = Session::new(Launch::replay(recording.recording().clone()));
+    let changed = shop(4, 3, &mut replay);
+    let diff = replay.difference().unwrap();
+    assert_eq!(diff.key, "bag.Shell");
+    assert_eq!((diff.expected.as_str(), diff.actual.as_str()), ("0", "1"));
+    let trace = RuleSystem::trace(&changed.game.game_state)
+        .unwrap()
+        .back()
+        .unwrap();
+    assert_eq!(trace.writer(&diff.key), Some(("sunblade", 0)));
+    assert_eq!(replay.recording(), recording.recording());
+}
+
+#[test]
+fn the_bite_and_pollen_trace_follows_the_winning_wound_through_to_health() {
+    use toki_core::game::spatial::center;
+    let mut v = Voyage::new("02_Mosswalk");
+    v.tick();
+    let p = v.game.player_id().unwrap();
+    let state = &mut v.game.game_state;
+    state.set_flag("guard", FlagValue::Int(0));
+    state.set_flag("pulse", FlagValue::Int(88));
+    let em = state.world_mut().entity_manager_mut();
+    let point = center(em.get_player().unwrap());
+    for id in [54, 60] {
+        em.set_entity_active(id, true);
+        let e = em.get_entity_mut(id).unwrap();
+        e.position = point - e.size.as_ivec2() / 2;
+    }
+    RuleSystem::start_trace(state, 4);
+    v.tick();
+    assert_eq!((v.flag("wound"), v.hp()), (2, 12));
+    v.tick();
+    assert_eq!((v.flag("wound"), v.hp()), (0, 10));
+    let ticks = RuleSystem::trace(&v.game.game_state).unwrap();
+    let writers = ticks[0]
+        .rules
+        .iter()
+        .filter(|r| {
+            r.fired()
+                && r.actions
+                    .iter()
+                    .any(|a| a.write.as_deref() == Some("flags.wound"))
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(
+        writers.iter().map(|r| r.id.as_str()).collect::<Vec<_>>(),
+        ["sprout_54_bite", "pollen_hit"]
+    );
+    let applied = &ticks[1];
+    let damage = &applied
+        .rules
+        .iter()
+        .find(|r| r.id == "take_hit")
+        .unwrap()
+        .actions[0];
+    assert!(damage
+        .reads
+        .iter()
+        .any(|r| r.contains("flags.wound") && r.contains('2')));
+    let stat = applied.stats.iter().find(|s| s.target == p).unwrap();
+    assert_eq!((stat.before, stat.after), (Some(12), 10));
+    assert!(
+        damage.result.contains("12") && damage.result.contains("10"),
+        "{}",
+        damage.result
+    );
+    assert_eq!(applied.writer("player"), Some(("take_hit", 0)));
+    assert!(stat.rule.as_deref().unwrap().contains("take_hit"));
+}
+
+#[test]
+fn leaving_mosswalk_keeps_gear_and_obeys_the_selected_entity_policy() {
+    for persistent in [false, true] {
+        let mut v = sail();
+        v.play("A86 A44 E W2 X .10 S3 A28");
+        v.at("02_Mosswalk");
+        assert_eq!(v.flag("won"), 1);
+        assert_eq!(v.enemy_health("sprout").len(), 1);
+        let state = &mut v.game.game_state;
+        SceneSystem::sync_persistent_entities_to_active_scene(state);
+        if persistent {
+            SceneSystem::sync_entities_to_active_scene(state);
+        }
+        SceneSystem::transition(state, "01_Hushport", "west").unwrap();
+        SceneSystem::transition(state, "02_Mosswalk", "start").unwrap();
+        RuleSystem::start_trace(state, 2);
+        v.tick();
+        assert_eq!(v.bag("Reed"), 1);
+        assert_eq!(v.bag("Shell"), 1);
+        assert_eq!(
+            v.enemy_health("sprout").len(),
+            if persistent { 1 } else { 2 }
+        );
+        // enter_battle is authored to reset the shared count on every transition.
+        assert_eq!(v.flag("won"), 0);
+        let tick = RuleSystem::trace(&v.game.game_state)
+            .unwrap()
+            .back()
+            .unwrap();
+        assert_eq!(tick.entry, toki_core::rules::EntryReason::Transition);
+        assert_eq!(tick.writer("flags.won"), Some(("enter_battle", 0)));
+    }
 }

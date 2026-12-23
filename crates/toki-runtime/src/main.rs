@@ -1,16 +1,11 @@
 use anyhow::Result;
 use std::path::PathBuf;
-use toki_core::menu::MenuSettings;
-use toki_core::project_runtime::{ProjectRuntimeMetadata, RuntimeConfigFile};
+use toki_core::project_runtime::RuntimeConfigFile;
 use tracing_subscriber::EnvFilter;
 
-use toki_runtime::{
-    run_minimal_window, run_minimal_window_with_options, RuntimeAudioMixOptions,
-    RuntimeDisplayOptions, RuntimeLaunchOptions,
-};
+use toki_runtime::{run_minimal_window, run_minimal_window_with_options, RuntimeLaunchOptions};
 
 const MAX_RUNTIME_CONFIG_FILE_SIZE: u64 = 256 * 1024;
-const MAX_PROJECT_RUNTIME_FILE_SIZE: u64 = 1024 * 1024;
 
 fn read_text_file_with_limit(
     path: &std::path::Path,
@@ -58,6 +53,7 @@ fn main() -> Result<()> {
         launch_options = auto_detect_project_launch_options(launch_options);
     }
     launch_options = apply_project_runtime_settings_from_project_file_if_present(launch_options);
+    resolve_launch_paths(&mut launch_options)?;
     if let Some(project_path) = &launch_options.project_path {
         if let Err(error) = std::env::set_current_dir(project_path) {
             tracing::warn!(
@@ -74,8 +70,19 @@ fn main() -> Result<()> {
         run_minimal_window()
     };
 
-    if let Err(e) = run_result {
-        tracing::error!("Fatal error: {e:?}");
+    run_result.map_err(Into::into)
+}
+
+fn resolve_launch_paths(options: &mut RuntimeLaunchOptions) -> std::io::Result<()> {
+    for path in [
+        &mut options.playtest,
+        &mut options.project_path,
+        &mut options.pack_path,
+    ]
+    .into_iter()
+    .flatten()
+    {
+        *path = std::path::absolute(&*path)?;
     }
     Ok(())
 }
@@ -102,6 +109,13 @@ fn parse_launch_options(args: Vec<String>) -> RuntimeLaunchOptions {
                     continue;
                 }
                 tracing::warn!("Ignoring '--window-scale' without value");
+            }
+            "--playtest" => {
+                if let Some(value) = option_value(&args, index + 1) {
+                    launch_options.playtest = Some(PathBuf::from(value));
+                    index += 2;
+                    continue;
+                }
             }
             "--project" => {
                 if let Some(value) = option_value(&args, index + 1) {
@@ -362,79 +376,12 @@ fn auto_detect_project_launch_options(
 fn apply_project_runtime_settings_from_project_file_if_present(
     mut launch_options: RuntimeLaunchOptions,
 ) -> RuntimeLaunchOptions {
-    let should_apply_audio = launch_options.audio_mix == RuntimeAudioMixOptions::default();
-    let should_apply_display = launch_options.display == RuntimeDisplayOptions::default();
-    let should_apply_menu = launch_options.menu == MenuSettings::default();
-    let should_apply_dialog_theme_override =
-        launch_options.dialog_theme_override == toki_core::menu::DialogThemeOverride::default();
-    let should_apply_ui =
-        launch_options.ui == toki_core::project_runtime::RuntimeUiSettings::default();
-    if !should_apply_audio
-        && !should_apply_display
-        && !should_apply_menu
-        && !should_apply_dialog_theme_override
-        && !should_apply_ui
-    {
-        return launch_options;
-    }
-
-    let Some(project_path) = launch_options.project_path.as_ref() else {
-        return launch_options;
-    };
-    let project_file = project_path.join("project.toml");
-    let Ok(content) = read_text_file_with_limit(
-        &project_file,
-        MAX_PROJECT_RUNTIME_FILE_SIZE,
-        "project runtime settings",
-    ) else {
-        return launch_options;
-    };
-    let Ok(metadata) = toml::from_str::<ProjectRuntimeMetadata>(&content) else {
-        tracing::warn!(
-            "Failed to parse project runtime settings from '{}'",
-            project_file.display()
-        );
-        return launch_options;
-    };
-
-    if should_apply_audio {
-        launch_options.audio_mix.music_percent = metadata.runtime.audio.music_percent.min(100);
-        launch_options.audio_mix.master_percent = metadata.runtime.audio.master_percent.min(100);
-        launch_options.audio_mix.movement_percent =
-            metadata.runtime.audio.movement_percent.min(100);
-        launch_options.audio_mix.collision_percent =
-            metadata.runtime.audio.collision_percent.min(100);
-    }
-    launch_options.scene_persistence = metadata.runtime.scene_persistence;
-    if should_apply_display {
-        launch_options.display.show_entity_health_bars =
-            metadata.runtime.display.show_entity_health_bars;
-        launch_options.display.show_ground_shadows = metadata.runtime.display.show_ground_shadows;
-        launch_options.display.indexed_palette_override =
-            metadata.runtime.display.indexed_palette_override.clone();
-        launch_options.display.post_process = metadata.runtime.display.post_process.clone();
-        launch_options.display.resolution_width = metadata.runtime.display.resolution_width;
-        launch_options.display.resolution_height = metadata.runtime.display.resolution_height;
-        launch_options.display.zoom_percent = metadata.runtime.display.zoom_percent;
-        launch_options.display.viewport = metadata.runtime.display.viewport;
-        launch_options.display.vsync = metadata.runtime.display.vsync;
-        launch_options.display.target_fps = metadata.runtime.display.target_fps;
-        launch_options.display.timing_mode = metadata.runtime.display.timing_mode;
-    }
-    launch_options.transition.fade_duration_ms = metadata
-        .runtime
-        .scene_transitions
-        .default_duration_ms
-        .max(1);
-    launch_options.flags = metadata.runtime.flags.clone();
-    if should_apply_menu {
-        launch_options.menu = metadata.runtime.menu;
-    }
-    if should_apply_dialog_theme_override {
-        launch_options.dialog_theme_override = metadata.runtime.dialog_theme_override;
-    }
-    if should_apply_ui {
-        launch_options.ui = metadata.runtime.ui;
+    if launch_options.pack_path.is_none() {
+        if let Some(path) = launch_options.project_path.clone() {
+            if let Err(error) = launch_options.apply_project_settings(&path) {
+                tracing::warn!("Failed to read project settings: {error}");
+            }
+        }
     }
     launch_options
 }
