@@ -1,6 +1,6 @@
 [DOCUMENT]
 TITLE: System requirements
-VERSION: 0.1
+VERSION: 0.2
 PREFIX: SYS-
 OPTIONS:
   MARKUP: Markdown
@@ -81,7 +81,7 @@ STATEMENT: ToKi shall restore the saved project identity, settings and discovera
 COMMENT: >>>
 **Check**  Save two conventional scenes and a non-default display setting, restart, open the directory and compare the title, scene list and setting.
 
-**Source**  `crates/toki-editor/src/editor_app/project_requests.rs#activate_loaded_project`, `crates/toki-editor/src/project/manager.rs#open_project`
+**Source**  `crates/toki-editor/src/editor_app/project_switch.rs#switch_to`, `crates/toki-editor/src/project/manager.rs#open_project`
 
 **Related tests**  `crates/toki-editor/src/project/manager_tests.rs#scene_json_roundtrip_through_editor_persists_rules_and_executes_in_runtime`, `crates/toki-editor/src/project/settings.rs#applied_viewport_settings_persist_through_project_metadata_save_and_load`
 <<<
@@ -109,13 +109,13 @@ RELATIONS:
 UID: SYS-006
 STATUS: Draft
 TITLE: Save authored changes
-STATEMENT: ToKi shall persist the current scene set and project metadata on a successful project save.
+STATEMENT: ToKi shall publish changed project metadata, scenes and participating working documents as one recoverable save, preserving the original bytes of unchanged documents.
 COMMENT: >>>
-**Check**  Change a rule and a project setting, save once, reopen and run the changed rule. Check the setting and the rule result.
+**Check**  Save an unedited project twice. Edit a room and layout, interrupt publication after each file, reopen twice and compare every affected file with the previous revision. Retry and check that both edits persist together.
 
-**Source**  `crates/toki-editor/src/editor_app/project_requests.rs#handle_save_project_request`, `crates/toki-editor/src/project/manager.rs#save_current_project`
+**Source**  `crates/toki-editor/src/editor_app/project_requests.rs#save_working_project`, `crates/toki-editor/src/project/save.rs#save`, `crates/toki-editor/src/project/files.rs#commit_with`, `crates/toki-editor/src/project/files.rs#recover`
 
-**Related tests**  `crates/toki-editor/src/project/manager_tests.rs#scene_json_roundtrip_through_editor_persists_rules_and_executes_in_runtime`, `crates/toki-editor/src/project/settings.rs#applied_viewport_settings_persist_through_project_metadata_save_and_load`
+**Related tests**  `crates/toki-editor/src/editor_app/save_workflow_tests.rs#inspecting_and_saving_without_edits_leave_original_bytes_and_restore_personal_views`, `crates/toki-editor/src/project/files_tests.rs#failure_at_each_replacement_restores_originals_and_allows_retry`, `crates/toki-editor/src/project/files_tests.rs#opening_twice_recovers_an_interrupted_save_only_once`, `crates/toki-editor/src/project/manager_tests.rs#scene_json_roundtrip_through_editor_persists_rules_and_executes_in_runtime`, `crates/toki-editor/src/project/settings.rs#applied_viewport_settings_persist_through_project_metadata_save_and_load`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -139,11 +139,13 @@ RELATIONS:
 UID: SYS-008
 STATUS: Draft
 TITLE: Retain visual editing context
-STATEMENT: ToKi shall restore saved rule and dialog graph layouts and UI layout views with their project.
+STATEMENT: ToKi shall restore authored graph drafts and layout positions from the project and personal navigation from the user profile for that project.
 COMMENT: >>>
-**Check**  Pan or zoom each view, release the pointer, save, reopen and compare the stored views with the editor displays.
+**Check**  Pan a graph without editing it, close and reopen. Check that the view returns and project bytes stay unchanged. Repeat with an unfinished graph and with newer authored node positions.
 
-**Source**  `crates/toki-editor/src/editor_services/graph_metadata.rs#load_into_ui`, `crates/toki-editor/src/project/project_data.rs#load_metadata`
+**Source**  `crates/toki-editor/src/editor_services/graph_metadata.rs#load_into_ui`, `crates/toki-editor/src/editor_services/graph_metadata.rs#persist_if_dirty`
+
+**Related tests**  `crates/toki-editor/src/editor_app/save_workflow_tests.rs#an_unfinished_graph_survives_a_personal_view_autosave_and_project_switch`, `crates/toki-editor/src/editor_app/save_workflow_tests.rs#newer_project_node_positions_survive_an_older_personal_view`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -191,13 +193,13 @@ RELATIONS:
 UID: SYS-011
 STATUS: Draft
 TITLE: Refresh external additions
-STATEMENT: ToKi shall make newly discoverable project scenes and palettes available after an explicit asset reload.
+STATEMENT: ToKi shall refresh the resource index on an explicit reload and reload the scene set when the editor has no pending work.
 COMMENT: >>>
-**Check**  Add a scene and palette on disk while the project is open. Request a reload and locate both additions without restarting.
+**Check**  Add a scene and palette, reload and inspect both lists. Modify a working scene, reload again and verify the edit, graph and undo history survive.
 
-**Source**  `crates/toki-editor/src/editor_app/project_requests.rs#refresh_project_assets_after_rescan`
+**Source**  `crates/toki-editor/src/project/manager.rs#rescan_assets`, `crates/toki-editor/src/editor_app/project_requests.rs#handle_reload_project_assets_request`
 
-**Related tests**  `crates/toki-editor/src/editor_app_tests.rs#reload_project_assets_refreshes_available_palettes_and_scene_list`
+**Related tests**  `crates/toki-editor/src/editor_app/save_workflow_tests.rs#refreshing_assets_preserves_unsaved_scene_content_and_graphs`, `crates/toki-editor/src/editor_app_tests.rs#reload_project_assets_refreshes_available_palettes_and_scene_list`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -209,11 +211,13 @@ RELATIONS:
 UID: SYS-012
 STATUS: Draft
 TITLE: Check authored documents
-STATEMENT: ToKi shall report per-file validation errors and a valid-file count for discovered scenes, entity definitions, sprite atlases, maps and UI layouts.
+STATEMENT: ToKi shall report file counts and distinguish unreadable files, JSON and schema errors, decoding failures and checked reference errors for the supported asset scan.
 COMMENT: >>>
-**Check**  Include a readable schema violation and malformed JSON among otherwise valid discoverable files. Check the log for both failures and verify that neither contributes to the valid count.
+**Check**  Scan a malformed scene, a shape the reader rejects and a HUD with a missing tile alongside a valid file. Compare the summary and logged file, field and reason.
 
-**Source**  `crates/toki-editor/src/validation.rs#validate_project_assets`, `crates/toki-editor/src/validation.rs#validate_and_log_file`
+**Source**  `crates/toki-editor/src/validation.rs#validate_project_assets`, `crates/toki-editor/src/validation.rs#validate_and_log_file`, `crates/toki-editor/src/validation.rs#summary`
+
+**Related tests**  `crates/toki-editor/src/project/validation_tests.rs#flag_and_slot_rules_pass_editor_validation_and_keep_their_types_on_reload`, `crates/toki-editor/src/project/validation_tests.rs#hud_tile_reference_is_checked_even_when_the_shape_and_reader_accept_it`, `crates/toki-editor/src/project/validation_tests.rs#typed_flag_and_spatial_rules_round_trip_and_bad_fields_name_the_document_and_location`, `crates/toki-schemas/tests/example_projects.rs#every_shipped_scene_round_trips_through_the_schema_and_game_reader`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -310,15 +314,15 @@ RELATIONS:
 [REQUIREMENT]
 UID: SYS-018
 STATUS: Draft
-TITLE: Load a mapped scene for play
-STATEMENT: ToKi shall use an existing project scene mapping during direct runtime loading and fall back to the conventional scene path when that mapping is stale.
-RATIONALE: Projects can retain stale path entries when a scene file is moved. Editor discovery follows a separate rule recorded under EDIT-008.
+TITLE: Resolve the same scene for authoring and play
+STATEMENT: ToKi shall use an existing mapped scene for editing and play, falling back to its conventional file when the mapped file is absent.
+RATIONALE: Editing the fallback while play reads a different file can leave old rules running. EDIT-008 describes the paths supported by the editor.
 COMMENT: >>>
-**Check**  Give Town a custom path and a different conventional file. Confirm that the mapped map appears, then remove the mapped file and verify fallback to the conventional map.
+**Check**  Map Town to a nested scene with a different map from scenes/Town.json. Edit, save, reopen, launch and run a moved export. Compare the active map and check the shadowed file bytes. Repeat without the nested file.
 
-**Source**  `crates/toki-core/src/project_assets.rs#resolve_project_scene_path`, `crates/toki-runtime/src/app_bootstrap.rs`
+**Source**  `crates/toki-core/src/project_assets.rs#resolve_project_scene_path`, `crates/toki-core/src/project_assets.rs#discover_project_scene_paths`, `crates/toki-runtime/src/app_bootstrap.rs`, `crates/toki-editor/src/project/scene_files.rs#discover`
 
-**Related tests**  `crates/toki-runtime/src/app_tests.rs#load_project_scene_uses_project_scene_mapping_from_project_toml`, `crates/toki-runtime/src/app_tests.rs#build_startup_state_uses_scene_player_entry_and_preloads_all_scenes`, `crates/toki-runtime/src/app_tests.rs#build_startup_state_tolerates_stale_scene_manifest_paths`
+**Related tests**  `crates/toki-editor/src/editor_app/scene_workflow_tests.rs#a_newly_available_mapping_invalidates_a_preview_of_the_fallback`, `crates/toki-editor/src/editor_app/scene_workflow_tests.rs#flag_rename_edits_the_runtime_scene_and_preserves_a_shadowed_file`, `crates/toki-runtime/src/app_tests.rs#build_startup_state_tolerates_stale_scene_manifest_paths`, `crates/toki-runtime/src/app_tests.rs#build_startup_state_uses_scene_player_entry_and_preloads_all_scenes`, `crates/toki-runtime/src/app_tests.rs#load_project_scene_uses_project_scene_mapping_from_project_toml`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -367,12 +371,13 @@ RELATIONS:
 UID: SYS-290
 STATUS: Draft
 TITLE: Change the active project
-STATEMENT: ToKi shall activate the selected project's scene set and asset manager on a successful switch in the same editor process while retaining open map, UI and conversation drafts, with subsequent map and UI writes targeting the active project's asset manager.
-RATIONALE: This is a data-loss risk in the observed implementation. Use disposable files for the check. Proposal A91 covers isolation.
+STATEMENT: ToKi shall install a project and its editor state together after a successful open, keeping the previous session active if opening fails or the creator cancels.
 COMMENT: >>>
-**Check**  Open two disposable project copies in sequence. Leave a changed map, layout and dialog in the first. Save the project and map separately after switching. Inspect both copies and the remaining unsaved dialog.
+**Check**  Edit a map, layout and conversation in A. Attempt to open B using Cancel, a failing save and a broken B. Inspect both directories and the active session. Retry with Save and then with Discard. Reopen A and try a write from its first session.
 
-**Source**  `crates/toki-editor/src/editor_app/project_requests.rs#activate_loaded_project`, `crates/toki-editor/src/ui/editor_ui.rs#load_scenes_from_project`, `crates/toki-editor/src/editor_app/runtime.rs#persist_dirty_ui_layout_draft`, `crates/toki-editor/src/editor_app/map_editor.rs#handle_save_map_editor_request`
+**Source**  `crates/toki-editor/src/editor_app/project_switch.rs#request_switch`, `crates/toki-editor/src/editor_app/project_switch.rs#resolve_switch`, `crates/toki-editor/src/editor_app/project_switch.rs#switch_to`, `crates/toki-editor/src/project/manager.rs#require_session`
+
+**Related tests**  `crates/toki-editor/src/editor_app/session_tests.rs#cancel_keeps_edits_and_discard_retires_them_only_after_a_successful_open`, `crates/toki-editor/src/editor_app/session_tests.rs#a_reopened_project_rejects_work_from_the_first_session_at_the_same_path`, `crates/toki-editor/src/editor_app/session_tests.rs#saving_during_project_switch_writes_the_original_draft_once`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -783,13 +788,13 @@ TITLE: Terrain, layers and navigation
 UID: SYS-040
 STATUS: Draft
 TITLE: Create a tilemap
-STATEMENT: ToKi shall let a creator start an empty map with a named tileset, grid dimensions and a tile size when a sprite atlas is available.
+STATEMENT: ToKi shall let a creator with a sprite atlas start an empty map with an unused map and tileset name after resolving any pending map edits.
 COMMENT: >>>
-**Check**  Create a map with a non-square grid and check its cell count, tile dimensions, empty ground layer and brush source.
+**Check**  Create a map pair in a project with an atlas, paint one tile and request New Map. Check that the edit survives. Save and try an existing map name and an existing tileset name.
 
-**Source**  `crates/toki-editor/src/editor_app/map_editor.rs#build_map_editor_draft`
+**Source**  `crates/toki-editor/src/editor_app/map_editor.rs#build_map_editor_draft`, `crates/toki-editor/src/ui/editor_ui_map_editor.rs#can_start_map`, `crates/toki-editor/src/project/map_documents.rs#require_open_or_new`
 
-**Related tests**  `crates/toki-editor/src/editor_app_tests.rs#build_map_editor_draft_prefers_terrain_atlas_and_starts_empty`
+**Related tests**  `crates/toki-editor/src/editor_app/map_workflow_tests.rs#a_new_map_must_not_replace_an_existing_map_or_tileset`, `crates/toki-editor/src/editor_app/map_workflow_tests.rs#a_new_map_must_not_replace_an_unrelated_tileset`, `crates/toki-editor/src/editor_app_tests.rs#build_map_editor_draft_prefers_terrain_atlas_and_starts_empty`, `crates/toki-editor/src/ui/editor_ui_tests.rs#a_new_map_request_does_not_replace_a_dirty_working_map`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1891,6 +1896,26 @@ RELATIONS:
   VALUE: NEED-005
 
 [REQUIREMENT]
+UID: SYS-291
+STATUS: Draft
+TITLE: Reuse a group of scene interactions
+STATEMENT: ToKi shall let a creator preview and place a copy of selected scene instances with chosen rules, preserving references within the copy and requiring unresolved external targets to be resolved before placement.
+COMMENT: >>>
+**Check**  Place two sinking pads in a copy of Two Bells. Undo one, save and reopen the project and cross the remaining pad and original independently. Repeat across rooms with a missing return dock.
+
+**Source**  `crates/toki-editor/src/editor_services/behavior.rs#capture`, `crates/toki-editor/src/editor_services/behavior.rs#preview`, `crates/toki-editor/src/editor_services/behavior.rs#commit`, `crates/toki-editor/src/ui/behavior.rs#show`
+
+**Related tests**  `crates/toki-editor/src/editor_app/example_workflow_tests.rs#two_pads_undo_save_reopen_and_execute_the_remaining_copy`, `crates/toki-editor/src/editor_services/behavior_tests.rs#copy_pad_requires_a_dock_across_ponds_and_rose_links_are_opt_in`, `crates/toki-editor/src/editor_services/behavior_tests.rs#copy_sprout_preserves_pickup_and_only_rewrites_entity_paths`, `crates/toki-editor/src/editor_services/behavior_tests.rs#stale_placement_preserves_an_intervening_edit_without_creating_history`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: NEED-014
+- TYPE: Parent
+  VALUE: NEED-016
+- TYPE: Parent
+  VALUE: NEED-005
+
+[REQUIREMENT]
 UID: SYS-102
 STATUS: Draft
 TITLE: Distinguish a draft from executable rules
@@ -2228,13 +2253,13 @@ RELATIONS:
 UID: SYS-168
 STATUS: Draft
 TITLE: Declare initial game flags
-STATEMENT: ToKi shall let creators define typed flag defaults for new project play and maintain direct flag references in loaded rules and the current conversation draft during an ID edit.
+STATEMENT: ToKi shall preview an explicit flag operation and apply a confirmed identifier change across the project as one undoable edit, blocking deletion while references remain.
 COMMENT: >>>
-**Check**  Create defaults of all three types, launch and inspect the initial values. Rename a declaration and compare a direct rule condition, a dialog condition and a path embedded in an expression.
+**Check**  Rename a middle declaration. Inspect direct and expression references in scenes, graphs, HUDs, conversations and presets, undo and redo, save and reopen. Delete an unused first row and then a referenced row. Verify saved player slots are untouched.
 
-**Source**  `crates/toki-editor/src/ui/inspector/project/mod.rs`, `crates/toki-editor/src/ui/inspector/project/flags.rs`, `crates/toki-core/src/game/mod.rs#apply_flag_defaults`, `crates/toki-runtime/src/app_bootstrap.rs`
+**Source**  `crates/toki-editor/src/editor_services/flags.rs#preview`, `crates/toki-editor/src/editor_services/flags.rs#confirm`, `crates/toki-editor/src/editor_services/flags.rs#try_apply`, `crates/toki-editor/src/editor_services/flag_assets.rs`
 
-**Related tests**  `crates/toki-core/src/project_runtime_tests.rs#runtime_metadata_supports_project_flag_declarations`, `crates/toki-runtime/src/app_bootstrap.rs#game_state_from_project_content_applies_flag_defaults`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_loads_flag_registry_and_transition_defaults`
+**Related tests**  `crates/toki-core/src/project_runtime_tests.rs#runtime_metadata_supports_project_flag_declarations`, `crates/toki-editor/src/editor_app/example_workflow_tests.rs#bellwake_rename_changes_hud_and_executes_the_reloaded_room_rule`, `crates/toki-editor/src/editor_app/flag_workflow_tests.rs#cross_document_rename_undo_redo_save_reopen_and_undo_after_save`, `crates/toki-editor/src/editor_app/flag_workflow_tests.rs#deletion_in_every_position_preserves_dialogs_rules_and_other_defaults_after_reload`, `crates/toki-runtime/src/app_bootstrap.rs#game_state_from_project_content_applies_flag_defaults`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_loads_flag_registry_and_transition_defaults`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2414,6 +2439,26 @@ RELATIONS:
   VALUE: NEED-035
 - TYPE: Parent
   VALUE: NEED-027
+
+[REQUIREMENT]
+UID: SYS-294
+STATUS: Draft
+TITLE: Distinguish a visit from a restore
+STATEMENT: ToKi shall expose a visit or a restore as the reason for the first simulation step of a room and expose Later on subsequent steps.
+COMMENT: >>>
+**Check**  Enter a room normally, advance twice, save progress and load it. Compare the first two reasons and check the effects of guarded start and update rules.
+
+**Source**  `crates/toki-core/src/rules.rs#EntryReason`, `crates/toki-core/src/game/rules/mod.rs`, `crates/toki-core/src/game/scene_restore.rs`
+
+**Related tests**  `crates/toki-runtime/tests/bellwake.rs#a_direct_slot_load_and_an_older_scene_snapshot_show_one_hud`, `crates/toki-runtime/tests/bellwake.rs#first_tick_reports_a_visit_or_a_restore_then_clears_the_reason`, `crates/toki-runtime/tests/bellwake.rs#visits_reset_charge_even_when_the_decorative_glint_is_active`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: NEED-016
+- TYPE: Parent
+  VALUE: NEED-027
+- TYPE: Parent
+  VALUE: NEED-035
 
 [REQUIREMENT]
 UID: SYS-129
@@ -2903,13 +2948,13 @@ TITLE: Authored interface layouts
 UID: SYS-154
 STATUS: Draft
 TITLE: Build an in-game display
-STATEMENT: ToKi shall let the creator assemble named UI layouts from labels, buttons, progress bars, sliders and grid containers with an initial visibility flag and stacking order.
+STATEMENT: ToKi shall let the creator combine labels, buttons, images, icon meters, progress bars, sliders and grids in named UI layouts with initial visibility and stacking order.
 COMMENT: >>>
-**Check**  Create two layouts with an example of each widget. Save, reopen and compare startup visibility, order and child structure.
+**Check**  Open a HUD with a meter, an indexed image and text bindings. Load the saved layout at partial health, then compare its visibility and icon positions with a different inventory count.
 
-**Source**  `crates/toki-core/src/ui_layout.rs`, `crates/toki-editor/src/ui/editor_ui_ui_editor.rs`, `crates/toki-editor/src/ui/panels/ui_editor.rs`
+**Source**  `crates/toki-editor/src/ui/panels/ui_editor.rs`, `crates/toki-core/src/ui_layout.rs#UiWidgetKind`
 
-**Related tests**  `crates/toki-core/src/ui_layout.rs#ui_layout_asset_round_trips_through_json`, `crates/toki-core/tests/ui_layout.rs#ui_layout_asset_json_roundtrips`, `crates/toki-editor/src/ui/editor_ui_ui_editor.rs#new_layout_creates_default_draft_and_selection`
+**Related tests**  `crates/toki-core/src/ui_layout.rs#icon_meter_draws_each_heart_with_a_single_binding`, `crates/toki-core/src/ui_layout.rs#ui_layout_asset_round_trips_through_json`, `crates/toki-core/src/ui_tests.rs#atlas_images_expand_in_place_at_integer_scale_with_transparent_gaps`, `crates/toki-core/tests/ui_layout.rs#ui_layout_asset_json_roundtrips`, `crates/toki-editor/src/ui/editor_ui_ui_editor.rs#new_layout_creates_default_draft_and_selection`, `crates/toki-runtime/tests/bellwake.rs#shared_hud_follows_the_scene_and_the_bound_state`, `crates/toki-schemas/tests/ui_layout_schema.rs#atlas_icons_load_and_round_trip_through_the_runtime_reader`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2959,13 +3004,13 @@ RELATIONS:
 UID: SYS-157
 STATUS: Draft
 TITLE: Check a UI draft
-STATEMENT: ToKi shall check layout and widget IDs, grid columns, supported expression and path syntax and widget event references before an explicit Save UI Layout operation.
+STATEMENT: ToKi shall validate layout and widget IDs, grid columns, supported expression and path syntax and widget event references before writing a dirty UI draft through explicit or project save.
 COMMENT: >>>
-**Check**  Use duplicate child IDs, a zero-column grid, invalid expressions and an unknown event. Compare explicit save with the project save path for dirty drafts.
+**Check**  Try a duplicate widget ID in the UI editor and through Save Project. Check that both reject it, that the draft remains dirty and that no other project file changes.
 
-**Source**  `crates/toki-editor/src/ui/panels/ui_editor.rs#validate_ui_layout`, `crates/toki-editor/src/ui/panels/ui_editor.rs#render_ui_editor_main`, `crates/toki-editor/src/editor_app/runtime.rs#persist_dirty_ui_layout_draft`
+**Source**  `crates/toki-editor/src/validation/layout.rs#validate_ui_layout`, `crates/toki-editor/src/project/save.rs#save`, `crates/toki-editor/src/ui/panels/ui_editor.rs`
 
-**Related tests**  `crates/toki-editor/src/ui/panels/ui_editor.rs#validate_widget_flags_undeclared_ui_events`, `crates/toki-editor/src/ui/ui_event_registry.rs#validate_ui_event_reference_flags_undeclared_events`
+**Related tests**  `crates/toki-editor/src/editor_app/save_workflow_tests.rs#save_project_rejects_an_invalid_layout_before_writing_other_documents`, `crates/toki-editor/src/ui/panels/ui_editor.rs#validate_widget_flags_undeclared_ui_events`, `crates/toki-editor/src/ui/ui_event_registry.rs#validate_ui_event_reference_flags_undeclared_events`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -3192,17 +3237,59 @@ RELATIONS:
 UID: SYS-170
 STATUS: Draft
 TITLE: Prepare content before launching or exporting
-STATEMENT: ToKi shall attempt to save a dirty UI draft, graph metadata and current scene set before editor play or export and stop the request on a reported draft or project write failure.
+STATEMENT: ToKi shall prepare the owning project with the same save checks before Play, Inspect, Record, Replay or Export and stop the request with an error when preparation fails.
 COMMENT: >>>
-**Check**  Compare files before and after each request. Force a draft write failure in a temporary project and verify no launch or export begins.
+**Check**  Create an external change to a pending document. Try each request and check for a visible error, preserved work and no launched child or export. Restore the original and retry.
 
-**Source**  `crates/toki-editor/src/editor_app/runtime.rs#handle_play_scene_request`, `crates/toki-editor/src/editor_app/runtime.rs#handle_export_project_request`, `crates/toki-editor/src/project/manager.rs`
+**Source**  `crates/toki-editor/src/editor_app/runtime.rs#save_for_launch`, `crates/toki-editor/src/editor_app/project_requests.rs#save_working_project`, `crates/toki-editor/src/project/export.rs#export_hybrid_bundle`
+
+**Related tests**  `crates/toki-editor/src/editor_app/save_workflow_tests.rs#play_inspect_record_replay_and_export_stop_on_save_conflict`
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: NEED-024
 - TYPE: Parent
   VALUE: NEED-025
+
+[REQUIREMENT]
+UID: SYS-292
+STATUS: Draft
+TITLE: Inspect a simulation step
+STATEMENT: ToKi shall provide an optional playtest that reports rule evaluations and their applied effects for a simulation step without changing the gameplay result.
+COMMENT: >>>
+**Check**  Play the same route with tracing off and on. Compare states and requests, then follow an unsuccessful condition and a deferred health change to their rules.
+
+**Source**  `crates/toki-core/src/game/rules/trace.rs`, `crates/toki-runtime/src/app_playtest.rs`, `crates/toki-editor/src/ui/playtest.rs`
+
+**Related tests**  `crates/toki-editor/src/ui/playtest.rs#playtest_follows_compiled_conditions_and_stops_at_stale_graphs`, `crates/toki-runtime/tests/bellwake.rs#inspection_reports_the_read_before_both_charge_writes`, `crates/toki-runtime/tests/bellwake.rs#the_bite_and_pollen_trace_follows_the_winning_wound_through_to_health`, `crates/toki-runtime/tests/starfall_ferry.rs#inspect_the_first_star_and_its_locked_ferry_without_changing_the_route`, `crates/toki-runtime/tests/starfall_ferry.rs#inspection_preserves_the_full_two_bells_route_and_all_requests`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: NEED-024
+- TYPE: Parent
+  VALUE: NEED-040
+- TYPE: Parent
+  VALUE: NEED-016
+
+[REQUIREMENT]
+UID: SYS-293
+STATUS: Draft
+TITLE: Reproduce a recorded playtest
+STATEMENT: ToKi shall let a creator replay a recording of logical inputs from its declared start and report the first divergent simulation frame of the observed state or random draws.
+COMMENT: >>>
+**Check**  Save a purchase route with two checkpoints, replay it in a new session and change the debit between checkpoints. Compare the reported frame and field, the recording and the player slots.
+
+**Source**  `crates/toki-core/src/playtest.rs#Session`, `crates/toki-runtime/src/app_playtest.rs`, `crates/toki-editor/src/ui/playtest.rs#follow_difference`
+
+**Related tests**  `crates/toki-core/src/playtest_tests.rs#replay_detects_changed_random_consumption_and_ends_on_exact_last_tick`, `crates/toki-core/src/playtest_tests.rs#route_keeps_ordered_dialog_inputs_and_stops_at_the_first_inventory_difference`, `crates/toki-runtime/src/app_tests.rs#playtest_pauses_steps_and_preserves_a_private_replay_and_save_root`, `crates/toki-runtime/tests/bellwake.rs#replay_of_flints_offer_links_the_debit_to_the_forge_outcome`, `crates/toki-runtime/tests/starfall_ferry.rs#replay_finds_the_exact_whirlpool_tick_and_the_teleport_that_changed_it`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: NEED-024
+- TYPE: Parent
+  VALUE: NEED-040
+- TYPE: Parent
+  VALUE: NEED-045
 
 [REQUIREMENT]
 UID: SYS-171
@@ -3414,13 +3501,13 @@ RELATIONS:
 UID: SYS-182
 STATUS: Draft
 TITLE: Collect project content
-STATEMENT: ToKi shall include regular files from recursively discovered project paths in sorted relative path order, excluding the current output directory when under the project.
+STATEMENT: ToKi shall sort package inputs by project-relative path, excluding the current output subtree, the project’s top-level .toki directory and .tokiroute recordings.
 COMMENT: >>>
-**Check**  Add nested content, an unreferenced note and an in-project destination. Compare all manifest paths with the sorted source list excluding the new bundle.
+**Check**  Export into the project with a toolbox preset, a route below a subdirectory and an unrelated file. Move the package, inspect the index and compare the included file contents with the source.
 
-**Source**  `crates/toki-editor/src/project/export.rs#collect_source_files`, `crates/toki-editor/src/project/export.rs#collect_source_files_recursive`
+**Source**  `crates/toki-editor/src/project/export.rs#collect_source_files`, `crates/toki-editor/src/project/export.rs#collect_source_files_recursive`, `crates/toki-core/src/playtest.rs#is_route`
 
-**Related tests**  `crates/toki-editor/src/project/export_tests.rs#collect_source_files_returns_sorted_relative_paths`, `crates/toki-editor/src/project/export_tests.rs#export_hybrid_bundle_writes_runtime_and_pak_manifest`
+**Related tests**  `crates/toki-editor/src/project/export_tests.rs#collect_source_files_returns_sorted_relative_paths`, `crates/toki-editor/src/project/export_tests.rs#editor_only_toolbox_and_saved_routes_never_enter_a_pack`, `crates/toki-editor/src/project/export_tests.rs#export_hybrid_bundle_writes_runtime_and_pak_manifest`, `crates/toki-editor/src/project/export_tests.rs#moved_bundles_preserve_example_rules_visuals_and_route_revisions`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -4848,7 +4935,7 @@ STATEMENT: ToKi shall center a scene preview with fixed aspect ratio and let the
 COMMENT: >>>
 **Check**  Load a square scene and a map. Resize the center panel horizontally and vertically and compare image bounds and map canvas extent.
 
-**Source**  `crates/toki-editor/src/editor_viewport.rs#compute_display_rect`, `crates/toki-editor/src/ui/panels/map_editor.rs`, `crates/toki-editor/src/editor_app/project_requests.rs#activate_loaded_project`
+**Source**  `crates/toki-editor/src/editor_viewport.rs#compute_display_rect`, `crates/toki-editor/src/ui/panels/map_editor.rs`, `crates/toki-editor/src/editor_app/project_switch.rs#switch_to`
 
 **Related tests**  `crates/toki-editor/src/editor_viewport.rs#compute_display_rect_centers_fixed_aspect_viewport`, `crates/toki-editor/src/ui/panels_tests.rs#compute_viewport_display_rect_keeps_aspect_and_centers`, `crates/toki-editor/src/ui/panels_tests.rs#compute_viewport_display_rect_uses_full_rect_for_responsive_viewports`
 <<<
@@ -5134,7 +5221,7 @@ STATEMENT: ToKi shall require readable terrain, creature and default map metadat
 COMMENT: >>>
 **Check**  Start in a fresh directory, then add the three files named in CORE-225. Compare both preview constructors and the result of opening a valid project.
 
-**Source**  `crates/toki-core/src/resources.rs#load_all`, `crates/toki-editor/src/scene/viewport.rs#with_options`, `crates/toki-editor/src/editor_app/project_requests.rs#activate_loaded_project`
+**Source**  `crates/toki-core/src/resources.rs#load_all`, `crates/toki-editor/src/scene/viewport.rs#with_options`, `crates/toki-editor/src/editor_app/project_switch.rs#switch_to`
 
 **Related tests**  `crates/toki-core/tests/resources.rs#test_resource_manager_load_from_project_dir`, `crates/toki-core/tests/resources.rs#test_resource_manager_missing_terrain_atlas`, `crates/toki-core/tests/resources.rs#test_resource_manager_missing_creature_atlas`, `crates/toki-core/tests/resources.rs#test_resource_manager_missing_tilemap`
 <<<

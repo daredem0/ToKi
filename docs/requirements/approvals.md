@@ -2,9 +2,27 @@
 
 Every proposal here is **open**. The [requirements](README.md) describe the current implementation. Each decision below is independent. Record approval, deferral or rejection by proposal ID, with a date and any change to the proposed wording. Verification is separate from the decision to change behavior.
 
+## Working draft evidence
+
+These observations reflect work on 23 December 2026. **No owner decisions have been recorded.** The original cases below retain the rationale for each proposal. See the [editor and game checks](verification.md#editor-refactoring-and-workflow-checks) for the scope of the runs.
+
+| Proposals | Current implementation and limits |
+| --- | --- |
+| A01 | Editor and runtime discovery agree on mapped scenes and conventional fallbacks in the checked cases. A changed destination or ambiguous deletion stops the edit. The editor requires scene JSON files under `scenes/`. Mapping repairs remain manual. |
+| A05, A30, A38 | The scan separates file, JSON, schema, decode and supported reference failures. All four example projects’ scenes round-trip. DATA-145 records stricter authoring checks for save upgrades. The scan still covers five asset kinds. |
+| A20, A94 | Rule edits reconcile a candidate graph, preserve detached work and check compiled origins. The execution-order display remains a separate decision. |
+| A40 | EDIT-205, EDIT-206 and EDIT-499 through EDIT-501 cover explicit operations, reference previews, rejection of referenced deletion and undo across documents. Existing slots and routes keep the old flag names. |
+| A41, A43, A44 | Both example bundles launched after relocation. The working reader uses the same 8 MiB bound for project settings and the scene index under RUN-056. Older builds can still refuse runtime settings over 1 MiB. The root .toki directory and route files are excluded. Export stops on pending recovery. This does not guarantee rollback of every possible late bundle error or provide a complete package allowlist. |
+| A69 through A71, A73 | Layer edits keep completed strokes. Map history restores entries and affected cells together. Dirty New Map requests stop with a reminder. Modified differently named shared tilesets get private copies when available. |
+| A77 | Quick and detailed inspector edits now share conversion and avoid negative stats for large health values. The separate entity editor’s Max HP policy still needs review. |
+| A91 through A93 | Project switches offer Save, Discard and Cancel. A failed switch keeps the previous session. Conversation and layout ID edits save copies and reject collisions. A full reference-aware document rename remains open. |
+| A57 and A103 | The shared shaper supplies a fallback when its database is empty. The separate proposal to load registered project fonts on every named-scene path remains open. |
+| A96 through A98 | SYS-291 through SYS-294 cover independent interaction copies, Inspect play, Replay and room entry reasons. The examples exercised the tools together. See EDIT-502 through EDIT-510 for the detailed checks. |
+| A100 | Both generated hierarchy helper pages link to the `ToolboxTab` enum. The documentation build completed without warnings. |
+
 ## Suggested first discussion
 
-I would start with the following cases because ordinary actions can silently discard work or change a game after delivery. Each was reproduced with temporary data. The implementation and file formats are unchanged by this review.
+These incidents were reproduced with temporary data in the initial review. Consider the working evidence above when reviewing the original recommendations.
 
 | First decisions | What happened | Proposed outcome |
 |---|---|---|
@@ -30,12 +48,14 @@ For a release discussion I would also cover [A43](#a43--preserve-the-last-succes
 | Animation and sprite tools | [A79](#a79--preserve-shared-animation-assets-on-save)–[A90](#a90--bound-sprite-memory-before-allocation) |
 | Project switching, drafts, graphs and deletion | [A91](#a91--bind-each-draft-to-its-own-project)–[A95](#a95--include-anchors-and-player-entries-in-scene-deletion-checks) |
 | Additional authoring tools and documentation | [A96](#a96--explain-one-tick-of-rule-execution)–[A100](#a100--repair-the-toolbox-links-in-rustdoc) |
+| Recovery and per-user settings | [A101](#a101--recover-a-group-of-project-writes) and [A102](#a102--keep-personal-views-out-of-project-changes) |
+| Text rendering without fonts | [A103](#a103--provide-a-fallback-for-an-empty-font-database) |
 
 High priority means a plausible loss of work, broken gameplay or incorrect delivery. Medium priority covers narrower behavior differences, visibility and workflow changes. Low priority covers documentation repairs. Priority describes impact. The evidence varies from reading a single code path to measuring a running game. See the [review record](verification.md) for limits.
 
 ## A01 · Use one scene resolver for editing and play
 
-**High priority · SYS-018, DATA-010, DATA-011, EDIT-008, EDIT-009.** With two files for Town, the editor can save a map the game never uses. See the [three-case comparison](review.md#which-scene-does-the-project-mean).
+**High priority · SYS-018, DATA-010, DATA-011, EDIT-008, EDIT-009.** In the initial review, two files for Town allowed the editor to save a map the game never used. See the [three-case comparison](review.md#which-scene-does-the-project-mean).
 
 **Recommendation.** Prefer a valid explicit mapping for discovery, editing, saving, play and export. Keep the conventional fallback for older projects, warn on stale mappings and let the creator confirm repairs. Leave shadowed files untouched.
 
@@ -832,3 +852,27 @@ High priority means a plausible loss of work, broken gameplay or incorrect deliv
 **Recommendation.** Keep the short label and link it to `super::editor_ui::ToolboxTab` in both comments. This resolved both warnings in a disposable copy.
 
 **Acceptance check.** Run `just quality-docs`. Follow the links from `toolbox_tab_for_category` and `collect_entity_definitions_for_toolbox` to the same enum. Check the build output for unresolved links.
+
+## A101 · Recover a group of project writes
+
+**High priority · SYS-006, EDIT-011, EDIT-118, EDIT-497, EDIT-498.** A failed second replacement used to leave a new layout and an earlier scene on disk while the last scene remained old. The current editor stages changed files and keeps a locked before-and-after journal until publication completes.
+
+**Recommendation.** Keep the journal format readable during rollout and require recovery of interrupted saves before downgrading an editor. Retain the block on unresolved conflicting content.
+
+**Acceptance check.** Inject failure between replacements and during restoration. Start another editor while the journal is locked. Reopen twice after an interruption, check every original byte and repeat on Windows.
+
+## A102 · Keep personal views out of project changes
+
+**Medium priority · SYS-008, EDIT-012, EDIT-013, EDIT-159.** Inspecting a graph previously added a draft to the project. Recent paths could appear inside the checkout. The editor now stores personal view state and preferences under the user's configuration directory.
+
+**Recommendation.** Keep authored graph content in the project and personal navigation in a per-user profile. Preserve existing project drafts and allow one-time import of a legacy configuration when the user has no settings.
+
+**Acceptance check.** Open a project, pan and zoom two graphs, save, play and inspect. Compare unedited files byte for byte. Reopen with another profile, move an authored node and verify the original profile sees the new position.
+
+## A103 · Provide a fallback for an empty font database
+
+**Medium priority · SYS-243, SYS-244, RENDER-095, EDIT-509.** With no host or project fonts, opening a conversation preview stopped inside the text shaper. The working implementation registers the editor's existing Ubuntu Light font in the shared renderer when the database is empty.
+
+**Recommendation.** Keep the fallback confined to that case so it leaves configured fonts alone. Additional script coverage and named-scene font registration require their own checks.
+
+**Acceptance check.** Shape plain ASCII and a line with a typographic apostrophe in an empty profile. Check visible glyphs, wrapping and dialogue fit. Repeat with a named font and confirm the registered face still wins.

@@ -2,19 +2,34 @@
 
 These observations explain why some draft requirements have narrow conditions. Each decision below is open. If a behavior changes, revise the affected statements and their checks together. A component result alone cannot establish what a player sees.
 
+## Changes since the initial review
+
+The cases below describe the first reconstruction. For the current draft, start with the [workflow evidence](verification.md#editor-refactoring-and-workflow-checks) and the [open decisions](approvals.md#working-draft-evidence). The frozen record remains in [baseline 0.1](baselines/0.1/README.md).
+
+| Earlier observation | Current check |
+| --- | --- |
+| A draft followed a project switch or a failed save cleared dirty markers. | Each opening has its own identity. A failed replacement retains the previous session. Tests interrupt saves between file replacements and reopen twice. |
+| A map layer lost recent paint, or a tileset edit affected another map. | The draft follows the last completed stroke. Local history restores removed entries with their cells. Save checks the map, tileset and atlas before writing. |
+| Deleting a flag changed the meaning of the next row. | The inspector previews explicit operations. Deletion lists blocking references. Rename checks scenes, graph drafts, conversations, UI and toolbox presets. |
+| A graph change dropped a detached node. | The flat and graph paths preserve unaffected origins and positions. Tests exercise reorder, deletion, a shared suffix, undo, redo and reload. |
+| A project scan could hide file errors. | The result includes counts and a first finding. [The file comparisons](formats.md#working-scene-and-layout-checks) document remaining differences between the readers. |
+| An exported game could start with different settings. | Moved bundles for both examples were compared with loose launches on the same build. The non-default room policy has separate pack-loader coverage. |
+
 ## Which scene does the project mean?
 
-**SYS-018, EDIT-008, EDIT-009, DATA-010, DATA-011.** The [architecture description, section 8.5](../SDD_SAD.md#85-scene-path-authority-mismatch) places the limitation on runtime startup. The [runtime loader](../../crates/toki-runtime/src/app_bootstrap.rs) now uses the [shared manifest resolver](../../crates/toki-core/src/project_assets.rs). The [editor asset scan](../../crates/toki-editor/src/project/assets.rs) indexes immediate children of the scenes directory by filename. Individual editor commands can use a [different resolver](../../crates/toki-editor/src/ui/inspector/domain_inspectors/scene_commands.rs).
+**SYS-018, EDIT-008, EDIT-009, DATA-010, DATA-011.** [Section 8.5 of the architecture description](../SDD_SAD.md#85-scene-discovery-and-save-destinations) describes the working draft. The [editor](../../crates/toki-editor/src/project/scene_files.rs) and [runtime](../../crates/toki-runtime/src/app_bootstrap.rs) now use the [same scene index](../../crates/toki-core/src/project_assets.rs). This matters for cross-document edits. A regression test originally saved a renamed flag to the conventional file while the runtime continued to read the old flag in a nested scene.
 
-I compared the two discovery paths in temporary projects. Each manifest mapped `Town` to `scenes/nested/town_entry.json`. Both files, when present, declared their name as Town. Their map names identified the source.
+The initial review mapped Town to `scenes/nested/town_entry.json`. Both candidate documents declared the name Town and used different maps. The final column gives the current behavior, exercised with disposable fixtures and Bellwake copies.
 
-| Files present | Editor asset manager | Runtime lookup and preload discovery |
-|---|---|---|
+| Files present | Editor in the initial review | Current editor and runtime |
+| --- | --- | --- |
 | Only the mapped file | No Town entry | Mapped map |
 | Mapped file and `scenes/Town.json` | Conventional map | Mapped map |
 | Only `scenes/Town.json` | Conventional map | Conventional map |
 
-This comparison exercised discovery and loading directly. It did not automate the editor window. Decide whether all editor operations should honor the manifest, how a stale mapping should be repaired and where a subsequent save should go. Check a project containing two different maps through edit, save, play and export before claiming parity.
+Editing a mapped file leaves the conventional one untouched. Opening, confirming an edit and saving check for different failure modes. A mismatched document name stops opening. A newly available mapping can change the target after preview or after confirmation. Either case stops publication and names the conflicting path. If deleting a mapped file would expose a second file with the same ID, the editor asks the creator to resolve the conflict first.
+
+The editor supports JSON scene paths inside `scenes/` and leaves stale entries in `project.toml` intact. Repairing a mapping remains a manual decision. The [desktop checks](verification.md#game-and-desktop-checks) include play and relocated export with both an existing and a missing mapped file.
 
 ## Which animation should repeat?
 

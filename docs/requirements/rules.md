@@ -41,6 +41,9 @@ Conditions in a list are evaluated in order until the first failure. Both operan
 | Condition | Passing result | Check |
 |---|---|---|
 | `Always` | Unconditional pass | CORE-097 |
+| `EntryReason` | The first step is Start, Transition or Restore, or the step is Later, and that reason is in the selected list | CORE-258 |
+| `WithinRange` | The center distance matches the inclusive circle or rectangle test and requested inside or outside state | EDIT-508 |
+| `InteractionFocus` | The candidate matches the requested focus state after reach, facing, radius and nearest-ID selection | CORE-261 |
 | `Expression` | Successful Boolean true | CORE-112 |
 | `TargetExists` | A resolved live instance | CORE-106 |
 | `KeyHeld` | Logical key in the merged held set | CORE-111 |
@@ -72,6 +75,8 @@ Conditions in a list are evaluated in order until the first failure. Both operan
 | `TeleportEntity` | Move directly to a nonnegative tile origin | CORE-118 |
 | `SetFlag`, `IncrementFlag`, `ClearFlag` | Update the named entry during command application | CORE-127, CORE-128 |
 | `SaveGame`, `LoadGame` | First persistence request, frame batch preferred | CORE-125 |
+
+Use [Inspect play](../game-authoring.md#1-find-out-why-the-ferry-is-locked) to see recorded reads, skipped checks and writes associated with a rule. The scene and graph links require the recorded rule revision. A project [flag rename](../game-authoring.md#7-rename-a-project-flag) changes parsed paths and typed flag fields, leaving older slots and recorded starting conditions untouched.
 
 ## Expressions
 

@@ -1,6 +1,6 @@
 [DOCUMENT]
 TITLE: Rendering and presentation
-VERSION: 0.1
+VERSION: 0.2
 PREFIX: RENDER-
 OPTIONS:
   MARKUP: Markdown
@@ -1525,11 +1525,29 @@ STATEMENT: The renderer shall process nonempty projectable items in ascending la
 COMMENT: >>>
 **Check**  Submit an empty label, ASCII, accented and complex-script labels in reversed layer order. Check prepared entries, shaping modes and metrics.
 
-**Source**  `crates/toki-render/src/text/prepare.rs#layout_text_items`, `crates/toki-render/src/text/prepare.rs#upsert_buffer`
+**Source**  `crates/toki-render/src/text/prepare.rs#layout_text_items`, `crates/toki-render/src/text/prepare.rs#upsert_buffer`, `crates/toki-render/src/text/prepare.rs#shape_text`
 
-**Related tests**  `crates/toki-render/src/text_tests.rs#estimate_text_size_uses_max_width_for_wrapping`, `crates/toki-render/src/text_tests.rs#measure_buffer_size_uses_actual_shaped_line_width`
+**Related tests**  `crates/toki-render/src/text_tests.rs#basic_and_advanced_text_render_without_any_installed_fonts`, `crates/toki-render/src/text_tests.rs#estimate_text_size_uses_max_width_for_wrapping`, `crates/toki-render/src/text_tests.rs#measure_buffer_size_uses_actual_shaped_line_width`
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-244
+
+[REQUIREMENT]
+UID: RENDER-095
+STATUS: Draft
+TITLE: Render text with no installed fonts
+STATEMENT: The renderer shall load the bundled Ubuntu Light face for preview and play at the first shaping request with an empty font database.
+COMMENT: >>>
+**Check**  Start with no system or project fonts. Shape ASCII and non-ASCII text, measure each line and verify that both draw visible pixels using a single fallback face. Repeat with a named font already registered. Verify its glyphs are used and the face list stays unchanged.
+
+**Source**  `crates/toki-render/src/text/prepare.rs#shape_text`, `crates/toki-render/src/text/prepare.rs#upsert_buffer`, `crates/toki-render/src/text/prepare.rs#layout`, `crates/toki-render/Cargo.toml`
+
+**Related tests**  `crates/toki-render/src/text_tests.rs#basic_and_advanced_text_render_without_any_installed_fonts`, `crates/toki-render/src/text_tests.rs#shaping_preserves_a_loaded_font_without_registering_the_fallback`, `crates/toki-editor/src/ui/panels/dialog_preview.rs#preview_positions_bellwake_dialogue_at_both_play_sizes`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-243
 - TYPE: Parent
   VALUE: SYS-244
 
@@ -1543,7 +1561,7 @@ COMMENT: >>>
 
 **Source**  `crates/toki-render/src/text/mod.rs#estimate_text_size`, `crates/toki-render/src/text/mod.rs#measure_buffer_size`, `crates/toki-render/src/text/mod.rs#apply_anchor`, `crates/toki-render/src/text/prepare.rs#layout_text_items`
 
-**Related tests**  `crates/toki-render/src/text_tests.rs#apply_anchor_center_offsets_by_half_size`, `crates/toki-render/src/text_tests.rs#estimate_text_size_uses_max_width_for_wrapping`, `crates/toki-render/src/text_tests.rs#measure_buffer_size_uses_actual_shaped_line_width`
+**Related tests**  `crates/toki-render/src/text_tests.rs#apply_anchor_center_offsets_by_half_size`, `crates/toki-render/src/text_tests.rs#estimate_text_size_uses_max_width_for_wrapping`, `crates/toki-render/src/text_tests.rs#measure_buffer_size_uses_actual_shaped_line_width`, `crates/toki-render/src/text_tests.rs#preview_shares_runtime_shaping_wrapping_and_actual_anchors`
 <<<
 RELATIONS:
 - TYPE: Parent

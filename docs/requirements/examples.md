@@ -4,7 +4,7 @@ These examples give concrete ways to exercise the [requirements](README.md). The
 
 ## Start here
 
-Use the repository root, actual Git LFS assets and a writable local data directory. Use disposable project copies for any edits or export checks. F5 replaces the first save slot. See [the project switch case](review.md#which-project-owns-a-draft) before opening a second project with work in progress.
+Use the repository root, actual Git LFS assets and a writable local data directory. Use disposable project copies for any edits or export checks. F5 replaces the first save slot. See [saving and switching](../game-authoring.md#8-save-work-and-switch-projects) before opening a second project with work in progress.
 
 ```sh
 cargo test --locked -p toki-runtime --test starfall_ferry
@@ -14,7 +14,7 @@ cargo test --locked -p toki-schemas --test example_projects
 
 The two route suites run fixed simulation steps with project resources and the runtime keyboard adapter. They dispatch scene changes through the core scene service. Bellwake also feeds choices into the conversation controller and writes temporary slot data. Test a real window separately for input priority, splash, audio, fades, player preferences and frame output. In particular, RUN-025 concerns the runtime's additional handling of a slot operation.
 
-The [asset schema test](../../crates/toki-schemas/tests/example_projects.rs) covers the games' scene, definition, tilemap, tileset and sprite directories. The sprite check selects the object sheet schema for object sheets. See [formats.md](formats.md) for codec and round-trip results beyond that test.
+The [asset schema test](../../crates/toki-schemas/tests/example_projects.rs) covers the games' scene, definition, tilemap, tileset and sprite directories. The sprite check selects the object sheet schema for object sheets. The tests also check HUD layouts and round-trip every scene in all four projects. See [formats.md](formats.md) for codec and round-trip results beyond that test.
 
 ## Inputs to try
 
@@ -81,6 +81,8 @@ cargo run --locked -p toki-runtime -- --project "$PWD/example_project/NewProject
 ```
 
 ## Loading and export observations
+
+The figures below come from the original review. For the working draft see the [moved bundle and desktop checks](verification.md#editor-refactoring-and-workflow-checks). Bellwake now shares [one HUD layout](../../example_project/Bellwake/ui/vitals.json) across rooms. The [creator guide](../game-authoring.md) uses the current rules.
 
 In a temporary checkout I selected each of the 27 scene files by name using the runtime startup builder. All 27 produced terrain batches. I also used the editor's bundle writer with a placeholder executable, moved each bundle, then used the runtime's pack loader on the requested start scene. The direct and mounted content agreed on the following observations.
 

@@ -38,15 +38,15 @@ For the current rule path, start with the [compiled modules](../../crates/toki-c
 |---|---|---|
 | 6.1 | Start with a directory, bundle settings or a pack | RUN-048 through RUN-080, RUN-178 through RUN-181, DATA-082 through DATA-088 |
 | 6.2 | Hold input through fixed and elapsed-time updates, interrupts and redraws | RUN-007, RUN-008, RUN-081 through RUN-094, CORE-089 through CORE-094, CORE-202 through CORE-206 |
-| 6.3 | Create, open, switch and save projects with pending changes | EDIT-001 through EDIT-019, EDIT-283 through EDIT-285, EDIT-478, EDIT-486 through EDIT-493 |
-| 6.4 | Select a scene, arrange instances, anchors and entries, then preview | EDIT-101 through EDIT-138, EDIT-258 through EDIT-282, EDIT-447 through EDIT-458 |
+| 6.3 | Create, open, switch and save projects with pending changes | EDIT-001 through EDIT-019, EDIT-283 through EDIT-285, EDIT-478, EDIT-486 through EDIT-493, EDIT-495 through EDIT-501 |
+| 6.4 | Select a scene, arrange instances, anchors and entries, then preview | EDIT-101 through EDIT-138, EDIT-258 through EDIT-282, EDIT-447 through EDIT-458, EDIT-502 through EDIT-504, EDIT-508 |
 | 6.5 | Change a terrain asset in a separate map view and reopen it | EDIT-080 through EDIT-100, EDIT-306 through EDIT-326, [map observations](review.md#which-map-changes-reach-disk) |
 | 6.6 | Change the selection and inspect shared settings and per-item properties | EDIT-016, EDIT-017, EDIT-220 through EDIT-237, EDIT-291 through EDIT-304, EDIT-478 through EDIT-485 |
-| 6.7–6.8 | Pause, navigate, choose a conversation branch, consume a result | RUN-028 through RUN-040, CORE-149 through CORE-179, CORE-102 |
+| 6.7–6.8 | Pause, navigate, choose a conversation branch, consume a result | RUN-028 through RUN-040, CORE-149 through CORE-179, CORE-102, EDIT-509, EDIT-510 |
 | 6.9 | Cross an anchor, change resources and arrive during a fade | CORE-031 through CORE-039, RUN-010 through RUN-021 |
-| 6.10 | Leave, revisit, save, change rooms, reload and revisit again | CORE-141 through CORE-148, RUN-022 through RUN-027, DATA-048 through DATA-058 |
+| 6.10 | Leave, revisit, save, change rooms, reload and revisit again | CORE-141 through CORE-148, RUN-022 through RUN-027, DATA-048 through DATA-058, DATA-145, CORE-257, CORE-258 |
 | 6.11 | Turn a definition into a live sprite and draw it | CORE-019, CORE-026, CORE-030, CORE-255, RENDER-027 through RENDER-036, RENDER-049, RENDER-050 |
-| 6.12 | Edit a graph, generate the rule list and follow a two-batch tick | EDIT-139 through EDIT-160, EDIT-205, EDIT-206, EDIT-460 through EDIT-477, [tick example](review.md#which-changes-are-visible-in-the-same-tick) |
+| 6.12 | Edit a graph, generate the rule list and follow a two-batch tick | EDIT-139 through EDIT-160, EDIT-205, EDIT-206, EDIT-460 through EDIT-477, EDIT-505 through EDIT-507, CORE-259, CORE-260, RUN-184 through RUN-186, [tick example](review.md#which-changes-are-visible-in-the-same-tick) |
 
 The [sprite draw call](../../crates/toki-render/src/pipelines/sprite.rs) uses six vertices per sprite in a non-indexed range. At 6.11, inspect the range and the texture batch when diagnosing an unexpected sprite.
 
@@ -71,7 +71,7 @@ The [sprite draw call](../../crates/toki-render/src/pipelines/sprite.rs) uses si
 | SDD/SAD | Finding in the source |
 |---|---|
 | 8.1–8.2 | The preview's [core resource manager](../../crates/toki-core/src/resources.rs) still starts from sample assets. The [runtime manager](../../crates/toki-runtime/src/systems/resources.rs) loads project resources. Offscreen and direct compositing also remain separate. See CORE-225, RUN-002, RENDER-063 and RENDER-065. |
-| 8.3–8.5 | Validation depth, ownership of old objects and scene paths need separate checks. Runtime startup can read mapped paths. Editor discovery and saving can select a different document. See [the resolver comparison](review.md#which-scene-does-the-project-mean), DATA-010, DATA-011 and DATA-032. |
+| 8.3–8.5 | Validation depth, ownership of old objects and scene paths need separate checks. The runtime and editor share scene discovery. The editor checks the resolved paths and file revisions before publication. See [the resolver comparison](review.md#which-scene-does-the-project-mean), DATA-010, DATA-011 and DATA-032. |
 | 9 | RUN-147 through RUN-177 follow the actual workspace, version sources, CI jobs and packaging scripts. The [release review](review.md#what-identifies-the-packaged-build) distinguishes configured behavior from observed package names. |
 | 10 | [Core errors](../../crates/toki-core/src/errors.rs) and [render errors](../../crates/toki-render/src/errors.rs) supply typed failure paths. A blanket guarantee of panic-free execution would be stronger than the implementation. For example, [palette construction](../../crates/toki-core/src/project_runtime.rs) uses an assertion about a built-in value. Check specific paths such as CORE-226, RUN-063, RUN-096, RENDER-061 and EDIT-240. |
 | 11 | Simulation runs on the runtime event loop. Device creation uses async functions, and the editor also initializes preview targets. The editor worker communicates through a channel and a shared cancellation flag. See SYS-267, EDIT-023, EDIT-024, EDIT-286, EDIT-287 and [the interrupted worker case](review.md#what-ends-a-background-operation). |

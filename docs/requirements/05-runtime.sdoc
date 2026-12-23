@@ -1,6 +1,6 @@
 [DOCUMENT]
 TITLE: Runtime and distribution
-VERSION: 0.1
+VERSION: 0.2
 PREFIX: RUN-
 OPTIONS:
   MARKUP: Markdown
@@ -257,6 +257,58 @@ COMMENT: >>>
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-089
+
+[REQUIREMENT]
+UID: RUN-184
+STATUS: Draft
+TITLE: Control an inspected session
+STATEMENT: The runtime shall process ordered inspection controls and keep playtest slots below the session directory.
+COMMENT: >>>
+**Check**  Queue two steps, pause during a transition and wait for dialogue input. Save to a private slot, then compare the player’s normal save location and route after exit.
+
+**Source**  `crates/toki-runtime/src/app_playtest.rs#control`, `crates/toki-runtime/src/app_lifecycle.rs#resolve_save_root_for_launch_options`, `crates/toki-core/src/playtest.rs#Controls`
+
+**Related tests**  `crates/toki-core/src/playtest_tests.rs#playtest_channel_keeps_multiple_steps_in_order`, `crates/toki-runtime/src/app_tests.rs#inspection_steps_past_render_only_transition_frames_and_waits_for_dialogue_input`, `crates/toki-runtime/src/app_tests.rs#playtest_pauses_steps_and_preserves_a_private_replay_and_save_root`, `crates/toki-runtime/src/main_tests.rs#playtest_and_project_paths_survive_runtime_chdir`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-292
+- TYPE: Parent
+  VALUE: SYS-293
+
+[REQUIREMENT]
+UID: RUN-185
+STATUS: Draft
+TITLE: Check the route start
+STATEMENT: The runtime shall check the requested room and any supplied player anchor before applying the playtest’s initial flags and inventory.
+COMMENT: >>>
+**Check**  Launch a recording for the wrong room and a starting point without a usable player entry. Compare state before the first tick with the diagnostic and supplied overrides.
+
+**Source**  `crates/toki-runtime/src/app_playtest.rs#select_scene`, `crates/toki-runtime/src/app_playtest.rs#attach`
+
+**Related tests**  `crates/toki-runtime/src/app_tests.rs#playtest_refuses_the_wrong_room_before_changing_flags_or_inventory`, `crates/toki-runtime/src/app_tests.rs#playtest_rejects_an_anchor_that_the_scene_cannot_use`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-293
+- TYPE: Parent
+  VALUE: SYS-169
+
+[REQUIREMENT]
+UID: RUN-186
+STATUS: Draft
+TITLE: Dispatch recorded logical inputs
+STATEMENT: The runtime shall record supported bound actions in order and verify each recorded dialogue location before dispatching its input during replay.
+COMMENT: >>>
+**Check**  Compare an unbound key with movement and an ordered dialogue purchase. Change the node before confirming and check the failing frame and unmodified inventory.
+
+**Source**  `crates/toki-runtime/src/app_playtest.rs#record_button`, `crates/toki-runtime/src/app_playtest.rs#prepare_playtest_frame`
+
+**Related tests**  `crates/toki-core/src/playtest_tests.rs#route_keeps_ordered_dialog_inputs_and_stops_at_the_first_inventory_difference`, `crates/toki-runtime/src/app_tests.rs#playtest_records_only_bound_actions_and_checks_the_dialog_before_dispatch`, `crates/toki-runtime/tests/bellwake.rs#replay_of_flints_offer_links_the_debit_to_the_forge_outcome`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-293
 
 [[/SECTION]]
 
@@ -556,7 +608,7 @@ COMMENT: >>>
 
 **Source**  `crates/toki-runtime/src/app_lifecycle.rs#with_slot_snapshot`, `crates/toki-core/src/game/scene.rs#add_scene`
 
-**Related tests**  `crates/toki-runtime/src/app_lifecycle.rs#slot_restores_a_visit_without_overriding_the_project_reentry_setting`
+**Related tests**  `crates/toki-runtime/src/app_lifecycle.rs#slot_restores_a_visit_without_overriding_the_project_reentry_setting`, `crates/toki-runtime/tests/bellwake.rs#a_direct_slot_load_and_an_older_scene_snapshot_show_one_hud`, `crates/toki-runtime/tests/bellwake.rs#leaving_mosswalk_keeps_gear_and_obeys_the_selected_entity_policy`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1115,14 +1167,14 @@ RELATIONS:
 [REQUIREMENT]
 UID: RUN-056
 STATUS: Draft
-TITLE: Read local project metadata
-STATEMENT: The runtime shall attempt project.toml runtime metadata up to 1 MiB from the selected project path before mounting game content when any of audio, display, menu, dialog override or UI settings still equals its default, retaining launch settings on read or parse failure.
+TITLE: Read runtime settings at the content root
+STATEMENT: The runtime shall read project.toml up to the shared 8 MiB project file limit from the selected loose project or extracted package, warning on a loose-project settings error and reporting a pack preparation error for an invalid packed manifest.
 COMMENT: >>>
-**Check**  Compare valid, oversized and invalid metadata and a package with project.toml only inside its archive. Observe which flags and settings reach startup.
+**Check**  Read the same project at the limit and one byte beyond, then open a game with a draft in every room. Compare both scene discovery and runtime settings. Test a malformed project file in loose and packed launches.
 
-**Source**  `crates/toki-runtime/src/main.rs#apply_project_runtime_settings_from_project_file_if_present`, `crates/toki-runtime/src/main.rs#main`
+**Source**  `crates/toki-core/src/project_assets.rs#read_project_file`, `crates/toki-core/src/project_assets.rs#load_runtime_settings`, `crates/toki-runtime/src/main.rs#apply_project_runtime_settings_from_project_file_if_present`, `crates/toki-runtime/src/app_bootstrap.rs#build_from_pack`
 
-**Related tests**  `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_from_project_file_reads_audio_and_display_settings`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_do_not_override_existing_launch_audio_mix`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_loads_dialog_theme_override`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_loads_flag_registry_and_transition_defaults`
+**Related tests**  `crates/toki-core/src/project_assets_tests.rs#runtime_settings_and_scene_discovery_accept_the_same_project_file_limit`, `crates/toki-editor/src/editor_app/example_workflow_tests.rs#bellwake_project_with_a_draft_in_every_room_keeps_its_runtime_settings`, `crates/toki-runtime/src/app_tests.rs#build_startup_state_loads_resources_and_scene_from_pack_mount`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_do_not_override_existing_launch_audio_mix`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_from_project_file_reads_audio_and_display_settings`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_loads_dialog_theme_override`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_loads_flag_registry_and_transition_defaults`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1134,13 +1186,13 @@ RELATIONS:
 UID: RUN-057
 STATUS: Draft
 TITLE: Apply group defaults
-STATEMENT: The runtime shall copy audio, display, menu, dialog theme override and UI settings from parsed project metadata independently for each group equal to its complete launch default before local settings are loaded.
+STATEMENT: The runtime shall fill the audio, display, menu, dialogue override and UI groups independently from project metadata when the corresponding complete group still has its launch defaults at the point of application.
 COMMENT: >>>
-**Check**  Set only music to a nondefault value in the launch options and customize all project audio values. Compare audio and display with a second run using defaults and a third with a player snapshot.
+**Check**  Compare a direct launch and a packaged launch with a non-default theme, a customized mixer and a fresh user profile. Repeat with saved audio and display settings and compare the resulting groups.
 
-**Source**  `crates/toki-runtime/src/main.rs#apply_project_runtime_settings_from_project_file_if_present`, `crates/toki-runtime/src/app.rs#apply_persisted_runtime_settings`
+**Source**  `crates/toki-runtime/src/app_bootstrap.rs#apply_project_settings`, `crates/toki-runtime/src/app.rs#apply_persisted_runtime_settings`
 
-**Related tests**  `crates/toki-runtime/src/app_runtime_persistence.rs#applying_runtime_settings_snapshot_overwrites_audio_and_display_options`, `crates/toki-runtime/src/app_runtime_persistence.rs#loading_persisted_runtime_settings_from_root_updates_launch_options`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_from_project_file_reads_audio_and_display_settings`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_do_not_override_existing_launch_audio_mix`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_updates_display_viewport_mode`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_updates_display_window_fill_viewport_mode`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_loads_dialog_theme_override`
+**Related tests**  `crates/toki-runtime/src/app_runtime_persistence.rs#applying_runtime_settings_snapshot_overwrites_audio_and_display_options`, `crates/toki-runtime/src/app_runtime_persistence.rs#loading_persisted_runtime_settings_from_root_updates_launch_options`, `crates/toki-runtime/src/app_tests.rs#build_startup_state_loads_resources_and_scene_from_pack_mount`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_do_not_override_existing_launch_audio_mix`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_from_project_file_reads_audio_and_display_settings`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_loads_dialog_theme_override`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_updates_display_viewport_mode`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_updates_display_window_fill_viewport_mode`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1158,9 +1210,9 @@ STATEMENT: The runtime shall copy scene persistence, flag declarations and trans
 COMMENT: >>>
 **Check**  Use a zero project transition duration, scene persistence on and one flag. Compare with a launch that reads only the exported JSON and lacks a loose project file.
 
-**Source**  `crates/toki-runtime/src/main.rs#apply_project_runtime_settings_from_project_file_if_present`, `crates/toki-core/src/project_runtime.rs#RuntimeSettings`
+**Source**  `crates/toki-runtime/src/app_bootstrap.rs#apply_project_settings`, `crates/toki-core/src/project_runtime.rs#RuntimeSettings`
 
-**Related tests**  `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_loads_flag_registry_and_transition_defaults`
+**Related tests**  `crates/toki-editor/src/editor_app/example_workflow_tests.rs#bellwake_project_with_a_draft_in_every_room_keeps_its_runtime_settings`, `crates/toki-runtime/src/app_tests.rs#build_startup_state_loads_resources_and_scene_from_pack_mount`, `crates/toki-runtime/src/main_tests.rs#apply_project_runtime_settings_loads_flag_registry_and_transition_defaults`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1176,11 +1228,13 @@ RELATIONS:
 UID: RUN-059
 STATUS: Draft
 TITLE: Set the working directory
-STATEMENT: The runtime shall attempt to change the process working directory to the project path after resolving metadata, warning and continuing when the directory change fails.
+STATEMENT: The runtime shall resolve relative playtest, project and pack paths to absolute paths before attempting to change the working directory to the project path, warning and continuing if that directory change fails.
 COMMENT: >>>
-**Check**  Compare an absolute project path, a path relative to the original working directory and an absent path. Inspect the new working directory and paths passed to resource loading.
+**Check**  Select relative project and playtest paths from a different working directory, start the game and check the paths used for controls and assets after the change.
 
-**Source**  `crates/toki-runtime/src/main.rs#main`, `crates/toki-runtime/src/app_bootstrap.rs#build`
+**Source**  `crates/toki-runtime/src/main.rs#resolve_launch_paths`, `crates/toki-runtime/src/main.rs#main`
+
+**Related tests**  `crates/toki-runtime/src/main_tests.rs#playtest_and_project_paths_survive_runtime_chdir`
 <<<
 RELATIONS:
 - TYPE: Parent

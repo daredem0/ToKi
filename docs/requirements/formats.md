@@ -2,6 +2,15 @@
 
 A schema error and a loading failure are different findings. This comparison covers SYS-012, SYS-289, DATA-012, DATA-064 through DATA-067, DATA-080, DATA-081 and DATA-113 through DATA-142. The [approval notes](approvals.md) discuss changes separately.
 
+## Working scene and layout checks
+
+The comparison tables below describe baseline 0.1. In the working draft, [27 example scenes](../../crates/toki-schemas/tests/example_projects.rs) from all four projects passed input validation, game loading, output validation and a second load. The [rule fixtures](../../crates/toki-schemas/tests/scene_rule_actions_schema.rs) cover all 12 triggers, 19 conditions and 22 actions.
+
+- DATA-065 and DATA-066 now cover typed flags, expressions, `FlagSet`, `ClearFlag`, byte-sized slot indices and UI actions. Both readers reject bare values in `SetFlag`.
+- DATA-067, DATA-134 and DATA-135 cover optional controllers, shadows, legacy control roles, numeric bounds and the two spellings of entity kind. A document may use one spelling. Ambiguous or unknown kinds fail.
+- DATA-080 covers the current image, icon meter, button and slider forms. The [layout tests](../../crates/toki-schemas/tests/ui_layout_schema.rs) check both accepted and invalid icons. Editor validation can also report a missing atlas tile in a structurally valid layout.
+- DATA-145 records an intentional compatibility difference. An omitted retirement list means no IDs. The reader accepts repeated IDs and revision zero. The schema requires unique IDs and a positive revision. Missing revisions and IDs outside the unsigned 32-bit range fail both checks.
+
 ## Three checks on the same JSON
 
 I compared the eight entries in [SCHEMA_FILES](../../crates/toki-schemas/src/lib.rs) with the Rust types in a temporary Rust test. The results include the atlas and scene schemas from the [reviewed version](README.md#scope-of-the-review). The comparison left the source files untouched.

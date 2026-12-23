@@ -7,21 +7,86 @@ The [scope and working copy](README.md#scope-of-the-review) identify the version
 | Document | Statements | Parent links | With related Rust tests | Check only |
 |---|---:|---:|---:|---:|
 | NEED | 45 | 0 | 5 | 40 |
-| SYS | 290 | 617 | 246 | 44 |
-| CORE | 256 | 424 | 231 | 25 |
-| EDIT | 494 | 898 | 344 | 150 |
-| RUN | 183 | 333 | 114 | 69 |
-| RENDER | 94 | 154 | 79 | 15 |
-| DATA | 144 | 321 | 122 | 22 |
-| **Total** | **1,506** | **2,747** | **1,141** | **365** |
+| SYS | 294 | 629 | 254 | 40 |
+| CORE | 261 | 433 | 236 | 25 |
+| EDIT | 510 | 935 | 383 | 127 |
+| RUN | 186 | 338 | 118 | 68 |
+| RENDER | 95 | 156 | 80 | 15 |
+| DATA | 146 | 324 | 129 | 17 |
+| **Total** | **1,537** | **2,815** | **1,205** | **332** |
 
-The 390 distinct source files include code, configuration, scripts and sample content. Each need has system children. Each system entry has a parent need and at least one detail child. Each detail entry has at least one system parent. Flags and scene transitions, for example, require multiple components to cooperate.
+The 420 distinct source files include code, configuration, scripts and sample content. Each need has system children. Each system entry has a parent need and at least one detail child. Each detail entry has at least one system parent. Flags and scene transitions, for example, require multiple components to cooperate.
 
 A test link records relevance. One test can support several statements and can cover only one part of a check. Many needs rely on tests attached to their descendants. Some direct checks require a controlled input file, a real window or an error that must be introduced deliberately. There is no percentage of requirements verified here.
 
-There are 2,009 distinct `file#test` links. Seven other Rust tests exercise helpers local to test code. Two split a creation destination, four update scene positions and one follows the owner of a graph trigger. Their assertions would give weak evidence for the product actions. Run `python3 -B scripts/check_requirements.py --unlinked` to see the current list.
+There are 2,220 distinct `file#test` links. Seven other Rust tests exercise helpers local to test code. Two split a creation destination, four update scene positions and one follows the owner of a graph trigger. Their assertions would give weak evidence for the product actions. Run `python3 -B scripts/check_requirements.py --unlinked` to see the current list.
 
-## Runs and observations
+## Editor refactoring and workflow checks
+
+The working draft was exercised on Linux using the lockfile, a temporary build directory and disposable projects. The starting checkout passed 2,085 workspace tests. The earlier runs below document the initial review. The [working proposal record](approvals.md#working-draft-evidence) distinguishes implemented behavior from approval.
+
+The final Linux run used Rust 1.93.1. The build, tests and documentation shared a temporary target with incremental compilation and debug symbols disabled. Each suite ran separately.
+
+| Check | Result |
+| --- | --- |
+| `cargo test --locked --offline --workspace --all-targets --no-fail-fast` | All 2,227 tests across 47 targets passed in both the working tree and a freshly assembled source copy. Neither run skipped any tests. |
+| `just llm` and `cargo clippy --locked --offline --workspace --all-targets -- -D warnings` | Formatting, Clippy and workspace tests passed. Rustdoc ran one additional example successfully. The existing `EntityBuilder` example is marked ignored. |
+| `cargo build --locked --offline -p toki-runtime -p toki-editor` | Both debug executables built from the same sources. |
+| `just check-requirements` | All 16 baseline checksums matched. The working proposal list contains 103 open entries. |
+
+The two generated hierarchy helper pages now link to the same `ToolboxTab` enum. The `just quality-docs` build completed without warnings. StrictDoc 0.33.0 exported 28 HTML views. After decoding the compressed sections, the seven document pages contained all 1,537 UIDs, both directions of all 2,815 parent links, every check label and all 7,940 source and related test references.
+
+The license inventory matched a second generation with a frozen lockfile. `just quality-licenses-check` could not identify the custom licenses for `toki-editor` and `toki-runtime`. An unmodified copy of `f99f56e` returned the same two errors.
+
+### Windows editor tests under Wine
+
+Cross-compiled the Rust test executables for `x86_64-pc-windows-gnu` with the MinGW startup object and ran them in a temporary Wine 11.23 profile. This exercised Windows file replacement and locking APIs on a Linux host. Native Windows and NTFS still require separate verification.
+
+An empty Fonts directory reproduced two dialogue preview failures in the editor and four failures in the text tests. Supplying Noto Sans in that profile allowed all 1,003 editor tests to pass. With the font directory empty again, the updated shared shaper passed all 1,003 editor tests and all 11 text tests. A named face already in the database retained its identity. The fallback covers missing fonts. It does not ensure full glyph coverage for every writing system.
+
+### Editor regression checks
+
+| Failure introduced in a temporary project | Observed outcome after the fix |
+| --- | --- |
+| Create a nested scene mapping, provide another file for the same room and change the mapping target during a flag edit | The nested file received the edit. The conventional file stayed byte-identical. An arriving target invalidated both a preview and a later save. Deletion stopped if the fallback would reappear. |
+| Add a scene after deleting another or replace its file before deletion | The button skipped an occupied number. Save refused duplicate IDs. A replacement used a new destination. A changed file blocked deletion. Undo after save restored the original mapped file and path. |
+| Open B with A’s dirty layout or map, make the candidate scan fail or reopen A with its old worker completing | No draft was redirected. Cancel and failed opening kept the prior session. A successful switch retired its workers. Queued Play and Save requests no longer run behind the prompt or on the frame after Cancel. Separate tests covered settings, conversation, graph, sprite, animation and definition edits. |
+| Change a destination on disk, fail a replacement or interrupt restoration | The writer checked original bytes and kept the affected drafts retryable. Recovery restored the old group, including created and removed files. An unknown third version retained its contents and blocked new writes. A child process exited after one replacement without running destructors. Two reopens restored the exact file list and bytes, including an unrelated hidden file. A separate check preserved an externally changed staging file. |
+| Change a rule with a shared action and a detached condition | The other branch, positions and surviving node identities were preserved. A stale copy of pad 16 left the intervening edit to star 12 intact. |
+| Rename a flag with open and unopened references, conflicting names or changed files | The editor applied the valid edit once, rejected conflicts before publication and preserved other drafts through undo, redo, save and reopen. A reloaded Bellwake scene used the new flag when old and new values disagreed. |
+| Reopen an unedited project after navigation | NewProject and Starfall Ferry project files remained byte-identical. Personal zoom and pan in Lotus Lane and The Narrows survived restart. An actual pad edit changed the scene, its authored graph data and the saved toolbox preset. The next save was byte-identical. |
+| Run a checked fixture through validation, the writer and game reader | All 27 example scenes and all rule variant fixtures loaded again. Negative cases included invalid flag values, slot bounds, unsupported spatial fields, conflicting kinds, upgrade revisions, broken icons and unresolved HUD tiles. |
+
+Two editor processes applied the same `letter` → `gate_open` rename with opposite scene index insertion orders. All 78 files matched byte for byte. In a separate disposable build, the editor process exited with the journal present after each possible number of replacements, from zero to all 11. At every stop, the expected subset of files had changed. Two fresh opens restored all 78 originals, and a fresh retry matched the uninterrupted edit. This experiment covers a process exit during publication on Linux. It does not simulate loss of power to the storage device.
+
+The editor tests use real project directories, handler calls and pointer input in egui. Deliberate mutations in disposable source copies changed action selection, history routing, transition defaults, project templates, AI choices, captured scene bytes and the order of serialized manifest keys. The affected regression tests failed.
+
+### Game and desktop checks
+
+The interactive checks used matching debug builds, an isolated profile, Xvfb, software Vulkan and a null audio device. The source checkout’s game files and normal player slots were outside the write targets. The runtime child used the sibling executable fallback.
+
+With no fonts available through Fontconfig, the Linux runtime logged one load of the bundled font. Flint’s speaker name, full line and all three choices fit at 640 × 480 and 960 × 720. The disposable project files remained byte-identical.
+
+| Workflow | Evidence |
+| --- | --- |
+| Rename a flag | In Bellwake, previewed `letter` → `gateopen`, confirmed, undid and redid the change. The declaration and all 39 references changed across the manifest, eight scenes, one conversation and the HUD. A second save after reopening matched the first save byte for byte. Inspect play at frame zero reported `flags.gateopen` at integer zero with the old ID absent. |
+| Copy with rules | In Two Bells, placed copies at (3, 2) and (5, 2), undid the second and reopened the saved project. Inspect showed both pads active at frame 128, only copy 41 sunk at 144 and original 16 sunk by 153. Replacing the preset without selected rules affected only a future placement. |
+| Inspect play | Collected the first star at frame 153. At the next tick the ferry checks passed, failed and skipped in order. Navigated to star 12 in both views. Editing the node invalidated the old trace link. Closing with a paused child removed its scratch directory. |
+| Record and Replay | A seven-frame purchase replayed in a new process. Reducing the Shell debit from four to three stopped frame 5 between checkpoints 1 and 7. The trace identified `sunblade` action 1 and Shell count 4 to 1. Cancellation and an invalid starting anchor preserved the recording and normal slots. |
+| Old saves | A runtime integration test restored an older Mosswalk visit after a purchase and a defeat, saved to a second slot and loaded it into a fresh game. One HUD, one living sprout, one Reed and one Shell remained. Other tests cover both persistence settings and a scene without an upgrade. |
+| Reach | Editor and runtime F4 checks distinguished the Reed at 27 and 28 pixels, Pip at 32 and 33 pixels, a blocked landing at (14, 8) and a clear landing at (9, 8). Tested 640 × 480 and a 1040 × 790 window with a 960 × 720 game view. |
+| HUD, dialogue and delivery | At 11 HP, Bellwake displayed five full hearts and a half. Nine and ten Shells showed 9 and 9+. Compared Flint’s dialogue at 640 × 480 and 960 × 720. Exported from File → Export Game, moved the bundles and moved the source projects away. All 52 Starfall Ferry and 78 Bellwake packed files matched the intended source bytes. Both moved executables ran from an empty directory without scene, map or project overrides. The first reports and screenshot pixels matched loose launches. The pack startup test also covers a non-default room policy. |
+
+Two further Bellwake copies mapped `01_Hushport` to `scenes/nested/arrival.json`. One supplied the Overture map at that path. The other omitted the file. Both ran first as loose projects and then from moved exports after moving the sources away. The packaged runs used the saved startup scene. All packed source bytes, initial state values and gameplay pixels matched their loose counterparts after splash playback.
+
+| Mapped file | Map seen in editor and play | References in rename preview | Files in export | Matching state values |
+| --- | --- | ---: | ---: | ---: |
+| Present | `00_Overture` | 32 | 79 | 33 |
+| Absent | `01_Hushport` | 39 | 78 | 45 |
+
+The [creator guide](../game-authoring.md) describes the six workflows. The [session tests](../../crates/toki-editor/src/editor_app/session_tests.rs), [real game fixtures](../../crates/toki-editor/src/editor_app/example_workflow_tests.rs), [Bellwake route](../../crates/toki-runtime/tests/bellwake.rs) and [Starfall Ferry route](../../crates/toki-runtime/tests/starfall_ferry.rs) are repeatable automated checks.
+
+## Earlier runs and observations
 
 The Rust runs used Linux x86-64, rustc and Cargo 1.93.1, the workspace lockfile and disposable source copies. The main command was `cargo test --locked --workspace --all-targets`, with offline resolution, three build jobs and debug symbols disabled locally.
 
@@ -36,7 +101,7 @@ The Rust runs used Linux x86-64, rustc and Cargo 1.93.1, the workspace lockfile 
 
 Additional temporary probes in disposable copies exercised movement and rule timing, scene discovery, saves, conversations, UI actions, audio, shader output, worker failure, editing, undo and project switching. The [review](review.md) records the inputs and observations. A probe that reproduced a fault confirms the description of that fault. It gives no approval to retain the fault. The temporary probes are outside the repository test count and test links.
 
-## Documentation checks
+## Earlier documentation checks
 
 - The offline checker accepted the baseline. In disposable copies it reported duplicate IDs, wrong or missing parents, missing fields, unknown symbols and tests, invalid paths, broken headings, unknown UIDs in prose and incomplete proposals.
 - StrictDoc 0.33.0 exported all seven documents in four views each. I read the generated document pages, including their compressed sections, and matched every UID, source, test reference and check label. Both the parent and child links represented exactly the 2,747 relationships in the source.
@@ -45,7 +110,7 @@ Additional temporary probes in disposable copies exercised movement and rule tim
 
 ## Remaining verification boundaries
 
-- The entire editor workflow has not been driven through a desktop window. Editor checks combine source inspection, existing tests, calls to state and command handlers, and focused input exercises. A physical keyboard or clipboard can take a different path.
+- Selected workflows ran in real editor and game windows on a private display. Other cases used egui input, command handlers or direct simulation. A physical keyboard, clipboard, display server or window manager can take a different path.
 - Software Vulkan provides one graphics implementation. The ALSA null device checks audio control and decoding without judging audible quality. Physical devices, other drivers and non-Linux desktops require their own checks.
 - Windows jobs, deployment, actual release publication and installed packages were reviewed through their configuration and source. No tag, release, upload or system installation was performed. No live project was used for destructive failure tests.
 - Automated checks do not prove all combinations, data sizes or long-running behavior. In particular, avoid deliberately nonterminating playback loops, oversized allocations or destructive overwrites in a real project. Reproduce such cases only in bounded, disposable fixtures.

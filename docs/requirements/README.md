@@ -4,7 +4,9 @@ This is a **draft reconstruction of ToKi 0.2.5** from the implementation, tests,
 
 [Requirements baseline 0.1](baselines/0.1/README.md) preserves the seven documents, evidence and all 100 open proposals as of 23 December 2026. Use this working directory for edits and [decisions](approvals.md).
 
-For a first review, start with the [open decisions](approvals.md) and [observations](review.md). **Use disposable copies for editing and save tests.** In particular, an unsaved layout or map can be written to a different project after a switch. Until that is addressed, save each open document and restart the editor between projects. See [A91](approvals.md#a91--bind-each-draft-to-its-own-project).
+The working draft incorporates the [editor refactoring and workflow checks](verification.md#editor-refactoring-and-workflow-checks). The earlier incidents in [the review](review.md) describe the starting revision. [Open decisions](approvals.md) distinguish implementation evidence from owner approval.
+
+Use disposable copies for editing and save tests. [Save and switch guidance](../game-authoring.md#8-save-work-and-switch-projects) covers Save, Discard and Cancel, independent tool saves, conflicts and recovery. Play, inspection, recording, replay and export can all write project changes.
 
 ## Read a trace
 
@@ -73,7 +75,7 @@ To exercise the Rust suite separately, use `cargo test --locked --workspace --al
 
 ## Maintain the working requirements
 
-Keep each frozen directory and its checksums unchanged. When the working specification first diverges from 0.1, give the revised documents a new draft version. Preserve each later baseline in a separate directory.
+Keep each frozen directory and its checksums unchanged. Revised working documents carry draft version 0.2. Preserve each later baseline in a separate directory.
 
 - Edit the seven `.sdoc` files directly. Each UID has a level prefix and a zero-padded number. Assign the next unused number in that document. Keep the existing section organization and Markdown markup.
 - Use one observable obligation per entry. Identify the actor, triggering conditions and expected result. Distinguish initial load, live changes, save, restore and re-entry when they have different effects.

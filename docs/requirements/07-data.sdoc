@@ -1,6 +1,6 @@
 [DOCUMENT]
 TITLE: Project formats and persistence
-VERSION: 0.1
+VERSION: 0.2
 PREFIX: DATA-
 OPTIONS:
   MARKUP: Markdown
@@ -91,7 +91,9 @@ STATEMENT: The shared and editor text readers shall reject files larger than 8 M
 COMMENT: >>>
 **Check**  Read valid text of exactly 8,388,608 bytes and then one byte more using both readers. Expect a size error only for the larger input.
 
-**Source**  `crates/toki-core/src/io/text.rs#read_text_file_with_limit`, `crates/toki-editor/src/io.rs#read_text_file_with_limit`
+**Source**  `crates/toki-core/src/io/text.rs#DEFAULT_TEXT_FILE_SIZE_LIMIT`, `crates/toki-core/src/project_assets.rs#read_project_file`, `crates/toki-editor/src/io.rs#read_text_file_with_limit`, `crates/toki-editor/src/project/files.rs#validate_paths`
+
+**Related tests**  `crates/toki-core/src/project_assets_tests.rs#runtime_settings_and_scene_discovery_accept_the_same_project_file_limit`, `crates/toki-editor/src/project/files_tests.rs#the_readers_size_limit_also_applies_before_publishing_a_document`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -812,13 +814,47 @@ COMMENT: >>>
 
 **Source**  `crates/toki-core/src/scene.rs#SceneWire`, `crates/toki-core/src/scene.rs#deserialize`, `crates/toki-schemas/schemas/scene.json`
 
-**Related tests**  `crates/toki-core/tests/scene.rs#test_scene_new`, `crates/toki-core/tests/scene.rs#test_scene_with_maps`, `crates/toki-core/tests/scene.rs#test_scene_serialization`, `crates/toki-core/tests/scene.rs#test_scene_with_camera_settings`, `crates/toki-core/tests/scene.rs#test_scene_player_entry_is_optional`, `crates/toki-core/tests/scene.rs#test_scene_rules_serialization_roundtrip`, `crates/toki-core/src/project_assets_tests.rs#load_scene_from_path_reads_scene_json`
+**Related tests**  `crates/toki-core/src/project_assets_tests.rs#load_scene_from_path_reads_scene_json`, `crates/toki-core/tests/scene.rs#test_scene_new`, `crates/toki-core/tests/scene.rs#test_scene_player_entry_is_optional`, `crates/toki-core/tests/scene.rs#test_scene_rules_serialization_roundtrip`, `crates/toki-core/tests/scene.rs#test_scene_serialization`, `crates/toki-core/tests/scene.rs#test_scene_with_camera_settings`, `crates/toki-core/tests/scene.rs#test_scene_with_maps`, `crates/toki-schemas/tests/example_projects.rs#every_shipped_scene_round_trips_through_the_schema_and_game_reader`
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-064
 - TYPE: Parent
   VALUE: SYS-073
+
+[REQUIREMENT]
+UID: DATA-145
+STATUS: Draft
+TITLE: Check a scene upgrade declaration
+STATEMENT: The scene schema shall require a positive unsigned 32-bit revision in save_upgrade and allow an omitted list of retired entities or unique unsigned 32-bit IDs.
+COMMENT: >>>
+**Check**  Compare absent IDs, repeated IDs, negative and oversized IDs, zero revision and missing revision with schema and reader results. The reader also accepts revision zero and repeated IDs for compatibility.
+
+**Source**  `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/scene.rs#SceneSaveUpgrade`, `crates/toki-editor/src/validation.rs`
+
+**Related tests**  `crates/toki-editor/src/project/validation_tests.rs#save_upgrade_keeps_reader_compatibility_and_reports_stricter_authoring_errors`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-012
+- TYPE: Parent
+  VALUE: SYS-127
+
+[REQUIREMENT]
+UID: DATA-146
+STATUS: Draft
+TITLE: Identify the source project of a route
+STATEMENT: The shared playtest format shall associate the starting scene and inputs with a content revision that excludes personal views, save timestamps, checkout location and route files.
+COMMENT: >>>
+**Check**  Compare revisions across two locations, after a view change and when saving a sibling route. Change a starting flag and a scene rule and compare again.
+
+**Source**  `crates/toki-core/src/playtest.rs#Recording`, `crates/toki-core/src/playtest.rs#project_revision`
+
+**Related tests**  `crates/toki-core/src/playtest_tests.rs#project_revision_tracks_game_edits_but_ignores_session_files_and_checkout_location`, `crates/toki-core/src/playtest_tests.rs#publishing_a_route_does_not_replace_an_existing_sibling`, `crates/toki-core/src/playtest_tests.rs#revision_ignores_editor_views_and_timestamps_but_detects_startup_flag_edits`, `crates/toki-editor/src/project/export_tests.rs#moved_bundles_preserve_example_rules_visuals_and_route_revisions`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-293
 
 [REQUIREMENT]
 UID: DATA-039
@@ -909,7 +945,7 @@ COMMENT: >>>
 
 **Source**  `crates/toki-core/src/rules.rs#RuleTrigger`, `crates/toki-core/src/rules.rs#InteractionMode`, `crates/toki-core/src/rules.rs#RuleTarget`
 
-**Related tests**  `crates/toki-core/tests/rules.rs#rules_serialize_roundtrip`, `crates/toki-editor/src/project/manager_tests.rs#regression_fixtures_validate_schema_and_roundtrip_across_core_and_editor_graph`, `crates/toki-editor/src/project/manager_tests.rs#full_surface_fixture_covers_all_rule_trigger_and_action_variants`
+**Related tests**  `crates/toki-core/tests/rules.rs#rules_serialize_roundtrip`, `crates/toki-editor/src/project/manager_tests.rs#full_surface_fixture_covers_all_rule_trigger_and_action_variants`, `crates/toki-editor/src/project/manager_tests.rs#regression_fixtures_validate_schema_and_roundtrip_across_core_and_editor_graph`, `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_accepts_all_rule_triggers_before_and_after_a_save`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -945,7 +981,7 @@ COMMENT: >>>
 
 **Source**  `crates/toki-core/src/flags.rs#FlagValue`, `crates/toki-core/src/rules.rs#RuleFlagValueSource`, `crates/toki-schemas/schemas/scene.json`
 
-**Related tests**  `crates/toki-core/tests/rules.rs#flag_equals_condition_matches_current_flag_value`, `crates/toki-core/tests/rules.rs#rules_serialize_roundtrip`
+**Related tests**  `crates/toki-core/tests/rules.rs#flag_equals_condition_matches_current_flag_value`, `crates/toki-core/tests/rules.rs#rules_serialize_roundtrip`, `crates/toki-editor/src/project/validation_tests.rs#typed_flag_and_spatial_rules_round_trip_and_bad_fields_name_the_document_and_location`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -995,7 +1031,7 @@ COMMENT: >>>
 
 **Source**  `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/rules.rs#RuleKey`
 
-**Related tests**  `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_checks_interaction_dialog_outcomes_and_typed_flags`
+**Related tests**  `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_accepts_all_rule_triggers_before_and_after_a_save`, `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_checks_interaction_dialog_outcomes_and_typed_flags`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1012,14 +1048,14 @@ RELATIONS:
 [REQUIREMENT]
 UID: DATA-065
 STATUS: Draft
-TITLE: Check flag rule payloads
-STATEMENT: The scene schema shall enforce matching types for tagged Boolean, integer and string values, accept integer thresholds for FlagGreaterThan, and also permit untagged scalar values for SetFlag that the rule reader rejects.
+TITLE: Check flag value sources
+STATEMENT: The scene schema and reader shall accept matching type and value fields for Boolean, signed 32-bit integer and string flag literals or a supported expression source for SetFlag, rejecting bare scalars.
 COMMENT: >>>
-**Check**  Validate typed literals including integer bounds and type mismatches. Feed a raw integer value for SetFlag to both validation and the scene reader and compare the results.
+**Check**  Round-trip each tagged literal and an expression. Submit an untagged string, Boolean and integer and a mismatched tag and compare the failed locations in the editor.
 
-**Source**  `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/rules.rs#RuleFlagValueSource`, `crates/toki-core/src/flags.rs#FlagValue`
+**Source**  `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/rules.rs#RuleFlagValueSource`, `crates/toki-editor/src/validation.rs`
 
-**Related tests**  `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_checks_interaction_dialog_outcomes_and_typed_flags`
+**Related tests**  `crates/toki-editor/src/project/validation_tests.rs#typed_flag_and_spatial_rules_round_trip_and_bad_fields_name_the_document_and_location`, `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_checks_interaction_dialog_outcomes_and_typed_flags`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1034,12 +1070,14 @@ RELATIONS:
 [REQUIREMENT]
 UID: DATA-066
 STATUS: Draft
-TITLE: Distinguish schema and engine rule sets
-STATEMENT: The scene schema shall reject the actions ShowUi, HideUi, UpdateUiBinding, ClearFlag, SaveGame and LoadGame and the condition FlagSet even when the scene reader can decode them.
+TITLE: Accept supported rule payloads
+STATEMENT: The scene schema shall accept the flag presence test, flag clearing, save and load slots from 0 through 255 and the show, hide and update-binding actions supported by the scene reader.
 COMMENT: >>>
-**Check**  Put one otherwise valid example of each in an OnStart rule. Run the draft-07 schema and the Rust scene reader independently and compare each result.
+**Check**  Check a rule for each trigger, condition and action using the file reader, the authored JSON and the serialized scene. Reject missing flags, invalid slot types and indices outside the byte range.
 
-**Source**  `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/rules.rs#RuleAction`, `crates/toki-core/src/rules.rs#RuleCondition`, `crates/toki-core/src/scene.rs#deserialize`
+**Source**  `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/rules.rs#RuleAction`, `crates/toki-core/src/rules.rs#RuleCondition`
+
+**Related tests**  `crates/toki-schemas/tests/ui_layout_schema.rs#scene_surface_actions_load_in_the_schema_and_game`, `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_accepts_all_rule_conditions_before_and_after_a_save`, `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_accepts_all_rule_action_payload_variants`, `crates/toki-schemas/tests/scene_rule_actions_schema.rs#invalid_flag_and_slot_payloads_fail_both_scene_readers`, `crates/toki-editor/src/project/validation_tests.rs#flag_and_slot_rules_pass_editor_validation_and_keep_their_types_on_reload`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1055,13 +1093,13 @@ RELATIONS:
 UID: DATA-067
 STATUS: Draft
 TITLE: Validate optional entity data in a scene
-STATEMENT: The scene schema shall accept omission of collision_box and an explicit null, while requiring an object for an included rendering.animation_controller field.
+STATEMENT: The scene schema shall permit an absent or null collision box and an absent or null rendering animation controller.
 COMMENT: >>>
-**Check**  Compare an omitted collision box, explicit null, an empty object and a valid box. Try an omitted and a null animation controller. Run the same files through the reader.
+**Check**  Validate and load an instance with both fields absent, explicitly null and with valid values. Check that the generated scene without an animation passes the same schema.
 
-**Source**  `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/entity/wire.rs`
+**Source**  `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/scene.rs`
 
-**Related tests**  `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_checks_interaction_dialog_outcomes_and_typed_flags`
+**Related tests**  `crates/toki-schemas/tests/example_projects.rs#every_shipped_scene_round_trips_through_the_schema_and_game_reader`, `crates/toki-schemas/tests/scene_rule_actions_schema.rs#older_scene_entity_aliases_and_current_writer_output_are_valid`, `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_checks_interaction_dialog_outcomes_and_typed_flags`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1651,14 +1689,14 @@ RELATIONS:
 [REQUIREMENT]
 UID: DATA-080
 STATUS: Draft
-TITLE: Check UI widget kinds
-STATEMENT: The UI layout schema shall require an ID and root, accepting label, image, progress_bar, grid_container and scroll_list kind structures while the Rust widget enum accepts label, button, progress_bar, slider and grid_container.
+TITLE: Validate the supported widget kinds
+STATEMENT: The UI layout schema shall require an ID and root and recognize label, button, image, icon_meter, progress_bar, slider and grid_container widget kinds.
 COMMENT: >>>
-**Check**  Use minimal valid payloads for all seven kinds. Compare schema validation, reader acceptance and the result of validating a serialized widget with default style settings.
+**Check**  Validate a nested layout with each widget kind. Load it with the game reader and repeat after serialization. Supply an incomplete image, fractional scale or zero icon count and inspect the file and widget diagnostic.
 
-**Source**  `crates/toki-schemas/schemas/ui_layout.json`, `crates/toki-core/src/ui_layout.rs#UiWidgetKind`, `crates/toki-core/src/ui_layout.rs#UiWidgetStyle`
+**Source**  `crates/toki-schemas/schemas/ui_layout.json`, `crates/toki-core/src/ui_layout.rs#UiWidgetKind`, `crates/toki-core/src/project_assets.rs#decode_ui_layout`
 
-**Related tests**  `crates/toki-schemas/tests/ui_layout_schema.rs#ui_layout_schema_accepts_valid_layout_documents`, `crates/toki-schemas/tests/ui_layout_schema.rs#ui_layout_schema_rejects_invalid_layout_documents`, `crates/toki-core/tests/ui_layout.rs#slider_widget_quantizes_and_reports_interactive_hitbox`
+**Related tests**  `crates/toki-core/tests/ui_layout.rs#slider_widget_quantizes_and_reports_interactive_hitbox`, `crates/toki-editor/src/editor_app/flag_workflow_tests.rs#flag_preview_rejects_an_unopened_layout_that_the_runtime_cannot_load`, `crates/toki-schemas/tests/ui_layout_schema.rs#atlas_icons_load_and_round_trip_through_the_runtime_reader`, `crates/toki-schemas/tests/ui_layout_schema.rs#broken_icons_report_the_file_and_widget`, `crates/toki-schemas/tests/ui_layout_schema.rs#ui_layout_schema_accepts_valid_layout_documents`, `crates/toki-schemas/tests/ui_layout_schema.rs#ui_layout_schema_rejects_invalid_layout_documents`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2521,7 +2559,7 @@ COMMENT: >>>
 
 **Source**  `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/scene.rs#Scene`
 
-**Related tests**  `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_accepts_scene_anchors_and_background_music`
+**Related tests**  `crates/toki-schemas/tests/example_projects.rs#every_shipped_scene_round_trips_through_the_schema_and_game_reader`, `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_accepts_scene_anchors_and_background_music`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2555,11 +2593,13 @@ RELATIONS:
 UID: DATA-134
 STATUS: Draft
 TITLE: Validate a stored instance
-STATEMENT: The scene schema shall require a nonnegative integer ID, a signed position pair, positive dimensions, rendering, active and solid, and at least one of the strings entity_kind and entity_type.
+STATEMENT: The scene schema shall require an unsigned 32-bit instance ID, signed 32-bit position pair, positive unsigned 32-bit size pair, rendering, active and solid, and exactly one supported kind under entity_kind or its legacy spelling entity_type.
 COMMENT: >>>
-**Check**  Remove each required field individually. Check an unknown kind and both spellings together against the schema and the reader. Include duplicate IDs in a scene and observe structural acceptance.
+**Check**  Validate the current and legacy kind fields separately, then provide both, an unknown kind and values beyond each integer range. Compare the Rust reader and the serialized instance.
 
-**Source**  `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/entity/wire.rs#EntityWire`
+**Source**  `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/scene.rs`
+
+**Related tests**  `crates/toki-schemas/tests/scene_rule_actions_schema.rs#ambiguous_unknown_or_unreadable_entity_fields_are_rejected_by_both_readers`, `crates/toki-schemas/tests/scene_rule_actions_schema.rs#older_scene_entity_aliases_and_current_writer_output_are_valid`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2573,11 +2613,13 @@ RELATIONS:
 UID: DATA-135
 STATUS: Draft
 TITLE: Validate role and rendering fields
-STATEMENT: The scene schema shall allow only none and player_character for an explicit control role and reject unrecognized rendering fields, including has_drop_shadow.
+STATEMENT: The scene schema shall accept legacy_default, none and player_character for an explicit control role and a Boolean has_drop_shadow field in rendering.
 COMMENT: >>>
-**Check**  Validate an omitted role, the two supported spellings and legacy_default. Add a drop shadow to an otherwise valid rendering block and compare with direct scene decoding.
+**Check**  Load a scene with a drop shadow and a legacy control role. Save and reopen it, then reject an unknown role and a non-Boolean shadow.
 
-**Source**  `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/entity/model.rs`, `crates/toki-core/src/entity/wire.rs#EntityWire`
+**Source**  `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/scene.rs`
+
+**Related tests**  `crates/toki-schemas/tests/scene_rule_actions_schema.rs#ambiguous_unknown_or_unreadable_entity_fields_are_rejected_by_both_readers`, `crates/toki-schemas/tests/scene_rule_actions_schema.rs#older_scene_entity_aliases_and_current_writer_output_are_valid`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2597,7 +2639,7 @@ COMMENT: >>>
 
 **Source**  `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/rules.rs#RuleAction`
 
-**Related tests**  `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_accepts_all_rule_action_payload_variants`, `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_rejects_invalid_rule_action_payload_combinations`
+**Related tests**  `crates/toki-schemas/tests/scene_rule_actions_schema.rs#invalid_flag_and_slot_payloads_fail_both_scene_readers`, `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_accepts_all_rule_action_payload_variants`, `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_rejects_invalid_rule_action_payload_combinations`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2702,6 +2744,8 @@ COMMENT: >>>
 **Check**  Save an actor without a controller and with no assigned role, enable its drop shadow and save a second copy. Compare fields and run the schema checks in DATA-067 and DATA-135.
 
 **Source**  `crates/toki-core/src/entity/model.rs#EntityRendering`, `crates/toki-core/src/entity/wire.rs#EntityWire`, `crates/toki-editor/src/project/assets.rs#save_scene`
+
+**Related tests**  `crates/toki-schemas/tests/scene_rule_actions_schema.rs#older_scene_entity_aliases_and_current_writer_output_are_valid`
 <<<
 RELATIONS:
 - TYPE: Parent
