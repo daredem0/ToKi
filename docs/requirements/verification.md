@@ -19,13 +19,13 @@ The 420 distinct source files include code, configuration, scripts and sample co
 
 A test link records relevance. One test can support several statements and can cover only one part of a check. Many needs rely on tests attached to their descendants. Some direct checks require a controlled input file, a real window or an error that must be introduced deliberately. There is no percentage of requirements verified here.
 
-There are 2,220 distinct `file#test` links. Seven other Rust tests exercise helpers local to test code. Two split a creation destination, four update scene positions and one follows the owner of a graph trigger. Their assertions would give weak evidence for the product actions. Run `python3 -B scripts/check_requirements.py --unlinked` to see the current list.
+There are 2,221 distinct `file#test` links. Seven other Rust tests exercise helpers local to test code. Two split a creation destination, four update scene positions and one follows the owner of a graph trigger. Their assertions would give weak evidence for the product actions. Run `python3 -B scripts/check_requirements.py --unlinked` to see the current list.
 
 ## Editor refactoring and workflow checks
 
 The working draft was exercised on Linux using the lockfile, a temporary build directory and disposable projects. The starting checkout passed 2,085 workspace tests. The earlier runs below document the initial review. The [working proposal record](approvals.md#working-draft-evidence) distinguishes implemented behavior from approval.
 
-The final Linux run used Rust 1.93.1. The build, tests and documentation shared a temporary target with incremental compilation and debug symbols disabled. Each suite ran separately.
+The initial refactoring checks on Linux used Rust 1.93.1. The build, tests and documentation shared a temporary target with incremental compilation and debug symbols disabled. Each suite ran separately.
 
 | Check | Result |
 | --- | --- |
@@ -37,6 +37,10 @@ The final Linux run used Rust 1.93.1. The build, tests and documentation shared 
 The two generated hierarchy helper pages now link to the same `ToolboxTab` enum. The `just quality-docs` build completed without warnings. StrictDoc 0.33.0 exported 28 HTML views. After decoding the compressed sections, the seven document pages contained all 1,537 UIDs, both directions of all 2,815 parent links, every check label and all 7,940 source and related test references.
 
 The license inventory matched a second generation with a frozen lockfile. `just quality-licenses-check` could not identify the custom licenses for `toki-editor` and `toki-runtime`. An unmodified copy of `f99f56e` returned the same two errors.
+
+### Journal lock regression on Linux
+
+The original project file tests reported 12 lock failures in 200 runs with eight test threads. A child process could retain the journal descriptor after the writer unwound. The [regression test](../../crates/toki-editor/src/project/files_tests.rs) keeps a duplicate descriptor open and checks that recovery rejects the live writer, then succeeds as soon as the writer releases the lock. After the fix, all 11 project file tests passed in 500 consecutive parallel runs. The locked workspace suite passed all 2,228 tests across 47 targets using the committed example projects.
 
 ### Windows editor tests under Wine
 

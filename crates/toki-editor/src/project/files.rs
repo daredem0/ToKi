@@ -215,13 +215,32 @@ fn discard_stage(root: &Path, name: &str, change: &ProjectFileChange) -> Result<
     Ok(())
 }
 
-// The journal is the commit boundary. Keep an exclusive lock while writing
-// or recovering so another editor cannot roll back a live save.
+struct LockedJournal {
+    file: fs::File,
+}
+
+impl LockedJournal {
+    fn acquire(file: fs::File) -> Result<Self> {
+        file.try_lock().context("A project save is in progress")?;
+        Ok(Self { file })
+    }
+}
+
+impl Drop for LockedJournal {
+    fn drop(&mut self) {
+        // A concurrent fork can keep the open file description alive until exec.
+        // Release the lock at the end of this operation, including on unwind.
+        if let Err(error) = self.file.unlock() {
+            tracing::warn!("Failed to unlock the project save journal: {error}");
+        }
+    }
+}
+
 fn start_journal(
     root: &Path,
     changes: &[ProjectFileChange],
     staged: &[Staged],
-) -> Result<fs::File> {
+) -> Result<LockedJournal> {
     let entries: Vec<_> = changes
         .iter()
         .zip(staged)
@@ -236,10 +255,12 @@ fn start_journal(
     let mut file = tempfile::NamedTempFile::new_in(root.join(".toki"))?;
     serde_json::to_writer(&mut file, &entries)?;
     file.as_file().sync_all()?;
-    file.as_file().try_lock()?;
-    let guard = file.persist_noclobber(root.join(JOURNAL))?;
+    // Lock before publication so a reader cannot roll back a live save.
+    let (file, path) = file.into_parts();
+    let journal = LockedJournal::acquire(file)?;
+    path.persist_noclobber(root.join(JOURNAL))?;
     sync_directory(&root.join(".toki"))?;
-    Ok(guard)
+    Ok(journal)
 }
 
 fn finish(root: &Path) -> Result<()> {
@@ -316,8 +337,8 @@ pub(crate) fn recover(root: &Path) -> Result<()> {
         return Ok(());
     }
     let file = fs::File::options().read(true).write(true).open(&path)?;
-    file.try_lock().context("A project save is in progress")?;
-    let entries: Vec<JournalEntry<ProjectFileChange>> = serde_json::from_reader(&file)
+    let journal = LockedJournal::acquire(file)?;
+    let entries: Vec<JournalEntry<ProjectFileChange>> = serde_json::from_reader(&journal.file)
         .with_context(|| format!("Cannot read recovery data in {}", path.display()))?;
     let (changes, names): (Vec<_>, Vec<_>) = entries
         .into_iter()

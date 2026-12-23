@@ -84,6 +84,37 @@ fn opening_twice_recovers_an_interrupted_save_only_once() {
     assert_original(root);
 }
 
+#[cfg(unix)]
+#[test]
+fn an_inherited_descriptor_does_not_keep_an_interrupted_save_locked() {
+    let dir = fixture();
+    let root = dir.path();
+    let changes = batch();
+    let mut staged = changes
+        .iter()
+        .map(|change| Staged::prepare(root, change).unwrap())
+        .collect::<Vec<_>>();
+    let journal = start_journal(root, &changes, &staged).unwrap();
+    // A concurrent fork can retain the same open file description until exec.
+    let inherited = journal.file.try_clone().unwrap();
+    staged.remove(0).publish().unwrap();
+    let error = recover(root).unwrap_err();
+    assert!(matches!(
+        error.downcast_ref::<fs::TryLockError>(),
+        Some(fs::TryLockError::WouldBlock)
+    ));
+    assert_eq!(
+        fs::read_to_string(root.join("ui/old.json")).unwrap(),
+        "updated"
+    );
+    drop(journal);
+
+    recover(root).unwrap();
+    assert_original(root);
+    assert!(!root.join(JOURNAL).exists());
+    drop(inherited);
+}
+
 #[test]
 fn a_conflict_during_rollback_blocks_further_saves_until_recovery() {
     let dir = fixture();
