@@ -188,30 +188,23 @@ impl EditorApp {
     }
 
     pub(super) fn handle_open_project_request(&mut self) {
-        let project_path = if let Some(config_path) = &self.core.config.project_path {
+        if let Some(config_path) = &self.core.config.project_path {
             tracing::info!("Opening project from config: {:?}", config_path);
-            Some(config_path.clone())
+            self.open_project_at_path(config_path.clone());
         } else {
-            tracing::info!("No project path in config, asking user to select folder");
-            rfd::FileDialog::new()
-                .set_title("Open ToKi Project")
-                .add_filter("ToKi Project", &["toki"])
-                .pick_folder()
-        };
-
-        if let Some(project_path) = project_path {
-            self.open_project_at_path(project_path);
+            self.pick_and_open_project("Open ToKi Project");
         }
     }
 
     pub(super) fn handle_browse_for_project_request(&mut self) {
-        if let Some(project_path) = rfd::FileDialog::new()
-            .set_title("Browse for ToKi Project")
-            .add_filter("ToKi Project", &["toki"])
-            .pick_folder()
-        {
+        self.pick_and_open_project("Browse for ToKi Project");
+    }
+
+    fn pick_and_open_project(&mut self, title: &str) {
+        // GTK applies file filters to folders too. ProjectManager checks
+        // for project.toml after the user chooses the project directory.
+        if let Some(project_path) = rfd::FileDialog::new().set_title(title).pick_folder() {
             self.open_project_at_path(project_path);
-            tracing::info!("Opened browsed project successfully");
         }
     }
 

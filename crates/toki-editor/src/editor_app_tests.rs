@@ -21,6 +21,46 @@ use toki_core::scene::{SceneAnchor, SceneAnchorKind, ScenePlayerEntry};
 use toki_core::Scene;
 use winit::keyboard::ModifiersState;
 
+#[cfg(target_os = "linux")]
+#[test]
+fn project_picker_allows_directories_without_extensions() {
+    use std::os::unix::fs::PermissionsExt;
+
+    // Exercise both real picker requests. Isolate rfd's Linux fallback in a
+    // child so no desktop opens and other tests keep their normal environment.
+    const CHILD: &str = "TOKI_TEST_PROJECT_PICKER";
+    if std::env::var_os(CHILD).is_some() {
+        let mut app = EditorApp::new(None);
+        app.handle_open_project_request();
+        app.handle_browse_for_project_request();
+        return;
+    }
+
+    let dir = tempfile::tempdir().unwrap();
+    let picker = dir.path().join("zenity");
+    fs::write(
+        &picker,
+        "#!/bin/sh\nprintf '%s\\n' \"$@\" >> arguments\nexit 1\n",
+    )
+    .unwrap();
+    fs::set_permissions(&picker, fs::Permissions::from_mode(0o700)).unwrap();
+    let child = std::process::Command::new(std::env::current_exe().unwrap())
+        .arg("project_picker_allows_directories_without_extensions")
+        .current_dir(dir.path())
+        .env(CHILD, "1")
+        .env("DBUS_SESSION_BUS_ADDRESS", "unix:path=missing-test-bus")
+        .env("PATH", dir.path())
+        .output()
+        .unwrap();
+    assert!(child.status.success(), "{child:?}");
+    let args = fs::read_to_string(dir.path().join("arguments")).unwrap();
+    assert_eq!(args.lines().filter(|arg| *arg == "--directory").count(), 2);
+    assert!(
+        !args.contains("--file-filter"),
+        "Folder picker received a file filter: {args}"
+    );
+}
+
 #[test]
 fn resolve_scene_map_to_load_prefers_previously_loaded_map() {
     let scene = toki_core::Scene::with_maps(
