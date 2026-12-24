@@ -1573,7 +1573,7 @@ RELATIONS:
 UID: RUN-078
 STATUS: Draft
 TITLE: Time visible branding
-STATEMENT: The runtime shall start timing on the first splash redraw with a device, suppress the tilemap and normal game step loop during branding and request continued redraws until the duration elapses.
+STATEMENT: The runtime shall start timing on the first splash redraw with a device, suppress the tilemap and normal game step loop during branding and request continued redraws while active until the duration elapses. If the duration elapses while automatically paused, the runtime shall defer the first game step until active.
 COMMENT: >>>
 **Check**  Delay the first redraw and count game steps and redraw requests during the following interval. Verify the initial delay is excluded.
 
@@ -1675,14 +1675,14 @@ TITLE: Timing and simulation orchestration
 [REQUIREMENT]
 UID: RUN-084
 STATUS: Draft
-TITLE: Limit a fixed-step catch-up pass
-STATEMENT: The runtime shall poll and consume whole fixed intervals before waiting, ending a pass after at most eleven updates while retaining any unconsumed backlog.
+TITLE: Bound fixed-step recovery
+STATEMENT: The runtime shall sample elapsed time once per active fixed-step pass and consume whole steps, retaining the fractional remainder. If the sample exceeds eleven fixed intervals, it shall run one ordinary step and discard the entire backlog including the remainder.
 COMMENT: >>>
-**Check**  Supply accumulated time for twelve steps in a controlled loop. Count calls before the first wait and verify that the remaining step is eligible in the next pass.
+**Check**  Accumulate two half steps, then supply exactly eleven intervals. After a fractional step and a three-second stall, expect one step, zero at the same timestamp and one after a further interval.
 
-**Source**  `crates/toki-runtime/src/app_lifecycle.rs#about_to_wait`, `crates/toki-core/src/timing.rs#should_tick`, `crates/toki-core/src/timing.rs#consume_timestep`
+**Source**  `crates/toki-runtime/src/app_lifecycle.rs#about_to_wait`, `crates/toki-runtime/src/app_timing.rs#fixed_steps`, `crates/toki-core/src/timing.rs#update_bounded`
 
-**Related tests**  `crates/toki-core/tests/timing.rs#timing_system_should_tick_with_short_timestep`, `crates/toki-core/tests/timing.rs#timing_system_consume_timestep_reduces_accumulator`, `crates/toki-core/tests/timing.rs#timing_system_multiple_consume_timestep`
+**Related tests**  `crates/toki-runtime/src/app_timing.rs#fixed_steps_preserve_fractional_time_and_discard_stalls`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1691,12 +1691,30 @@ RELATIONS:
 [REQUIREMENT]
 UID: RUN-085
 STATUS: Draft
-TITLE: Measure an elapsed step
-STATEMENT: The runtime shall use 16.667 ms for the first delta update and the elapsed milliseconds since the preceding delta sample for subsequent updates.
+TITLE: Bound an elapsed step
+STATEMENT: The runtime shall use 16.667 ms for the first delta step, the first after resuming and any sample exceeding eleven fixed intervals. Other steps shall use the elapsed milliseconds since the last sample.
 COMMENT: >>>
-**Check**  Feed timestamps separated by 8 ms and 90 ms to a fresh coordinator. Expect 16.667, 8 and 90 ms to floating-point precision.
+**Check**  Feed timestamps separated by 8 ms, 90 ms, three seconds and 8 ms to a fresh coordinator. Expect 16.667, 8, 90, 16.667 and 8 ms to floating-point precision.
 
-**Source**  `crates/toki-runtime/src/app.rs#next_delta_ms`, `crates/toki-runtime/src/app_lifecycle.rs#about_to_wait`, `crates/toki-core/src/game/mod.rs#DEFAULT_TIMESTEP_MS`
+**Source**  `crates/toki-runtime/src/app_timing.rs#next_delta_ms`, `crates/toki-runtime/src/app_lifecycle.rs#about_to_wait`, `crates/toki-core/src/game/mod.rs#DEFAULT_TIMESTEP_MS`
+
+**Related tests**  `crates/toki-runtime/src/app_timing.rs#delta_steps_discard_stalls_without_distorting_the_next_sample`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-190
+
+[REQUIREMENT]
+UID: RUN-188
+STATUS: Draft
+TITLE: Resume ordinary play without advancing through inactive time
+STATEMENT: On focus loss or occlusion the runtime shall suspend ordinary game ticks and clear held game input and pointer drags. It shall restart both clocks only once focus and visibility are restored. Editor-controlled inspection, recording and replay shall retain their own pause and step controls.
+COMMENT: >>>
+**Check**  Hold a movement key, lose focus and keep delivering redraws. Occlude the window and restore focus before visibility. Verify no game ticks until both conditions clear, no stuck movement and no catch-up on return. Reverse the event order and repeat in delta mode. Step a paused inspection from the editor.
+
+**Source**  `crates/toki-runtime/src/app_lifecycle.rs#window_event`, `crates/toki-runtime/src/app_lifecycle.rs#about_to_wait`, `crates/toki-runtime/src/app_timing.rs#update_window_activity`
+
+**Related tests**  `crates/toki-runtime/src/app_timing.rs#resume_requires_focus_and_visibility_in_either_order`, `crates/toki-runtime/src/app_timing.rs#editor_controlled_sessions_remain_responsive`
 <<<
 RELATIONS:
 - TYPE: Parent

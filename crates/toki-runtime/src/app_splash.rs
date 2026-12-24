@@ -193,7 +193,6 @@ impl App {
         if let Err(error) = self.rendering.draw() {
             tracing::error!("Failed to render startup splash: {error}");
         }
-        self.platform.request_redraw();
     }
 
     pub(super) fn restore_runtime_sprite_texture_after_splash(&mut self) {

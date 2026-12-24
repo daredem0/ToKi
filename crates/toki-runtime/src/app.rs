@@ -14,7 +14,6 @@ use toki_core::project_runtime::{
     RuntimeFlagSettings, RuntimePostProcessSettings, RuntimeUiSettings, RuntimeViewportMode,
 };
 use toki_core::ui_layout::UiController;
-use toki_core::TimingSystem;
 use toki_render::RenderError;
 
 use crate::systems::AudioManager;
@@ -57,6 +56,8 @@ mod app_scene_runtime;
 mod app_splash;
 #[path = "app_tick.rs"]
 mod app_tick;
+#[path = "app_timing.rs"]
+mod app_timing;
 #[path = "app_transition.rs"]
 mod app_transition;
 #[path = "runtime_menu.rs"]
@@ -64,6 +65,7 @@ mod runtime_menu;
 
 use app_runtime_settings::RuntimeMenuOverlay;
 use app_splash::{ResolvedSplashConfig, SplashPolicy};
+use app_timing::TickCoordinator;
 use app_transition::SceneTransitionController;
 use toki_core::project_assets::first_existing_path;
 
@@ -174,12 +176,6 @@ struct StartupCoordinator {
     splash_policy: SplashPolicy,
 }
 
-#[derive(Debug, Default)]
-struct TickCoordinator {
-    /// Last tick instant for delta time calculation in delta timing mode.
-    last_tick_instant: Option<Instant>,
-}
-
 #[derive(Debug)]
 struct RenderCoordinator {
     splash_config: ResolvedSplashConfig,
@@ -215,7 +211,6 @@ struct App {
     // Grouped systems
     platform: PlatformSystem,
     rendering: RenderingSystem,
-    timing: TimingSystem,
     frame_limiter: FrameLimiter,
     launch_options: RuntimeLaunchOptions,
     menu_system: MenuController,
@@ -368,7 +363,6 @@ impl AppBuilder {
             audio_system,
             platform: PlatformSystem::new(),
             rendering,
-            timing: TimingSystem::new(),
             frame_limiter,
             launch_options: self.launch_options,
             menu_system,
@@ -393,17 +387,6 @@ impl AppBuilder {
 impl StartupCoordinator {
     fn new(splash_policy: SplashPolicy) -> Self {
         Self { splash_policy }
-    }
-}
-
-impl TickCoordinator {
-    fn next_delta_ms(&mut self, now: Instant) -> f32 {
-        let delta_ms = self
-            .last_tick_instant
-            .map(|last| now.duration_since(last).as_secs_f32() * 1000.0)
-            .unwrap_or(toki_core::DEFAULT_TIMESTEP_MS);
-        self.last_tick_instant = Some(now);
-        delta_ms
     }
 }
 

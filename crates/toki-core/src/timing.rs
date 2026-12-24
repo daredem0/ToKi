@@ -41,11 +41,18 @@ impl TimingSystem {
     /// Call this once per frame in about_to_wait. The returned iterator
     /// yields one unit for each timestep that should be processed.
     pub fn update(&mut self) -> TimestepIterator<'_> {
-        let now = Instant::now();
-        let dt = now - self.last_update;
-        self.last_update = now;
+        self.update_bounded(Instant::now(), Duration::MAX)
+    }
 
-        self.accumulator += dt;
+    /// Sample once per pass. After a stall, start fresh with one ordinary step.
+    pub fn update_bounded(&mut self, now: Instant, max_gap: Duration) -> TimestepIterator<'_> {
+        let dt = now.duration_since(self.last_update);
+        self.last_update = now;
+        if dt > max_gap {
+            self.accumulator = self.timestep;
+        } else {
+            self.accumulator += dt;
+        }
 
         TimestepIterator {
             accumulator: &mut self.accumulator,
@@ -70,7 +77,7 @@ impl TimingSystem {
     }
 
     /// Check if a timestep should be processed
-    /// Call update() first to refresh the accumulator
+    /// This poll also refreshes the accumulator.
     pub fn should_tick(&mut self) -> bool {
         self.update_accumulator();
         self.accumulator >= self.timestep

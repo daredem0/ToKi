@@ -171,7 +171,9 @@ impl App {
                         now
                     });
 
-                if started_at.elapsed() < self.render_coordinator.splash_config.duration {
+                if self.tick_coordinator.paused()
+                    || started_at.elapsed() < self.render_coordinator.splash_config.duration
+                {
                     self.render_startup_splash();
                     return;
                 }
@@ -183,7 +185,7 @@ impl App {
                 self.sync_runtime_viewport_to_window(world_bounds);
                 self.refresh_tilemap_vertices_for_current_camera();
                 self.tick();
-                self.timing.reset();
+                self.tick_coordinator.reset_clocks();
                 self.platform.request_redraw();
             }
 
@@ -415,6 +417,9 @@ impl ApplicationHandler for App {
             event_loop.exit();
             return;
         }
+        if self.tick_coordinator.paused() {
+            return;
+        }
         if self.render_coordinator.splash_active && self.rendering.has_gpu() {
             self.platform.request_redraw();
             return;
@@ -422,22 +427,14 @@ impl ApplicationHandler for App {
 
         match self.launch_options.display.timing_mode {
             toki_core::TimingMode::Fixed => {
-                // Process game ticks at fixed rate (60 FPS game logic)
-                let mut tick_count = 0;
-                while self.timing.should_tick() {
+                for _ in 0..self.tick_coordinator.fixed_steps(Instant::now()) {
                     let tick_start = Instant::now();
                     self.tick();
                     let tick_time = tick_start.elapsed();
                     self.performance.record_tick_time(tick_time);
-                    self.timing.consume_timestep();
-                    tick_count += 1;
-                    if tick_count > 10 {
-                        break;
-                    }
                 }
             }
             toki_core::TimingMode::Delta => {
-                // Process single tick with actual elapsed time
                 let now = Instant::now();
                 let delta_ms = self.tick_coordinator.next_delta_ms(now);
 
@@ -466,6 +463,30 @@ impl ApplicationHandler for App {
 
     fn window_event(&mut self, event_loop: &ActiveEventLoop, _: WindowId, event: WindowEvent) {
         tracing::trace!("{event:?}");
+
+        if self
+            .tick_coordinator
+            .update_window_activity(&event, self.playtest.is_some())
+        {
+            if self.tick_coordinator.paused() {
+                self.game_system.clear_runtime_inputs();
+                self.menu_coordinator.left_mouse_down = false;
+                self.clear_menu_pointer_drag();
+            } else {
+                self.platform.request_redraw();
+            }
+            return;
+        }
+        if self.tick_coordinator.paused()
+            && matches!(
+                event,
+                WindowEvent::KeyboardInput { .. }
+                    | WindowEvent::MouseInput { .. }
+                    | WindowEvent::CursorMoved { .. }
+            )
+        {
+            return;
+        }
 
         if matches!(
             event,

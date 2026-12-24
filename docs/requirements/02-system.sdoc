@@ -3691,9 +3691,9 @@ RELATIONS:
 UID: SYS-190
 STATUS: Draft
 TITLE: Choose a simulation clock
-STATEMENT: ToKi shall support fixed-step simulation at approximately 60 steps per second and an elapsed-time mode with one step per ordinary event-loop wait cycle.
+STATEMENT: ToKi shall support approximately 60 fixed steps per second or one elapsed-time step per active event-loop pass, excluding ordinary play's unfocused or occluded time and discarding long stalls in either mode.
 COMMENT: >>>
-**Check**  Use a long redraw interval and inspect update counts, elapsed game time and displacement under the two settings.
+**Check**  Compare update counts, play time and displacement in both modes during ordinary play, after a window switch and after a three-second stall with focus retained. Step an inspection session from the editor while the game window lacks focus.
 
 **Source**  `crates/toki-core/src/timing.rs`, `crates/toki-core/src/game/simulation.rs`, `crates/toki-runtime/src/app_lifecycle.rs#about_to_wait`, `crates/toki-core/src/project_runtime.rs#TimingMode`
 

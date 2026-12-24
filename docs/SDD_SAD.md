@@ -420,6 +420,7 @@ Key areas:
 | `src/app_lifecycle.rs` | winit lifecycle, resize/input/redraw handling |
 | `src/app_splash.rs` | splash policy, layout, and splash rendering helpers |
 | `src/app_tick.rs` | per-frame simulation and render orchestration |
+| `src/app_timing.rs` | fixed and delta clocks, stall recovery and automatic pause on window inactivity |
 | `src/app_transition.rs` | `SceneTransitionController`, scene-switch orchestration |
 | `src/app_presenter.rs` | frame presentation and surface management |
 | `src/app_scene_runtime.rs` | scene execution bridge between app and `GameState` |
@@ -1166,8 +1167,8 @@ The runtime supports two timing modes configured in `project.toml`:
 
 | Mode | Update path | Behavior |
 |---|---|---|
-| `Fixed` (default) | `GameState::update()` | 60 FPS fixed timestep (16.67ms per tick) |
-| `Delta` | `GameState::update_with_delta(delta_ms)` | variable timestep with frame-rate scaling |
+| `Fixed` (default) | `GameSimulation::tick_fixed` | 60 fixed steps per second (16.67 ms per tick) |
+| `Delta` | `GameSimulation::tick_with_delta` | variable timestep with frame-rate scaling |
 
 In delta mode, movement speeds and animation deltas scale proportionally to elapsed time. Movement uses sub-pixel accumulation per axis with sign-flip reset on direction change.
 
@@ -1727,7 +1728,9 @@ The editor also retains cleanup handles for retiring Inspect children. It sends 
 
 The runtime separates game logic timing from render timing:
 
-**Game tick**: fixed timestep accumulator at 60 FPS (16.667ms per tick). `TimingSystem` accumulates elapsed time; `TimestepIterator` yields one unit per tick that should be processed. In delta mode, a single tick runs per frame with time-scaled movement.
+**Game ticks** use one clock sample per active event-loop pass. Fixed mode consumes whole steps at 60 Hz and keeps the fractional remainder. Delta mode scales a single step by elapsed time. The [runtime clock](../crates/toki-runtime/src/app_timing.rs) treats a gap longer than eleven fixed intervals (about 183 ms) as a stall. Both modes resume with one normal step and discard the gap.
+
+**Window activity** gates ordinary play independently of the pause menu. Losing focus or becoming occluded clears held gameplay input and pointer drags. The runtime restarts both clocks once the window is focused and visible again. Editor-controlled inspection, recording and replay keep polling for commands on their own fixed steps so the user can step the game from the editor.
 
 **Render frame**: decoupled from game tick via `FrameLimiter`. Can be vsync-driven (unlimited), capped to a target FPS, or delta-timed. The frame limiter tracks target time (not actual time) to prevent drift accumulation.
 
