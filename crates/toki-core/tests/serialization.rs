@@ -1011,3 +1011,102 @@ fn test_entity_kind_serialization() {
         assert_eq!(entity_type, deserialized);
     }
 }
+
+#[test]
+fn slot_write_rejects_an_oversized_snapshot_without_losing_progress() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut state = save_test_state();
+    let path = save_game_to_slot(&mut state, dir.path(), 1).unwrap();
+    let original = std::fs::read(&path).unwrap();
+    let metadata = list_save_slot_metadata(dir.path()).unwrap();
+    state.set_flag(
+        "boundary",
+        FlagValue::String("x".repeat(MAX_SAVE_FILE_SIZE as usize)),
+    );
+    for slot in [1, 2] {
+        assert!(matches!(
+            save_game_to_slot(&mut state, dir.path(), slot),
+            Err(SerializationError::FileTooLarge { size_bytes, max_bytes: MAX_SAVE_FILE_SIZE, .. })
+                if size_bytes > MAX_SAVE_FILE_SIZE
+        ));
+    }
+    assert_eq!(std::fs::read(path).unwrap(), original);
+    assert_eq!(list_save_slot_metadata(dir.path()).unwrap(), metadata);
+    assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 1);
+    load_save_data_from_slot(dir.path(), 1).unwrap();
+}
+
+#[test]
+fn slot_write_uses_the_reader_limit_in_serialized_bytes() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = save_slot_file_path(dir.path(), 1).unwrap();
+    let mut save = SaveData::capture(&save_test_state(), 1).unwrap();
+    save.flags.set("boundary", FlagValue::String(String::new()));
+    let overhead = serde_json::to_vec_pretty(&save).unwrap().len();
+    let value = "x".repeat(MAX_SAVE_FILE_SIZE as usize - overhead - "ü".len()) + "ü";
+    save.flags.set("boundary", FlagValue::String(value.clone()));
+    save_save_data(&save, &path).unwrap();
+    assert_eq!(path.metadata().unwrap().len(), MAX_SAVE_FILE_SIZE);
+    save.flags.set("boundary", FlagValue::String(value + "!"));
+    assert!(matches!(
+        save_save_data(&save, &path),
+        Err(SerializationError::FileTooLarge { size_bytes, .. })
+            if size_bytes == MAX_SAVE_FILE_SIZE + 1
+    ));
+    load_save_data(path).unwrap();
+}
+
+#[test]
+fn slot_write_replaces_the_file_only_after_writing_the_new_snapshot() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut state = save_test_state();
+    let path = save_game_to_slot(&mut state, dir.path(), 1).unwrap();
+    let old = std::fs::read(&path).unwrap();
+    let backup = dir.path().join("before");
+    std::fs::hard_link(&path, &backup).unwrap();
+    state.set_flag("chapter", FlagValue::Int(2));
+    save_game_to_slot(&mut state, dir.path(), 1).unwrap();
+    assert_ne!(std::fs::read(&path).unwrap(), old);
+    assert_eq!(std::fs::read(&backup).unwrap(), old);
+}
+
+#[test]
+fn rejected_restore_preserves_the_registry_player_tracking_and_progress() {
+    use toki_core::scene::{SceneAnchor, SceneAnchorKind, ScenePlayerEntry};
+    let mut state = save_test_state();
+    let valid = SaveData::capture(&state, 1).unwrap();
+    let mut missing = valid.clone();
+    missing.active_scene_name = "absent".into();
+    missing.scene_snapshots[0].camera_scale = Some(7);
+    missing.scene_snapshots.push(Scene::new("extra".into()));
+    let mut legacy = missing.clone();
+    legacy.scene_snapshots.clear();
+    legacy.persisted_entities.push(PersistedSceneEntityState {
+        scene_name: "main".into(),
+        entity_id: 1,
+        entity: None,
+    });
+    let mut anchor = valid.clone();
+    anchor.scene_snapshots[0].player_entry = Some(ScenePlayerEntry {
+        entity_definition_name: "missing".into(),
+        spawn_point_id: "dock".into(),
+    });
+    let mut definition = anchor.clone();
+    definition.player = None;
+    definition.scene_snapshots[0].anchors.push(SceneAnchor {
+        id: "dock".into(),
+        kind: SceneAnchorKind::SpawnPoint,
+        position: IVec2::ZERO,
+        facing: None,
+    });
+    for mut bad in [missing, legacy, anchor, definition] {
+        bad.metadata.play_time_ms = 399;
+        bad.flags.set("coins", FlagValue::Int(666));
+        let before = serde_json::to_value(&state).unwrap();
+        let tracked = state.scene().persistent_scene_entities().clone();
+        assert!(SceneSystem::restore_from_save_data(&mut state, &bad).is_err());
+        assert_eq!(serde_json::to_value(&state).unwrap(), before);
+        assert_eq!(state.scene().persistent_scene_entities(), &tracked);
+        SceneSystem::restore_from_save_data(&mut state, &valid).unwrap();
+    }
+}

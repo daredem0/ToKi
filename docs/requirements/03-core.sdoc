@@ -3115,11 +3115,13 @@ RELATIONS:
 UID: CORE-146
 STATUS: Draft
 TITLE: Resolve the saved scene
-STATEMENT: The simulation shall reject a blank active scene name before applying saved state and otherwise look up and prepare that scene after applying the scene records and its saved camera fields.
+STATEMENT: The simulation shall reject a blank active scene name and stage the scene records and camera fields until the saved scene can be prepared. Failed preparation shall preserve the previous registry, persistent entity tracking and current visit.
 COMMENT: >>>
 **Check**  Try a blank name, an unavailable scene and an invalid entry definition. Compare scene records before and after each error and confirm progress flags remain unchanged.
 
 **Source**  `crates/toki-core/src/game/scene_restore.rs#restore_from_save_data`, `crates/toki-core/src/game/scene_restore.rs#restore_camera_state`, `crates/toki-core/src/game/scene.rs#RestoreError`
+
+**Related tests**  `crates/toki-core/tests/serialization.rs#rejected_restore_preserves_the_registry_player_tracking_and_progress`
 <<<
 RELATIONS:
 - TYPE: Parent

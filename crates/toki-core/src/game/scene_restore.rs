@@ -1,5 +1,5 @@
 use super::transition::SceneTransitionPlanner;
-use super::{GameState, RestoreError};
+use super::{GameState, RestoreError, SceneState};
 use crate::entity::{ControlRole, EntityKind};
 use crate::serialization::SaveData;
 
@@ -13,12 +13,14 @@ pub(super) fn restore_from_save_data(
     }
     let scene_id = save_data.active_scene_name.clone();
 
-    restore_scene_snapshots(state, save_data);
-    restore_legacy_persisted_entities(state, save_data);
-    restore_camera_state(state, save_data, &scene_id);
+    // Resolve the visit against a private registry. Even legacy removals
+    // and snapshot upgrades must stay invisible when preparation fails.
+    let mut candidate = state.scene.clone();
+    restore_scene_snapshots(&mut candidate, save_data);
+    restore_legacy_persisted_entities(&mut candidate, save_data);
+    restore_camera_state(&mut candidate, save_data, &scene_id);
 
-    let scene = state
-        .scene
+    let scene = candidate
         .scene_manager
         .get_scene_by_id(&scene_id)
         .ok_or_else(|| RestoreError::MissingScene {
@@ -30,9 +32,13 @@ pub(super) fn restore_from_save_data(
         .prepare_scene_load(scene, None, save_data.player.clone())
         .map_err(|source| RestoreError::PrepareSceneLoad { source })?;
 
-    state
-        .apply_prepared_scene_load(&scene_id, prepared, crate::rules::EntryReason::Restore)
-        .map_err(|source| RestoreError::ApplySceneLoad { source })?;
+    let previous = std::mem::replace(&mut state.scene, candidate);
+    if let Err(source) =
+        state.apply_prepared_scene_load(&scene_id, prepared, crate::rules::EntryReason::Restore)
+    {
+        state.scene = previous;
+        return Err(RestoreError::ApplySceneLoad { source });
+    }
 
     restore_saved_player(state, save_data);
     state.progress.game_flags = save_data.flags.clone();
@@ -40,17 +46,17 @@ pub(super) fn restore_from_save_data(
     Ok(())
 }
 
-fn restore_scene_snapshots(state: &mut GameState, save_data: &SaveData) {
+fn restore_scene_snapshots(state: &mut SceneState, save_data: &SaveData) {
     if save_data.scene_snapshots.is_empty() {
         return;
     }
 
     for scene_snapshot in &save_data.scene_snapshots {
         let mut restored = scene_snapshot.clone();
-        if let Some(authored) = state.scene.scene_manager.get_scene(&restored.name) {
+        if let Some(authored) = state.scene_manager.get_scene(&restored.name) {
             upgrade_snapshot(&mut restored, authored);
         }
-        state.scene.scene_manager.add_scene(restored);
+        state.scene_manager.add_scene(restored);
     }
     state.rebuild_persistent_scene_tracking();
 }
@@ -72,14 +78,13 @@ fn upgrade_snapshot(saved: &mut crate::Scene, authored: &crate::Scene) {
     saved.save_upgrade = Some(upgrade.clone());
 }
 
-fn restore_legacy_persisted_entities(state: &mut GameState, save_data: &SaveData) {
+fn restore_legacy_persisted_entities(state: &mut SceneState, save_data: &SaveData) {
     if !save_data.scene_snapshots.is_empty() {
         return;
     }
 
     for persisted in &save_data.persisted_entities {
         if state
-            .scene
             .scene_manager
             .get_scene_by_id(&persisted.scene_name)
             .is_some_and(|scene| {
@@ -93,11 +98,9 @@ fn restore_legacy_persisted_entities(state: &mut GameState, save_data: &SaveData
             continue;
         }
         state
-            .scene
             .persistent_scene_entities
             .insert((persisted.scene_name.clone(), persisted.entity_id));
         let Some(scene) = state
-            .scene
             .scene_manager
             .get_scene_mut_by_id(&persisted.scene_name)
         else {
@@ -123,8 +126,8 @@ fn restore_legacy_persisted_entities(state: &mut GameState, save_data: &SaveData
     }
 }
 
-fn restore_camera_state(state: &mut GameState, save_data: &SaveData, scene_name: &crate::SceneId) {
-    let Some(scene) = state.scene.scene_manager.get_scene_mut_by_id(scene_name) else {
+fn restore_camera_state(state: &mut SceneState, save_data: &SaveData, scene_name: &crate::SceneId) {
+    let Some(scene) = state.scene_manager.get_scene_mut_by_id(scene_name) else {
         return;
     };
     scene.camera_position = save_data.camera.position;

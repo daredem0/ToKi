@@ -6,6 +6,7 @@ use crate::scene::Scene;
 use crate::GameFlags;
 use serde::{Deserialize, Serialize};
 use std::fs;
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 use thiserror::Error;
@@ -211,8 +212,45 @@ pub fn save_save_data(
     save_data: &SaveData,
     path: impl AsRef<Path>,
 ) -> Result<(), SerializationError> {
-    let json = serde_json::to_string_pretty(save_data)?;
-    fs::write(path, json)?;
+    let path = path.as_ref();
+    let json = serde_json::to_vec_pretty(save_data)?;
+    let size_bytes = json.len() as u64;
+    if size_bytes > MAX_SAVE_FILE_SIZE {
+        return Err(SerializationError::FileTooLarge {
+            path: path.display().to_string(),
+            size_bytes,
+            max_bytes: MAX_SAVE_FILE_SIZE,
+        });
+    }
+    publish_slot(path, |file| file.write_all(&json))?;
+    Ok(())
+}
+
+// Keep the old directory entry until the entire replacement is on disk.
+// Staging alongside the slot keeps the rename on one filesystem.
+fn publish_slot(
+    path: &Path,
+    write: impl FnOnce(&mut fs::File) -> io::Result<()>,
+) -> io::Result<()> {
+    let dir = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    let mut staged = tempfile::NamedTempFile::new_in(dir)?;
+    match path.symlink_metadata() {
+        Ok(meta) if !meta.is_file() || meta.permissions().readonly() => {
+            return Err(io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                "Expected a writable regular save file",
+            ));
+        }
+        Ok(meta) => staged.as_file().set_permissions(meta.permissions())?,
+        Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+        Err(e) => return Err(e),
+    }
+    write(staged.as_file_mut())?;
+    staged.as_file().sync_all()?;
+    staged.persist(path).map_err(|error| error.error)?;
     Ok(())
 }
 
@@ -280,4 +318,20 @@ pub fn list_save_slot_metadata(
     (1..=MAX_SAVE_SLOTS)
         .map(|slot| read_save_slot_metadata(save_root.as_ref(), slot))
         .collect()
+}
+
+#[test]
+fn interrupted_slot_write_preserves_the_original_and_removes_staging() {
+    use std::io::{Error, ErrorKind};
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("slot_1.json");
+    fs::write(&path, "original").unwrap();
+    let result = publish_slot(&path, |staged| {
+        staged.write_all(b"partial")?;
+        assert_eq!(fs::read(&path)?, b"original");
+        Err(Error::from(ErrorKind::Interrupted))
+    });
+    assert_eq!(result.unwrap_err().kind(), ErrorKind::Interrupted);
+    assert_eq!(fs::read(path).unwrap(), b"original");
+    assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
 }

@@ -1206,13 +1206,13 @@ RELATIONS:
 UID: DATA-053
 STATUS: Draft
 TITLE: Write slot contents
-STATEMENT: The slot writer shall create missing parent directories and write pretty-printed JSON directly to the chosen path, returning the file operation result without a size comparison.
+STATEMENT: The slot writer shall create missing parent directories, reject pretty-printed JSON exceeding 8 MiB and replace a regular writable slot only after writing and syncing the complete file alongside it.
 COMMENT: >>>
-**Check**  Overwrite a slot in a temporary directory, then save content larger than the reader limit. Compare the write result and subsequent read result.
+**Check**  Save exactly 8 MiB and then one byte more. Interrupt a staged write and verify the original slot, metadata and unrelated files. Verify a successful replacement leaves a hard link to the previous contents unchanged.
 
 **Source**  `crates/toki-core/src/serialization.rs#save_game_to_slot`, `crates/toki-core/src/serialization.rs#save_save_data`
 
-**Related tests**  `crates/toki-core/tests/serialization.rs#save_slot_round_trip_restores_removed_items_and_entity_health_in_non_main_scene`, `crates/toki-core/tests/serialization.rs#save_data_round_trips_with_versioned_metadata`
+**Related tests**  `crates/toki-core/tests/serialization.rs#save_slot_round_trip_restores_removed_items_and_entity_health_in_non_main_scene`, `crates/toki-core/tests/serialization.rs#save_data_round_trips_with_versioned_metadata`, `crates/toki-core/tests/serialization.rs#slot_write_rejects_an_oversized_snapshot_without_losing_progress`, `crates/toki-core/tests/serialization.rs#slot_write_uses_the_reader_limit_in_serialized_bytes`, `crates/toki-core/tests/serialization.rs#slot_write_replaces_the_file_only_after_writing_the_new_snapshot`, `crates/toki-core/src/serialization.rs#interrupted_slot_write_preserves_the_original_and_removes_staging`
 <<<
 RELATIONS:
 - TYPE: Parent

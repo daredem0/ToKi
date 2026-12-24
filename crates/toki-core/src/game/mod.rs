@@ -143,7 +143,7 @@ impl WorldState {
     }
 }
 
-#[derive(Debug, Default, Serialize, Deserialize)]
+#[derive(Debug, Default, Clone, Serialize, Deserialize)]
 pub struct SceneState {
     #[serde(default)]
     scene_manager: SceneManager,

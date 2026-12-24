@@ -229,6 +229,8 @@ High priority means a plausible loss of work, broken gameplay or incorrect deliv
 
 **Acceptance check.** Start with a readable save. Attempt an oversized save and simulate an interrupted write. Confirm the original remains readable in both cases. Test a valid replacement and a separate corrupt slot.
 
+**Implementation evidence.** DATA-053 now checks the encoded byte length and stages a complete synced file before replacement. The A22 recommendation for player-facing failure messages and the aggregate metadata API remains open.
+
 ## A23 · Make unsuccessful loads leave play intact
 
 **High priority · CORE-144 through CORE-148, RUN-025, RUN-026.** A [failed load](review.md#can-a-successful-save-be-loaded) can update the scene registry before finding that the active room is unavailable. The player can encounter those changes after leaving the current room.
@@ -236,6 +238,8 @@ High priority means a plausible loss of work, broken gameplay or incorrect deliv
 **Recommendation.** Build and validate the saved world in temporary state before replacing the current one. Include snapshots, tracked removals, camera, entity definitions and the entry point. Keep the existing visit and room templates available for recovery.
 
 **Acceptance check.** Try a missing active scene, a missing entry definition and a bad spawn point. Compare all stored scenes, tracked keys, active entities, progress and current player before and after each failure. Verify a later valid load works.
+
+**Implementation evidence.** CORE-146 now stages scene changes before activation. Regression tests compare the registry, tracked IDs and live state after missing room, missing definition, missing anchor and legacy restore failures. Owner review remains open.
 
 ## A24 · Separate projects with the same folder name
 

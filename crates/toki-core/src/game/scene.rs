@@ -303,34 +303,19 @@ impl GameState {
             }
         }
     }
+}
 
+impl SceneState {
     pub(super) fn rebuild_persistent_scene_tracking(&mut self) {
-        self.scene.persistent_scene_entities.clear();
-        let scene_names = self
-            .scene
-            .scene_manager
-            .scene_names()
-            .into_iter()
-            .cloned()
-            .collect::<Vec<_>>();
-        for scene_name in scene_names {
-            let entities = self
-                .scene
-                .scene_manager
-                .get_scene_by_id(&scene_name)
-                .map(|scene| {
-                    scene
-                        .entities()
-                        .iter()
-                        .filter(|entity| entity.persistent_across_saves)
-                        .map(|entity| entity.id)
-                        .collect::<Vec<_>>()
-                })
-                .unwrap_or_default();
-            for entity_id in entities {
-                self.scene
-                    .persistent_scene_entities
-                    .insert((scene_name.clone(), entity_id));
+        self.persistent_scene_entities.clear();
+        for (name, scene) in self.scene_manager.scene_entries() {
+            for entity in scene
+                .entities()
+                .iter()
+                .filter(|e| e.persistent_across_saves)
+            {
+                self.persistent_scene_entities
+                    .insert((name.clone(), entity.id));
             }
         }
     }

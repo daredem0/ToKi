@@ -99,6 +99,8 @@ Frame rules collect before applying the flag. The movement reaction queues its d
 
 ## Can a successful save be loaded?
 
+**Update.** The following observations describe the original build. The working version now rejects oversized slot writes, stages replacements and preserves the previous visit on preparation failure. See DATA-053 and CORE-146.
+
 **SYS-125 through SYS-130, DATA-053 through DATA-055, CORE-146.** I used the [save test scene](../../crates/toki-core/tests/support.rs) in a temporary directory, saved to slot 1 and read its metadata. I then set a string flag to 8,388,608 ASCII characters and saved to the same slot. This deliberately large value tests the file-size boundary.
 
 | Operation | First file | Replacement |

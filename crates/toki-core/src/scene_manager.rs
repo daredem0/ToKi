@@ -14,7 +14,7 @@ pub enum SceneManagerError {
 ///
 /// Provides a centralized way to load, store, and switch between scenes
 /// while maintaining a single source of truth for scene data.
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SceneManager {
     /// All available scenes by name
     scenes: HashMap<SceneId, Scene>,
