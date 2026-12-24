@@ -879,3 +879,44 @@ fn atmosphere_undoable_settings_and_scene_actions_survive_save_reload() {
     assert_eq!(scene.atmosphere, reloaded.atmosphere);
     assert_eq!(scene.rules, reloaded.rules);
 }
+
+#[test]
+fn presentation_save_reload_checks_live_destination_and_keeps_shot_order() {
+    use crate::project::save::WorkingDocuments;
+    use toki_core::scene::{SceneAnchor, SceneAnchorKind};
+    let temp = tempfile::tempdir().unwrap();
+    let mut manager = ProjectManager::new();
+    manager
+        .create_new_project("test".into(), temp.path().into())
+        .unwrap();
+    let mut start = Scene::new("Film".into());
+    start.presentation = Some(
+        serde_json::from_value(serde_json::json!({
+            "duration_ticks":90,"skip_hold_ticks":24,"next_scene":"City","spawn_point_id":"arrival",
+            "shots":[{"at_tick":0,"camera_origin":[32,0]},{"at_tick":45,"camera_origin":[0,144]}]
+        }))
+        .unwrap(),
+    );
+    let path = temp.path().join("test/scenes/Film.json");
+    let mut save = |scenes: &[Scene]| {
+        manager.save_current_project(WorkingDocuments {
+            scenes,
+            ..Default::default()
+        })
+    };
+    let mut city = Scene::new("City".into());
+    assert!(save(&[start.clone(), city.clone()]).is_err());
+    assert!(!path.exists());
+    city.add_anchor(SceneAnchor {
+        id: "arrival".into(),
+        kind: SceneAnchorKind::SpawnPoint,
+        position: glam::IVec2::ZERO,
+        facing: None,
+    });
+    save(&[start.clone(), city.clone()]).unwrap();
+    let loaded = toki_core::project_assets::load_scene_from_path(&path).unwrap();
+    assert_eq!(loaded.presentation, start.presentation);
+    save(std::slice::from_ref(&start)).unwrap();
+    city.anchors.clear();
+    assert!(save(&[start, city]).is_err());
+}

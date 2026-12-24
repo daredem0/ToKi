@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "id": "under_glass",
+  "kind": "one_shot",
+  "bus": "environment",
+  "clips": [
+    "under_glass"
+  ],
+  "priority": 65
+}

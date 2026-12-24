@@ -27,6 +27,18 @@ pub fn snapshot(state: &GameState, dialog: Option<String>) -> Snapshot {
     if let Some(dialog) = dialog {
         values.insert("dialog".into(), dialog);
     }
+    if let Some(frame) = state.presentation_frame() {
+        values.insert(
+            "presentation".into(),
+            format!(
+                "tick {} at {} • skip {}/{}",
+                state.visual_tick(),
+                frame.camera_origin,
+                frame.held_ticks,
+                frame.skip_hold_ticks
+            ),
+        );
+    }
     if let Some(hop) = state.saved_dodge() {
         values.insert("player.dodge".into(), hop.trace_description());
     }

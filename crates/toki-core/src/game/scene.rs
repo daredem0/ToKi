@@ -12,6 +12,8 @@ use thiserror::Error;
 
 #[derive(Debug, Error)]
 pub enum SceneLoadError {
+    #[error(transparent)]
+    Presentation(#[from] crate::presentation::PresentationError),
     #[error("scene '{scene_name}' not found")]
     MissingScene { scene_name: SceneId },
     #[error(
@@ -119,6 +121,9 @@ impl SceneSystem {
     }
 
     pub fn sync_entities_to_active_scene(state: &mut GameState) {
+        if state.is_presenting() {
+            return;
+        }
         let rules = state.scene.active_rules.clone();
         if let Some(active_scene) = state.scene.scene_manager.active_scene_mut() {
             active_scene.clear_entities();
@@ -134,6 +139,9 @@ impl SceneSystem {
     }
 
     pub fn sync_persistent_entities_to_active_scene(state: &mut GameState) {
+        if state.is_presenting() {
+            return;
+        }
         let Some(active_scene_name) = state.scene.scene_manager.active_scene_id().cloned() else {
             return;
         };
@@ -276,6 +284,14 @@ impl GameState {
         prepared: super::transition::PreparedSceneLoad,
         entry: crate::rules::EntryReason,
     ) -> Result<(), SceneLoadError> {
+        let scenes = &self.scene.scene_manager;
+        if let Some(sequence) = scenes
+            .get_scene_by_id(scene_name)
+            .and_then(|s| s.presentation.as_ref())
+        {
+            sequence.validate(scene_name.as_str())?;
+            sequence.validate_destination(scenes.get_scene_by_id(&sequence.next_scene))?;
+        }
         self.scene
             .scene_manager
             .set_active_scene(scene_name)
@@ -284,6 +300,7 @@ impl GameState {
                 source,
             })?;
         super::InputSystem::clear(&mut self.runtime);
+        self.runtime.playback = Default::default();
         self.runtime.dodge = Default::default();
         self.runtime.dodge_path.clear();
         self.runtime.effects.pending_cues.clear();

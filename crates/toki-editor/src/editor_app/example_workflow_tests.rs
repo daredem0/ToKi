@@ -280,7 +280,13 @@ fn one_fare_short_reopens_with_tuned_controls_and_a_playable_crossing() {
         let mut game = run_scene(root, "01_Quay", "kit.json");
         game.set_controls(runtime.controls);
         game.apply_flag_defaults(&runtime.flags.declarations);
-        let tick = crate::test_support::simulation_tick(root, "quay");
+        let tick = crate::test_support::simulation_tick(root, "harbour");
+        let arrival = tick(&mut game);
+        assert_eq!(
+            arrival.dialog_start_request.unwrap().dialog_id.as_str(),
+            "mother"
+        );
+        toki_core::game::RuleSystem::record_dialog_completion(&mut game, "mother", "done");
         tick(&mut game);
         let profile = MovementProfile::PlayerWasd;
         InputSystem::handle_profile_key_press(game.runtime_mut(), profile, toki_core::InputKey::Up);
@@ -295,10 +301,10 @@ fn one_fare_short_reopens_with_tuned_controls_and_a_playable_crossing() {
                 .unwrap()
                 .position
                 .y,
-            112
+            432
         );
-        // The shorter hop ends just outside bell range. Walk up to the prompt.
-        for _ in 0..5 {
+        // Cross the market and walk to the bell on the water's edge.
+        for _ in 0..150 {
             tick(&mut game);
         }
         assert_eq!(game.flag("quay_raised"), Some(&FlagValue::Bool(false)));

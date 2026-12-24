@@ -1378,6 +1378,14 @@ Key properties:
 - rule runtime state resets per scene
 - transitions can specify a visual effect (`SceneTransitionEffect::Fade`) and duration
 
+#### Presentation scenes
+
+An optional [presentation](../crates/toki-core/src/presentation.rs) contains ordered fixed camera cuts, a duration, a skip threshold and a destination anchor. The [scene inspector](../crates/toki-editor/src/ui/presentation.rs) edits this data through an undoable scene change. Save and scene activation check the destination.
+
+The simulation uses the visit's visual tick and a transient [skip gesture](../crates/toki-core/src/game/presentation.rs). Presentation ticks advance frame rules, scripted movement and animation without running player controls, interaction, combat or AI. Rendering hides the player and uses the active shot's top left pixel. The host gates time in the pause menu and filters physical key repeats before recording. Inspect play compares the tick, shot and hold progress.
+
+Completion or skip requests a single direct cut through the same transition planner. The planner carries durable player state to the named spawn point. The outgoing set remains unchanged, even for persistent projects. Saves are disabled during presentation playback. See [Stage a live opening](game-authoring.md#stage-a-live-opening).
+
 ### 6.10 Save/load workflow
 
 Save and load can be triggered by rule actions (`SaveGame`, `LoadGame`) or by menu commands.

@@ -1,0 +1,458 @@
+{
+  "name": "01_Boathouse",
+  "maps": [
+    "boathouse"
+  ],
+  "description": "Ledger · Widow’s Quay",
+  "background_music_track_id": "wash",
+  "anchors": [
+    {
+      "id": "start",
+      "kind": "SpawnPoint",
+      "position": [
+        152,
+        120
+      ],
+      "facing": "Up"
+    }
+  ],
+  "player_entry": {
+    "entity_definition_name": "kit",
+    "spawn_point_id": "start"
+  },
+  "entities": [
+    {
+      "id": 80,
+      "position": [
+        192,
+        80
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "Ledger",
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": false,
+        "has_shadow": false,
+        "render_layer": 1
+      },
+      "components": {
+        "interaction": {
+          "interaction_reach": 13
+        }
+      },
+      "collision_box": null
+    },
+    {
+      "id": 81,
+      "position": [
+        192,
+        54
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "talk",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "quay",
+          "object_name": "talk"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 82,
+      "position": [
+        160,
+        144
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "Return",
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": false,
+        "has_shadow": false,
+        "render_layer": 1
+      },
+      "components": {
+        "interaction": {
+          "interaction_reach": 13
+        }
+      },
+      "collision_box": null
+    },
+    {
+      "id": 83,
+      "position": [
+        160,
+        146
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "talk",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "quay",
+          "object_name": "talk"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    }
+  ],
+  "lighting": {
+    "lights": [
+      {
+        "id": "lamp",
+        "position": [
+          183,
+          65
+        ],
+        "preset": "warm_lantern",
+        "radius": 69,
+        "intensity": 2.25,
+        "motion": "flicker",
+        "period": 198
+      },
+      {
+        "id": "window",
+        "position": [
+          88,
+          59
+        ],
+        "preset": "moonlight",
+        "radius": 83,
+        "intensity": 1.7,
+        "motion": "pulse",
+        "period": 187
+      }
+    ]
+  },
+  "rules": {
+    "rules": [
+      {
+        "id": "Threshold · Step inside",
+        "trigger": "OnStart",
+        "conditions": [],
+        "actions": [
+          {
+            "ShowUi": {
+              "ui_id": "vitals"
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Ledger · Show E",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 80
+              },
+              "radius": 34,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 81
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Ledger · Hide E",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 80
+              },
+              "radius": 34,
+              "mode": "Adjacent",
+              "focused": false
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 81
+              },
+              "active": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "Ledger · Inspect",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 80
+              },
+              "radius": 34,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "StartDialog": {
+              "dialog_id": "ledger"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Ledger · Remember",
+        "trigger": {
+          "OnDialogComplete": {
+            "dialog_id": "ledger",
+            "outcome_id": "done"
+          }
+        },
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "ledger_found",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "ledger_found",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Return · Show E",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 82
+              },
+              "radius": 28,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 83
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Return · Hide E",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 82
+              },
+              "radius": 28,
+              "mode": "Adjacent",
+              "focused": false
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 83
+              },
+              "active": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "Return · Inspect",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 82
+              },
+              "radius": 28,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SwitchScene": {
+              "scene_name": "01_Quay",
+              "spawn_point_id": "boathouse"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Bells · Release",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Bells · Hold",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

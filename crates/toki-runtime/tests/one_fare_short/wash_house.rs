@@ -217,7 +217,7 @@ fn entering_the_wash_house_after_spending_the_charge_keeps_it_empty() {
     c.step(&[], 125);
     c.step(&[Digit2], 1);
     c.step(&[], 6);
-    c.step(&[KeyW], 100);
+    c.step(&[KeyW], 140);
     c.step(&[], 3);
     assert_eq!(c.game.active_scene_name(), Some(HALL));
     assert!(!c.is_set("resonance_ready"));

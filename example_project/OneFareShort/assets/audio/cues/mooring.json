@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "id": "mooring",
+  "kind": "one_shot",
+  "bus": "environment",
+  "clips": [
+    "mooring"
+  ],
+  "priority": 65
+}

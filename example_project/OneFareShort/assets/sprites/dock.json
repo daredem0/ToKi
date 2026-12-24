@@ -1,0 +1,269 @@
+{
+  "image": "dock.png",
+  "tile_size": [
+    32,
+    32
+  ],
+  "tiles": {
+    "brace0": {
+      "position": [
+        0,
+        0
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hemp0": {
+      "position": [
+        1,
+        0
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "sign0": {
+      "position": [
+        2,
+        0
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "brace1": {
+      "position": [
+        3,
+        0
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hemp1": {
+      "position": [
+        4,
+        0
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "sign1": {
+      "position": [
+        5,
+        0
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "brace2": {
+      "position": [
+        0,
+        1
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hemp2": {
+      "position": [
+        1,
+        1
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "sign2": {
+      "position": [
+        2,
+        1
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "brace3": {
+      "position": [
+        3,
+        1
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hemp3": {
+      "position": [
+        4,
+        1
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "sign3": {
+      "position": [
+        5,
+        1
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "brace4": {
+      "position": [
+        0,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hemp4": {
+      "position": [
+        1,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "sign4": {
+      "position": [
+        2,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "brace5": {
+      "position": [
+        3,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hemp5": {
+      "position": [
+        4,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "sign5": {
+      "position": [
+        5,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "coal0": {
+      "position": [
+        0,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "coal1": {
+      "position": [
+        1,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "coal2": {
+      "position": [
+        2,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "coal3": {
+      "position": [
+        3,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "coal4": {
+      "position": [
+        4,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "coal5": {
+      "position": [
+        5,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "coal6": {
+      "position": [
+        0,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "coal7": {
+      "position": [
+        1,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    }
+  }
+}

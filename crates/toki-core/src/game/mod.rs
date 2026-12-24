@@ -24,6 +24,7 @@ mod interaction;
 mod inventory;
 mod movement;
 mod player_defs;
+mod presentation;
 mod render_queries;
 pub(crate) mod rules;
 mod scene;
@@ -239,6 +240,8 @@ pub struct RuntimeState {
     visuals: crate::lighting::VisualState,
     #[serde(skip)]
     scene_visit: u64,
+    #[serde(skip)]
+    playback: presentation::Playback,
     #[serde(default)]
     input: InputRuntimeState,
     #[serde(default)]

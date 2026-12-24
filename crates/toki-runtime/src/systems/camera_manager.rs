@@ -62,6 +62,14 @@ impl CameraManager {
         prev_pos != self.camera.position
     }
 
+    /// Frame an authored cut without replacing the active follow controller.
+    pub fn frame_shot(&mut self, origin: glam::IVec2, world_size: glam::UVec2) -> bool {
+        let previous = self.camera.position;
+        self.camera.position = origin;
+        self.camera.clamp_to_world_bounds(world_size);
+        previous != self.camera.position
+    }
+
     /// Update the visible chunks cache based on current camera position.
     /// Returns true if the visible chunks changed (indicating rendering updates are needed).
     pub fn update_chunk_cache(&mut self, tilemap: &TileMap) -> bool {

@@ -1,4 +1,6 @@
 // Rebuild the original sprite sheets, tileset and tilemap in the example project.
+import {buildOpening} from './opening.mjs';
+import {buildHarbour} from './harbour.mjs';
 import {buildGrove} from './grove.mjs';
 import {buildNave} from './nave.mjs';
 import {buildReflections} from './river.mjs';
@@ -14,3 +16,5 @@ buildReflections();
 buildLaundry();
 buildNave();
 buildGrove();
+buildHarbour();
+buildOpening();

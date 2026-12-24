@@ -54,7 +54,7 @@ const slicker = `
     iiiiijjiiiiii
     .....ii......
   `;
-function kit(direction, action, frame) {
+export function kit(direction, action, frame) {
   const a = new Art(32, 32), side = ['right', 'left'].includes(direction);
   const bob = action === 'walk' ? frame % 2 : action === 'idle' ? frame : 0;
   const wind = action === 'attack' ? [-1, 1, 0][frame] : 0;

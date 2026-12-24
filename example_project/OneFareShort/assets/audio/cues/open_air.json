@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "id": "open_air",
+  "kind": "one_shot",
+  "bus": "environment",
+  "clips": [
+    "breeze"
+  ],
+  "priority": 65
+}

@@ -23,6 +23,7 @@ pub struct RenderQueryService<'a> {
     player_id: Option<EntityId>,
     debug_collision_rendering: bool,
     player_lift: i32,
+    hide_player: bool,
 }
 
 fn entity_shadow_visual(entity: &Entity) -> Option<SpriteVisualRef> {
@@ -68,12 +69,14 @@ impl<'a> RenderQueryService<'a> {
             player_id,
             debug_collision_rendering,
             player_lift: 0,
+            hide_player: false,
         }
     }
 
     pub fn for_game(game: &'a GameState) -> Self {
         let runtime = game.runtime();
         Self {
+            hide_player: game.is_presenting(),
             player_lift: runtime.dodge.lift(runtime.controls),
             ..Self::new(
                 game.world().entity_manager(),
@@ -162,13 +165,17 @@ impl<'a> RenderQueryService<'a> {
     }
 
     // Static decorations are deliberately inactive so simulation skips them.
+    fn is_visible(&self, entity: &Entity) -> bool {
+        entity.rendering.visible && !(self.hide_player && self.player_id == Some(entity.id))
+    }
+
     fn visible_world_entities(&self) -> impl Iterator<Item = &Entity> {
         self.entity_manager
             .storage()
             .entities()
             .values()
             .filter(|entity| {
-                entity.rendering.visible
+                self.is_visible(entity)
                     && (entity.active || entity.entity_kind == EntityKind::Decoration)
             })
     }
@@ -227,7 +234,7 @@ impl<'a> RenderQueryService<'a> {
             .iter()
             .filter_map(|&entity_id| {
                 let entity = self.entity_manager.get_entity(entity_id)?;
-                if !entity.rendering.visible || !entity.active {
+                if !self.is_visible(entity) || !entity.active {
                     return None;
                 }
 

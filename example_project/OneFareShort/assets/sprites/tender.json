@@ -1,0 +1,30 @@
+{
+  "sheet_type": "objects",
+  "image": "tender.png",
+  "tile_size": [
+    16,
+    16
+  ],
+  "objects": {
+    "moor": {
+      "position": [
+        0,
+        0
+      ],
+      "size_tiles": [
+        5,
+        5
+      ]
+    },
+    "homeward": {
+      "position": [
+        0,
+        5
+      ],
+      "size_tiles": [
+        2,
+        2
+      ]
+    }
+  }
+}

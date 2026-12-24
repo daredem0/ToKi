@@ -2320,6 +2320,73 @@
       },
       "components": {},
       "tags": []
+    },
+    {
+      "id": 90,
+      "position": [
+        328,
+        232
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "Quay sign",
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "static_object_render": {
+          "sheet": "tender",
+          "object_name": "homeward"
+        }
+      },
+      "components": {
+        "interaction": {
+          "interaction_reach": 13
+        }
+      },
+      "collision_box": null
+    },
+    {
+      "id": 91,
+      "position": [
+        336,
+        219
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "talk",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "quay",
+          "object_name": "talk"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
     }
   ],
   "rules": {
@@ -6056,6 +6123,129 @@
                 "Entity": 19
               },
               "active": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "North landing · Signpost",
+        "trigger": "OnStart",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "quay_raised",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 90
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "North landing · Show E",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 90
+              },
+              "radius": 28,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 91
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "North landing · Hide E",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 90
+              },
+              "radius": 28,
+              "mode": "Adjacent",
+              "focused": false
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 91
+              },
+              "active": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "North landing · Back to the Quay",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 90
+              },
+              "radius": 28,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "quay_raised",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SwitchScene": {
+              "scene_name": "01_Quay",
+              "spawn_point_id": "north"
             }
           }
         ]

@@ -61,6 +61,12 @@ impl GameManager {
 
     /// Handle winit keyboard input events, translating to core InputKey events
     pub fn handle_keyboard_input(&mut self, key: KeyCode, pressed: bool) {
+        if self.game_state.is_presenting() {
+            if key == KeyCode::Enter {
+                self.game_state.hold_presentation_skip(pressed);
+            }
+            return;
+        }
         if let Some(binding) = self.translate_keycode(key) {
             match binding {
                 KeyboardBinding::Direct(input_key) => {

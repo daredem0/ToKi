@@ -52,6 +52,9 @@ impl GameSimulation {
                 .advance(|id| state.world.entity_manager.get_entity(id).is_some());
         }
         let world = WorldContext::from(ctx);
+        if state.is_presenting() {
+            return Self::tick_presentation(state, world, ctx.time_scale);
+        }
         let mut phases = Self::begin_tick(state, ctx.time_scale, world);
 
         Self::tick_input_and_movement(state, world, ctx.time_scale, &mut phases);
@@ -60,6 +63,24 @@ impl GameSimulation {
         Self::tick_rules_and_reactions(state, world, &mut phases);
 
         Self::finalize_tick(state, &mut phases)
+    }
+
+    fn tick_presentation(
+        state: &mut GameState,
+        world: WorldContext<'_>,
+        time_scale: f32,
+    ) -> GameUpdateResult<AudioEvent> {
+        super::InputSystem::clear(&mut state.runtime);
+        if time_scale <= 0. {
+            return GameUpdateResult::new();
+        }
+        // Advance frame rules, scripted motion and animation without simulating
+        // controls, combat, AI, pickups or collision-triggered gameplay.
+        let mut phases = Self::begin_tick(state, time_scale, world);
+        MovementSystem::apply_rule_velocities(state, world, &mut phases.result);
+        let mut result = Self::finalize_tick(state, &mut phases);
+        result.scene_switch_request = state.advance_presentation();
+        result
     }
 
     pub fn tick_fixed(

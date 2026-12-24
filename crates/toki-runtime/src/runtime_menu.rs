@@ -35,6 +35,13 @@ impl App {
 
     pub(super) fn render_authored_ui(&mut self) {
         let viewport = self.authored_ui_viewport();
+        if let Some(frame) = self.game_system.game_state.presentation_frame() {
+            if !self.is_menu_open() && !self.is_dialog_open() {
+                let hint = super::app_presentation::skip_hint(viewport, frame);
+                self.rendering.render_logical_viewport_ui_composition(&hint);
+            }
+            return;
+        }
         let surfaces = self.ui_controller.render_visible_surfaces(
             &self.launch_options.ui.theme,
             viewport,
@@ -58,6 +65,9 @@ impl App {
     }
 
     pub(super) fn handle_authored_ui_pointer_click(&mut self, position: glam::Vec2) -> bool {
+        if self.game_system.game_state.is_presenting() {
+            return false;
+        }
         let viewport = self.authored_ui_viewport();
         let Some(position) = self.authored_ui_position(position) else {
             return false;
@@ -224,7 +234,8 @@ impl App {
             self.dialog_system.is_open(),
             self.dialog_system.active_dialog_gates_gameplay(),
             self.menu_system.is_open(),
-            self.menu_system.settings().gate_gameplay_when_open,
+            self.menu_system.settings().gate_gameplay_when_open
+                || self.game_system.game_state.is_presenting(),
         )
     }
 

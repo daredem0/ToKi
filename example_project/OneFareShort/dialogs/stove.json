@@ -1,0 +1,16 @@
+{
+  "id": "stove",
+  "title": "The cottage",
+  "entry_node_id": "line0",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "line0",
+      "speaker_name": "Kit",
+      "body": "Two bowls. She still warms mine on the lid.",
+      "kind": "end",
+      "outcome_id": "done"
+    }
+  ]
+}

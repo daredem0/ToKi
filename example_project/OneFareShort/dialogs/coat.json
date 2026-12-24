@@ -1,0 +1,16 @@
+{
+  "id": "coat",
+  "title": "Widow’s Quay",
+  "entry_node_id": "line0",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "line0",
+      "speaker_name": "Mother",
+      "body": "Mara’s folded my coat. Won’t let me put it on.",
+      "kind": "end",
+      "outcome_id": "done"
+    }
+  ]
+}

@@ -114,6 +114,24 @@
         ],
         "actions": [
           {
+            "SetFlag": {
+              "flag": "pulse_in_reach",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
             "SwitchScene": {
               "scene_name": "01_Quay",
               "spawn_point_id": "start"

@@ -310,6 +310,22 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-293
 
+[REQUIREMENT]
+UID: RUN-191
+STATUS: Draft
+TITLE: Skip or pause a presentation
+STATEMENT: During a presentation the runtime shall show Enter hold progress as a bar, clear progress on release and suspend playback while the pause menu is open.
+COMMENT: >>>
+**Check**  Enter with a held confirm. Release it and start a fresh hold. Pause partway, resume and compare the camera, playtest tick and hold bar. Keep Enter down through the next dialogue.
+
+**Source**  `crates/toki-runtime/src/app_presentation.rs#skip_hint`, `crates/toki-runtime/src/app_lifecycle.rs#dispatch_runtime_key`, `crates/toki-runtime/src/runtime_menu.rs#should_gate_gameplay_for_menu`
+
+**Related tests**  `crates/toki-runtime/src/app_presentation.rs#presentation_shields_held_keys_until_released_including_a_menu_confirm`, `crates/toki-runtime/src/systems/game_manager_tests.rs#presentation_confirm_can_be_recorded_as_a_continuous_hold`, `crates/toki-runtime/src/app_presentation.rs#presentation_prompt_displays_hold_fraction_in_the_upper_corner`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-299
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -355,7 +371,7 @@ RELATIONS:
 UID: RUN-011
 STATUS: Draft
 TITLE: Set transition timing
-STATEMENT: The runtime shall give each phase the request duration or the configured default of 250 ms when unspecified, clamping the chosen duration to at least 1 ms.
+STATEMENT: For a fade the runtime shall give each phase the request duration or the configured default of 250 ms when unspecified, clamping the chosen duration to at least 1 ms.
 COMMENT: >>>
 **Check**  Compare no override, an override of 50 and an override of zero. Measure each phase independently and include a nondefault project setting.
 
@@ -371,7 +387,7 @@ RELATIONS:
 UID: RUN-012
 STATUS: Draft
 TITLE: Advance a transition
-STATEMENT: The runtime shall accumulate nonnegative whole milliseconds during the transition, signal a swap once fade-out reaches its duration and begin the subsequent fade-in at elapsed time zero when completion succeeds.
+STATEMENT: For a fade the runtime shall accumulate nonnegative whole milliseconds during the transition, signal a swap once fade-out reaches its duration and begin the subsequent fade-in at elapsed time zero when completion succeeds.
 COMMENT: >>>
 **Check**  Pass a negative delta, fractional milliseconds and a delta larger than the duration. Inspect swap timing, progress after completion and the first subsequent idle tick.
 
@@ -534,6 +550,22 @@ RELATIONS:
   VALUE: SYS-120
 - TYPE: Parent
   VALUE: SYS-122
+
+[REQUIREMENT]
+UID: RUN-192
+STATUS: Draft
+TITLE: Cut directly to the presentation destination
+STATEMENT: The runtime shall transition from the final presentation frame to the destination without fading through black.
+COMMENT: >>>
+**Check**  Set a long project fade and compare the final shot and destination. Repeat with skip. Trigger an ordinary rule switch and verify the configured fade.
+
+**Source**  `crates/toki-runtime/src/app_transition.rs#request_cut`, `crates/toki-runtime/src/app_scene_runtime.rs#queue_scene_switch_request`
+
+**Related tests**  `crates/toki-runtime/src/app_transition.rs#presentation_cut_swaps_without_a_black_frame_or_extra_wait`, `crates/toki-runtime/src/app_transition.rs#transition_waits_for_fade_out_before_swap`, `crates/toki-audio/tests/session.rs#presentation_exit_stops_live_one_shots_and_discards_delayed_ones`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-299
 
 [[/SECTION]]
 
@@ -864,7 +896,7 @@ STATUS: Draft
 TITLE: Quick-save and quick-load
 STATEMENT: The runtime shall process F5 and F6 presses as save and load of slot 1 before ordinary screen or dialog key handling, logging failed operations.
 COMMENT: >>>
-**Check**  Use F5 in play and F6 during an open menu. Inspect the selected slot, active room and input handling and repeat with a missing slot.
+**Check**  Use F5 in play and F6 during an open menu. Check that F5 during a presentation leaves the existing slot untouched. Inspect the selected slot, active room and input handling and repeat with a missing slot.
 
 **Source**  `crates/toki-runtime/src/app_lifecycle.rs#handle_keyboard_input_event`, `crates/toki-runtime/src/app_lifecycle.rs#event_matches_key`
 <<<

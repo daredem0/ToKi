@@ -276,6 +276,9 @@ impl Inspector for SceneInspector {
 
         render_scene_stats(ui, &scene);
         crate::ui::atmosphere::summary_row(ui, ctx.ui_state, &scene);
+        if crate::ui::presentation::inspector(ui, ctx.ui_state, &scene) {
+            return true;
+        }
         ui.separator();
 
         if render_delete_scene_button(ui, ctx, &self.scene_name, &scene) {

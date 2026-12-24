@@ -69,6 +69,10 @@ impl<'a> SceneRuntimeCoordinator<'a> {
     }
 
     pub(super) fn queue_scene_switch_request(&mut self, request: SceneSwitchRequest) {
+        if self.game_system.game_state.is_presenting() {
+            self.scene_transition.request_cut(request);
+            return;
+        }
         let target_track = self
             .game_system
             .game_state
@@ -112,6 +116,7 @@ impl<'a> SceneRuntimeCoordinator<'a> {
                             self.audio_system,
                             true,
                             active_track,
+                            self.audio_mix.music_percent,
                         ) {
                             tracing::warn!(
                                 "Failed to complete scene-transition audio handoff: {error}"
@@ -134,6 +139,7 @@ impl<'a> SceneRuntimeCoordinator<'a> {
                                 .scene_manager()
                                 .active_scene()
                                 .and_then(|scene| scene.background_music_track_id.as_deref()),
+                            self.audio_mix.music_percent,
                         ) {
                             tracing::warn!(
                                 "Failed to restore audio after scene-transition failure: {audio_error}"

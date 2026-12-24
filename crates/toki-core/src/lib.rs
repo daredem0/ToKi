@@ -92,6 +92,7 @@ pub mod atmosphere;
 pub mod entity;
 pub mod environment;
 pub mod lighting;
+pub mod presentation;
 pub mod rules;
 pub mod scene;
 pub use scene::Scene;

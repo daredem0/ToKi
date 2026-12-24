@@ -924,3 +924,11 @@ High priority means a plausible loss of work, broken gameplay or incorrect deliv
 **Recommendation.** Keep legacy weather for scenes without an explicit conversion or atmosphere action. Resolve each layer from scene defaults, then rule changes for this visit, then the player's limits.
 
 **Acceptance check.** Ring the bell in the Hushport copy and compare the short drops and falling leaves with Wind off. Walk through Ashfall, trigger a gust and compare the fog, sparks and cinders. Hide Embers and check that trails and glints disappear. Preview, undo, save, reopen, replay and compare the same ticks after export.
+
+## A108 · Stage live presentations and return to play
+
+**Owner direction.** On 24 December 2026 the owner requested a live opening with skip, pause, replay and editor-accessible shared capabilities where needed. SYS-299, CORE-278–279, EDIT-528, RUN-191–192, RENDER-099 and DATA-152 describe the proposed implementation. The fixed-cut format and save policy await review.
+
+**Recommendation.** Keep presentation data optional. Use the existing visit clock and frame rules. Reserve a direct cut for the presentation continuation and keep ordinary fades under SYS-120 and RUN-010–012. Block saves during playback so a partial set cannot overwrite a playable checkpoint.
+
+**Acceptance check.** Author two cuts, save and reopen. Compare completed, skipped, paused and recorded runs. Hold Enter across handoff and press F5 halfway through. Verify unchanged slot contents, a fresh dialogue confirmation and identical player placement.

@@ -1,0 +1,16 @@
+{
+  "id": "ledger",
+  "title": "The boathouse",
+  "entry_node_id": "line0",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "line0",
+      "speaker_name": "Ferry ledger",
+      "body": "Low tide. Two from the village fund. One paid by hand.",
+      "kind": "end",
+      "outcome_id": "done"
+    }
+  ]
+}

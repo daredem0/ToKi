@@ -2316,7 +2316,7 @@ TITLE: Scene transitions and player progress
 UID: SYS-120
 STATUS: Draft
 TITLE: Fade between scenes
-STATEMENT: ToKi shall fade out before attempting a requested scene switch and fade back in after the attempt completes, using the request's duration when supplied.
+STATEMENT: For ordinary rule transitions ToKi shall fade out before attempting a requested scene switch and fade back in after the attempt completes, using the request's duration when supplied.
 COMMENT: >>>
 **Check**  Observe a transition with different default and requested durations. At the midpoint inspect the active scene, opacity and destination player. Try an absent destination.
 
@@ -2569,6 +2569,26 @@ RELATIONS:
   VALUE: NEED-035
 - TYPE: Parent
   VALUE: NEED-003
+
+[REQUIREMENT]
+UID: SYS-299
+STATUS: Draft
+TITLE: Present a timed scene before play
+STATEMENT: Creators shall be able to stage live camera cuts that lead to the same scene and spawn point on completion or player skip.
+COMMENT: >>>
+**Check**  Stage two shots. Compare the destination, player placement and control after full playback, pause and skip.
+
+**Source**  `crates/toki-core/src/presentation.rs#Presentation`, `crates/toki-runtime/src/app_scene_runtime.rs#queue_scene_switch_request`
+
+**Related tests**  `crates/toki-core/tests/presentation.rs#released_skip_cancels_progress_and_held_skip_matches_completion_and_reentry`, `crates/toki-runtime/src/app_transition.rs#presentation_cut_swaps_without_a_black_frame_or_extra_wait`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: NEED-014
+- TYPE: Parent
+  VALUE: NEED-015
+- TYPE: Parent
+  VALUE: NEED-034
 
 [[/SECTION]]
 

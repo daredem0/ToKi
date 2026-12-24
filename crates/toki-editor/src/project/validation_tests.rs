@@ -248,3 +248,16 @@ fn sound_validation_finds_frame_outside_clip_and_reports_exact_paths() {
     }
     assert!(!diagnostics.contains("/audio/cues/markers/0/frame"));
 }
+
+#[test]
+fn presentation_validation_identifies_a_missing_continuation() {
+    let validator = AssetValidator::new().unwrap();
+    let mut scene = pond();
+    scene["presentation"] = json!({
+        "duration_ticks":60,"skip_hold_ticks":30,"next_scene":"city","spawn_point_id":"street",
+        "shots":[{"at_tick":0,"camera_origin":[0,0]}]
+    });
+    let issue = validate(&validator, &scene).unwrap_err();
+    assert!(issue.contains("/presentation"), "{issue}");
+    assert!(issue.contains("city"), "{issue}");
+}

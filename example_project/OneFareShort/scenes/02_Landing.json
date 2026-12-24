@@ -86,7 +86,7 @@
         ]
       },
       {
-        "id": "Landing · Retry",
+        "id": "Landing · New voyage",
         "trigger": {
           "OnKey": {
             "key": "Interact"
@@ -96,7 +96,7 @@
         "actions": [
           {
             "SwitchScene": {
-              "scene_name": "01_Quay",
+              "scene_name": "00_Opening",
               "spawn_point_id": "start"
             }
           }

@@ -340,6 +340,22 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-204
 
+[REQUIREMENT]
+UID: RENDER-099
+STATUS: Draft
+TITLE: Frame the current shot
+STATEMENT: The runtime camera shall select the most recent presentation cut at or before the current tick and clamp its integer pixel origin to the map.
+COMMENT: >>>
+**Check**  Specify an origin beyond the bottom edge. Observe the last full screen, then exit and check ordinary follow movement.
+
+**Source**  `crates/toki-core/src/presentation.rs#camera_at`, `crates/toki-runtime/src/systems/camera_manager.rs#frame_shot`
+
+**Related tests**  `crates/toki-runtime/src/systems/camera_manager_tests.rs#presentation_camera_cuts_are_clamped_and_preserve_the_follow_controller`, `crates/toki-core/tests/presentation.rs#presentation_cuts_hide_the_player_and_gate_actions_until_one_instant_continuation`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-299
+
 [[/SECTION]]
 
 [[SECTION]]

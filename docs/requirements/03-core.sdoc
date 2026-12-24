@@ -1005,6 +1005,38 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-297
 
+[REQUIREMENT]
+UID: CORE-278
+STATUS: Draft
+TITLE: Separate staged movement from gameplay
+STATEMENT: While a presentation is active the simulation shall run frame rules, scripted movement, effects and animation with player controls, autonomous movement, combat and pickups suspended.
+COMMENT: >>>
+**Check**  Hold movement, attack and interaction during a two-shot set. Inspect the hidden player, clock flag, sound event and positions before and after the cut.
+
+**Source**  `crates/toki-core/src/game/simulation.rs#tick_presentation`, `crates/toki-core/src/game/render_queries.rs#is_visible`
+
+**Related tests**  `crates/toki-core/tests/presentation.rs#presentation_cuts_hide_the_player_and_gate_actions_until_one_instant_continuation`, `crates/toki-core/tests/presentation.rs#presentation_replay_checks_cut_and_hold_state_without_advancing_during_pause`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-299
+
+[REQUIREMENT]
+UID: CORE-279
+STATUS: Draft
+TITLE: Start each presentation from its authored set
+STATEMENT: The simulation shall start each visit at tick zero with the authored actors and issue the continuation at most once per visit.
+COMMENT: >>>
+**Check**  Move a persistent actor, skip, request scene persistence and visit again. Compare the original position, cleared hold and one continuation after full playback.
+
+**Source**  `crates/toki-core/src/game/presentation.rs#advance_presentation`, `crates/toki-core/src/game/scene.rs#apply_prepared_scene_load`
+
+**Related tests**  `crates/toki-core/tests/presentation.rs#presentation_restarts_from_the_authored_set_even_when_rooms_persist`, `crates/toki-core/tests/presentation.rs#released_skip_cancels_progress_and_held_skip_matches_completion_and_reentry`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-299
+
 [[/SECTION]]
 
 [[SECTION]]

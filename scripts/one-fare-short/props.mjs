@@ -62,7 +62,7 @@ export function bell(tilt) {
   a.stamp(22, 28, 'zzzz jjjj zzzz .... .jj. .jj. j..j j..j .jj.');
   return a;
 }
-function ferry() {
+export function ferry(tied = true) {
   const a = new Art(80, 80);
   for (let i = 0; i < 12; i++) {
     const x = i * 13 % 65;
@@ -121,8 +121,8 @@ function ferry() {
   a.line(6, 47, 19, 55, 'p');
   a.line(19, 55, 49, 56, 'p');
   a.line(50, 56, 70, 50, 'p');
-  a.line(64, 51, 79, 56, 'q');
-  a.line(64, 52, 79, 57, 'o');
+  if (tied) a.line(64, 51, 79, 56, 'q');
+  if (tied) a.line(64, 52, 79, 57, 'o');
   a.rect(22, 58, 24, 1, 's');
   a.rect(50, 57, 9, 1, 's');
   a.rect(16, 66, 45, 2, 'r');

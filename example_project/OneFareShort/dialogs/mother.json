@@ -1,14 +1,42 @@
 {
   "id": "mother",
   "title": "Widow’s Quay",
-  "entry_node_id": "start",
+  "entry_node_id": "line0",
   "allow_cancel": false,
   "gate_gameplay": true,
   "nodes": [
     {
-      "id": "start",
+      "id": "line0",
       "speaker_name": "Mother",
-      "body": "Three paid tonight, Kit.\nRing them up. I'll keep the boat steady.",
+      "body": "Three paid tonight, Kit.",
+      "kind": "line",
+      "next_node_id": "line1"
+    },
+    {
+      "id": "line1",
+      "speaker_name": "Kit",
+      "body": "Who’s waiting?",
+      "kind": "line",
+      "next_node_id": "line2"
+    },
+    {
+      "id": "line2",
+      "speaker_name": "Mother",
+      "body": "Mara at the wash house. Little Pip up at the abbey.",
+      "kind": "line",
+      "next_node_id": "line3"
+    },
+    {
+      "id": "line3",
+      "speaker_name": "Kit",
+      "body": "That’s two.",
+      "kind": "line",
+      "next_node_id": "line4"
+    },
+    {
+      "id": "line4",
+      "speaker_name": "Mother",
+      "body": "I can count. Ring them up. I’ll keep the boat steady.",
       "kind": "end",
       "outcome_id": "done"
     }

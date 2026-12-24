@@ -399,3 +399,33 @@ cooldown = 36
 - By default a movable WASD player dodges in the held direction. Enable **Backstep away from facing** on a player with directional clips to retreat while keeping aim. Press Dodge at a standstill or while moving. For example, Kit faces left, steps back to the right and can cast left again on landing.
 - One press travels up to the configured distance in pixels. Timing is in 60 Hz ticks. Cooldown starts at launch. The visible lift leaves the collider on the ground, so walls, actors and tile entries still matter. A dodge takes priority over attack presses during the move.
 - Custom menu hints and HUD keycaps are authored assets. Update them when changing bindings.
+
+## Stage a live opening
+
+1. Place an arrival spawn in the first playable room. Create a separate scene containing the sets, lights and actors. Use fixed timing for predictable cue lengths. At 60 updates per second, 300 ticks gives a five-second shot.
+2. Select the new scene in the hierarchy. Expand **Presentation** in the inspector and choose **Create presentation**. Choose the destination room and spawn. Set the total duration and how long the player must hold Enter. A one-tick hold accepts a tap that spans an update.
+3. Set the upper left of each shot in **world pixels**. Use **Add cut** to append a shot, then edit its start tick and position. The first shot begins at zero. Cuts are instantaneous and the camera clamps to the edges of the map. Leave room around each set if the game supports larger viewports.
+4. Use **OnStart** and **OnUpdate** rules for sound cues, lighting, actor activation, animation and scripted velocities. An integer flag initially at zero, incremented once per update, reads 299 during the update that reaches tick 300. Reset this flag before replaying the scene. The rule editor collects conditions before applying actions.
+5. Put required story changes and dialogue in the destination. A player can skip past any remaining presentation rules. The presentation owns the only scene change. Avoid additional scene switches, dialogue or saves in its rules.
+6. In **Inspect play**, start paused and step across a cut. Compare the presentation tick, camera position, hold progress and arrival between full playback and skip. Record and replay the route, then try **Play Scene** in the destination to test direct entry.
+
+A 320 × 192 example with two stacked sets uses this scene field.
+
+```json
+{
+  "presentation": {
+    "duration_ticks": 600,
+    "skip_hold_ticks": 30,
+    "next_scene": "Harbour",
+    "spawn_point_id": "pier",
+    "shots": [
+      {"at_tick": 0, "camera_origin": [0, 0]},
+      {"at_tick": 300, "camera_origin": [0, 192]}
+    ]
+  }
+}
+```
+
+During playback the player sprite and HUD are hidden. Use a staged actor to depict the player. Frame rules, scripted movement, effects and animation continue while combat, input movement, pickups and AI are suspended. For sounds heard across several sets use a global **PlayCue**. Spatial cues still measure from the player. The next scene clears active and scheduled cues.
+
+Escape opens the pause menu and freezes playback. Releasing Enter cancels the hold. After the cut, release held keys before confirming a line, walking or using an action. Saving is disabled during playback. Re-entry restores the original set even when scene persistence is enabled. Project flags retain their values.

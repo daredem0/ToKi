@@ -77,7 +77,7 @@ test('Local reflected light breaks into animated patches', () => {
 });
 test('Mist stays near the water, lamps read against the banks and graphics are accessible', () => {
   const fog = quay.atmosphere?.fog;
-  assert(fog?.enabled && fog.top + fog.height <= 132 && fog.density > 0);
+  assert(fog?.enabled && fog.top + fog.height <= 36 * 16 && fog.density > 0);
   assert(quay.lighting.lights.some(l => l.intensity > 1 && l.preset === 'warm_lantern'));
   assert(file('project.toml').toString().includes('open_graphics_settings'));
 });
@@ -285,3 +285,25 @@ for (const [map, atlas, x, y, depth, east] of [
     assert(far >= 8 && near > far, 'perspective should widen towards the approach');
   });
 }
+
+test('the raised road cannot draw over the bell frame or block either shoulder', () => {
+  const prop = id => quay.entities.find(e => e.id === id);
+  const road = prop(22);
+  for (const bell of [prop(16), prop(17)]) {
+    const foot = bell.rendering.grounding.footprint;
+    assert(bell.position[1] + foot.offset[1] + foot.size[1] > road.position[1] + road.size[1]);
+    // Allow the small overhanging beam, leaving the full left lane for Kit's feet.
+    assert(bell.position[0] + bell.size[0] <= road.position[0] + 4);
+  }
+  assert.equal(prop(18).position[0] + 8, prop(16).position[0] + 16);
+});
+
+test('the fire is animated while both bowls remain fixed', () => {
+  const embers = json('scenes/01_Cottage').entities.find(e => e.category === 'hearth');
+  assert(embers);
+  const clip = embers.rendering.animation_controller.clips.Idle;
+  const poses = clip.frame_tile_names.map(pixels('dock'));
+  const posesSeen = new Set(poses.map(frame => frame.toString('hex')));
+  assert(posesSeen.size >= 6);
+  assert(embers.position[1] >= 68);
+});

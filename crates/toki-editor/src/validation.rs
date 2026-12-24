@@ -113,6 +113,12 @@ impl AssetValidator {
                 &asset.path,
                 "scene",
                 |scene: Scene, issues| {
+                    if let Err(error) = assets.validate_presentation(&scene, &[]) {
+                        issues.push(Finding::Reference(
+                            "/presentation".into(),
+                            error.to_string(),
+                        ));
+                    }
                     audio::Bindings {
                         catalog: &catalog,
                         issues,

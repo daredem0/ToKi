@@ -1,0 +1,608 @@
+{
+  "tile_size": [
+    16,
+    16
+  ],
+  "entries": {
+    "boathouse/tile/boathouse_0_0": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_0_0"
+    },
+    "boathouse/tile/boathouse_3_1": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_3_1"
+    },
+    "boathouse/tile/boathouse_4_1": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_4_1"
+    },
+    "boathouse/tile/boathouse_5_1": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_5_1"
+    },
+    "boathouse/tile/boathouse_6_1": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_6_1"
+    },
+    "boathouse/tile/boathouse_7_1": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_7_1"
+    },
+    "boathouse/tile/boathouse_8_1": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_8_1"
+    },
+    "boathouse/tile/boathouse_9_1": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_9_1"
+    },
+    "boathouse/tile/boathouse_10_1": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_10_1"
+    },
+    "boathouse/tile/boathouse_11_1": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_11_1"
+    },
+    "boathouse/tile/boathouse_12_1": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_12_1"
+    },
+    "boathouse/tile/boathouse_13_1": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_13_1"
+    },
+    "boathouse/tile/boathouse_14_1": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_14_1"
+    },
+    "boathouse/tile/boathouse_15_1": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_15_1"
+    },
+    "boathouse/tile/boathouse_16_1": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_16_1"
+    },
+    "boathouse/tile/boathouse_3_2": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_3_2"
+    },
+    "boathouse/tile/boathouse_4_2": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_4_2"
+    },
+    "boathouse/tile/boathouse_5_2": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_5_2"
+    },
+    "boathouse/tile/boathouse_6_2": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_6_2"
+    },
+    "boathouse/tile/boathouse_7_2": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_7_2"
+    },
+    "boathouse/tile/boathouse_8_2": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_8_2"
+    },
+    "boathouse/tile/boathouse_9_2": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_9_2"
+    },
+    "boathouse/tile/boathouse_10_2": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_10_2"
+    },
+    "boathouse/tile/boathouse_11_2": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_11_2"
+    },
+    "boathouse/tile/boathouse_12_2": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_12_2"
+    },
+    "boathouse/tile/boathouse_13_2": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_13_2"
+    },
+    "boathouse/tile/boathouse_14_2": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_14_2"
+    },
+    "boathouse/tile/boathouse_15_2": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_15_2"
+    },
+    "boathouse/tile/boathouse_16_2": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_16_2"
+    },
+    "boathouse/tile/boathouse_3_3": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_3_3"
+    },
+    "boathouse/tile/boathouse_4_3": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_4_3"
+    },
+    "boathouse/tile/boathouse_5_3": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_5_3"
+    },
+    "boathouse/tile/boathouse_6_3": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_6_3"
+    },
+    "boathouse/tile/boathouse_7_3": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_7_3"
+    },
+    "boathouse/tile/boathouse_8_3": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_8_3"
+    },
+    "boathouse/tile/boathouse_9_3": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_9_3"
+    },
+    "boathouse/tile/boathouse_10_3": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_10_3"
+    },
+    "boathouse/tile/boathouse_11_3": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_11_3"
+    },
+    "boathouse/tile/boathouse_12_3": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_12_3"
+    },
+    "boathouse/tile/boathouse_13_3": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_13_3"
+    },
+    "boathouse/tile/boathouse_14_3": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_14_3"
+    },
+    "boathouse/tile/boathouse_15_3": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_15_3"
+    },
+    "boathouse/tile/boathouse_16_3": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_16_3"
+    },
+    "boathouse/tile/boathouse_3_4": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_3_4"
+    },
+    "boathouse/tile/boathouse_4_4": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_4_4"
+    },
+    "boathouse/tile/boathouse_5_4": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_5_4"
+    },
+    "boathouse/tile/boathouse_6_4": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_6_4"
+    },
+    "boathouse/tile/boathouse_7_4": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_7_4"
+    },
+    "boathouse/tile/boathouse_8_4": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_8_4"
+    },
+    "boathouse/tile/boathouse_9_4": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_9_4"
+    },
+    "boathouse/tile/boathouse_10_4": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_10_4"
+    },
+    "boathouse/tile/boathouse_11_4": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_11_4"
+    },
+    "boathouse/tile/boathouse_12_4": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_12_4"
+    },
+    "boathouse/tile/boathouse_13_4": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_13_4"
+    },
+    "boathouse/tile/boathouse_14_4": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_14_4"
+    },
+    "boathouse/tile/boathouse_15_4": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_15_4"
+    },
+    "boathouse/tile/boathouse_16_4": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_16_4"
+    },
+    "boathouse/tile/boathouse_2_5": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_2_5"
+    },
+    "boathouse/tile/boathouse_3_5": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_3_5"
+    },
+    "boathouse/tile/boathouse_4_5": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_4_5"
+    },
+    "boathouse/tile/boathouse_5_5": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_5_5"
+    },
+    "boathouse/tile/boathouse_6_5": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_6_5"
+    },
+    "boathouse/tile/boathouse_7_5": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_7_5"
+    },
+    "boathouse/tile/boathouse_8_5": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_8_5"
+    },
+    "boathouse/tile/boathouse_9_5": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_9_5"
+    },
+    "boathouse/tile/boathouse_10_5": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_10_5"
+    },
+    "boathouse/tile/boathouse_11_5": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_11_5"
+    },
+    "boathouse/tile/boathouse_12_5": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_12_5"
+    },
+    "boathouse/tile/boathouse_13_5": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_13_5"
+    },
+    "boathouse/tile/boathouse_14_5": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_14_5"
+    },
+    "boathouse/tile/boathouse_15_5": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_15_5"
+    },
+    "boathouse/tile/boathouse_16_5": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_16_5"
+    },
+    "boathouse/tile/boathouse_17_5": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_17_5"
+    },
+    "boathouse/tile/boathouse_2_6": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_2_6"
+    },
+    "boathouse/tile/boathouse_3_6": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_3_6"
+    },
+    "boathouse/tile/boathouse_4_6": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_4_6"
+    },
+    "boathouse/tile/boathouse_5_6": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_5_6"
+    },
+    "boathouse/tile/boathouse_6_6": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_6_6"
+    },
+    "boathouse/tile/boathouse_7_6": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_7_6"
+    },
+    "boathouse/tile/boathouse_8_6": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_8_6"
+    },
+    "boathouse/tile/boathouse_9_6": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_9_6"
+    },
+    "boathouse/tile/boathouse_10_6": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_10_6"
+    },
+    "boathouse/tile/boathouse_11_6": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_11_6"
+    },
+    "boathouse/tile/boathouse_12_6": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_12_6"
+    },
+    "boathouse/tile/boathouse_13_6": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_13_6"
+    },
+    "boathouse/tile/boathouse_14_6": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_14_6"
+    },
+    "boathouse/tile/boathouse_15_6": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_15_6"
+    },
+    "boathouse/tile/boathouse_16_6": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_16_6"
+    },
+    "boathouse/tile/boathouse_17_6": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_17_6"
+    },
+    "boathouse/tile/boathouse_3_7": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_3_7"
+    },
+    "boathouse/tile/boathouse_4_7": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_4_7"
+    },
+    "boathouse/tile/boathouse_5_7": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_5_7"
+    },
+    "boathouse/tile/boathouse_6_7": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_6_7"
+    },
+    "boathouse/tile/boathouse_7_7": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_7_7"
+    },
+    "boathouse/tile/boathouse_8_7": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_8_7"
+    },
+    "boathouse/tile/boathouse_9_7": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_9_7"
+    },
+    "boathouse/tile/boathouse_10_7": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_10_7"
+    },
+    "boathouse/tile/boathouse_11_7": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_11_7"
+    },
+    "boathouse/tile/boathouse_12_7": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_12_7"
+    },
+    "boathouse/tile/boathouse_13_7": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_13_7"
+    },
+    "boathouse/tile/boathouse_14_7": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_14_7"
+    },
+    "boathouse/tile/boathouse_15_7": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_15_7"
+    },
+    "boathouse/tile/boathouse_16_7": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_16_7"
+    },
+    "boathouse/tile/boathouse_4_8": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_4_8"
+    },
+    "boathouse/tile/boathouse_5_8": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_5_8"
+    },
+    "boathouse/tile/boathouse_6_8": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_6_8"
+    },
+    "boathouse/tile/boathouse_7_8": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_7_8"
+    },
+    "boathouse/tile/boathouse_8_8": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_8_8"
+    },
+    "boathouse/tile/boathouse_9_8": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_9_8"
+    },
+    "boathouse/tile/boathouse_10_8": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_10_8"
+    },
+    "boathouse/tile/boathouse_11_8": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_11_8"
+    },
+    "boathouse/tile/boathouse_12_8": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_12_8"
+    },
+    "boathouse/tile/boathouse_13_8": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_13_8"
+    },
+    "boathouse/tile/boathouse_14_8": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_14_8"
+    },
+    "boathouse/tile/boathouse_15_8": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_15_8"
+    },
+    "boathouse/tile/boathouse_3_9": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_3_9"
+    },
+    "boathouse/tile/boathouse_8_9": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_8_9"
+    },
+    "boathouse/tile/boathouse_9_9": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_9_9"
+    },
+    "boathouse/tile/boathouse_10_9": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_10_9"
+    },
+    "boathouse/tile/boathouse_11_9": {
+      "atlas_name": "boathouse.json",
+      "kind": "tile",
+      "source_name": "boathouse_11_9"
+    }
+  }
+}

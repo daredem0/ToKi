@@ -948,6 +948,7 @@ fn app_defers_scene_switch_until_fade_out_completes_then_fades_back_in() {
             true,
             SceneSystem::active_scene(&game_state)
                 .and_then(|scene| scene.background_music_track_id.as_deref()),
+            launch_options.audio_mix.music_percent,
         )
         .expect("fade-in should start");
 

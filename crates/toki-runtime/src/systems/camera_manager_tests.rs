@@ -136,3 +136,18 @@ fn apply_runtime_viewport_updates_camera_viewport_size() {
     assert_eq!(manager.viewport_size(), glam::UVec2::new(64, 48));
     assert!(!manager.apply_runtime_viewport(glam::UVec2::new(64, 48), glam::UVec2::new(256, 256)));
 }
+
+#[test]
+fn presentation_camera_cuts_are_clamped_and_preserve_the_follow_controller() {
+    let mut manager = sample_camera_manager();
+    manager.controller_mut().mode = CameraMode::FollowEntity(17);
+    let bounds = glam::uvec2(80, 320);
+    let origin = glam::ivec2(6, 301);
+    assert!(manager.frame_shot(origin, bounds));
+    assert_eq!(manager.position(), glam::ivec2(6, 288));
+    assert!(!manager.frame_shot(origin, bounds));
+    assert!(matches!(
+        manager.controller().mode,
+        CameraMode::FollowEntity(17)
+    ));
+}

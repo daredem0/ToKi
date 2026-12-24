@@ -187,7 +187,7 @@ fn the_altar_boards_once_and_the_optional_boat_does_not_spend_a_fare() {
     assert_eq!(c.hud_tiles(), ["boat"]);
     c.step(&[KeyE], 1);
     c.step(&[], 3);
-    assert_eq!(c.game.active_scene_name(), Some("01_Quay"));
+    assert_eq!(c.game.active_scene_name(), Some("00_Opening"));
     assert!(!c.hud_tiles().iter().any(|tile| tile == "boat"));
     for key in [
         "quay_raised",
@@ -358,7 +358,7 @@ fn the_complete_voyage_carries_both_memories_and_never_rings_in_passing() {
     c.step(&[], 125);
     c.step(&[Digit2], 1);
     c.step(&[], 6);
-    c.step(&[KeyW], 100);
+    c.step(&[KeyW], 140);
     c.step(&[], 2);
     assert_eq!(c.game.active_scene_name(), Some("02_WashHouse"));
     c.west_bank();

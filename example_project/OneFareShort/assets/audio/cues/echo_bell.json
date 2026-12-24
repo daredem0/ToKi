@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "id": "echo_bell",
+  "kind": "one_shot",
+  "bus": "environment",
+  "clips": [
+    "moon"
+  ],
+  "priority": 65
+}

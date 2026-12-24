@@ -449,3 +449,29 @@ fn inspect_identifies_the_actor_and_bus_when_a_voice_is_out_of_range() {
         assert!(line.contains(field), "missing {field} in {line}");
     }
 }
+
+#[test]
+fn presentation_exit_stops_live_one_shots_and_discards_delayed_ones() {
+    let mut session = AudioSession::new(library());
+    let mut output = RecordingOutput::default();
+    let delayed = AudioEvent::PlayCue(CueRequest {
+        delay_ticks: 12,
+        ..CueRequest::global("swing").at(2, IVec2::ZERO)
+    });
+    session.update(update(1, &[swing(1), delayed], &[]), &mut output);
+    let voice = starts(&output)[0].id;
+    assert_eq!(session.active_count(), 1);
+    output.commands.clear();
+    for tick in 1..=16 {
+        session.update(
+            AudioUpdate {
+                visit: 2,
+                ..update(tick, &[], &[])
+            },
+            &mut output,
+        );
+    }
+    assert!(matches!(output.commands.first(), Some(VoiceCommand::Stop(id, 20)) if *id == voice));
+    assert!(starts(&output).is_empty());
+    assert_eq!(session.active_count(), 0);
+}

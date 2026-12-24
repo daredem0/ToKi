@@ -183,6 +183,12 @@ impl App {
         player_moved: bool,
         viewport_changed: bool,
     ) -> bool {
+        if let Some(frame) = self.game_system.game_state.presentation_frame() {
+            return self
+                .camera_system
+                .frame_shot(frame.camera_origin, world_bounds)
+                || viewport_changed;
+        }
         let entities = self.game_system.entities_for_camera();
         let runtime = RuntimeState {
             entities: &entities,
@@ -255,6 +261,10 @@ impl App {
             self.render_frame_if_ready(false, 0.0);
             return;
         }
+        let presenting = self.game_system.game_state.is_presenting();
+        if presenting {
+            self.presentation_keys.shield_held_keys();
+        }
         let simulation_ran = self.playtest.is_some()
             && !self.should_gate_gameplay_for_menu()
             && !self.scene_transition.is_active();
@@ -270,7 +280,11 @@ impl App {
         let world_bounds = self.advance_scene_runtime(transition_delta_ms);
         let cam_changed =
             self.update_camera_and_projection(world_bounds, result.player_moved, viewport_changed);
-        let effective_delta = delta_ms.unwrap_or(DEFAULT_TIMESTEP_MS);
+        let effective_delta = if presenting && self.should_gate_gameplay_for_menu() {
+            0.
+        } else {
+            delta_ms.unwrap_or(DEFAULT_TIMESTEP_MS)
+        };
         let menu_wait = self
             .playtest
             .as_ref()

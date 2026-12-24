@@ -1,0 +1,16 @@
+{
+  "id": "graves",
+  "title": "A chipped K",
+  "entry_node_id": "line0",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "line0",
+      "speaker_name": "Memorial",
+      "body": "For those the river kept.",
+      "kind": "end",
+      "outcome_id": "done"
+    }
+  ]
+}

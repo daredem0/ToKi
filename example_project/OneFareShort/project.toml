@@ -7,6 +7,9 @@ modified = "2026-12-24T00:00:00Z"
 toki_editor_version = "0.2.5"
 
 [scenes]
+00_Opening = "scenes/00_Opening.json"
+01_Cottage = "scenes/01_Cottage.json"
+01_Boathouse = "scenes/01_Boathouse.json"
 03b_Grove = "scenes/03b_Grove.json"
 03_Nave = "scenes/03_Nave.json"
 02_WashHouse = "scenes/02_WashHouse.json"
@@ -20,7 +23,7 @@ tilemaps = "assets/tilemaps/"
 audio = "assets/audio/"
 
 [editor]
-last_scene = "01_Quay"
+last_scene = "00_Opening"
 
 [runtime]
 scene_persistence = false
@@ -60,6 +63,22 @@ master_percent = 85
 music_percent = 64
 movement_percent = 82
 collision_percent = 87
+
+[[runtime.flags.declarations]]
+id = "letter_found"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "ledger_found"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "bowls_found"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "opening_tick"
+default_value = { type = "int", value = 0 }
 
 [[runtime.flags.declarations]]
 id = "quay_raised"
@@ -136,7 +155,7 @@ title = "Kit’s oar"
 
 [[runtime.menu.screens.items]]
 kind = "label"
-text = "WASD    Move         E    Talk or retry"
+text = "WASD    Move         E    Interact"
 
 [[runtime.menu.screens.items]]
 kind = "label"
@@ -177,7 +196,7 @@ font_family = "Sans"
 base_font_size_px = 39
 menu_font_size_px = 42
 dialog_speaker_font_size_px = 49
-dialog_body_font_size_px = 43
+dialog_body_font_size_px = 48
 foreground_color = [255, 247, 215, 255]
 background_color = [9, 13, 28, 255]
 accent_color = [16, 23, 43, 255]
@@ -315,3 +334,11 @@ default_value = { type = "bool", value = false }
 [[runtime.flags.declarations]]
 id = "root_rise"
 default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "near_rail"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "near_stall"
+default_value = { type = "bool", value = false }

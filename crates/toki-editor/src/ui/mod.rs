@@ -15,6 +15,7 @@ pub mod menus;
 pub(crate) mod object_sheet_browser;
 pub mod panel_layout;
 pub mod panels;
+mod presentation;
 mod rule_validation;
 pub mod sprite_editor;
 pub(crate) mod ui_event_registry;

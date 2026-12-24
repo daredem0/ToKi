@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "id": "linen",
+  "kind": "one_shot",
+  "bus": "environment",
+  "clips": [
+    "linen"
+  ],
+  "priority": 65
+}

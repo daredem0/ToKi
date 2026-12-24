@@ -418,3 +418,53 @@ fn player_wasd_space_triggers_primary_action_attack_when_clip_exists() {
         Some(toki_core::animation::AnimationState::AttackDown)
     );
 }
+
+#[test]
+fn presentation_confirm_can_be_recorded_as_a_continuous_hold() {
+    use toki_core::{
+        game::GameSimulation,
+        scene::{SceneAnchor, SceneAnchorKind},
+        Scene,
+    };
+    let mut play = Scene::new("play".into());
+    play.add_anchor(SceneAnchor {
+        id: "door".into(),
+        kind: SceneAnchorKind::SpawnPoint,
+        position: glam::IVec2::ZERO,
+        facing: None,
+    });
+    let mut intro = Scene::new("opening".into());
+    intro.presentation = Some(
+        serde_json::from_value(serde_json::json!({
+            "duration_ticks":24,"skip_hold_ticks":2,"next_scene":"play","spawn_point_id":"door",
+            "shots":[{"at_tick":0,"camera_origin":[0,0]}]
+        }))
+        .unwrap(),
+    );
+    let state = toki_core::project_content::build_game_state_from_project_content(
+        [intro, play],
+        [],
+        "opening",
+    )
+    .unwrap();
+    let mut manager = GameManager::new(state);
+    let atlas = sample_atlas();
+    let (meta, sources) = sample_tileset_context(&atlas);
+    let resolver = TileSetResolver::new(&meta, &sources);
+    let map = sample_tilemap();
+    let tick = |state: &mut GameState| {
+        GameSimulation::tick_fixed(state, map.size * map.tile_size, &map, &resolver)
+            .scene_switch_request
+    };
+    manager.handle_keyboard_input(KeyCode::Enter, true);
+    assert!(tick(&mut manager.game_state).is_none());
+    assert_eq!(
+        manager.game_state.presentation_frame().unwrap().held_ticks,
+        1
+    );
+    manager.handle_keyboard_input(KeyCode::Enter, false);
+    assert!(tick(&mut manager.game_state).is_none());
+    manager.handle_keyboard_input(KeyCode::Enter, true);
+    assert!(tick(&mut manager.game_state).is_none());
+    assert!(tick(&mut manager.game_state).is_some());
+}

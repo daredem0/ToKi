@@ -285,6 +285,27 @@ impl ProjectAssets {
 }
 
 impl ProjectAssets {
+    /// Prefer the live destination during a multi-document save. For a single
+    /// scene save or asset scan, resolve only paths from the project index.
+    pub(crate) fn validate_presentation(&self, scene: &Scene, working: &[Scene]) -> Result<()> {
+        let Some(sequence) = &scene.presentation else {
+            return Ok(());
+        };
+        sequence.validate(&scene.name)?;
+        let name = sequence.next_scene.as_str();
+        let loaded;
+        let target = if let Some(target) = working.iter().find(|s| s.name == name) {
+            Some(target)
+        } else if let Some(asset) = self.scenes.get(name) {
+            loaded = toki_core::project_assets::load_scene_from_path(&asset.path)?;
+            Some(&loaded)
+        } else {
+            None
+        };
+        sequence.validate_destination(target)?;
+        Ok(())
+    }
+
     fn plan_documents(
         &self,
         changes: &mut Vec<ProjectFileChange>,
@@ -294,6 +315,8 @@ impl ProjectAssets {
         for scene in docs.scenes {
             asset_path("scenes", &scene.name)?;
             validate_lighting_links(scene)?;
+            self.validate_presentation(scene, docs.scenes)
+                .with_context(|| format!("Cannot save presentation in scene '{}'", scene.name))?;
             ensure!(
                 names.insert(&scene.name),
                 "Duplicate scene ID '{}'",

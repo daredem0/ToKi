@@ -42,6 +42,8 @@ mod app_bootstrap;
 mod app_lifecycle;
 #[path = "app_playtest.rs"]
 mod app_playtest;
+#[path = "app_presentation.rs"]
+mod app_presentation;
 #[path = "app_presenter.rs"]
 mod app_presenter;
 #[path = "app_runtime_display_settings.rs"]
@@ -201,6 +203,7 @@ struct PersistenceCoordinator;
 
 #[derive(Debug)]
 struct App {
+    presentation_keys: app_presentation::PresentationKeys,
     playtest: Option<app_playtest::Playtest>,
     // Core systems
     game_system: GameManager,
@@ -359,6 +362,7 @@ impl AppBuilder {
         }
 
         Ok(App {
+            presentation_keys: Default::default(),
             playtest,
             game_system,
             camera_system,
@@ -421,6 +425,9 @@ impl App {
             (resolution_height / 2) as i32,
         ));
 
+        if let Some(frame) = game_system.game_state.presentation_frame() {
+            camera.position = frame.camera_origin;
+        }
         let controller = if let Some(player_id) = game_system.player_id() {
             CameraController {
                 mode: CameraMode::FollowEntity(player_id),

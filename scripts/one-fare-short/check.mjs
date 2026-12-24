@@ -33,8 +33,8 @@ for (const dir of ['up', 'down', 'right', 'left']) {
   }
 }
 const room = json('scenes/01_Quay.json');
-const map = json('assets/tilemaps/quay.json');
-assert.deepEqual(map.size, [20, 12]);
+const map = json('assets/tilemaps/harbour.json');
+assert.deepEqual(map.size, [50, 36]);
 assert.deepEqual(map.tile_size, [16, 16]);
 for (const id of ['ring', 'cast', 'hurt', 'hit', 'splash']) {
   assert(existsSync(file('assets/audio/sfx/' + id + '.wav')), id);
@@ -52,7 +52,7 @@ for (const [sceneName, card] of [['02_Landing', 'second_fare'], ['03_Adrift', 'a
 }
 for (const {material, position: [x, y], size: [w, h]} of room.lighting.paint) {
   if (material === 'water')
-    assert(x + w <= 120 || x >= 192 || y + h <= 64 || y >= 112, 'Keep the causeway and bell still');
+    assert(x + w <= 338 || x >= 400 || y + h <= 176 || y >= 240, 'Keep the causeway and bell still');
 }
 const hud = json('ui/vitals.json').root.children;
 const cue = hud.find(c => c.kind.tile === 'pulse');

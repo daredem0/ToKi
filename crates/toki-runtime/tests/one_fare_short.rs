@@ -25,7 +25,10 @@ struct Crossing {
 }
 impl Crossing {
     fn new() -> Self {
-        Self::start("01_Quay")
+        let mut c = Self::start("01_Quay");
+        c.count_fares();
+        c.tile(23, 16);
+        c
     }
     fn start(name: &str) -> Self {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../example_project/OneFareShort");
@@ -230,13 +233,13 @@ fn quay_is_closed_until_kit_rings() {
     let mut c = Crossing::new();
     c.step(&[KeyA], 12);
     c.step(&[KeyW], 55);
-    assert!(c.y() >= 112);
+    assert!(c.y() >= 224);
     assert_eq!(c.strikes, 0);
     assert!(!c.is_set("quay_raised"));
     let mut c = Crossing::new();
     c.step(&[KeyS], 2);
     c.step(&[Space], 9);
-    assert!(c.y() >= 112);
+    assert!(c.y() >= 224);
     assert_eq!(c.strikes, 0);
     c.step(&[], 2);
     assert!(c.active(18));
@@ -304,7 +307,7 @@ fn two_oar_strikes_clear_the_road_and_carry_the_charge_into_the_hall() {
     c.step(&[], 24);
     assert!(c.is_set("hood_down"));
     assert!(c.is_set("resonance_ready"));
-    c.step(&[KeyW], 100);
+    c.step(&[KeyW], 140);
     assert_eq!(c.game.active_scene_name(), Some("02_WashHouse"));
     c.step(&[], 2);
     assert!(c.is_set("resonance_ready"));
@@ -319,12 +322,12 @@ fn take_the_east_lane_without_attacking() {
     c.step(&[], 20);
     c.step(&[KeyW], 55);
     c.step(&[KeyA], 12);
-    c.step(&[KeyW], 25);
+    c.step(&[KeyW], 69);
     assert_eq!(c.game.active_scene_name(), Some("02_WashHouse"));
     assert!(!c.is_set("hood_down"));
 }
 #[test]
-fn overboard_retry_is_safe_and_restores_five_hearts() {
+fn overboard_retry_restores_five_hearts_without_replaying_the_crossing() {
     let mut c = Crossing::new();
     c.ring_quay();
     c.step(&[KeyW], 2);
@@ -338,7 +341,9 @@ fn overboard_retry_is_safe_and_restores_five_hearts() {
     let kit = w.get_player().unwrap();
     assert!(kit.active);
     assert_eq!(w.combat(kit.id).unwrap().current_stat("health"), Some(5));
-    assert!(!c.is_set("quay_raised"));
+    assert!(c.is_set("quay_raised") && c.is_set("resonance_ready"));
+    assert!(c.active(22) && !c.active(20));
+    assert_eq!(c.strikes, 1);
 }
 
 #[test]
@@ -357,7 +362,7 @@ fn loading_during_a_hop_keeps_the_trajectory_and_rings_only_once() {
         before.step(&[], 1);
         assert_eq!(before.y(), after.y());
     }
-    assert_eq!(after.y(), 123);
+    assert_eq!(after.y(), 236);
     assert_eq!(after.strikes, 0);
     after.step(&[KeyE], 1);
     assert_eq!(after.strikes, 1);
@@ -388,16 +393,7 @@ fn oar_strike_has_no_dead_zone_between_the_blade_and_the_crescent() {
 }
 
 #[test]
-fn the_coin_conversation_is_optional_and_visible_at_native_scale() {
-    let mut c = Crossing::new();
-    c.step(&[KeyE], 1);
-    assert!(c.conversations.is_empty());
-    c.step(&[KeyA], 44);
-    c.step(&[KeyE], 1);
-    c.finish_line();
-    c.step(&[KeyE], 1);
-    assert_eq!(c.conversations, ["mother", "footing"]);
-    assert_eq!(c.strikes, 0);
+fn the_coin_conversation_is_legible_at_native_scale() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../example_project/OneFareShort");
     let settings = load_runtime_settings(&root).unwrap().unwrap();
     assert!(settings.ui.theme.dialog_body_font_size_px >= 38);
@@ -423,7 +419,7 @@ fn an_empty_or_blocked_hop_costs_nothing_and_a_diagonal_hop_suppresses_both_atta
     };
     c.step(&[Space], 1);
     assert!(recovery(&c).is_none());
-    c.step(&[KeyS], 10);
+    c.step(&[KeyS], 210);
     let at_wall = c.y();
     c.step(&[KeyS, Space], 1);
     assert_eq!(c.y(), at_wall);
@@ -453,7 +449,7 @@ fn an_empty_or_blocked_hop_costs_nothing_and_a_diagonal_hop_suppresses_both_atta
             .current_stat("health"),
         Some(2)
     );
-    assert!(c.y() > 140);
+    assert!(c.y() > 252);
 }
 
 #[test]
@@ -627,3 +623,6 @@ fn carrying_a_held_key_to_the_bell_does_not_ring_it() {
 
 #[path = "one_fare_short/grove.rs"]
 mod grove;
+
+#[path = "one_fare_short/harbour.rs"]
+mod harbour;

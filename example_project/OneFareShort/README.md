@@ -10,8 +10,10 @@ Run from the ToKi repository root with Git LFS assets available.
 
 ```sh
 XDG_DATA_HOME="$PWD/target/quay-playtest" cargo run --locked -p toki-runtime -- \
-  --project "$PWD/example_project/OneFareShort" --scene 01_Quay --window-scale 4 --hide-stats
+  --project "$PWD/example_project/OneFareShort" --scene 00_Opening --window-scale 4 --hide-stats
 ```
+
+The 24-second opening plays in the engine. Hold **Enter** for half a second to skip, or press **Esc** to pause. The conversation at the ferry waits for five fresh confirmations. For a direct start at the rail use `--scene 01_Quay`.
 
 To start in a later room, use `--scene 02_WashHouse`, `--scene 03_Nave` or `--scene 03b_Grove`. Each starts with five hearts and an empty pulse. The Nave starts with one fare aboard and the Grove with two. The full route carries health, memories and any unused charge between rooms.
 
@@ -34,7 +36,11 @@ The lanterns count passengers aboard the ferry. **Memories** appear beside the s
 <details>
 <summary>Route and spoilers</summary>
 
-Step up to the little bell by the ferry and press **E**. Fight the hood or slip around it. Walk up the far stair. From the Wash House entrance follow the south bank west. When the veil rises, leave the large circle before the inner ring closes. Space moves Kit back two tiles if there is room.
+Walk north from the rail, between the fishmonger and the flower stall. At the water’s edge, press **E** by the bell. The hood wakes when the third row rises. Fight or slip around it and climb the stair. On a retry the road stays open and the pulse keeps its charge.
+
+For the longer route, turn west just above the ferry. Follow the boards down to the tide post and the cottage. Check the stove, then leave by the boot mat. The path north leads to the memorial. On the way east, stop by the swinging fish. Cross the market and follow the planks to the moon above the boathouse. Check the ledger under the lantern. Both doors return to their own thresholds. These discoveries are optional.
+
+From the Wash House entrance the bell sign to the east takes Kit back to the north landing of the Quay. To find the first passenger, follow the south bank west. When the veil rises, leave the large circle before the inner ring closes. Space moves Kit back two tiles if there is room.
 
 At the west end of the water, turn north toward the little brass bell. Ring the west bell with **E** to raise the crossing. An optional dry lane continues north and then east to a basket. Press **E** by the yellow cuff and finish reading. Double back to the bell. The two guards give chase from different posts on the bridge. Try drawing them apart or using the recess on the north edge to slip past.
 
@@ -50,9 +56,10 @@ Read the stone by the waterfall with **E**. Walk along the lower edge of the pat
 
 ## Explore the project
 
-Open a disposable copy in the editor. **01_Quay** leads to **02_WashHouse**, **03_Nave** and **03b_Grove**. **02_Landing** and **03_Adrift** are the success and retry cards for this preview.
+Open a disposable copy in the editor. Choose **00_Opening** as the startup scene for export. **01_Quay** leads to **02_WashHouse**, **03_Nave** and **03b_Grove**. **02_Landing** and **03_Adrift** are the success and retry cards for this preview.
 
-- Look for **Quay · Ring bell and raise road** in the scene rules. A fresh press of **E** with the bell in focus starts a single counter. The prompt and action use the same nearest-object test within 40 pixels. The three rows break water at 6, 14 and 23 ticks. The crossing opens at 30. The Drowned begins moving at 48.
+- Select **00_Opening** and open **Presentation** in the scene inspector. Each camera cut moves to another set on the Lowbank map. Frame rules cue the actors, lights and sounds. The landing uses a crop from the same artwork as the playable Quay. If you move the start, update the crop in `opening.mjs` and the actors in the fifth shot together.
+- Look for **Quay · Ring bell and raise road** in the scene rules. A fresh press of **E** with the bell in focus starts a single counter. The prompt and action use the same nearest-object test within 55 pixels. The three rows break water at 6, 14 and 23 ticks. The crossing opens at 30. The Drowned begins moving at 48.
 - The **quay_peal** light timeline follows the raised path. The sprite sequence also works with lighting suppressed.
 - In **02_WashHouse**, **Veil · Take aim** snapshots the floor tile. **Veil · Strike once** checks the original circle 45 ticks later. **Bell · Strike** starts the five spans. **Crossing · Chase from post** releases each guard.
 - In **03_Nave**, follow **Rusher · Mark the aisle**, **Charge** and **Fall**. The warning lasts 36 ticks and the rush covers 80 pixels. **Socket 1** through **Socket 3** advance the phrase. Each bell has its own sound, ripple and reset rule. **Echo · Call back the Rusher** reuses the same enemy and always warns before the charge. **Aisle · Lift the bell** clears the centre of the path.
@@ -67,18 +74,22 @@ Open a disposable copy in the editor. **01_Quay** leads to **02_WashHouse**, **0
 
 ## Assets and checks
 
-Original pixel art and source masks live under [scripts/one-fare-short](../../scripts/one-fare-short/). The example contains ready-to-use transparent sprite sheets and metadata. Running the art source **replaces** those sheets, four tilesets and four maps. Preserve editor changes first.
+Original pixel art and source masks live under [scripts/one-fare-short](../../scripts/one-fare-short/). The example contains ready-to-use transparent sprite sheets and metadata. Running the art source **replaces** the sheets, tilesets and maps. Preserve editor changes first.
 
 ```sh
 node scripts/one-fare-short/art.mjs
 node scripts/one-fare-short/check.mjs
 node scripts/one-fare-short/readability.mjs
+node scripts/one-fare-short/prologue.test.mjs
+node scripts/one-fare-short/harbour.test.mjs
 node scripts/one-fare-short/wash-house.test.mjs
 node scripts/one-fare-short/nave.test.mjs
 node scripts/one-fare-short/grove.test.mjs
 cargo test --locked -p toki-runtime --test one_fare_short
 cargo test --locked -p toki-schemas --test example_projects
 ```
+
+The opening uses seven scene cues. The Sound plugin supplied the submerged water, snapping linen, mooring and two copper contacts. Existing wind and a distant moon bell complete the sequence. The Quay bed starts when the camera hands control to the playable scene.
 
 The music bed, bell, stone splashes and foley were created for this demo with the Sound plugin. The Ogg bed uses a loop crossfade. The bell sample combines a bronze strike and three delayed splashes so the water can break without interrupting the decay. The preview uses the existing scene music and sound actions. The Wash House uses an original loop of dripping water and moving air, with a separate veil warning and glass boarding cue. Those effects were generated with the Sound plugin and trimmed, faded and levelled for play. The Sunken Nave uses a separate Sound recording of water in a stone chamber and three isolated bell strikes. The unpitched ambience leaves room for the puzzle.
 

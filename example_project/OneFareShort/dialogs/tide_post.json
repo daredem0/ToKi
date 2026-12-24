@@ -1,0 +1,23 @@
+{
+  "id": "tide_post",
+  "title": "The tide gauge",
+  "entry_node_id": "line0",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "line0",
+      "speaker_name": "Kit",
+      "body": "I watched this post all night.",
+      "kind": "line",
+      "next_node_id": "line1"
+    },
+    {
+      "id": "line1",
+      "speaker_name": "Kit",
+      "body": "The third notch stayed dry.",
+      "kind": "end",
+      "outcome_id": "done"
+    }
+  ]
+}

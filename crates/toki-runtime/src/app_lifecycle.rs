@@ -58,6 +58,10 @@ impl App {
     }
 
     pub(super) fn save_to_slot(&mut self, slot: u8) -> anyhow::Result<std::path::PathBuf> {
+        anyhow::ensure!(
+            !self.game_system.game_state.is_presenting(),
+            "Wait until the presentation finishes before saving"
+        );
         let active_scene_name = self.game_system.active_scene_name().map(str::to_string);
         self.persistence.save_to_slot(
             &mut self.game_system.game_state,
@@ -109,6 +113,14 @@ impl App {
         } else {
             return;
         };
+        let presenting = self.game_system.game_state.is_presenting();
+        if self
+            .presentation_keys
+            .ignore(key, pressed, event.repeat, presenting)
+            || (presenting && self.render_coordinator.splash_active && pressed)
+        {
+            return;
+        }
         if event.repeat
             && !self.is_menu_open()
             && !self.is_dialog_open()
@@ -126,7 +138,7 @@ impl App {
     pub(super) fn dispatch_runtime_key(&mut self, key: KeyCode, pressed: bool) {
         let menu = self.is_dialog_open() || self.is_menu_open();
         if !pressed {
-            if !menu {
+            if !menu || self.game_system.game_state.is_presenting() {
                 self.game_system.handle_keyboard_input(key, false);
             }
             return;
@@ -150,6 +162,9 @@ impl App {
             KeyCode::ArrowRight | KeyCode::KeyD if menu => self.handle_menu_input(MenuInput::Right),
             KeyCode::Enter | KeyCode::Space if menu => self.handle_menu_input(MenuInput::Confirm),
             _ if menu => (),
+            _ if self.game_system.game_state.is_presenting() => {
+                self.game_system.handle_keyboard_input(key, true);
+            }
             KeyCode::Tab if self.focus_next_authored_ui_widget() => (),
             KeyCode::Enter | KeyCode::Space if self.activate_focused_authored_ui_widget() => (),
             _ => self.game_system.handle_keyboard_input(key, true),
@@ -478,6 +493,7 @@ impl ApplicationHandler for App {
         {
             if self.tick_coordinator.paused() {
                 self.game_system.clear_runtime_inputs();
+                self.game_system.game_state.hold_presentation_skip(false);
                 self.menu_coordinator.left_mouse_down = false;
                 self.clear_menu_pointer_drag();
             } else {

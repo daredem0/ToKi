@@ -48,6 +48,7 @@ pub struct SceneSaveUpgrade {
 /// Unlike GameState which is for runtime execution, Scene is for data persistence and editing.
 #[derive(Debug, Clone)]
 pub struct Scene {
+    pub presentation: Option<crate::presentation::Presentation>,
     pub audio: crate::audio::SceneAudio,
     pub daylight: Option<crate::environment::Daylight>,
     pub atmosphere: Option<crate::atmosphere::Atmosphere>,
@@ -89,6 +90,8 @@ pub struct Scene {
 
 #[derive(Serialize, Deserialize)]
 struct SceneWire {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    presentation: Option<crate::presentation::Presentation>,
     #[serde(default, skip_serializing_if = "crate::audio::SceneAudio::is_empty")]
     audio: crate::audio::SceneAudio,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -130,6 +133,7 @@ impl Serialize for Scene {
             })
             .collect::<Vec<_>>();
         SceneWire {
+            presentation: self.presentation.clone(),
             audio: self.audio.clone(),
             daylight: self.daylight,
             atmosphere: self.atmosphere.clone(),
@@ -158,6 +162,12 @@ impl<'de> Deserialize<'de> for Scene {
         let wire = SceneWire::deserialize(deserializer)?;
         let mut scene = Scene::new(wire.name);
         scene.description = wire.description;
+        if let Some(sequence) = &wire.presentation {
+            sequence
+                .validate(&scene.name)
+                .map_err(serde::de::Error::custom)?;
+        }
+        scene.presentation = wire.presentation;
         scene.maps = wire.maps;
         scene.rules = wire.rules;
         if let Some(lighting) = &wire.lighting {
@@ -194,6 +204,7 @@ impl Scene {
             entities: Vec::new(),
             components: OptionalComponentRegistry::default(),
             rules: RuleSet::default(),
+            presentation: None,
             audio: Default::default(),
             daylight: None,
             atmosphere: None,
@@ -216,6 +227,7 @@ impl Scene {
             entities: Vec::new(),
             components: OptionalComponentRegistry::default(),
             rules: RuleSet::default(),
+            presentation: None,
             audio: Default::default(),
             daylight: None,
             atmosphere: None,

@@ -982,6 +982,22 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-297
 
+[REQUIREMENT]
+UID: DATA-152
+STATUS: Draft
+TITLE: Keep presentation direction optional
+STATEMENT: The scene reader shall accept existing scenes without presentation data and require explicit sequences to begin at tick zero with ordered cuts before the end.
+COMMENT: >>>
+**Check**  Round-trip an ordinary and a timed scene. Check schema and reader rejection of an empty shot list and a late first shot. Check reader rejection of repeated or out-of-range times.
+
+**Source**  `crates/toki-core/src/scene.rs#SceneWire`, `crates/toki-core/src/presentation.rs#Presentation`, `crates/toki-schemas/schemas/scene.json`
+
+**Related tests**  `crates/toki-schemas/tests/scene_rule_actions_schema.rs#presentation_requires_integer_pixel_cuts_and_a_named_continuation`, `crates/toki-core/tests/presentation.rs#presentation_is_optional_and_rejects_bad_cuts_and_continuations`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-299
+
 [[/SECTION]]
 
 [[SECTION]]

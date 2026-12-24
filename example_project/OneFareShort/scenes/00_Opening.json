@@ -1,0 +1,3627 @@
+{
+  "name": "00_Opening",
+  "description": "Lowbank · A year after the flood",
+  "maps": [
+    "lowbank"
+  ],
+  "anchors": [
+    {
+      "id": "start",
+      "kind": "SpawnPoint",
+      "position": [
+        152,
+        1240
+      ],
+      "facing": "Left"
+    }
+  ],
+  "player_entry": {
+    "entity_definition_name": "kit",
+    "spawn_point_id": "start"
+  },
+  "entities": [
+    {
+      "id": 200,
+      "category": "silt",
+      "entity_kind": "Item",
+      "position": [
+        76,
+        0
+      ],
+      "size": [
+        176,
+        176
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              176,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "prologue_silt.json",
+              "frame_tile_names": [
+                "silt_0",
+                "silt_1",
+                "silt_2",
+                "silt_3",
+                "silt_4",
+                "silt_5",
+                "silt_6",
+                "silt_7",
+                "silt_8",
+                "silt_9",
+                "silt_10",
+                "silt_11",
+                "silt_12",
+                "silt_13",
+                "silt_14",
+                "silt_15",
+                "silt_16",
+                "silt_17",
+                "silt_18",
+                "silt_19",
+                "silt_20",
+                "silt_21",
+                "silt_22",
+                "silt_23",
+                "silt_24",
+                "silt_25",
+                "silt_26",
+                "silt_27",
+                "silt_28",
+                "silt_29",
+                "silt_30",
+                "silt_31",
+                "silt_32",
+                "silt_33",
+                "silt_34",
+                "silt_35",
+                "silt_36",
+                "silt_37",
+                "silt_38",
+                "silt_39",
+                "silt_40",
+                "silt_41",
+                "silt_42",
+                "silt_43",
+                "silt_44",
+                "silt_45",
+                "silt_46",
+                "silt_47",
+                "silt_48",
+                "silt_49",
+                "silt_50"
+              ],
+              "frame_duration_ms": 100,
+              "loop_mode": "Once"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 201,
+      "category": "wake",
+      "entity_kind": "Item",
+      "position": [
+        124,
+        0
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              128,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "prologue_wake.json",
+              "frame_tile_names": [
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_0",
+                "wake_1",
+                "wake_2",
+                "wake_3",
+                "wake_4",
+                "wake_5",
+                "wake_6",
+                "wake_7",
+                "wake_8",
+                "wake_9",
+                "wake_10",
+                "wake_11",
+                "wake_12",
+                "wake_13",
+                "wake_14",
+                "wake_15",
+                "wake_16",
+                "wake_17",
+                "wake_18",
+                "wake_19",
+                "wake_20",
+                "wake_21",
+                "wake_22",
+                "wake_23",
+                "wake_24",
+                "wake_25",
+                "wake_26",
+                "wake_27",
+                "wake_28",
+                "wake_29",
+                "wake_30",
+                "wake_31",
+                "wake_32",
+                "wake_33",
+                "wake_34",
+                "wake_35",
+                "wake_36",
+                "wake_37"
+              ],
+              "frame_duration_ms": 50,
+              "loop_mode": "Once"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 202,
+      "category": "silver",
+      "entity_kind": "Item",
+      "position": [
+        62,
+        0
+      ],
+      "size": [
+        192,
+        192
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              192,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "prologue_silver.json",
+              "frame_tile_names": [
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_0",
+                "silver_1",
+                "silver_2",
+                "silver_3",
+                "silver_4",
+                "silver_5",
+                "silver_6",
+                "silver_7",
+                "silver_8",
+                "silver_9",
+                "silver_10",
+                "silver_11",
+                "silver_12",
+                "silver_13",
+                "silver_14",
+                "silver_15",
+                "silver_16",
+                "silver_17",
+                "silver_18",
+                "silver_19",
+                "silver_20",
+                "silver_21",
+                "silver_22",
+                "silver_23",
+                "silver_24",
+                "silver_25",
+                "silver_26",
+                "silver_27",
+                "silver_28",
+                "silver_29",
+                "silver_30",
+                "silver_31",
+                "silver_32",
+                "silver_33",
+                "silver_34",
+                "silver_35",
+                "silver_36",
+                "silver_37",
+                "silver_38",
+                "silver_39",
+                "silver_40",
+                "silver_41",
+                "silver_42",
+                "silver_43",
+                "silver_44",
+                "silver_45",
+                "silver_46",
+                "silver_47",
+                "silver_48",
+                "silver_49",
+                "silver_50",
+                "silver_51",
+                "silver_52",
+                "silver_53",
+                "silver_54",
+                "silver_55",
+                "silver_56",
+                "silver_57",
+                "silver_58",
+                "silver_0",
+                "silver_0",
+                "silver_0"
+              ],
+              "frame_duration_ms": 50,
+              "loop_mode": "Once"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 203,
+      "category": "vanish",
+      "entity_kind": "Item",
+      "position": [
+        254,
+        24
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              64,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "prologue_vanish.json",
+              "frame_tile_names": [
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0",
+                "vanish_1",
+                "vanish_2",
+                "vanish_3",
+                "vanish_4",
+                "vanish_5",
+                "vanish_6",
+                "vanish_7",
+                "vanish_8",
+                "vanish_9",
+                "vanish_10",
+                "vanish_0",
+                "vanish_0",
+                "vanish_0"
+              ],
+              "frame_duration_ms": 50,
+              "loop_mode": "Once"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 204,
+      "category": "linen",
+      "entity_kind": "Item",
+      "position": [
+        64,
+        296
+      ],
+      "size": [
+        176,
+        176
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              176,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "prologue_linen.json",
+              "frame_tile_names": [
+                "linen_0",
+                "linen_1",
+                "linen_2",
+                "linen_3",
+                "linen_4",
+                "linen_5",
+                "linen_6",
+                "linen_7",
+                "linen_8",
+                "linen_9",
+                "linen_10",
+                "linen_11",
+                "linen_12",
+                "linen_13",
+                "linen_14",
+                "linen_15",
+                "linen_16",
+                "linen_17",
+                "linen_18",
+                "linen_19",
+                "linen_20",
+                "linen_21",
+                "linen_22",
+                "linen_23",
+                "linen_24",
+                "linen_25",
+                "linen_26",
+                "linen_27",
+                "linen_28",
+                "linen_29",
+                "linen_30",
+                "linen_31",
+                "linen_32",
+                "linen_33",
+                "linen_34",
+                "linen_35",
+                "linen_36",
+                "linen_37",
+                "linen_38",
+                "linen_39",
+                "linen_40",
+                "linen_41",
+                "linen_42",
+                "linen_43",
+                "linen_44",
+                "linen_45",
+                "linen_46",
+                "linen_47",
+                "linen_48",
+                "linen_49",
+                "linen_50",
+                "linen_51",
+                "linen_52",
+                "linen_53",
+                "linen_54",
+                "linen_55",
+                "linen_56",
+                "linen_57",
+                "linen_58",
+                "linen_59",
+                "linen_60",
+                "linen_61",
+                "linen_62",
+                "linen_63",
+                "linen_64",
+                "linen_65",
+                "linen_66",
+                "linen_67",
+                "linen_68",
+                "linen_69",
+                "linen_70",
+                "linen_71",
+                "linen_72",
+                "linen_73",
+                "linen_74",
+                "linen_75",
+                "linen_76",
+                "linen_77",
+                "linen_78",
+                "linen_79",
+                "linen_80",
+                "linen_81",
+                "linen_82",
+                "linen_83",
+                "linen_84",
+                "linen_85",
+                "linen_86",
+                "linen_87",
+                "linen_88",
+                "linen_89",
+                "linen_90",
+                "linen_91",
+                "linen_92",
+                "linen_93",
+                "linen_94",
+                "linen_95",
+                "linen_96",
+                "linen_97",
+                "linen_98",
+                "linen_99",
+                "linen_100"
+              ],
+              "frame_duration_ms": 50,
+              "loop_mode": "Once"
+            },
+            "IdleDown": {
+              "state": "IdleDown",
+              "atlas_name": "prologue_linen.json",
+              "frame_tile_names": [
+                "linen_0"
+              ],
+              "frame_duration_ms": 50,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "IdleDown",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 205,
+      "category": "foam",
+      "entity_kind": "Item",
+      "position": [
+        91,
+        292
+      ],
+      "size": [
+        160,
+        160
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              160,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "prologue_foam.json",
+              "frame_tile_names": [
+                "foam_0",
+                "foam_1",
+                "foam_2",
+                "foam_3",
+                "foam_4",
+                "foam_5",
+                "foam_6",
+                "foam_7",
+                "foam_8",
+                "foam_9",
+                "foam_10",
+                "foam_11",
+                "foam_12",
+                "foam_13",
+                "foam_14",
+                "foam_15",
+                "foam_16",
+                "foam_17",
+                "foam_18",
+                "foam_19",
+                "foam_20",
+                "foam_21",
+                "foam_22",
+                "foam_23",
+                "foam_24",
+                "foam_25",
+                "foam_26",
+                "foam_27",
+                "foam_28",
+                "foam_29",
+                "foam_30",
+                "foam_31",
+                "foam_32",
+                "foam_33",
+                "foam_34",
+                "foam_35",
+                "foam_36",
+                "foam_37",
+                "foam_38",
+                "foam_39",
+                "foam_40",
+                "foam_41",
+                "foam_42",
+                "foam_43",
+                "foam_44",
+                "foam_45",
+                "foam_46",
+                "foam_47",
+                "foam_48",
+                "foam_49",
+                "foam_50"
+              ],
+              "frame_duration_ms": 100,
+              "loop_mode": "Once"
+            },
+            "IdleDown": {
+              "state": "IdleDown",
+              "atlas_name": "prologue_foam.json",
+              "frame_tile_names": [
+                "foam_0"
+              ],
+              "frame_duration_ms": 100,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "IdleDown",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 206,
+      "category": "tether",
+      "entity_kind": "Item",
+      "position": [
+        136,
+        584
+      ],
+      "size": [
+        96,
+        96
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              96,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "prologue_tether.json",
+              "frame_tile_names": [
+                "tether_0",
+                "tether_1",
+                "tether_2",
+                "tether_3",
+                "tether_4",
+                "tether_5",
+                "tether_6",
+                "tether_7",
+                "tether_8",
+                "tether_9",
+                "tether_10",
+                "tether_11",
+                "tether_12",
+                "tether_13",
+                "tether_14",
+                "tether_15",
+                "tether_16",
+                "tether_17",
+                "tether_18",
+                "tether_19",
+                "tether_20",
+                "tether_21",
+                "tether_22",
+                "tether_23",
+                "tether_24",
+                "tether_25",
+                "tether_26",
+                "tether_27",
+                "tether_28",
+                "tether_29",
+                "tether_30",
+                "tether_31",
+                "tether_32",
+                "tether_33",
+                "tether_34",
+                "tether_35",
+                "tether_36",
+                "tether_37",
+                "tether_38",
+                "tether_39",
+                "tether_40",
+                "tether_41",
+                "tether_42",
+                "tether_43",
+                "tether_44",
+                "tether_45",
+                "tether_46",
+                "tether_47",
+                "tether_48",
+                "tether_49",
+                "tether_50",
+                "tether_51",
+                "tether_52",
+                "tether_53",
+                "tether_54",
+                "tether_55",
+                "tether_56",
+                "tether_57",
+                "tether_58",
+                "tether_59",
+                "tether_60",
+                "tether_61",
+                "tether_62",
+                "tether_63",
+                "tether_64",
+                "tether_65",
+                "tether_66",
+                "tether_67",
+                "tether_68",
+                "tether_69",
+                "tether_70",
+                "tether_71",
+                "tether_72",
+                "tether_73",
+                "tether_74",
+                "tether_75",
+                "tether_76",
+                "tether_77",
+                "tether_78",
+                "tether_79",
+                "tether_80",
+                "tether_81",
+                "tether_82",
+                "tether_83",
+                "tether_84",
+                "tether_85",
+                "tether_86",
+                "tether_87",
+                "tether_88",
+                "tether_89",
+                "tether_90",
+                "tether_91",
+                "tether_92",
+                "tether_93",
+                "tether_94",
+                "tether_95",
+                "tether_96",
+                "tether_97",
+                "tether_98",
+                "tether_99",
+                "tether_100"
+              ],
+              "frame_duration_ms": 50,
+              "loop_mode": "Once"
+            },
+            "IdleDown": {
+              "state": "IdleDown",
+              "atlas_name": "prologue_tether.json",
+              "frame_tile_names": [
+                "tether_0"
+              ],
+              "frame_duration_ms": 50,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "IdleDown",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 207,
+      "category": "mist",
+      "entity_kind": "Item",
+      "position": [
+        64,
+        576
+      ],
+      "size": [
+        192,
+        192
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              192,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "prologue_mist.json",
+              "frame_tile_names": [
+                "mist_0",
+                "mist_1",
+                "mist_2",
+                "mist_3",
+                "mist_4",
+                "mist_5",
+                "mist_6",
+                "mist_7",
+                "mist_8",
+                "mist_9",
+                "mist_10",
+                "mist_11",
+                "mist_12",
+                "mist_13",
+                "mist_14",
+                "mist_15",
+                "mist_16",
+                "mist_17",
+                "mist_18",
+                "mist_19",
+                "mist_20",
+                "mist_21",
+                "mist_22",
+                "mist_23",
+                "mist_24",
+                "mist_25",
+                "mist_26",
+                "mist_27",
+                "mist_28",
+                "mist_29",
+                "mist_30",
+                "mist_31",
+                "mist_32",
+                "mist_32",
+                "mist_32",
+                "mist_32",
+                "mist_32",
+                "mist_31",
+                "mist_30",
+                "mist_33",
+                "mist_29",
+                "mist_27",
+                "mist_26",
+                "mist_34",
+                "mist_35",
+                "mist_36",
+                "mist_37",
+                "mist_38",
+                "mist_39",
+                "mist_40",
+                "mist_41"
+              ],
+              "frame_duration_ms": 100,
+              "loop_mode": "Once"
+            },
+            "IdleDown": {
+              "state": "IdleDown",
+              "atlas_name": "prologue_mist.json",
+              "frame_tile_names": [
+                "mist_0"
+              ],
+              "frame_duration_ms": 100,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "IdleDown",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 208,
+      "category": "road",
+      "entity_kind": "Item",
+      "position": [
+        112,
+        672
+      ],
+      "size": [
+        96,
+        96
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              96,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "prologue_road.json",
+              "frame_tile_names": [
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_1",
+                "road_2",
+                "road_3",
+                "road_4",
+                "road_5",
+                "road_6",
+                "road_7",
+                "road_8",
+                "road_9",
+                "road_10",
+                "road_11",
+                "road_12",
+                "road_13",
+                "road_14",
+                "road_15",
+                "road_16",
+                "road_17",
+                "road_18",
+                "road_19",
+                "road_20",
+                "road_21",
+                "road_22",
+                "road_23",
+                "road_24",
+                "road_25",
+                "road_26",
+                "road_27",
+                "road_28",
+                "road_29",
+                "road_30",
+                "road_31",
+                "road_32",
+                "road_33",
+                "road_34",
+                "road_35",
+                "road_36",
+                "road_37",
+                "road_38",
+                "road_39",
+                "road_40",
+                "road_41",
+                "road_42",
+                "road_43",
+                "road_44",
+                "road_45",
+                "road_46",
+                "road_47",
+                "road_48",
+                "road_49",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0",
+                "road_0"
+              ],
+              "frame_duration_ms": 50,
+              "loop_mode": "Once"
+            },
+            "IdleDown": {
+              "state": "IdleDown",
+              "atlas_name": "prologue_road.json",
+              "frame_tile_names": [
+                "road_0"
+              ],
+              "frame_duration_ms": 50,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "IdleDown",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 209,
+      "category": "echo",
+      "entity_kind": "Item",
+      "position": [
+        80,
+        607
+      ],
+      "size": [
+        160,
+        160
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              160,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "prologue_echo.json",
+              "frame_tile_names": [
+                "echo_0",
+                "echo_1",
+                "echo_2",
+                "echo_3",
+                "echo_4",
+                "echo_5",
+                "echo_6",
+                "echo_7",
+                "echo_8",
+                "echo_9",
+                "echo_10",
+                "echo_11",
+                "echo_12",
+                "echo_13",
+                "echo_14",
+                "echo_15",
+                "echo_16",
+                "echo_17",
+                "echo_18",
+                "echo_19",
+                "echo_20",
+                "echo_21",
+                "echo_22",
+                "echo_23",
+                "echo_24",
+                "echo_25",
+                "echo_26",
+                "echo_27",
+                "echo_28",
+                "echo_29",
+                "echo_30",
+                "echo_31",
+                "echo_32",
+                "echo_33",
+                "echo_34",
+                "echo_35",
+                "echo_36",
+                "echo_37",
+                "echo_38",
+                "echo_39",
+                "echo_40",
+                "echo_41",
+                "echo_42",
+                "echo_43",
+                "echo_44",
+                "echo_45",
+                "echo_46",
+                "echo_47",
+                "echo_48",
+                "echo_49",
+                "echo_50"
+              ],
+              "frame_duration_ms": 100,
+              "loop_mode": "Once"
+            },
+            "IdleDown": {
+              "state": "IdleDown",
+              "atlas_name": "prologue_echo.json",
+              "frame_tile_names": [
+                "echo_0"
+              ],
+              "frame_duration_ms": 100,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "IdleDown",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 210,
+      "category": "backwater",
+      "entity_kind": "Item",
+      "position": [
+        60,
+        864
+      ],
+      "size": [
+        192,
+        192
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              192,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "prologue_backwater.json",
+              "frame_tile_names": [
+                "backwater_0",
+                "backwater_1",
+                "backwater_2",
+                "backwater_3",
+                "backwater_4",
+                "backwater_5",
+                "backwater_6",
+                "backwater_7",
+                "backwater_8",
+                "backwater_9",
+                "backwater_10",
+                "backwater_11",
+                "backwater_12",
+                "backwater_13",
+                "backwater_14",
+                "backwater_15",
+                "backwater_16",
+                "backwater_17",
+                "backwater_18",
+                "backwater_19",
+                "backwater_20",
+                "backwater_21",
+                "backwater_22",
+                "backwater_23",
+                "backwater_24",
+                "backwater_25",
+                "backwater_26",
+                "backwater_27",
+                "backwater_28",
+                "backwater_29",
+                "backwater_30",
+                "backwater_31",
+                "backwater_32",
+                "backwater_33",
+                "backwater_34",
+                "backwater_35",
+                "backwater_36",
+                "backwater_37",
+                "backwater_38",
+                "backwater_39",
+                "backwater_40",
+                "backwater_41",
+                "backwater_42",
+                "backwater_43",
+                "backwater_44",
+                "backwater_45",
+                "backwater_46",
+                "backwater_47",
+                "backwater_48",
+                "backwater_49",
+                "backwater_50"
+              ],
+              "frame_duration_ms": 100,
+              "loop_mode": "Once"
+            },
+            "IdleDown": {
+              "state": "IdleDown",
+              "atlas_name": "prologue_backwater.json",
+              "frame_tile_names": [
+                "backwater_0"
+              ],
+              "frame_duration_ms": 100,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "IdleDown",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 211,
+      "category": "payment",
+      "entity_kind": "Item",
+      "position": [
+        128,
+        864
+      ],
+      "size": [
+        192,
+        192
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              192,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "prologue_payment.json",
+              "frame_tile_names": [
+                "payment_0",
+                "payment_0",
+                "payment_0",
+                "payment_0",
+                "payment_0",
+                "payment_0",
+                "payment_0",
+                "payment_1",
+                "payment_2",
+                "payment_3",
+                "payment_4",
+                "payment_5",
+                "payment_6",
+                "payment_7",
+                "payment_8",
+                "payment_9",
+                "payment_10",
+                "payment_11",
+                "payment_12",
+                "payment_13",
+                "payment_14",
+                "payment_15",
+                "payment_16",
+                "payment_17",
+                "payment_18",
+                "payment_19",
+                "payment_20",
+                "payment_21",
+                "payment_22",
+                "payment_23",
+                "payment_24",
+                "payment_25",
+                "payment_26",
+                "payment_27",
+                "payment_28",
+                "payment_29",
+                "payment_30",
+                "payment_31",
+                "payment_32",
+                "payment_33",
+                "payment_34",
+                "payment_35",
+                "payment_36",
+                "payment_37",
+                "payment_38",
+                "payment_39",
+                "payment_40",
+                "payment_41",
+                "payment_42",
+                "payment_42",
+                "payment_41",
+                "payment_43",
+                "payment_44",
+                "payment_45",
+                "payment_46",
+                "payment_47",
+                "payment_48",
+                "payment_49",
+                "payment_50",
+                "payment_51",
+                "payment_52",
+                "payment_53",
+                "payment_54",
+                "payment_55",
+                "payment_56",
+                "payment_57",
+                "payment_58",
+                "payment_59",
+                "payment_60",
+                "payment_61",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62",
+                "payment_62"
+              ],
+              "frame_duration_ms": 50,
+              "loop_mode": "Once"
+            },
+            "IdleDown": {
+              "state": "IdleDown",
+              "atlas_name": "prologue_payment.json",
+              "frame_tile_names": [
+                "payment_0"
+              ],
+              "frame_duration_ms": 50,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "IdleDown",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 212,
+      "category": "glint",
+      "entity_kind": "Item",
+      "position": [
+        104,
+        916
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              128,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "prologue_glint.json",
+              "frame_tile_names": [
+                "glint_0",
+                "glint_1",
+                "glint_2",
+                "glint_3",
+                "glint_4",
+                "glint_5",
+                "glint_6",
+                "glint_7",
+                "glint_8",
+                "glint_9",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_11",
+                "glint_12",
+                "glint_13",
+                "glint_14",
+                "glint_15",
+                "glint_14",
+                "glint_13",
+                "glint_12",
+                "glint_11",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10",
+                "glint_10"
+              ],
+              "frame_duration_ms": 50,
+              "loop_mode": "Once"
+            },
+            "IdleDown": {
+              "state": "IdleDown",
+              "atlas_name": "prologue_glint.json",
+              "frame_tile_names": [
+                "glint_0"
+              ],
+              "frame_duration_ms": 50,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "IdleDown",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 11,
+      "category": "Mother",
+      "entity_kind": "Npc",
+      "position": [
+        112,
+        1248
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": {
+        "offset": [
+          11,
+          13
+        ],
+        "size": [
+          10,
+          6
+        ],
+        "trigger": false
+      },
+      "solid": true,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "actors.json",
+              "frame_tile_names": [
+                "mother0",
+                "mother0",
+                "mother0",
+                "mother1",
+                "mother0",
+                "mother1"
+              ],
+              "frame_duration_ms": 325,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {
+        "interaction": {
+          "interaction_reach": 13
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": 14,
+      "position": [
+        24,
+        1208
+      ],
+      "size": [
+        80,
+        80
+      ],
+      "entity_kind": "Item",
+      "category": "ferry",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              80,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "tender",
+          "object_name": "moor"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": true
+    },
+    {
+      "id": 103,
+      "category": "reflection",
+      "entity_kind": "Item",
+      "position": [
+        -1,
+        1218
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 0,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "tidelight.json",
+              "frame_tile_names": [
+                "pool3_0",
+                "pool3_1",
+                "pool3_2",
+                "pool3_3",
+                "pool3_4",
+                "pool3_5",
+                "pool3_6",
+                "pool3_7"
+              ],
+              "frame_duration_ms": 202,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 104,
+      "category": "reflection",
+      "entity_kind": "Item",
+      "position": [
+        57,
+        1287
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 0,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "tidelight.json",
+              "frame_tile_names": [
+                "pool4_0",
+                "pool4_1",
+                "pool4_2",
+                "pool4_3",
+                "pool4_4",
+                "pool4_5",
+                "pool4_6",
+                "pool4_7"
+              ],
+              "frame_duration_ms": 154,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 106,
+      "category": "reflection",
+      "entity_kind": "Item",
+      "position": [
+        164,
+        1321
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 0,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "tidelight.json",
+              "frame_tile_names": [
+                "pool6_0",
+                "pool6_1",
+                "pool6_2",
+                "pool6_3",
+                "pool6_4",
+                "pool6_5",
+                "pool6_6",
+                "pool6_7"
+              ],
+              "frame_duration_ms": 200,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 107,
+      "category": "reflection",
+      "entity_kind": "Item",
+      "position": [
+        121,
+        1330
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 0,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "tidelight.json",
+              "frame_tile_names": [
+                "pool7_0",
+                "pool7_1",
+                "pool7_2",
+                "pool7_3",
+                "pool7_4",
+                "pool7_5",
+                "pool7_6",
+                "pool7_7"
+              ],
+              "frame_duration_ms": 152,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 86,
+      "category": "hemp",
+      "entity_kind": "Item",
+      "position": [
+        83,
+        1251
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "dock.json",
+              "frame_tile_names": [
+                "hemp5",
+                "hemp5",
+                "hemp5",
+                "hemp5",
+                "hemp5",
+                "hemp4",
+                "hemp3",
+                "hemp2",
+                "hemp1",
+                "hemp0",
+                "hemp0",
+                "hemp1",
+                "hemp0",
+                "hemp0",
+                "hemp0",
+                "hemp0",
+                "hemp0",
+                "hemp0",
+                "hemp0",
+                "hemp0",
+                "hemp0",
+                "hemp0",
+                "hemp0",
+                "hemp0",
+                "hemp0",
+                "hemp0",
+                "hemp0",
+                "hemp0",
+                "hemp0"
+              ],
+              "frame_duration_ms": 150,
+              "loop_mode": "Once"
+            },
+            "IdleDown": {
+              "state": "IdleDown",
+              "atlas_name": "dock.json",
+              "frame_tile_names": [
+                "hemp5"
+              ],
+              "frame_duration_ms": 150,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "IdleDown",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 88,
+      "category": "brace",
+      "entity_kind": "Item",
+      "position": [
+        160,
+        1248
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "dock.json",
+              "frame_tile_names": [
+                "brace0",
+                "brace0",
+                "brace0",
+                "brace0",
+                "brace1",
+                "brace2",
+                "brace2",
+                "brace4",
+                "brace5",
+                "brace5",
+                "brace5",
+                "brace4",
+                "brace3",
+                "brace3",
+                "brace2",
+                "brace1",
+                "brace1",
+                "brace0",
+                "brace0",
+                "brace0",
+                "brace0",
+                "brace0",
+                "brace0",
+                "brace0",
+                "brace0",
+                "brace0",
+                "brace0",
+                "brace0",
+                "brace0"
+              ],
+              "frame_duration_ms": 150,
+              "loop_mode": "Once"
+            },
+            "IdleDown": {
+              "state": "IdleDown",
+              "atlas_name": "dock.json",
+              "frame_tile_names": [
+                "brace0"
+              ],
+              "frame_duration_ms": 150,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "IdleDown",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    }
+  ],
+  "rules": {
+    "rules": [
+      {
+        "id": "Lowbank · New voyage",
+        "trigger": "OnStart",
+        "conditions": [],
+        "actions": [
+          {
+            "HideUi": {
+              "ui_id": "vitals"
+            }
+          },
+          {
+            "HideUi": {
+              "ui_id": "memories"
+            }
+          },
+          {
+            "HealEntity": {
+              "target": "Player",
+              "amount": 5
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "quay_raised",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "hood_down",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "resonance_ready",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "pulse_in_reach",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "heard_mother",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "rise",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "guard",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "wound",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "fares",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "wash_attempt",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "wash_raised",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "sleeve_found",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "laundress_aboard",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "speaking",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "marked",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "wail",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "wash_rise",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "wash_safe",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "pulse_flash",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "reach_10",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "reach_11",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "reach_12",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "rush",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "nave_safe",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "altar_safe",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "nave_rise",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "ring_moon",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "ring_fish",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "ring_reed",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "misstep",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "nave_attempt",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "nave_step",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "rusher_down",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "boy_aboard",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "boat_found",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "echo_awake",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "grove_step",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "shower_seen",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "shower",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "roots_raised",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "root_rise",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "near_stall",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "letter_found",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "ledger_found",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "bowls_found",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "near_rail",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "opening_tick",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          },
+          {
+            "PlayCue": {
+              "cue": "under_glass",
+              "gain": 100
+            }
+          }
+        ]
+      },
+      {
+        "id": "Lowbank · Tick 300",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "opening_tick",
+              "value": {
+                "type": "int",
+                "value": 299
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 200
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 201
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 202
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 203
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 204
+              },
+              "active": true
+            }
+          },
+          {
+            "PlayAnimation": {
+              "target": {
+                "Entity": 204
+              },
+              "state": "Idle"
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 205
+              },
+              "active": true
+            }
+          },
+          {
+            "PlayAnimation": {
+              "target": {
+                "Entity": 205
+              },
+              "state": "Idle"
+            }
+          },
+          {
+            "PlayCue": {
+              "cue": "open_air",
+              "gain": 74
+            }
+          }
+        ]
+      },
+      {
+        "id": "Lowbank · Tick 426",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "opening_tick",
+              "value": {
+                "type": "int",
+                "value": 425
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "PlayCue": {
+              "cue": "linen",
+              "gain": 87
+            }
+          }
+        ]
+      },
+      {
+        "id": "Lowbank · Tick 600",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "opening_tick",
+              "value": {
+                "type": "int",
+                "value": 599
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 204
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 205
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 206
+              },
+              "active": true
+            }
+          },
+          {
+            "PlayAnimation": {
+              "target": {
+                "Entity": 206
+              },
+              "state": "Idle"
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 207
+              },
+              "active": true
+            }
+          },
+          {
+            "PlayAnimation": {
+              "target": {
+                "Entity": 207
+              },
+              "state": "Idle"
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 208
+              },
+              "active": true
+            }
+          },
+          {
+            "PlayAnimation": {
+              "target": {
+                "Entity": 208
+              },
+              "state": "Idle"
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 209
+              },
+              "active": true
+            }
+          },
+          {
+            "PlayAnimation": {
+              "target": {
+                "Entity": 209
+              },
+              "state": "Idle"
+            }
+          },
+          {
+            "PlayCue": {
+              "cue": "mooring",
+              "gain": 48
+            }
+          }
+        ]
+      },
+      {
+        "id": "Lowbank · Tick 702",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "opening_tick",
+              "value": {
+                "type": "int",
+                "value": 701
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "PlayCue": {
+              "cue": "echo_bell",
+              "gain": 56
+            }
+          },
+          {
+            "Lighting": {
+              "position": [
+                160,
+                695
+              ],
+              "command": {
+                "PlayTimeline": {
+                  "timeline": "resound",
+                  "channel": "resound",
+                  "follow": false,
+                  "stack": false
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Lowbank · Tick 900",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "opening_tick",
+              "value": {
+                "type": "int",
+                "value": 899
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 206
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 207
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 208
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 209
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 210
+              },
+              "active": true
+            }
+          },
+          {
+            "PlayAnimation": {
+              "target": {
+                "Entity": 210
+              },
+              "state": "Idle"
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 211
+              },
+              "active": true
+            }
+          },
+          {
+            "PlayAnimation": {
+              "target": {
+                "Entity": 211
+              },
+              "state": "Idle"
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 212
+              },
+              "active": true
+            }
+          },
+          {
+            "PlayAnimation": {
+              "target": {
+                "Entity": 212
+              },
+              "state": "Idle"
+            }
+          },
+          {
+            "PlayCue": {
+              "cue": "penny",
+              "gain": 98
+            }
+          }
+        ]
+      },
+      {
+        "id": "Lowbank · Tick 915",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "opening_tick",
+              "value": {
+                "type": "int",
+                "value": 914
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "PlayCue": {
+              "cue": "copper",
+              "gain": 63
+            }
+          }
+        ]
+      },
+      {
+        "id": "Lowbank · Tick 1032",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "opening_tick",
+              "value": {
+                "type": "int",
+                "value": 1031
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "PlayCue": {
+              "cue": "copper",
+              "gain": 100
+            }
+          }
+        ]
+      },
+      {
+        "id": "Lowbank · Tick 1100",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "opening_tick",
+              "value": {
+                "type": "int",
+                "value": 1099
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "Lighting": {
+              "position": [
+                216,
+                999
+              ],
+              "command": {
+                "PlayTimeline": {
+                  "timeline": "gleam",
+                  "channel": "gleam",
+                  "follow": false,
+                  "stack": false
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Lowbank · Tick 1200",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "opening_tick",
+              "value": {
+                "type": "int",
+                "value": 1199
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 210
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 211
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 212
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 86
+              },
+              "active": true
+            }
+          },
+          {
+            "PlayAnimation": {
+              "target": {
+                "Entity": 86
+              },
+              "state": "Idle"
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 88
+              },
+              "active": true
+            }
+          },
+          {
+            "PlayAnimation": {
+              "target": {
+                "Entity": 88
+              },
+              "state": "Idle"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Lowbank · Tick 1220",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "opening_tick",
+              "value": {
+                "type": "int",
+                "value": 1219
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "PlayCue": {
+              "cue": "mooring",
+              "gain": 85
+            }
+          }
+        ]
+      },
+      {
+        "id": "Lowbank · Advance",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagGreaterThan": {
+              "flag": "opening_tick",
+              "value": 0
+            }
+          }
+        ],
+        "actions": [
+          {
+            "IncrementFlag": {
+              "flag": "opening_tick",
+              "amount": 1
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "presentation": {
+    "duration_ticks": 1440,
+    "skip_hold_ticks": 30,
+    "next_scene": "01_Quay",
+    "spawn_point_id": "start",
+    "shots": [
+      {
+        "at_tick": 0,
+        "camera_origin": [
+          0,
+          0
+        ]
+      },
+      {
+        "at_tick": 300,
+        "camera_origin": [
+          0,
+          288
+        ]
+      },
+      {
+        "at_tick": 600,
+        "camera_origin": [
+          0,
+          576
+        ]
+      },
+      {
+        "at_tick": 900,
+        "camera_origin": [
+          0,
+          864
+        ]
+      },
+      {
+        "at_tick": 1200,
+        "camera_origin": [
+          0,
+          1152
+        ]
+      }
+    ]
+  },
+  "lighting": {
+    "lights": [
+      {
+        "id": "depth",
+        "position": [
+          150,
+          59
+        ],
+        "preset": "moonlight",
+        "radius": 103,
+        "intensity": 0.65,
+        "motion": "pulse",
+        "period": 159
+      },
+      {
+        "id": "first_air",
+        "position": [
+          210,
+          333
+        ],
+        "preset": "warm_lantern",
+        "radius": 94,
+        "intensity": 0.6,
+        "motion": "flicker",
+        "period": 133
+      },
+      {
+        "id": "bronze",
+        "position": [
+          149,
+          622
+        ],
+        "preset": "warm_lantern",
+        "radius": 50,
+        "intensity": 1.1,
+        "motion": "flicker",
+        "period": 181
+      },
+      {
+        "id": "channel",
+        "position": [
+          160,
+          723
+        ],
+        "preset": "jade",
+        "radius": 75,
+        "intensity": 0.65,
+        "motion": "pulse",
+        "period": 203
+      },
+      {
+        "id": "tallow",
+        "position": [
+          140,
+          992
+        ],
+        "preset": "warm_lantern",
+        "radius": 96,
+        "intensity": 1.3,
+        "motion": "flicker",
+        "period": 182
+      },
+      {
+        "id": "coin",
+        "position": [
+          120,
+          1253
+        ],
+        "preset": "warm_lantern",
+        "radius": 53,
+        "intensity": 2.1,
+        "motion": "flicker",
+        "period": 207
+      },
+      {
+        "id": "rail",
+        "position": [
+          186,
+          1258
+        ],
+        "preset": "moonlight",
+        "radius": 94,
+        "intensity": 1.35,
+        "motion": "pulse",
+        "period": 188
+      },
+      {
+        "id": "ferry",
+        "position": [
+          57,
+          1223
+        ],
+        "preset": "moonlight",
+        "radius": 69,
+        "intensity": 1.35,
+        "motion": "pulse",
+        "period": 204
+      },
+      {
+        "id": "awning",
+        "position": [
+          159,
+          1113
+        ],
+        "preset": "moonlight",
+        "radius": 97,
+        "intensity": 1.4,
+        "motion": "pulse",
+        "period": 196
+      },
+      {
+        "id": "lantern0",
+        "position": [
+          15,
+          1177
+        ],
+        "preset": "warm_lantern",
+        "radius": 62,
+        "intensity": 1.75,
+        "motion": "flicker",
+        "period": 206
+      },
+      {
+        "id": "lantern1",
+        "position": [
+          235,
+          1221
+        ],
+        "preset": "warm_lantern",
+        "radius": 62,
+        "intensity": 1.75,
+        "motion": "flicker",
+        "period": 200
+      },
+      {
+        "id": "lantern2",
+        "position": [
+          288,
+          1221
+        ],
+        "preset": "warm_lantern",
+        "radius": 62,
+        "intensity": 1.75,
+        "motion": "flicker",
+        "period": 163
+      }
+    ],
+    "ambient": {
+      "color": "#C9D3EC",
+      "intensity": 0.93
+    },
+    "timelines": [
+      {
+        "id": "gleam",
+        "tracks": [
+          {
+            "preset": "warm_lantern",
+            "shape": "point",
+            "offset": [
+              0,
+              0
+            ],
+            "glow": 12,
+            "keys": [
+              {
+                "tick": 0,
+                "radius": 3,
+                "percent": 0
+              },
+              {
+                "tick": 34,
+                "radius": 22,
+                "percent": 165
+              },
+              {
+                "tick": 68,
+                "radius": 22,
+                "percent": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "resound",
+        "tracks": [
+          {
+            "preset": "jade",
+            "shape": "point",
+            "offset": [
+              0,
+              0
+            ],
+            "glow": 12,
+            "keys": [
+              {
+                "tick": 0,
+                "radius": 3,
+                "percent": 0
+              },
+              {
+                "tick": 46,
+                "radius": 84,
+                "percent": 165
+              },
+              {
+                "tick": 92,
+                "radius": 84,
+                "percent": 0
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

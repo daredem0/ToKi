@@ -68,6 +68,7 @@ struct MusicPlayback {
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum TransitionPhase {
     Idle,
+    Cut(SceneSwitchRequest),
     FadingOut {
         request: SceneSwitchRequest,
         target_track_id: Option<String>,
@@ -113,7 +114,7 @@ impl SceneTransitionController {
 
     pub(crate) fn fade_alpha(&self) -> f32 {
         match &self.phase {
-            TransitionPhase::Idle => 0.0,
+            TransitionPhase::Idle | TransitionPhase::Cut(_) => 0.0,
             TransitionPhase::FadingOut {
                 elapsed_ms,
                 duration_ms,
@@ -125,6 +126,14 @@ impl SceneTransitionController {
                 ..
             } => 1.0 - (*elapsed_ms as f32 / *duration_ms as f32).clamp(0.0, 1.0),
         }
+    }
+
+    pub(crate) fn request_cut(&mut self, request: SceneSwitchRequest) -> bool {
+        if self.is_active() {
+            return false;
+        }
+        self.phase = TransitionPhase::Cut(request);
+        true
     }
 
     pub(crate) fn request_scene_switch(
@@ -217,6 +226,7 @@ impl SceneTransitionController {
     ) -> TransitionAdvance {
         match &mut self.phase {
             TransitionPhase::Idle => TransitionAdvance::None,
+            TransitionPhase::Cut(request) => TransitionAdvance::ReadyToSwap(request.clone()),
             TransitionPhase::FadingOut {
                 request,
                 same_track,
@@ -272,7 +282,13 @@ impl SceneTransitionController {
         audio: &mut impl TransitionAudioSink,
         success: bool,
         resolved_track_id: Option<&str>,
+        base_music_percent: u8,
     ) -> Result<(), Box<dyn std::error::Error>> {
+        if matches!(&self.phase, TransitionPhase::Cut(_)) {
+            self.phase = TransitionPhase::Idle;
+            self.ensure_scene_music(audio, resolved_track_id, base_music_percent)?;
+            return Ok(());
+        }
         let TransitionPhase::FadingOut {
             target_track_id,
             same_track,
@@ -338,7 +354,7 @@ impl SceneTransitionController {
 
     fn active_duration_ms(&self) -> u32 {
         match &self.phase {
-            TransitionPhase::Idle => self.fade_duration_ms,
+            TransitionPhase::Idle | TransitionPhase::Cut(_) => self.fade_duration_ms,
             TransitionPhase::FadingOut { duration_ms, .. }
             | TransitionPhase::FadingIn { duration_ms, .. } => *duration_ms,
         }
@@ -379,6 +395,32 @@ mod tests {
         fn stop_channel(&mut self, channel: &str) {
             self.stops.push(channel.to_string());
         }
+    }
+
+    #[test]
+    fn presentation_cut_swaps_without_a_black_frame_or_extra_wait() {
+        let mut controller = SceneTransitionController::new(RuntimeTransitionOptions {
+            fade_duration_ms: 180,
+        });
+        let mut audio = FakeAudioSink::default();
+        let request = SceneSwitchRequest {
+            scene_name: "Scene B".into(),
+            spawn_point_id: "entry_b".into(),
+            transition: None,
+            duration_ms: Some(0),
+        };
+        assert!(controller.request_cut(request.clone()));
+        assert_eq!(
+            controller.advance(0, &mut audio, 80),
+            TransitionAdvance::ReadyToSwap(request)
+        );
+        assert_eq!(controller.fade_alpha(), 0.);
+        controller
+            .complete_scene_switch(&mut audio, true, Some("bed"), 80)
+            .unwrap();
+        assert_eq!(controller.fade_alpha(), 0.);
+        assert!(!controller.is_active());
+        assert_eq!(audio.volume_changes.last().unwrap().1, 80);
     }
 
     #[test]
@@ -434,7 +476,7 @@ mod tests {
         );
         let _ = controller.advance(100, &mut audio, 80);
         controller
-            .complete_scene_switch(&mut audio, true, Some("track_a"))
+            .complete_scene_switch(&mut audio, true, Some("track_a"), 80)
             .expect("complete should succeed");
         let _ = controller.advance(100, &mut audio, 80);
 
@@ -466,7 +508,7 @@ mod tests {
         );
         let _ = controller.advance(100, &mut audio, 80);
         controller
-            .complete_scene_switch(&mut audio, true, Some("track_b"))
+            .complete_scene_switch(&mut audio, true, Some("track_b"), 80)
             .expect("complete should succeed");
 
         assert_eq!(

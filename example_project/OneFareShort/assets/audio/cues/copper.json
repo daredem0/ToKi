@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "id": "copper",
+  "kind": "one_shot",
+  "bus": "environment",
+  "clips": [
+    "copper"
+  ],
+  "priority": 65
+}

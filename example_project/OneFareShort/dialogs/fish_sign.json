@@ -1,0 +1,23 @@
+{
+  "id": "fish_sign",
+  "title": "Fish market",
+  "entry_node_id": "line0",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "line0",
+      "speaker_name": "Kit",
+      "body": "In fog the fishers rang first. Then the reed cutters.",
+      "kind": "line",
+      "next_node_id": "line1"
+    },
+    {
+      "id": "line1",
+      "speaker_name": "Kit",
+      "body": "Mother rang last. The moon was our mark.",
+      "kind": "end",
+      "outcome_id": "done"
+    }
+  ]
+}
