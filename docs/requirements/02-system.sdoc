@@ -1674,9 +1674,9 @@ TITLE: Combat and autonomous behavior
 UID: SYS-089
 STATUS: Draft
 TITLE: Perform a primary action
-STATEMENT: ToKi shall trigger one primary attack for a new Space press on each eligible active character with a playable directional or generic attack clip.
+STATEMENT: ToKi shall trigger one primary attack for a new press of the project primary key (Space by default) on each eligible active character with a playable directional or generic attack clip.
 COMMENT: >>>
-**Check**  Hold Space for several frames, release and press again. Compare attack starts with and without a suitable clip and with another character on the same profile.
+**Check**  Hold Space for several frames, release and press again. Repeat with the primary action bound to 1. Compare attack starts with and without a suitable clip and with another character on the same profile.
 
 **Source**  `crates/toki-runtime/src/systems/game_manager.rs`, `crates/toki-core/src/game/combat.rs#trigger_entity_primary_action`
 
@@ -1710,7 +1710,7 @@ STATUS: Draft
 TITLE: Launch a projectile
 STATEMENT: ToKi shall launch an authored primary projectile in the facing direction on a successful attack when its dimensions and lifetime are positive.
 COMMENT: >>>
-**Check**  Give an attacker both a close target and a projectile. Check spawn offset, direction, ownership and close-range hit, then try zero lifetime.
+**Check**  Set a launch distance on an attacker with padded artwork and try a close shot. Remove the setting. Give an attacker both a close target and a projectile. Check spawn offset, direction, ownership and close-range hit, then try zero lifetime.
 
 **Source**  `crates/toki-core/src/game/combat.rs#spawn_primary_projectile`
 

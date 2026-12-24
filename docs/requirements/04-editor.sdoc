@@ -353,11 +353,11 @@ STATUS: Draft
 TITLE: Apply project settings
 STATEMENT: The editor shall transfer changed settings from an applied draft into the current project and mark that project dirty.
 COMMENT: >>>
-**Check**  Apply a changed mixer and viewport draft. Check the in-memory values and dirty state, then save and read the metadata back.
+**Check**  Check that two actions cannot share a key and that the dodge distance and backstep setting survive undo, redo and a save. Apply a changed mixer and viewport draft. Check the in-memory values and dirty state, then save and read the metadata back.
 
 **Source**  `crates/toki-editor/src/project/settings.rs#apply_project_settings_draft`, `crates/toki-editor/src/ui/inspector/project/general.rs#render_general_section`
 
-**Related tests**  `crates/toki-editor/src/project/settings.rs#apply_project_settings_draft_updates_metadata_and_marks_project_dirty`, `crates/toki-editor/src/project/settings.rs#viewport_settings_round_trip_through_project_draft`, `crates/toki-editor/src/project/settings.rs#applied_viewport_settings_persist_through_project_metadata_save_and_load`
+**Related tests**  `crates/toki-editor/src/editor_app/example_workflow_tests.rs#one_fare_short_reopens_with_tuned_controls_and_a_playable_crossing`, `crates/toki-editor/src/project/settings.rs#action_layout_can_be_tuned_and_reopened_without_changing_other_projects`, `crates/toki-editor/src/project/settings.rs#apply_project_settings_draft_updates_metadata_and_marks_project_dirty`, `crates/toki-editor/src/project/settings.rs#viewport_settings_round_trip_through_project_draft`, `crates/toki-editor/src/project/settings.rs#applied_viewport_settings_persist_through_project_metadata_save_and_load`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1889,9 +1889,9 @@ RELATIONS:
 UID: EDIT-108
 STATUS: Draft
 TITLE: Initialize a primary projectile
-STATEMENT: The editor shall start a newly enabled projectile with no sheet or object selected, size 8 by 8, speed 200, damage 10, lifetime 60 ticks and zero offset.
+STATEMENT: The editor shall start a newly enabled projectile with no sheet or object selected, size 8 by 8, speed 200, damage 10, lifetime 60 ticks, zero offset and no custom launch distance.
 COMMENT: >>>
-**Check**  Enable the component on an empty definition, inspect the defaults, assign artwork and change its lifetime. Disable the component and check that its payload is removed.
+**Check**  Enable the component on an empty definition, inspect the defaults, assign artwork and change its lifetime. Set the forward distance, save and reopen the definition, then restore automatic distance. Disable the component and check that its payload is removed.
 
 **Source**  `crates/toki-editor/src/ui/entity_editor/defaults.rs#default_projectile_def`, `crates/toki-editor/src/ui/entity_editor/edit_state.rs#toggle_projectile`, `crates/toki-editor/src/ui/panels/entity_editor/components.rs#render_projectile_section`
 <<<

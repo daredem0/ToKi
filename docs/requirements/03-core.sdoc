@@ -1144,6 +1144,22 @@ RELATIONS:
   VALUE: SYS-086
 
 [REQUIREMENT]
+UID: CORE-275
+STATUS: Draft
+TITLE: Dodge with directional movement or a backstep
+STATEMENT: A configured dodge shall replace ordinary walking for the player, lock the initial nonzero direction, normalize diagonal travel and stop at solid obstacles and bounds. The direction shall come from held movement by default. In backstep mode the player shall retreat opposite the current facing even at rest and keep that facing through landing. Each crossed tile shall remain eligible for transition triggers. The cooldown and remaining travel shall survive a slot reload.
+COMMENT: >>>
+**Check**  Hold a direction and press Dodge once. Release movement, attempt another press during recovery, then repeat diagonally and against a wall. Save during the move and compare the landing and bell count with an uninterrupted run. Enable backstep, stand still facing left, press Dodge and hold Up during travel. Check that the player lands to the right while facing left and can immediately attack left.
+
+**Source**  `crates/toki-core/src/game/dodge.rs`, `crates/toki-core/src/game/movement.rs#hop`, `crates/toki-core/src/game/rules/transitions.rs#detect_tile_transitions`
+
+**Related tests**  `crates/toki-core/tests/game.rs#directional_dodge_locks_travel_and_does_not_repeat_or_stack_walking`, `crates/toki-core/tests/game.rs#dodge_lifts_only_the_visible_pose_and_respects_solids`, `crates/toki-runtime/tests/one_fare_short.rs#loading_during_a_hop_keeps_the_trajectory_and_rings_only_once`, `crates/toki-runtime/tests/one_fare_short.rs#space_alone_backsteps_away_from_facing_even_with_conflicting_input`, `crates/toki-runtime/tests/one_fare_short.rs#hit_backstep_and_hit_again_without_turning_or_waiting_for_windup`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-080
+
+[REQUIREMENT]
 UID: CORE-042
 STATUS: Draft
 TITLE: Dispatch movement by profile
@@ -1501,7 +1517,7 @@ COMMENT: >>>
 
 **Source**  `crates/toki-core/src/game/combat.rs#trigger_entity_primary_action`, `crates/toki-core/src/game/animation.rs#directional_attack_state`
 
-**Related tests**  `crates/toki-core/tests/game.rs#primary_action_spawns_projectile_when_authored`, `crates/toki-core/tests/game.rs#primary_action_damages_adjacent_target_once_per_press`, `crates/toki-runtime/src/systems/game_manager_tests.rs#player_wasd_space_triggers_primary_action_attack_when_clip_exists`
+**Related tests**  `crates/toki-runtime/tests/one_fare_short.rs#oar_strike_has_no_dead_zone_between_the_blade_and_the_crescent`, `crates/toki-core/tests/game.rs#primary_action_spawns_projectile_when_authored`, `crates/toki-core/tests/game.rs#primary_action_damages_adjacent_target_once_per_press`, `crates/toki-runtime/src/systems/game_manager_tests.rs#player_wasd_space_triggers_primary_action_attack_when_clip_exists`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1565,7 +1581,7 @@ RELATIONS:
 UID: CORE-065
 STATUS: Draft
 TITLE: Initialize a shot
-STATEMENT: The simulation shall place an eligible primary projectile at the attacker's position plus the authored offset and one attacker width or height along the facing axis, setting velocity to the facing vector times speed.
+STATEMENT: The simulation shall place an eligible primary projectile at the attacker's position plus the authored offset and the launch distance along the facing axis, setting velocity to the facing vector times speed. An omitted distance shall use one attacker width for horizontal shots or one attacker height for vertical shots.
 COMMENT: >>>
 **Check**  Use a non-square attacker with an asymmetric offset. Check initial position and signed velocity in all four directions before the projectile update.
 

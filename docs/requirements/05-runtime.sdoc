@@ -245,14 +245,14 @@ RELATIONS:
 [REQUIREMENT]
 UID: RUN-008
 STATUS: Draft
-TITLE: Route Space as a profile action
-STATEMENT: The runtime shall translate gameplay Space into press and release of the PlayerWasd primary action, independent of the global AttackPrimary key available to rules.
+TITLE: Route project actions and preserve the default bindings
+STATEMENT: The runtime shall map the configured gameplay keys to the PlayerWasd primary, optional secondary and optional dodge actions, and record and replay the logical actions. With no override, Space activates only the primary action, independent of the global AttackPrimary key available to rules.
 COMMENT: >>>
-**Check**  Set up an attack clip and a rule observing the global attack key. Press Space, inspect the pending action and global held keys, then deliver AttackPrimary directly to the core and compare outcomes.
+**Check**  Bind 1, 2 and Space and verify that Space confirms a menu choice. Remove the override. Set up an attack clip and a rule observing the global attack key. Press Space, inspect the pending action and global held keys, then deliver AttackPrimary directly to the core and compare outcomes.
 
 **Source**  `crates/toki-runtime/src/systems/game_manager.rs#translate_keycode`, `crates/toki-core/src/game/input.rs#handle_profile_action_press`, `crates/toki-core/src/game/input_state.rs`
 
-**Related tests**  `crates/toki-core/src/game/input_state.rs#profile_action_press_is_edge_triggered_until_release`, `crates/toki-core/tests/rules.rs#on_key_attack_primary_fires_when_attack_primary_key_is_held`, `crates/toki-runtime/src/systems/game_manager_tests.rs#player_wasd_space_triggers_primary_action_attack_when_clip_exists`, `crates/toki-runtime/tests/bellwake.rs#both_notes_can_be_recovered_mine_first_with_the_starting_gear`
+**Related tests**  `crates/toki-runtime/src/app_tests.rs#action_controls_translate_and_replay_without_changing_legacy_keys`, `crates/toki-runtime/tests/one_fare_short.rs#holding_secondary_never_spends_a_new_charge`, `crates/toki-core/src/game/input_state.rs#profile_action_press_is_edge_triggered_until_release`, `crates/toki-core/tests/rules.rs#on_key_attack_primary_fires_when_attack_primary_key_is_held`, `crates/toki-runtime/src/systems/game_manager_tests.rs#player_wasd_space_triggers_primary_action_attack_when_clip_exists`, `crates/toki-runtime/tests/bellwake.rs#both_notes_can_be_recovered_mine_first_with_the_starting_gear`
 <<<
 RELATIONS:
 - TYPE: Parent

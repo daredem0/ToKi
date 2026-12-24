@@ -372,3 +372,26 @@ In **Weather & Daylight**, choose **Rain loop** and optionally **Heavy rain**. S
 **Project → Audio → Sound cues** sets defaults for Effects, Combat, Environment and UI. In Bellwake press **Esc → Audio** to change the player mix. Other games can expose the same panel with the `open_audio_settings` menu action. Set Environment to zero to mute the weather while keeping the rain visible. Old Movement, Collision and Music sliders still control their original channels.
 
 Use **Inspect play → Sound cues** to see recent decisions, including the tick, source, chosen recording, bus and reasons for skipped requests. If a rapid attack sounds crowded, increase the enemy hurt cue's cooldown before reducing the volume of every combat sound. Set the voice limit by source to let different creatures speak independently. A higher priority protects important warnings when the overall budget fills.
+
+## Player actions
+
+In **Project → Player controls**, the Classic layout uses Space for primary attacks. **1 / 2 / Space** gives separate keys to the primary attack, secondary rule and dodge. Pick distinct keys. WASD still moves, E interacts, and Space still confirms menus. Inspect play records the actions, so the same recording can use a different physical layout.
+
+The [One Fare Short preview](../example_project/OneFareShort/) uses these settings in `project.toml`.
+
+```toml
+[runtime.controls]
+primary = "digit1"
+secondary = "digit2"
+dodge = "space"
+backstep = true
+distance = 32
+duration = 9
+cooldown = 36
+```
+
+- A primary press starts an attack clip for the facing direction or the generic attack clip. In **Entity editor → Projectile Settings**, set the spawn offset from the upper left of the actor, then optionally set the launch distance along its facing. Omit the distance to keep the sprite width or height. For a 32 px actor and a 12 px shot, an offset of (10, 10) centres the shot before the forward displacement. Kit uses 7 px of displacement. The initial movement step also counts toward reach. To deal damage only with the projectile, set both current and base attack power to zero.
+- An assigned secondary key reaches **On Key → AttackSecondary** once per press. The scene decides whether to spend a charge. An empty press can safely do nothing.
+- By default a movable WASD player dodges in the held direction. Enable **Backstep away from facing** on a player with directional clips to retreat while keeping aim. Press Dodge at a standstill or while moving. For example, Kit faces left, steps back to the right and can cast left again on landing.
+- One press travels up to the configured distance in pixels. Timing is in 60 Hz ticks. Cooldown starts at launch. The visible lift leaves the collider on the ground, so walls, actors and tile entries still matter. A dodge takes priority over attack presses during the move.
+- Custom menu hints and HUD keycaps are authored assets. Update them when changing bindings.

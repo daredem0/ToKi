@@ -2605,9 +2605,9 @@ RELATIONS:
 UID: DATA-130
 STATUS: Draft
 TITLE: Validate projectile configuration
-STATEMENT: Both schemas shall require nonempty sheet and object names, positive dimensions and lifetime, nonnegative integer speed and integer damage on a primary projectile, with the definition schema additionally requiring nonnegative damage.
+STATEMENT: Both schemas shall require nonempty sheet and object names, positive dimensions and lifetime, nonnegative integer speed and integer damage on a primary projectile, with the definition schema additionally requiring nonnegative damage. When supplied, launch distance shall be an integer from 0 to 65535 pixels.
 COMMENT: >>>
-**Check**  In both forms check lifetime zero and one, negative speed and negative damage. Confirm that a signed spawn offset is allowed. Compare the two damage results.
+**Check**  In both forms check lifetime zero and one, negative speed and negative damage. Confirm that a signed spawn offset is allowed. Test the optional launch distance at 0 and 65535, outside this range and absent. Compare the two damage results.
 
 **Source**  `crates/toki-schemas/schemas/entity.json`, `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/entity/model.rs`
 
