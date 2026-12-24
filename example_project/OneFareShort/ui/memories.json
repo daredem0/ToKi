@@ -1,0 +1,91 @@
+{
+  "id": "memories",
+  "title": "Memories",
+  "startup_visible": true,
+  "root": {
+    "id": "root",
+    "title": "Memories",
+    "layout": {
+      "anchor": "stretch",
+      "size": [
+        320,
+        192
+      ],
+      "padding": {},
+      "margin": {}
+    },
+    "kind": {
+      "kind": "grid_container",
+      "columns": 1,
+      "spacing": {}
+    },
+    "children": [
+      {
+        "id": "memory_sleeve",
+        "title": "Memories",
+        "layout": {
+          "offset": [
+            26,
+            170
+          ],
+          "size": [
+            76,
+            16
+          ],
+          "margin": {},
+          "padding": {}
+        },
+        "kind": {
+          "kind": "image",
+          "atlas": "memories",
+          "tile": "sleeve"
+        },
+        "visible_if": "flags.sleeve_found && !flags.boat_found"
+      },
+      {
+        "id": "memory_boat",
+        "title": "Memories",
+        "layout": {
+          "offset": [
+            26,
+            170
+          ],
+          "size": [
+            76,
+            16
+          ],
+          "margin": {},
+          "padding": {}
+        },
+        "kind": {
+          "kind": "image",
+          "atlas": "memories",
+          "tile": "boat"
+        },
+        "visible_if": "flags.boat_found && !flags.sleeve_found"
+      },
+      {
+        "id": "memory_both",
+        "title": "Memories",
+        "layout": {
+          "offset": [
+            26,
+            170
+          ],
+          "size": [
+            76,
+            16
+          ],
+          "margin": {},
+          "padding": {}
+        },
+        "kind": {
+          "kind": "image",
+          "atlas": "memories",
+          "tile": "both"
+        },
+        "visible_if": "flags.sleeve_found && flags.boat_found"
+      }
+    ]
+  }
+}

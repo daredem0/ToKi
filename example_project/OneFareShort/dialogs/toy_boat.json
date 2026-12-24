@@ -1,0 +1,23 @@
+{
+  "id": "toy_boat",
+  "title": "The Sunken Nave",
+  "entry_node_id": "line0",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "line0",
+      "speaker_name": "The underside of the hull",
+      "body": "Three little cuts. The last one crooked.",
+      "kind": "line",
+      "next_node_id": "line1"
+    },
+    {
+      "id": "line1",
+      "speaker_name": "Memory found · Toy boat",
+      "body": "Just like the ones on my oar.",
+      "kind": "end",
+      "outcome_id": "found"
+    }
+  ]
+}

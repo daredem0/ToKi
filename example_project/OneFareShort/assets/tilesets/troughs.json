@@ -1,0 +1,338 @@
+{
+  "tile_size": [
+    16,
+    16
+  ],
+  "entries": {
+    "laundry/tile/dark0_0": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "dark0_0"
+    },
+    "laundry/tile/dark1_0": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "dark1_0"
+    },
+    "laundry/tile/dark2_0": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "dark2_0"
+    },
+    "laundry/tile/dark3_0": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "dark3_0"
+    },
+    "laundry/tile/light0_0": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "light0_0"
+    },
+    "laundry/tile/light1_0": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "light1_0"
+    },
+    "laundry/tile/light2_0": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "light2_0"
+    },
+    "laundry/tile/light3_0": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "light3_0"
+    },
+    "laundry/tile/dark0_1": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "dark0_1"
+    },
+    "laundry/tile/dark1_1": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "dark1_1"
+    },
+    "laundry/tile/dark2_1": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "dark2_1"
+    },
+    "laundry/tile/dark3_1": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "dark3_1"
+    },
+    "laundry/tile/light0_1": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "light0_1"
+    },
+    "laundry/tile/light1_1": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "light1_1"
+    },
+    "laundry/tile/light2_1": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "light2_1"
+    },
+    "laundry/tile/light3_1": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "light3_1"
+    },
+    "laundry/tile/dark0_2": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "dark0_2"
+    },
+    "laundry/tile/dark1_2": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "dark1_2"
+    },
+    "laundry/tile/dark2_2": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "dark2_2"
+    },
+    "laundry/tile/dark3_2": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "dark3_2"
+    },
+    "laundry/tile/light0_2": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "light0_2"
+    },
+    "laundry/tile/light1_2": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "light1_2"
+    },
+    "laundry/tile/light2_2": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "light2_2"
+    },
+    "laundry/tile/light3_2": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "light3_2"
+    },
+    "laundry/tile/buttress1": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "buttress1"
+    },
+    "laundry/tile/ledge2": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "ledge2"
+    },
+    "laundry/tile/ledge3": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "ledge3"
+    },
+    "laundry/tile/ledge4": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "ledge4"
+    },
+    "laundry/tile/ledge0": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "ledge0"
+    },
+    "laundry/tile/ledge1": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "ledge1"
+    },
+    "laundry/tile/pool3": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "pool3"
+    },
+    "laundry/tile/pool4": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "pool4"
+    },
+    "laundry/tile/pool0": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "pool0"
+    },
+    "laundry/tile/pool1": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "pool1"
+    },
+    "laundry/tile/pool2": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "pool2"
+    },
+    "laundry/tile/buttress0": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "buttress0"
+    },
+    "laundry/tile/buttress3": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "buttress3"
+    },
+    "laundry/tile/slate2": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "slate2"
+    },
+    "laundry/tile/slate1": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "slate1"
+    },
+    "laundry/tile/slate0": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "slate0"
+    },
+    "laundry/tile/slate4": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "slate4"
+    },
+    "laundry/tile/slate3": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "slate3"
+    },
+    "laundry/tile/buttress4": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "buttress4"
+    },
+    "laundry/tile/edge2": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "edge2"
+    },
+    "laundry/tile/edge4": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "edge4"
+    },
+    "laundry/tile/edge1": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "edge1"
+    },
+    "laundry/tile/edge3": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "edge3"
+    },
+    "laundry/tile/edge0": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "edge0"
+    },
+    "laundry/tile/buttress2": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "buttress2"
+    },
+    "laundry/tile/drain25_6": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "drain25_6"
+    },
+    "laundry/tile/drain26_6": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "drain26_6"
+    },
+    "laundry/tile/drain27_6": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "drain27_6"
+    },
+    "laundry/tile/submerged0": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "submerged0"
+    },
+    "laundry/tile/submerged3": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "submerged3"
+    },
+    "laundry/tile/submerged1": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "submerged1"
+    },
+    "laundry/tile/drain25_7": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "drain25_7"
+    },
+    "laundry/tile/drain26_7": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "drain26_7"
+    },
+    "laundry/tile/drain27_7": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "drain27_7"
+    },
+    "laundry/tile/submerged2": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "submerged2"
+    },
+    "laundry/tile/submerged4": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "submerged4"
+    },
+    "laundry/tile/lip0_16": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "lip0_16"
+    },
+    "laundry/tile/lip1_16": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "lip1_16"
+    },
+    "laundry/tile/lip2_16": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "lip2_16"
+    },
+    "laundry/tile/lip0_17": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "lip0_17"
+    },
+    "laundry/tile/lip1_17": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "lip1_17"
+    },
+    "laundry/tile/lip2_17": {
+      "atlas_name": "laundry.json",
+      "kind": "tile",
+      "source_name": "lip2_17"
+    }
+  }
+}

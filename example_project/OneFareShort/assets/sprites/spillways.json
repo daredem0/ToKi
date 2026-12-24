@@ -1,0 +1,90 @@
+{
+  "sheet_type": "objects",
+  "image": "spillways.png",
+  "tile_size": [
+    16,
+    16
+  ],
+  "objects": {
+    "moon": {
+      "position": [
+        0,
+        0
+      ],
+      "size_tiles": [
+        1,
+        1
+      ]
+    },
+    "fish": {
+      "position": [
+        0,
+        1
+      ],
+      "size_tiles": [
+        1,
+        1
+      ]
+    },
+    "reed": {
+      "position": [
+        0,
+        2
+      ],
+      "size_tiles": [
+        1,
+        1
+      ]
+    },
+    "root0": {
+      "position": [
+        0,
+        3
+      ],
+      "size_tiles": [
+        1,
+        2
+      ]
+    },
+    "root1": {
+      "position": [
+        0,
+        5
+      ],
+      "size_tiles": [
+        1,
+        2
+      ]
+    },
+    "root2": {
+      "position": [
+        0,
+        7
+      ],
+      "size_tiles": [
+        1,
+        2
+      ]
+    },
+    "root3": {
+      "position": [
+        0,
+        9
+      ],
+      "size_tiles": [
+        1,
+        2
+      ]
+    },
+    "stone": {
+      "position": [
+        0,
+        11
+      ],
+      "size_tiles": [
+        2,
+        2
+      ]
+    }
+  }
+}

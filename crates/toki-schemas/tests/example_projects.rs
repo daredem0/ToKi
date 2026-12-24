@@ -13,7 +13,7 @@ fn game_examples_match_the_asset_schemas() {
         })
         .collect();
     let examples = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../example_project");
-    for game in ["StarfallFerry", "Bellwake"] {
+    for game in ["StarfallFerry", "Bellwake", "OneFareShort"] {
         for (dir, kind) in [
             ("scenes", "scene"),
             ("entities", "entity"),
@@ -61,7 +61,13 @@ fn every_shipped_scene_round_trips_through_the_schema_and_game_reader() {
     let examples = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../example_project");
     let temp = tempfile::tempdir().unwrap();
     let saved = temp.path().join("saved.json");
-    for project in ["StarfallFerry", "Bellwake", "NewProject", "TestPalette"] {
+    for project in [
+        "StarfallFerry",
+        "Bellwake",
+        "OneFareShort",
+        "NewProject",
+        "TestPalette",
+    ] {
         let scenes = examples.join(project).join("scenes");
         let mut count = 0;
         for entry in fs::read_dir(scenes).unwrap() {

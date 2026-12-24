@@ -1,0 +1,16 @@
+{
+  "id": "mother",
+  "title": "Widow’s Quay",
+  "entry_node_id": "start",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "start",
+      "speaker_name": "Mother",
+      "body": "Three paid tonight, Kit.\nRing them up. I'll keep the boat steady.",
+      "kind": "end",
+      "outcome_id": "done"
+    }
+  ]
+}

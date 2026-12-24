@@ -1,0 +1,23 @@
+{
+  "id": "sleeve",
+  "title": "The Wash House",
+  "entry_node_id": "line0",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "line0",
+      "speaker_name": "A yellow sleeve",
+      "body": "The same crooked stitches as my coat.",
+      "kind": "line",
+      "next_node_id": "line1"
+    },
+    {
+      "id": "line1",
+      "speaker_name": "Memory found · Yellow sleeve",
+      "body": "There’s sailcloth under the cuff.",
+      "kind": "end",
+      "outcome_id": "found"
+    }
+  ]
+}

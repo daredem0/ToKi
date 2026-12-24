@@ -1,0 +1,317 @@
+[project]
+name = "OneFareShort"
+description = "Three fares have been paid. Only two passengers are waiting."
+version = "0.1.0"
+created = "2026-12-24T00:00:00Z"
+modified = "2026-12-24T00:00:00Z"
+toki_editor_version = "0.2.5"
+
+[scenes]
+03b_Grove = "scenes/03b_Grove.json"
+03_Nave = "scenes/03_Nave.json"
+02_WashHouse = "scenes/02_WashHouse.json"
+01_Quay = "scenes/01_Quay.json"
+02_Landing = "scenes/02_Landing.json"
+03_Adrift = "scenes/03_Adrift.json"
+
+[assets]
+sprites = "assets/sprites/"
+tilemaps = "assets/tilemaps/"
+audio = "assets/audio/"
+
+[editor]
+last_scene = "01_Quay"
+
+[runtime]
+scene_persistence = false
+
+[runtime.display]
+resolution_width = 320
+resolution_height = 192
+show_ground_shadows = false
+vsync = true
+timing_mode = "fixed"
+
+[runtime.controls]
+primary = "digit1"
+secondary = "digit2"
+dodge = "space"
+backstep = true
+distance = 32
+duration = 9
+cooldown = 36
+
+[runtime.display.viewport]
+mode = "integer_scale"
+factor = "auto"
+
+[runtime.splash]
+duration_ms = 480
+
+[runtime.scene_transitions]
+default_duration_ms = 180
+
+[runtime.lighting]
+enabled = true
+style = "harbor_dusk"
+
+[runtime.audio]
+master_percent = 85
+music_percent = 64
+movement_percent = 82
+collision_percent = 87
+
+[[runtime.flags.declarations]]
+id = "quay_raised"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "hood_down"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "resonance_ready"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "pulse_in_reach"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "heard_mother"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "rise"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "guard"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "wound"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "fares"
+default_value = { type = "int", value = 0 }
+
+[runtime.menu]
+pause_root_screen_id = "pause"
+gate_gameplay_when_open = true
+
+[[runtime.menu.screens]]
+id = "pause"
+title = "One Fare Short"
+
+[[runtime.menu.screens.items]]
+kind = "button"
+text = "Resume"
+action = { kind = "close_ui" }
+
+[[runtime.menu.screens.items]]
+kind = "button"
+text = "Controls"
+action = { kind = "open_surface", surface_id = "controls" }
+
+[[runtime.menu.screens.items]]
+kind = "button"
+text = "Audio"
+action = { kind = "open_audio_settings" }
+
+[[runtime.menu.screens.items]]
+kind = "button"
+text = "Graphics"
+action = { kind = "open_graphics_settings" }
+
+[[runtime.menu.screens.items]]
+kind = "button"
+text = "Quit"
+action = { kind = "exit_runtime" }
+
+[[runtime.menu.screens]]
+id = "controls"
+title = "Kit’s oar"
+
+[[runtime.menu.screens.items]]
+kind = "label"
+text = "WASD    Move         E    Talk or retry"
+
+[[runtime.menu.screens.items]]
+kind = "label"
+text = "Space    Backstep"
+
+[[runtime.menu.screens.items]]
+kind = "label"
+text = "1    Cast ahead"
+
+[[runtime.menu.screens.items]]
+kind = "label"
+text = "2    Pulse near a foe when charged"
+
+[[runtime.menu.screens.items]]
+kind = "button"
+text = "Back"
+action = { kind = "back" }
+
+[runtime.menu.theme_override]
+opacity_percent = 98
+menu_width_percent = 72
+menu_height_percent = 80
+title_spacing_px = 6
+button_spacing_px = 5
+footer_spacing_px = 6
+footer_text = "Esc back     Enter choose"
+
+[runtime.dialog_theme_override]
+position = "bottom"
+width_percent = 85
+title_spacing_px = 5
+body_spacing_px = 5
+button_spacing_px = 5
+opacity_percent = 99
+
+[runtime.ui.theme]
+font_family = "Sans"
+base_font_size_px = 39
+menu_font_size_px = 42
+dialog_speaker_font_size_px = 49
+dialog_body_font_size_px = 43
+foreground_color = [255, 247, 215, 255]
+background_color = [9, 13, 28, 255]
+accent_color = [16, 23, 43, 255]
+border_color = [136, 218, 180, 255]
+selection_color = [18, 55, 69, 255]
+
+[[runtime.flags.declarations]]
+id = "wash_attempt"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "wash_raised"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "sleeve_found"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "laundress_aboard"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "speaking"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "marked"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "wail"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "wash_rise"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "wash_safe"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "pulse_flash"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "reach_10"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "reach_11"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "reach_12"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "rush"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "nave_safe"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "altar_safe"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "nave_rise"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "ring_moon"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "ring_fish"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "ring_reed"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "misstep"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "nave_attempt"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "nave_step"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "rusher_down"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "boy_aboard"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "boat_found"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "bell_held"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "echo_awake"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "grove_step"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "shower_seen"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "shower"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "roots_raised"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "root_rise"
+default_value = { type = "int", value = 0 }

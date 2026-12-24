@@ -1,0 +1,190 @@
+{
+  "id": "vitals",
+  "title": "Fares and hearts",
+  "startup_visible": false,
+  "root": {
+    "id": "root",
+    "title": "Quay",
+    "layout": {
+      "anchor": "stretch",
+      "size": [
+        320,
+        192
+      ],
+      "padding": {},
+      "margin": {}
+    },
+    "kind": {
+      "kind": "grid_container",
+      "columns": 1,
+      "spacing": {}
+    },
+    "children": [
+      {
+        "id": "Hearts",
+        "title": "Hearts",
+        "layout": {
+          "offset": [
+            3,
+            1
+          ],
+          "size": [
+            68,
+            16
+          ],
+          "margin": {},
+          "padding": {}
+        },
+        "kind": {
+          "atlas": "relics",
+          "kind": "icon_meter",
+          "full": "heart",
+          "empty": "empty",
+          "count": 5,
+          "units": 1,
+          "stride": 13,
+          "value": {
+            "kind": "value_path",
+            "path": "player.health"
+          }
+        }
+      },
+      {
+        "id": "Fares",
+        "title": "Fares",
+        "layout": {
+          "offset": [
+            270,
+            1
+          ],
+          "size": [
+            46,
+            16
+          ],
+          "margin": {},
+          "padding": {}
+        },
+        "kind": {
+          "atlas": "relics",
+          "kind": "icon_meter",
+          "full": "glow",
+          "empty": "lamp",
+          "count": 3,
+          "units": 1,
+          "stride": 15,
+          "value": {
+            "kind": "value_path",
+            "path": "flags.fares"
+          }
+        }
+      },
+      {
+        "id": "cast",
+        "title": "Oar strike",
+        "layout": {
+          "offset": [
+            117,
+            164
+          ],
+          "size": [
+            26,
+            26
+          ],
+          "margin": {},
+          "padding": {}
+        },
+        "kind": {
+          "kind": "image",
+          "atlas": "skills",
+          "tile": "cast"
+        }
+      },
+      {
+        "id": "resonance",
+        "title": "Pulse",
+        "layout": {
+          "offset": [
+            147,
+            164
+          ],
+          "size": [
+            26,
+            26
+          ],
+          "margin": {},
+          "padding": {}
+        },
+        "kind": {
+          "kind": "image",
+          "atlas": "skills",
+          "tile": "resonance"
+        }
+      },
+      {
+        "id": "dodge",
+        "title": "Backstep",
+        "layout": {
+          "offset": [
+            177,
+            164
+          ],
+          "size": [
+            26,
+            26
+          ],
+          "margin": {},
+          "padding": {}
+        },
+        "kind": {
+          "kind": "image",
+          "atlas": "skills",
+          "tile": "dodge"
+        }
+      },
+      {
+        "id": "charged",
+        "title": "Pulse charged",
+        "layout": {
+          "offset": [
+            147,
+            164
+          ],
+          "size": [
+            26,
+            26
+          ],
+          "margin": {},
+          "padding": {}
+        },
+        "kind": {
+          "kind": "image",
+          "atlas": "skills",
+          "tile": "charged"
+        },
+        "visible_if": "flags.resonance_ready"
+      },
+      {
+        "id": "pulse",
+        "title": "Pulse in range",
+        "layout": {
+          "offset": [
+            147,
+            164
+          ],
+          "size": [
+            26,
+            26
+          ],
+          "margin": {},
+          "padding": {}
+        },
+        "kind": {
+          "kind": "image",
+          "atlas": "skills",
+          "tile": "pulse"
+        },
+        "visible_if": "flags.pulse_in_reach && flags.resonance_ready"
+      }
+    ]
+  }
+}

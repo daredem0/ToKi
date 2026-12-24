@@ -1,0 +1,23 @@
+{
+  "id": "boy",
+  "title": "The Sunken Nave",
+  "entry_node_id": "line0",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "line0",
+      "speaker_name": "The boy",
+      "body": "You pushed me up onto the roof.",
+      "kind": "line",
+      "next_node_id": "line1"
+    },
+    {
+      "id": "line1",
+      "speaker_name": "The boy",
+      "body": "I waited for you to come up too.",
+      "kind": "end",
+      "outcome_id": "aboard"
+    }
+  ]
+}

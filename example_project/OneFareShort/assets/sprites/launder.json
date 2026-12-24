@@ -1,0 +1,30 @@
+{
+  "sheet_type": "objects",
+  "image": "launder.png",
+  "tile_size": [
+    16,
+    16
+  ],
+  "objects": {
+    "basket": {
+      "position": [
+        0,
+        0
+      ],
+      "size_tiles": [
+        2,
+        2
+      ]
+    },
+    "empty": {
+      "position": [
+        0,
+        2
+      ],
+      "size_tiles": [
+        2,
+        2
+      ]
+    }
+  }
+}

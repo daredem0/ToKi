@@ -1,0 +1,5916 @@
+{
+  "name": "03b_Grove",
+  "description": "The Drowned Grove · Follow the water",
+  "maps": [
+    "grove"
+  ],
+  "anchors": [
+    {
+      "id": "start",
+      "kind": "SpawnPoint",
+      "position": [
+        48,
+        120
+      ],
+      "facing": "Up"
+    }
+  ],
+  "player_entry": {
+    "entity_definition_name": "kit",
+    "spawn_point_id": "start"
+  },
+  "entities": [
+    {
+      "id": 22,
+      "position": [
+        56,
+        77
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "talk",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "quay",
+          "object_name": "talk"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 21,
+      "position": [
+        48,
+        93
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "Spring stone",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              80,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "spillways",
+          "object_name": "stone"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": true
+    },
+    {
+      "id": 30,
+      "position": [
+        126,
+        74
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "Spillway",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "spillways",
+          "object_name": "reed"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": true
+    },
+    {
+      "id": 34,
+      "position": [
+        470,
+        57
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "reed_lit",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "carvings",
+          "object_name": "reed_lit"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 31,
+      "position": [
+        175,
+        82
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "Spillway",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "spillways",
+          "object_name": "moon"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": true
+    },
+    {
+      "id": 35,
+      "position": [
+        490,
+        57
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "moon_lit",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "carvings",
+          "object_name": "moon_lit"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 32,
+      "position": [
+        353,
+        84
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "Spillway",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "spillways",
+          "object_name": "reed"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": true
+    },
+    {
+      "id": 36,
+      "position": [
+        510,
+        57
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "reed_lit",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "carvings",
+          "object_name": "reed_lit"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 33,
+      "position": [
+        278,
+        96
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "Spillway",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "spillways",
+          "object_name": "fish"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": true
+    },
+    {
+      "id": 37,
+      "position": [
+        530,
+        57
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "fish_lit",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "carvings",
+          "object_name": "fish_lit"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 40,
+      "position": [
+        420,
+        88
+      ],
+      "size": [
+        32,
+        48
+      ],
+      "entity_kind": "Item",
+      "category": "moon",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "carvings",
+          "object_name": "moon"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "components": {
+        "interaction": {
+          "interaction_reach": 13
+        }
+      }
+    },
+    {
+      "id": 41,
+      "position": [
+        420,
+        88
+      ],
+      "size": [
+        32,
+        48
+      ],
+      "entity_kind": "Item",
+      "category": "moon_strike",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "carvings",
+          "object_name": "moon_strike"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 42,
+      "position": [
+        446,
+        86
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "talk",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "quay",
+          "object_name": "talk"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 44,
+      "position": [
+        404,
+        112
+      ],
+      "size": [
+        64,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "moon_drop",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              64,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "carvings",
+          "object_name": "moon_drop"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 45,
+      "position": [
+        404,
+        112
+      ],
+      "size": [
+        64,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "moon_wave",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              64,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "carvings",
+          "object_name": "moon_wave"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 46,
+      "position": [
+        404,
+        112
+      ],
+      "size": [
+        64,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "moon_wake",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              64,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "carvings",
+          "object_name": "moon_wake"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 50,
+      "position": [
+        492,
+        88
+      ],
+      "size": [
+        32,
+        48
+      ],
+      "entity_kind": "Item",
+      "category": "fish",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "carvings",
+          "object_name": "fish"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "components": {
+        "interaction": {
+          "interaction_reach": 13
+        }
+      }
+    },
+    {
+      "id": 51,
+      "position": [
+        492,
+        88
+      ],
+      "size": [
+        32,
+        48
+      ],
+      "entity_kind": "Item",
+      "category": "fish_strike",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "carvings",
+          "object_name": "fish_strike"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 52,
+      "position": [
+        518,
+        86
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "talk",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "quay",
+          "object_name": "talk"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 54,
+      "position": [
+        476,
+        112
+      ],
+      "size": [
+        64,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "fish_drop",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              64,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "carvings",
+          "object_name": "fish_drop"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 55,
+      "position": [
+        476,
+        112
+      ],
+      "size": [
+        64,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "fish_wave",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              64,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "carvings",
+          "object_name": "fish_wave"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 56,
+      "position": [
+        476,
+        112
+      ],
+      "size": [
+        64,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "fish_wake",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              64,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "carvings",
+          "object_name": "fish_wake"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 60,
+      "position": [
+        564,
+        88
+      ],
+      "size": [
+        32,
+        48
+      ],
+      "entity_kind": "Item",
+      "category": "reed",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "carvings",
+          "object_name": "reed"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "components": {
+        "interaction": {
+          "interaction_reach": 13
+        }
+      }
+    },
+    {
+      "id": 61,
+      "position": [
+        564,
+        88
+      ],
+      "size": [
+        32,
+        48
+      ],
+      "entity_kind": "Item",
+      "category": "reed_strike",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "carvings",
+          "object_name": "reed_strike"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 62,
+      "position": [
+        590,
+        86
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "talk",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "quay",
+          "object_name": "talk"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 64,
+      "position": [
+        548,
+        112
+      ],
+      "size": [
+        64,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "reed_drop",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              64,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "carvings",
+          "object_name": "reed_drop"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 65,
+      "position": [
+        548,
+        112
+      ],
+      "size": [
+        64,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "reed_wave",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              64,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "carvings",
+          "object_name": "reed_wave"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 66,
+      "position": [
+        548,
+        112
+      ],
+      "size": [
+        64,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "reed_wake",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              64,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "carvings",
+          "object_name": "reed_wake"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 20,
+      "position": [
+        624,
+        144
+      ],
+      "size": [
+        64,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "Flood",
+      "rendering": {
+        "visible": false,
+        "has_shadow": false,
+        "render_layer": 1
+      },
+      "collision_box": {
+        "offset": [
+          0,
+          0
+        ],
+        "size": [
+          64,
+          32
+        ],
+        "trigger": false
+      },
+      "solid": true,
+      "active": true
+    },
+    {
+      "id": 70,
+      "position": [
+        624,
+        144
+      ],
+      "size": [
+        16,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "root0",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "spillways",
+          "object_name": "root0"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 71,
+      "position": [
+        640,
+        144
+      ],
+      "size": [
+        16,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "root1",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "spillways",
+          "object_name": "root1"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 72,
+      "position": [
+        656,
+        144
+      ],
+      "size": [
+        16,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "root2",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "spillways",
+          "object_name": "root2"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 73,
+      "position": [
+        672,
+        144
+      ],
+      "size": [
+        16,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "root3",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "spillways",
+          "object_name": "root3"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 80,
+      "category": "Waterfall",
+      "entity_kind": "Item",
+      "position": [
+        64,
+        25
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 0,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              28,
+              60
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "spring.json",
+              "frame_tile_names": [
+                "falls0",
+                "falls1",
+                "falls2",
+                "falls3",
+                "falls4",
+                "falls5",
+                "falls6",
+                "falls7"
+              ],
+              "frame_duration_ms": 85,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 81,
+      "category": "Current",
+      "entity_kind": "Item",
+      "position": [
+        93,
+        69
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 0,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              12,
+              28
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "petals.json",
+              "frame_tile_names": [
+                "east_81_0",
+                "east_81_1",
+                "east_81_2",
+                "east_81_3",
+                "east_81_4",
+                "east_81_5",
+                "east_81_6",
+                "east_81_7"
+              ],
+              "frame_duration_ms": 100,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 82,
+      "category": "Current",
+      "entity_kind": "Item",
+      "position": [
+        142,
+        76
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 0,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              12,
+              28
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "petals.json",
+              "frame_tile_names": [
+                "east_82_7",
+                "east_82_0",
+                "east_82_1",
+                "east_82_2",
+                "east_82_3",
+                "east_82_4",
+                "east_82_5",
+                "east_82_6"
+              ],
+              "frame_duration_ms": 106,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 83,
+      "category": "Current",
+      "entity_kind": "Item",
+      "position": [
+        192,
+        78
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 0,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              12,
+              28
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "petals.json",
+              "frame_tile_names": [
+                "east_83_6",
+                "east_83_7",
+                "east_83_0",
+                "east_83_1",
+                "east_83_2",
+                "east_83_3",
+                "east_83_4",
+                "east_83_5"
+              ],
+              "frame_duration_ms": 112,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 84,
+      "category": "Current",
+      "entity_kind": "Item",
+      "position": [
+        260,
+        63
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 0,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              12,
+              28
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "petals.json",
+              "frame_tile_names": [
+                "east_84_5",
+                "east_84_6",
+                "east_84_7",
+                "east_84_0",
+                "east_84_1",
+                "east_84_2",
+                "east_84_3",
+                "east_84_4"
+              ],
+              "frame_duration_ms": 118,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 85,
+      "category": "Current",
+      "entity_kind": "Item",
+      "position": [
+        297,
+        63
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 0,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              12,
+              28
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "petals.json",
+              "frame_tile_names": [
+                "east_85_4",
+                "east_85_5",
+                "east_85_6",
+                "east_85_7",
+                "east_85_0",
+                "east_85_1",
+                "east_85_2",
+                "east_85_3"
+              ],
+              "frame_duration_ms": 124,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 86,
+      "category": "Current",
+      "entity_kind": "Item",
+      "position": [
+        337,
+        58
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 0,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              12,
+              28
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "petals.json",
+              "frame_tile_names": [
+                "east_86_3",
+                "east_86_4",
+                "east_86_5",
+                "east_86_6",
+                "east_86_7",
+                "east_86_0",
+                "east_86_1",
+                "east_86_2"
+              ],
+              "frame_duration_ms": 130,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 87,
+      "category": "Current",
+      "entity_kind": "Item",
+      "position": [
+        370,
+        95
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 0,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              12,
+              28
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "petals.json",
+              "frame_tile_names": [
+                "west_87_2",
+                "west_87_3",
+                "west_87_4",
+                "west_87_5",
+                "west_87_6",
+                "west_87_7",
+                "west_87_0",
+                "west_87_1"
+              ],
+              "frame_duration_ms": 136,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 88,
+      "category": "Current",
+      "entity_kind": "Item",
+      "position": [
+        311,
+        94
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 0,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              12,
+              28
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "petals.json",
+              "frame_tile_names": [
+                "west_88_1",
+                "west_88_2",
+                "west_88_3",
+                "west_88_4",
+                "west_88_5",
+                "west_88_6",
+                "west_88_7",
+                "west_88_0"
+              ],
+              "frame_duration_ms": 142,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 89,
+      "category": "Current",
+      "entity_kind": "Item",
+      "position": [
+        245,
+        95
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 0,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              12,
+              28
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "petals.json",
+              "frame_tile_names": [
+                "west_89_0",
+                "west_89_1",
+                "west_89_2",
+                "west_89_3",
+                "west_89_4",
+                "west_89_5",
+                "west_89_6",
+                "west_89_7"
+              ],
+              "frame_duration_ms": 148,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 90,
+      "category": "Fern",
+      "entity_kind": "Item",
+      "position": [
+        0,
+        78
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              28,
+              60
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "canopy.json",
+              "frame_tile_names": [
+                "fern0",
+                "fern1",
+                "fern2",
+                "fern3",
+                "fern4",
+                "fern5",
+                "fern6",
+                "fern7"
+              ],
+              "frame_duration_ms": 210,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 91,
+      "category": "Fern",
+      "entity_kind": "Item",
+      "position": [
+        165,
+        80
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              28,
+              60
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "canopy.json",
+              "frame_tile_names": [
+                "fern3",
+                "fern4",
+                "fern5",
+                "fern6",
+                "fern7",
+                "fern0",
+                "fern1",
+                "fern2"
+              ],
+              "frame_duration_ms": 221,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 92,
+      "category": "Fern",
+      "entity_kind": "Item",
+      "position": [
+        218,
+        79
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              28,
+              60
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "canopy.json",
+              "frame_tile_names": [
+                "fern6",
+                "fern7",
+                "fern0",
+                "fern1",
+                "fern2",
+                "fern3",
+                "fern4",
+                "fern5"
+              ],
+              "frame_duration_ms": 232,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 93,
+      "category": "Fern",
+      "entity_kind": "Item",
+      "position": [
+        370,
+        74
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              28,
+              60
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "canopy.json",
+              "frame_tile_names": [
+                "fern1",
+                "fern2",
+                "fern3",
+                "fern4",
+                "fern5",
+                "fern6",
+                "fern7",
+                "fern0"
+              ],
+              "frame_duration_ms": 243,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 94,
+      "category": "Fern",
+      "entity_kind": "Item",
+      "position": [
+        591,
+        75
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              28,
+              60
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "canopy.json",
+              "frame_tile_names": [
+                "fern4",
+                "fern5",
+                "fern6",
+                "fern7",
+                "fern0",
+                "fern1",
+                "fern2",
+                "fern3"
+              ],
+              "frame_duration_ms": 254,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 95,
+      "category": "Fern",
+      "entity_kind": "Item",
+      "position": [
+        703,
+        74
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              28,
+              60
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "canopy.json",
+              "frame_tile_names": [
+                "fern7",
+                "fern0",
+                "fern1",
+                "fern2",
+                "fern3",
+                "fern4",
+                "fern5",
+                "fern6"
+              ],
+              "frame_duration_ms": 265,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 96,
+      "category": "Fern",
+      "entity_kind": "Item",
+      "position": [
+        128,
+        151
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              28,
+              60
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "canopy.json",
+              "frame_tile_names": [
+                "fern2",
+                "fern3",
+                "fern4",
+                "fern5",
+                "fern6",
+                "fern7",
+                "fern0",
+                "fern1"
+              ],
+              "frame_duration_ms": 276,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 97,
+      "category": "Fern",
+      "entity_kind": "Item",
+      "position": [
+        323,
+        158
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              28,
+              60
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "canopy.json",
+              "frame_tile_names": [
+                "fern5",
+                "fern6",
+                "fern7",
+                "fern0",
+                "fern1",
+                "fern2",
+                "fern3",
+                "fern4"
+              ],
+              "frame_duration_ms": 287,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 98,
+      "category": "Fern",
+      "entity_kind": "Item",
+      "position": [
+        560,
+        160
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              28,
+              60
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "canopy.json",
+              "frame_tile_names": [
+                "fern0",
+                "fern1",
+                "fern2",
+                "fern3",
+                "fern4",
+                "fern5",
+                "fern6",
+                "fern7"
+              ],
+              "frame_duration_ms": 298,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 100,
+      "category": "Vine",
+      "entity_kind": "Item",
+      "position": [
+        13,
+        20
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              28,
+              60
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "canopy.json",
+              "frame_tile_names": [
+                "vine0",
+                "vine1",
+                "vine2",
+                "vine3",
+                "vine4",
+                "vine5",
+                "vine6",
+                "vine7"
+              ],
+              "frame_duration_ms": 237,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 101,
+      "category": "Vine",
+      "entity_kind": "Item",
+      "position": [
+        158,
+        13
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              28,
+              60
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "canopy.json",
+              "frame_tile_names": [
+                "vine5",
+                "vine6",
+                "vine7",
+                "vine0",
+                "vine1",
+                "vine2",
+                "vine3",
+                "vine4"
+              ],
+              "frame_duration_ms": 248,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 102,
+      "category": "Vine",
+      "entity_kind": "Item",
+      "position": [
+        203,
+        16
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              28,
+              60
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "canopy.json",
+              "frame_tile_names": [
+                "vine2",
+                "vine3",
+                "vine4",
+                "vine5",
+                "vine6",
+                "vine7",
+                "vine0",
+                "vine1"
+              ],
+              "frame_duration_ms": 259,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 103,
+      "category": "Vine",
+      "entity_kind": "Item",
+      "position": [
+        378,
+        26
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              28,
+              60
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "canopy.json",
+              "frame_tile_names": [
+                "vine7",
+                "vine0",
+                "vine1",
+                "vine2",
+                "vine3",
+                "vine4",
+                "vine5",
+                "vine6"
+              ],
+              "frame_duration_ms": 270,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 104,
+      "category": "Vine",
+      "entity_kind": "Item",
+      "position": [
+        567,
+        17
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              28,
+              60
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "canopy.json",
+              "frame_tile_names": [
+                "vine4",
+                "vine5",
+                "vine6",
+                "vine7",
+                "vine0",
+                "vine1",
+                "vine2",
+                "vine3"
+              ],
+              "frame_duration_ms": 281,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 105,
+      "category": "Vine",
+      "entity_kind": "Item",
+      "position": [
+        639,
+        7
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              28,
+              60
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "canopy.json",
+              "frame_tile_names": [
+                "vine1",
+                "vine2",
+                "vine3",
+                "vine4",
+                "vine5",
+                "vine6",
+                "vine7",
+                "vine0"
+              ],
+              "frame_duration_ms": 292,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 106,
+      "category": "Vine",
+      "entity_kind": "Item",
+      "position": [
+        704,
+        18
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              28,
+              60
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "canopy.json",
+              "frame_tile_names": [
+                "vine6",
+                "vine7",
+                "vine0",
+                "vine1",
+                "vine2",
+                "vine3",
+                "vine4",
+                "vine5"
+              ],
+              "frame_duration_ms": 303,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 110,
+      "category": "Reflection",
+      "entity_kind": "Item",
+      "position": [
+        52,
+        180
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 0,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              12,
+              28
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "petals.json",
+              "frame_tile_names": [
+                "eddy_110_0",
+                "eddy_110_1",
+                "eddy_110_2",
+                "eddy_110_3",
+                "eddy_110_4",
+                "eddy_110_5",
+                "eddy_110_6",
+                "eddy_110_7"
+              ],
+              "frame_duration_ms": 153,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 111,
+      "category": "Reflection",
+      "entity_kind": "Item",
+      "position": [
+        112,
+        179
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 0,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              12,
+              28
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "petals.json",
+              "frame_tile_names": [
+                "eddy_111_3",
+                "eddy_111_4",
+                "eddy_111_5",
+                "eddy_111_6",
+                "eddy_111_7",
+                "eddy_111_0",
+                "eddy_111_1",
+                "eddy_111_2"
+              ],
+              "frame_duration_ms": 159,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 112,
+      "category": "Reflection",
+      "entity_kind": "Item",
+      "position": [
+        188,
+        174
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 0,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              12,
+              28
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "petals.json",
+              "frame_tile_names": [
+                "eddy_112_6",
+                "eddy_112_7",
+                "eddy_112_0",
+                "eddy_112_1",
+                "eddy_112_2",
+                "eddy_112_3",
+                "eddy_112_4",
+                "eddy_112_5"
+              ],
+              "frame_duration_ms": 165,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 113,
+      "category": "Reflection",
+      "entity_kind": "Item",
+      "position": [
+        639,
+        127
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 0,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              12,
+              28
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "petals.json",
+              "frame_tile_names": [
+                "eddy_113_1",
+                "eddy_113_2",
+                "eddy_113_3",
+                "eddy_113_4",
+                "eddy_113_5",
+                "eddy_113_6",
+                "eddy_113_7",
+                "eddy_113_0"
+              ],
+              "frame_duration_ms": 171,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 114,
+      "category": "Reflection",
+      "entity_kind": "Item",
+      "position": [
+        650,
+        150
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 0,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              12,
+              28
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "petals.json",
+              "frame_tile_names": [
+                "eddy_114_4",
+                "eddy_114_5",
+                "eddy_114_6",
+                "eddy_114_7",
+                "eddy_114_0",
+                "eddy_114_1",
+                "eddy_114_2",
+                "eddy_114_3"
+              ],
+              "frame_duration_ms": 177,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 115,
+      "category": "Reflection",
+      "entity_kind": "Item",
+      "position": [
+        626,
+        164
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 0,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              12,
+              28
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "petals.json",
+              "frame_tile_names": [
+                "eddy_115_7",
+                "eddy_115_0",
+                "eddy_115_1",
+                "eddy_115_2",
+                "eddy_115_3",
+                "eddy_115_4",
+                "eddy_115_5",
+                "eddy_115_6"
+              ],
+              "frame_duration_ms": 183,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 116,
+      "category": "Reflection",
+      "entity_kind": "Item",
+      "position": [
+        658,
+        188
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 0,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              12,
+              28
+            ],
+            "size": [
+              8,
+              2
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "petals.json",
+              "frame_tile_names": [
+                "eddy_116_2",
+                "eddy_116_3",
+                "eddy_116_4",
+                "eddy_116_5",
+                "eddy_116_6",
+                "eddy_116_7",
+                "eddy_116_0",
+                "eddy_116_1"
+              ],
+              "frame_duration_ms": 189,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    }
+  ],
+  "rules": {
+    "rules": [
+      {
+        "id": "Grove · Show vitals",
+        "trigger": "OnStart",
+        "conditions": [],
+        "actions": [
+          {
+            "ShowUi": {
+              "ui_id": "vitals"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Grove · Direct entry",
+        "trigger": "OnStart",
+        "conditions": [
+          {
+            "EntryReason": {
+              "any_of": [
+                "Start"
+              ]
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "laundress_aboard",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "boy_aboard",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "fares",
+              "value": {
+                "type": "int",
+                "value": 2
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Grove · Clear old echoes",
+        "trigger": "OnStart",
+        "conditions": [
+          {
+            "EntryReason": {
+              "any_of": [
+                "Start",
+                "Transition"
+              ]
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "misstep",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "ring_moon",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "ring_fish",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "ring_reed",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "pulse_in_reach",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Canopy · Squall arrives",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "shower_seen",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "player.center_x >= 218"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "shower_seen",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "shower",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          },
+          {
+            "Atmosphere": {
+              "Gust": {
+                "strength": 56,
+                "ticks": 96
+              }
+            }
+          },
+          {
+            "Atmosphere": {
+              "Set": {
+                "channel": "rain",
+                "enabled": true,
+                "fade_ticks": 80
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Canopy · Count",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "Expression": {
+              "expression": "flags.shower > 0 && flags.shower < 420"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "IncrementFlag": {
+              "flag": "shower",
+              "amount": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "Canopy · Clear sky",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "shower",
+              "value": {
+                "type": "int",
+                "value": 420
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "Atmosphere": {
+              "Set": {
+                "channel": "rain",
+                "enabled": false,
+                "fade_ticks": 90
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "shower",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Spring · Offer",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "WithinRange": {
+              "origin": "Player",
+              "target": {
+                "Entity": 21
+              },
+              "area": {
+                "Circle": {
+                  "radius": 34
+                }
+              },
+              "inside": true
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 22
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Spring · Leave",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "EntityActive": {
+              "target": {
+                "Entity": 22
+              },
+              "is_active": true
+            }
+          },
+          {
+            "WithinRange": {
+              "origin": "Player",
+              "target": {
+                "Entity": 21
+              },
+              "area": {
+                "Circle": {
+                  "radius": 34
+                }
+              },
+              "inside": false
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 22
+              },
+              "active": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "Spring · Read inscription",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "WithinRange": {
+              "origin": "Player",
+              "target": {
+                "Entity": 21
+              },
+              "area": {
+                "Circle": {
+                  "radius": 34
+                }
+              },
+              "inside": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "StartDialog": {
+              "dialog_id": "spring"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Bells · Release",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Bells · Hold",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Moon · Strike",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 40
+              },
+              "radius": 40,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "flags.grove_step < 4"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "ring_moon",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 40
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 41
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 42
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 44
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 45
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 46
+              },
+              "active": false
+            }
+          },
+          {
+            "PlaySound": {
+              "channel": "Movement",
+              "sound_id": "moon"
+            }
+          },
+          {
+            "Lighting": {
+              "target": {
+                "Entity": 40
+              },
+              "command": {
+                "PlayTimeline": {
+                  "timeline": "quay_peal",
+                  "channel": "quay_peal",
+                  "follow": false,
+                  "stack": false
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Moon · Sustain",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "Expression": {
+              "expression": "flags.ring_moon > 0 && flags.ring_moon < 26"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "IncrementFlag": {
+              "flag": "ring_moon",
+              "amount": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "Moon · Ripple 1",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "ring_moon",
+              "value": {
+                "type": "int",
+                "value": 7
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 44
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 45
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Moon · Ripple 2",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "ring_moon",
+              "value": {
+                "type": "int",
+                "value": 14
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 45
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 46
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Moon · Settle",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "ring_moon",
+              "value": {
+                "type": "int",
+                "value": 26
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "ring_moon",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 46
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 41
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 40
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Moon · Show E",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "Expression": {
+              "expression": "flags.grove_step < 4"
+            }
+          },
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 40
+              },
+              "radius": 40,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          },
+          {
+            "EntityActive": {
+              "target": {
+                "Entity": 42
+              },
+              "is_active": false
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 42
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Moon · Hide E",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "EntityActive": {
+              "target": {
+                "Entity": 42
+              },
+              "is_active": true
+            }
+          },
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 40
+              },
+              "radius": 40,
+              "mode": "Adjacent",
+              "focused": false
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 42
+              },
+              "active": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "Spillway 2 · Accept moon",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 40
+              },
+              "radius": 40,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "flags.grove_step < 4"
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "grove_step",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "grove_step",
+              "value": {
+                "type": "int",
+                "value": 2
+              }
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 35
+              },
+              "active": true
+            }
+          },
+          {
+            "Lighting": {
+              "target": {
+                "Entity": 35
+              },
+              "command": {
+                "PlayTimeline": {
+                  "timeline": "beacon",
+                  "channel": "beacon",
+                  "follow": false,
+                  "stack": false
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Moon · Break the phrase",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 40
+              },
+              "radius": 40,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "flags.grove_step < 4"
+            }
+          },
+          {
+            "Expression": {
+              "expression": "flags.grove_step != 1"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "grove_step",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 34
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 35
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 36
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 37
+              },
+              "active": false
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "misstep",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          },
+          {
+            "Atmosphere": {
+              "Gust": {
+                "strength": 43,
+                "ticks": 54
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Fish · Strike",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 50
+              },
+              "radius": 40,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "flags.grove_step < 4"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "ring_fish",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 50
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 51
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 52
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 54
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 55
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 56
+              },
+              "active": false
+            }
+          },
+          {
+            "PlaySound": {
+              "channel": "Movement",
+              "sound_id": "fish"
+            }
+          },
+          {
+            "Lighting": {
+              "target": {
+                "Entity": 50
+              },
+              "command": {
+                "PlayTimeline": {
+                  "timeline": "quay_peal",
+                  "channel": "quay_peal",
+                  "follow": false,
+                  "stack": false
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Fish · Sustain",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "Expression": {
+              "expression": "flags.ring_fish > 0 && flags.ring_fish < 26"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "IncrementFlag": {
+              "flag": "ring_fish",
+              "amount": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "Fish · Ripple 1",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "ring_fish",
+              "value": {
+                "type": "int",
+                "value": 7
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 54
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 55
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Fish · Ripple 2",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "ring_fish",
+              "value": {
+                "type": "int",
+                "value": 14
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 55
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 56
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Fish · Settle",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "ring_fish",
+              "value": {
+                "type": "int",
+                "value": 26
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "ring_fish",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 56
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 51
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 50
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Fish · Show E",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "Expression": {
+              "expression": "flags.grove_step < 4"
+            }
+          },
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 50
+              },
+              "radius": 40,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          },
+          {
+            "EntityActive": {
+              "target": {
+                "Entity": 52
+              },
+              "is_active": false
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 52
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Fish · Hide E",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "EntityActive": {
+              "target": {
+                "Entity": 52
+              },
+              "is_active": true
+            }
+          },
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 50
+              },
+              "radius": 40,
+              "mode": "Adjacent",
+              "focused": false
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 52
+              },
+              "active": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "Spillway 4 · Accept fish",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 50
+              },
+              "radius": 40,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "flags.grove_step < 4"
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "grove_step",
+              "value": {
+                "type": "int",
+                "value": 3
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "grove_step",
+              "value": {
+                "type": "int",
+                "value": 4
+              }
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 37
+              },
+              "active": true
+            }
+          },
+          {
+            "Lighting": {
+              "target": {
+                "Entity": 37
+              },
+              "command": {
+                "PlayTimeline": {
+                  "timeline": "beacon",
+                  "channel": "beacon",
+                  "follow": false,
+                  "stack": false
+                }
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "root_rise",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          },
+          {
+            "Atmosphere": {
+              "Gust": {
+                "strength": 82,
+                "ticks": 110
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Fish · Break the phrase",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 50
+              },
+              "radius": 40,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "flags.grove_step < 4"
+            }
+          },
+          {
+            "Expression": {
+              "expression": "flags.grove_step != 3"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "grove_step",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 34
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 35
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 36
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 37
+              },
+              "active": false
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "misstep",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          },
+          {
+            "Atmosphere": {
+              "Gust": {
+                "strength": 43,
+                "ticks": 54
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Reed · Strike",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 60
+              },
+              "radius": 40,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "flags.grove_step < 4"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "ring_reed",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 60
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 61
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 62
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 64
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 65
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 66
+              },
+              "active": false
+            }
+          },
+          {
+            "PlaySound": {
+              "channel": "Movement",
+              "sound_id": "reed"
+            }
+          },
+          {
+            "Lighting": {
+              "target": {
+                "Entity": 60
+              },
+              "command": {
+                "PlayTimeline": {
+                  "timeline": "quay_peal",
+                  "channel": "quay_peal",
+                  "follow": false,
+                  "stack": false
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Reed · Sustain",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "Expression": {
+              "expression": "flags.ring_reed > 0 && flags.ring_reed < 26"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "IncrementFlag": {
+              "flag": "ring_reed",
+              "amount": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "Reed · Ripple 1",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "ring_reed",
+              "value": {
+                "type": "int",
+                "value": 7
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 64
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 65
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Reed · Ripple 2",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "ring_reed",
+              "value": {
+                "type": "int",
+                "value": 14
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 65
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 66
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Reed · Settle",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "ring_reed",
+              "value": {
+                "type": "int",
+                "value": 26
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "ring_reed",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 66
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 61
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 60
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Reed · Show E",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "Expression": {
+              "expression": "flags.grove_step < 4"
+            }
+          },
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 60
+              },
+              "radius": 40,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          },
+          {
+            "EntityActive": {
+              "target": {
+                "Entity": 62
+              },
+              "is_active": false
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 62
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Reed · Hide E",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "EntityActive": {
+              "target": {
+                "Entity": 62
+              },
+              "is_active": true
+            }
+          },
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 60
+              },
+              "radius": 40,
+              "mode": "Adjacent",
+              "focused": false
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 62
+              },
+              "active": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "Spillway 1 · Accept reed",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 60
+              },
+              "radius": 40,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "flags.grove_step < 4"
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "grove_step",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "grove_step",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 34
+              },
+              "active": true
+            }
+          },
+          {
+            "Lighting": {
+              "target": {
+                "Entity": 34
+              },
+              "command": {
+                "PlayTimeline": {
+                  "timeline": "beacon",
+                  "channel": "beacon",
+                  "follow": false,
+                  "stack": false
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Spillway 3 · Accept reed",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 60
+              },
+              "radius": 40,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "flags.grove_step < 4"
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "grove_step",
+              "value": {
+                "type": "int",
+                "value": 2
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "grove_step",
+              "value": {
+                "type": "int",
+                "value": 3
+              }
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 36
+              },
+              "active": true
+            }
+          },
+          {
+            "Lighting": {
+              "target": {
+                "Entity": 36
+              },
+              "command": {
+                "PlayTimeline": {
+                  "timeline": "beacon",
+                  "channel": "beacon",
+                  "follow": false,
+                  "stack": false
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Reed · Break the phrase",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 60
+              },
+              "radius": 40,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "flags.grove_step < 4"
+            }
+          },
+          {
+            "Expression": {
+              "expression": "flags.grove_step != 0 && flags.grove_step != 2"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "grove_step",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 34
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 35
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 36
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 37
+              },
+              "active": false
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "misstep",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          },
+          {
+            "Atmosphere": {
+              "Gust": {
+                "strength": 43,
+                "ticks": 54
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Sockets · Pause before reset",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "Expression": {
+              "expression": "flags.misstep > 0 && flags.misstep < 11"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "IncrementFlag": {
+              "flag": "misstep",
+              "amount": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "Sockets · Wooden knock",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "misstep",
+              "value": {
+                "type": "int",
+                "value": 11
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "misstep",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "PlaySound": {
+              "channel": "Collision",
+              "sound_id": "knock"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Roots · Rise",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "Expression": {
+              "expression": "flags.root_rise > 0 && flags.root_rise < 54"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "IncrementFlag": {
+              "flag": "root_rise",
+              "amount": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "Roots · Surface 1",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "root_rise",
+              "value": {
+                "type": "int",
+                "value": 8
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 70
+              },
+              "active": true
+            }
+          },
+          {
+            "Lighting": {
+              "target": {
+                "Entity": 70
+              },
+              "command": {
+                "PlayTimeline": {
+                  "timeline": "foam",
+                  "channel": "foam",
+                  "follow": false,
+                  "stack": false
+                }
+              }
+            }
+          },
+          {
+            "PlaySound": {
+              "channel": "Movement",
+              "sound_id": "rise"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Roots · Surface 2",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "root_rise",
+              "value": {
+                "type": "int",
+                "value": 18
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 71
+              },
+              "active": true
+            }
+          },
+          {
+            "Lighting": {
+              "target": {
+                "Entity": 71
+              },
+              "command": {
+                "PlayTimeline": {
+                  "timeline": "foam",
+                  "channel": "foam",
+                  "follow": false,
+                  "stack": false
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Roots · Surface 3",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "root_rise",
+              "value": {
+                "type": "int",
+                "value": 28
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 72
+              },
+              "active": true
+            }
+          },
+          {
+            "Lighting": {
+              "target": {
+                "Entity": 72
+              },
+              "command": {
+                "PlayTimeline": {
+                  "timeline": "foam",
+                  "channel": "foam",
+                  "follow": false,
+                  "stack": false
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Roots · Surface 4",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "root_rise",
+              "value": {
+                "type": "int",
+                "value": 38
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 73
+              },
+              "active": true
+            }
+          },
+          {
+            "Lighting": {
+              "target": {
+                "Entity": 73
+              },
+              "command": {
+                "PlayTimeline": {
+                  "timeline": "foam",
+                  "channel": "foam",
+                  "follow": false,
+                  "stack": false
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Roots · Open path",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "root_rise",
+              "value": {
+                "type": "int",
+                "value": 54
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 20
+              },
+              "tile_x": 0,
+              "tile_y": 0
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 20
+              },
+              "active": false
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "roots_raised",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "root_rise",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "PlaySound": {
+              "channel": "Movement",
+              "sound_id": "glass"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Roots · Restore crossing",
+        "trigger": "OnStart",
+        "conditions": [
+          {
+            "EntryReason": {
+              "any_of": [
+                "Start",
+                "Transition"
+              ]
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "grove_step",
+              "value": {
+                "type": "int",
+                "value": 4
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 20
+              },
+              "tile_x": 0,
+              "tile_y": 0
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 20
+              },
+              "active": false
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "roots_raised",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "root_rise",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 34
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 35
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 36
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 37
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 70
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 71
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 72
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 73
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Steps · To the pit",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "roots_raised",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "player.center_x >= 716 && player.center_y >= 128 && player.center_y < 192"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SwitchScene": {
+              "scene_name": "02_Landing",
+              "spawn_point_id": "start"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "audio": {
+    "emitters": [
+      {
+        "id": "canopy",
+        "cue": "canopy"
+      },
+      {
+        "id": "spring",
+        "cue": "spring",
+        "position": [
+          96,
+          70
+        ]
+      }
+    ]
+  },
+  "daylight": {
+    "time": "morning",
+    "fade_ticks": 98
+  },
+  "atmosphere": {
+    "seed": 819,
+    "wind": {
+      "enabled": true,
+      "direction": "right",
+      "strength": 33,
+      "gustiness": 78,
+      "squall_frequency": 26,
+      "squall_strength": 50,
+      "windbreaks": [
+        {
+          "position": [
+            216,
+            48
+          ],
+          "size": [
+            38,
+            102
+          ]
+        }
+      ]
+    },
+    "clouds": {
+      "enabled": true,
+      "cover": 42,
+      "shadow": 26,
+      "softness": 55,
+      "wind_response": 70
+    },
+    "fog": {
+      "enabled": true,
+      "top": 37,
+      "height": 45,
+      "density": 10,
+      "breakup": 70,
+      "edge_fade": 50,
+      "color": "#98dec9",
+      "ground": 63
+    },
+    "rain": {
+      "enabled": false,
+      "density": 56,
+      "wind_response": 64,
+      "tint": "#b1e6e9"
+    },
+    "leaves": {
+      "enabled": true,
+      "palette": "green",
+      "amount": 44,
+      "wind_response": 86,
+      "flutter": 63,
+      "fall_speed": 45,
+      "depth": "mixed",
+      "sources": [
+        {
+          "position": [
+            4,
+            34
+          ],
+          "size": [
+            54,
+            20
+          ]
+        },
+        {
+          "position": [
+            179,
+            21
+          ],
+          "size": [
+            75,
+            20
+          ]
+        },
+        {
+          "position": [
+            349,
+            28
+          ],
+          "size": [
+            72,
+            20
+          ]
+        },
+        {
+          "position": [
+            571,
+            32
+          ],
+          "size": [
+            89,
+            20
+          ]
+        }
+      ]
+    },
+    "audio": {
+      "wind": "grove_breeze",
+      "gust": "grove_gust",
+      "rain": "sunshower"
+    }
+  },
+  "lighting": {
+    "lights": [
+      {
+        "id": "spray",
+        "position": [
+          100,
+          70
+        ],
+        "preset": "jade",
+        "radius": 68,
+        "intensity": 0.68,
+        "motion": "pulse",
+        "period": 182
+      },
+      {
+        "id": "pool",
+        "position": [
+          321,
+          112
+        ],
+        "preset": "jade",
+        "radius": 78,
+        "intensity": 0.75,
+        "motion": "pulse",
+        "period": 175
+      },
+      {
+        "id": "morning",
+        "position": [
+          131,
+          90
+        ],
+        "preset": "warm_lantern",
+        "radius": 90,
+        "intensity": 0.72,
+        "motion": "flicker",
+        "period": 156
+      },
+      {
+        "id": "court",
+        "position": [
+          506,
+          123
+        ],
+        "preset": "warm_lantern",
+        "radius": 111,
+        "intensity": 0.92,
+        "motion": "flicker",
+        "period": 189
+      },
+      {
+        "id": "far_bank",
+        "position": [
+          656,
+          157
+        ],
+        "preset": "jade",
+        "radius": 63,
+        "intensity": 1.14,
+        "motion": "pulse",
+        "period": 168
+      },
+      {
+        "id": "gate",
+        "position": [
+          719,
+          141
+        ],
+        "preset": "warm_lantern",
+        "radius": 63,
+        "intensity": 1.5,
+        "motion": "flicker",
+        "period": 174
+      }
+    ],
+    "timelines": [
+      {
+        "id": "quay_peal",
+        "tracks": [
+          {
+            "preset": "jade",
+            "shape": "ring",
+            "offset": [
+              0,
+              1
+            ],
+            "glow": 24,
+            "keys": [
+              {
+                "tick": 0,
+                "radius": 4,
+                "percent": 125
+              },
+              {
+                "tick": 14,
+                "radius": 26,
+                "percent": 85
+              },
+              {
+                "tick": 30,
+                "radius": 40,
+                "percent": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "foam",
+        "tracks": [
+          {
+            "preset": "jade",
+            "shape": "point",
+            "offset": [
+              0,
+              0
+            ],
+            "glow": 24,
+            "keys": [
+              {
+                "tick": 0,
+                "radius": 20,
+                "percent": 90
+              },
+              {
+                "tick": 12,
+                "radius": 44,
+                "percent": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "beacon",
+        "tracks": [
+          {
+            "preset": "jade",
+            "shape": "point",
+            "offset": [
+              0,
+              0
+            ],
+            "glow": 24,
+            "keys": [
+              {
+                "tick": 0,
+                "radius": 8,
+                "percent": 90
+              },
+              {
+                "tick": 15,
+                "radius": 29,
+                "percent": 115
+              },
+              {
+                "tick": 65,
+                "radius": 36,
+                "percent": 0
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

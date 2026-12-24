@@ -1,0 +1,2019 @@
+{
+  "image": "cloister.png",
+  "tile_size": [
+    16,
+    16
+  ],
+  "tiles": {
+    "wall0_0": {
+      "position": [
+        0,
+        0
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "wall1_0": {
+      "position": [
+        1,
+        0
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "wall2_0": {
+      "position": [
+        2,
+        0
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "wall3_0": {
+      "position": [
+        3,
+        0
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "rose8_0": {
+      "position": [
+        4,
+        0
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "rose9_0": {
+      "position": [
+        5,
+        0
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "rose10_0": {
+      "position": [
+        6,
+        0
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "rose11_0": {
+      "position": [
+        7,
+        0
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "rose12_0": {
+      "position": [
+        8,
+        0
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "rose13_0": {
+      "position": [
+        9,
+        0
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "wall0_1": {
+      "position": [
+        10,
+        0
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "wall1_1": {
+      "position": [
+        11,
+        0
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "wall2_1": {
+      "position": [
+        0,
+        1
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "wall3_1": {
+      "position": [
+        1,
+        1
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "rose8_1": {
+      "position": [
+        2,
+        1
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "rose9_1": {
+      "position": [
+        3,
+        1
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "rose10_1": {
+      "position": [
+        4,
+        1
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "rose11_1": {
+      "position": [
+        5,
+        1
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "rose12_1": {
+      "position": [
+        6,
+        1
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "rose13_1": {
+      "position": [
+        7,
+        1
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "wall0_2": {
+      "position": [
+        8,
+        1
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "wall1_2": {
+      "position": [
+        9,
+        1
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "wall2_2": {
+      "position": [
+        10,
+        1
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "wall3_2": {
+      "position": [
+        11,
+        1
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "rose8_2": {
+      "position": [
+        0,
+        2
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "rose9_2": {
+      "position": [
+        1,
+        2
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "rose10_2": {
+      "position": [
+        2,
+        2
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "rose11_2": {
+      "position": [
+        3,
+        2
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "rose12_2": {
+      "position": [
+        4,
+        2
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "rose13_2": {
+      "position": [
+        5,
+        2
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pier0_3": {
+      "position": [
+        6,
+        2
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pier1_3": {
+      "position": [
+        7,
+        2
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "trim3_3": {
+      "position": [
+        8,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "trim4_3": {
+      "position": [
+        9,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "trim0_3": {
+      "position": [
+        10,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "trim1_3": {
+      "position": [
+        11,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "trim2_3": {
+      "position": [
+        0,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "steps16_3": {
+      "position": [
+        1,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "steps17_3": {
+      "position": [
+        2,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "steps18_3": {
+      "position": [
+        3,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "pier0_0": {
+      "position": [
+        4,
+        3
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pier1_0": {
+      "position": [
+        5,
+        3
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "slate1": {
+      "position": [
+        6,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "slate0": {
+      "position": [
+        7,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "slate4": {
+      "position": [
+        8,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "slate3": {
+      "position": [
+        9,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "slate2": {
+      "position": [
+        10,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "way9_4": {
+      "position": [
+        11,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "way10_3": {
+      "position": [
+        0,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "way11_2": {
+      "position": [
+        1,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "way12_1": {
+      "position": [
+        2,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "way13_0": {
+      "position": [
+        3,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "steps16_4": {
+      "position": [
+        4,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "steps17_4": {
+      "position": [
+        5,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "steps18_4": {
+      "position": [
+        6,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "pier0_1": {
+      "position": [
+        7,
+        4
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pier1_1": {
+      "position": [
+        8,
+        4
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "way9_3": {
+      "position": [
+        9,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "way10_0": {
+      "position": [
+        10,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "way12_4": {
+      "position": [
+        11,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "way13_1": {
+      "position": [
+        0,
+        5
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "pier0_2": {
+      "position": [
+        1,
+        5
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pier1_2": {
+      "position": [
+        2,
+        5
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pew0": {
+      "position": [
+        3,
+        5
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pew1": {
+      "position": [
+        4,
+        5
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pew2": {
+      "position": [
+        5,
+        5
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "way9_2": {
+      "position": [
+        6,
+        5
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "way10_2": {
+      "position": [
+        7,
+        5
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "way12_2": {
+      "position": [
+        8,
+        5
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "way9_1": {
+      "position": [
+        9,
+        5
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "way10_4": {
+      "position": [
+        10,
+        5
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "way12_0": {
+      "position": [
+        11,
+        5
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "way13_3": {
+      "position": [
+        0,
+        6
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "trim3_8": {
+      "position": [
+        1,
+        6
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "trim4_8": {
+      "position": [
+        2,
+        6
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "trim0_8": {
+      "position": [
+        3,
+        6
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "trim1_8": {
+      "position": [
+        4,
+        6
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "trim2_8": {
+      "position": [
+        5,
+        6
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "pool2_9": {
+      "position": [
+        6,
+        6
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool3_9": {
+      "position": [
+        7,
+        6
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool4_9": {
+      "position": [
+        8,
+        6
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool5_9": {
+      "position": [
+        9,
+        6
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool6_9": {
+      "position": [
+        10,
+        6
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool7_9": {
+      "position": [
+        11,
+        6
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool8_9": {
+      "position": [
+        0,
+        7
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool9_9": {
+      "position": [
+        1,
+        7
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "deep10_9": {
+      "position": [
+        2,
+        7
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "deep11_9": {
+      "position": [
+        3,
+        7
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "deep12_9": {
+      "position": [
+        4,
+        7
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "pool13_9": {
+      "position": [
+        5,
+        7
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool14_9": {
+      "position": [
+        6,
+        7
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool15_9": {
+      "position": [
+        7,
+        7
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool16_9": {
+      "position": [
+        8,
+        7
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool17_9": {
+      "position": [
+        9,
+        7
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool18_9": {
+      "position": [
+        10,
+        7
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool19_9": {
+      "position": [
+        11,
+        7
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool2_10": {
+      "position": [
+        0,
+        8
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool3_10": {
+      "position": [
+        1,
+        8
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool4_10": {
+      "position": [
+        2,
+        8
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool5_10": {
+      "position": [
+        3,
+        8
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool6_10": {
+      "position": [
+        4,
+        8
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool7_10": {
+      "position": [
+        5,
+        8
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool8_10": {
+      "position": [
+        6,
+        8
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool9_10": {
+      "position": [
+        7,
+        8
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "deep10_10": {
+      "position": [
+        8,
+        8
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "deep11_10": {
+      "position": [
+        9,
+        8
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "deep12_10": {
+      "position": [
+        10,
+        8
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "pool13_10": {
+      "position": [
+        11,
+        8
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool14_10": {
+      "position": [
+        0,
+        9
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool15_10": {
+      "position": [
+        1,
+        9
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool16_10": {
+      "position": [
+        2,
+        9
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool17_10": {
+      "position": [
+        3,
+        9
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool18_10": {
+      "position": [
+        4,
+        9
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool19_10": {
+      "position": [
+        5,
+        9
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool2_11": {
+      "position": [
+        6,
+        9
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool3_11": {
+      "position": [
+        7,
+        9
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool4_11": {
+      "position": [
+        8,
+        9
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool5_11": {
+      "position": [
+        9,
+        9
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool6_11": {
+      "position": [
+        10,
+        9
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool7_11": {
+      "position": [
+        11,
+        9
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool8_11": {
+      "position": [
+        0,
+        10
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool9_11": {
+      "position": [
+        1,
+        10
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "deep10_11": {
+      "position": [
+        2,
+        10
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "deep11_11": {
+      "position": [
+        3,
+        10
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "deep12_11": {
+      "position": [
+        4,
+        10
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "pool13_11": {
+      "position": [
+        5,
+        10
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool14_11": {
+      "position": [
+        6,
+        10
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool15_11": {
+      "position": [
+        7,
+        10
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool16_11": {
+      "position": [
+        8,
+        10
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool17_11": {
+      "position": [
+        9,
+        10
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool18_11": {
+      "position": [
+        10,
+        10
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool19_11": {
+      "position": [
+        11,
+        10
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool2_12": {
+      "position": [
+        0,
+        11
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool3_12": {
+      "position": [
+        1,
+        11
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool4_12": {
+      "position": [
+        2,
+        11
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool5_12": {
+      "position": [
+        3,
+        11
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool6_12": {
+      "position": [
+        4,
+        11
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool7_12": {
+      "position": [
+        5,
+        11
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool8_12": {
+      "position": [
+        6,
+        11
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool9_12": {
+      "position": [
+        7,
+        11
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "deep10_12": {
+      "position": [
+        8,
+        11
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "deep11_12": {
+      "position": [
+        9,
+        11
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "deep12_12": {
+      "position": [
+        10,
+        11
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "pool13_12": {
+      "position": [
+        11,
+        11
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool14_12": {
+      "position": [
+        0,
+        12
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool15_12": {
+      "position": [
+        1,
+        12
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool16_12": {
+      "position": [
+        2,
+        12
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool17_12": {
+      "position": [
+        3,
+        12
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool18_12": {
+      "position": [
+        4,
+        12
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "pool19_12": {
+      "position": [
+        5,
+        12
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "trim3_13": {
+      "position": [
+        6,
+        12
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "trim4_13": {
+      "position": [
+        7,
+        12
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "trim0_13": {
+      "position": [
+        8,
+        12
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "trim1_13": {
+      "position": [
+        9,
+        12
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "trim2_13": {
+      "position": [
+        10,
+        12
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "way13_2": {
+      "position": [
+        11,
+        12
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "font2_18": {
+      "position": [
+        0,
+        13
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "font3_18": {
+      "position": [
+        1,
+        13
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "way9_0": {
+      "position": [
+        2,
+        13
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "way10_1": {
+      "position": [
+        3,
+        13
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "way12_3": {
+      "position": [
+        4,
+        13
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "way13_4": {
+      "position": [
+        5,
+        13
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "font19_18": {
+      "position": [
+        6,
+        13
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "font2_19": {
+      "position": [
+        7,
+        13
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "font3_19": {
+      "position": [
+        8,
+        13
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "font19_19": {
+      "position": [
+        9,
+        13
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "font2_20": {
+      "position": [
+        10,
+        13
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "font3_20": {
+      "position": [
+        11,
+        13
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "font19_20": {
+      "position": [
+        0,
+        14
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "font2_21": {
+      "position": [
+        1,
+        14
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "font3_21": {
+      "position": [
+        2,
+        14
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "font19_21": {
+      "position": [
+        3,
+        14
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "font2_22": {
+      "position": [
+        4,
+        14
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "font3_22": {
+      "position": [
+        5,
+        14
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "font19_22": {
+      "position": [
+        6,
+        14
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "font2_23": {
+      "position": [
+        7,
+        14
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "font3_23": {
+      "position": [
+        8,
+        14
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "font19_23": {
+      "position": [
+        9,
+        14
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "font2_24": {
+      "position": [
+        10,
+        14
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "font3_24": {
+      "position": [
+        11,
+        14
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "font19_24": {
+      "position": [
+        0,
+        15
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "font2_25": {
+      "position": [
+        1,
+        15
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "font3_25": {
+      "position": [
+        2,
+        15
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "font19_25": {
+      "position": [
+        3,
+        15
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "font2_26": {
+      "position": [
+        4,
+        15
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "font3_26": {
+      "position": [
+        5,
+        15
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "font19_26": {
+      "position": [
+        6,
+        15
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "font2_27": {
+      "position": [
+        7,
+        15
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "font3_27": {
+      "position": [
+        8,
+        15
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "trim1_27": {
+      "position": [
+        9,
+        15
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "trim4_27": {
+      "position": [
+        10,
+        15
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "trim2_27": {
+      "position": [
+        11,
+        15
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "trim0_27": {
+      "position": [
+        0,
+        16
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "trim3_27": {
+      "position": [
+        1,
+        16
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "font19_27": {
+      "position": [
+        2,
+        16
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "rail0_28": {
+      "position": [
+        3,
+        16
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "rail1_28": {
+      "position": [
+        4,
+        16
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "rail2_28": {
+      "position": [
+        5,
+        16
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "rail0_29": {
+      "position": [
+        6,
+        16
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "rail1_29": {
+      "position": [
+        7,
+        16
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    },
+    "rail2_29": {
+      "position": [
+        8,
+        16
+      ],
+      "properties": {
+        "solid": true,
+        "trigger": false
+      }
+    }
+  }
+}

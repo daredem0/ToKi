@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "id": "grove_gust",
+  "kind": "loop",
+  "bus": "environment",
+  "clips": [
+    "gust"
+  ],
+  "gain_db": -13
+}

@@ -1,0 +1,210 @@
+{
+  "sheet_type": "objects",
+  "image": "quay.png",
+  "tile_size": [
+    16,
+    16
+  ],
+  "objects": {
+    "sconce": {
+      "position": [
+        0,
+        0
+      ],
+      "size_tiles": [
+        1,
+        1
+      ]
+    },
+    "first_fare": {
+      "position": [
+        0,
+        1
+      ],
+      "size_tiles": [
+        11,
+        5
+      ]
+    },
+    "adrift": {
+      "position": [
+        0,
+        6
+      ],
+      "size_tiles": [
+        11,
+        5
+      ]
+    },
+    "ferry": {
+      "position": [
+        0,
+        11
+      ],
+      "size_tiles": [
+        5,
+        5
+      ]
+    },
+    "rail": {
+      "position": [
+        0,
+        16
+      ],
+      "size_tiles": [
+        1,
+        3
+      ]
+    },
+    "bell": {
+      "position": [
+        0,
+        19
+      ],
+      "size_tiles": [
+        2,
+        3
+      ]
+    },
+    "strike": {
+      "position": [
+        0,
+        22
+      ],
+      "size_tiles": [
+        2,
+        3
+      ]
+    },
+    "chain": {
+      "position": [
+        0,
+        25
+      ],
+      "size_tiles": [
+        1,
+        2
+      ]
+    },
+    "road": {
+      "position": [
+        0,
+        27
+      ],
+      "size_tiles": [
+        3,
+        1
+      ]
+    },
+    "foam": {
+      "position": [
+        0,
+        28
+      ],
+      "size_tiles": [
+        3,
+        1
+      ]
+    },
+    "crescent": {
+      "position": [
+        0,
+        29
+      ],
+      "size_tiles": [
+        1,
+        1
+      ]
+    },
+    "talk": {
+      "position": [
+        0,
+        30
+      ],
+      "size_tiles": [
+        1,
+        1
+      ]
+    },
+    "ripple0": {
+      "position": [
+        0,
+        31
+      ],
+      "size_tiles": [
+        8,
+        3
+      ]
+    },
+    "ripple1": {
+      "position": [
+        0,
+        34
+      ],
+      "size_tiles": [
+        8,
+        3
+      ]
+    },
+    "ripple2": {
+      "position": [
+        0,
+        37
+      ],
+      "size_tiles": [
+        8,
+        3
+      ]
+    },
+    "ripple3": {
+      "position": [
+        0,
+        40
+      ],
+      "size_tiles": [
+        8,
+        3
+      ]
+    },
+    "ripple4": {
+      "position": [
+        0,
+        43
+      ],
+      "size_tiles": [
+        8,
+        3
+      ]
+    },
+    "ripple5": {
+      "position": [
+        0,
+        46
+      ],
+      "size_tiles": [
+        8,
+        3
+      ]
+    },
+    "ripple6": {
+      "position": [
+        0,
+        49
+      ],
+      "size_tiles": [
+        8,
+        3
+      ]
+    },
+    "second_fare": {
+      "position": [
+        0,
+        52
+      ],
+      "size_tiles": [
+        11,
+        5
+      ]
+    }
+  }
+}

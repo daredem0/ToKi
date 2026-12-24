@@ -1,0 +1,214 @@
+{
+  "name": "kit",
+  "display_name": "Kit",
+  "description": "A borrowed oar and an oilskin two sizes too big.",
+  "category": "creature",
+  "tags": [
+    "player"
+  ],
+  "solid": true,
+  "active": true,
+  "rendering": {
+    "size": [
+      32,
+      32
+    ],
+    "render_layer": 2,
+    "visible": true,
+    "has_shadow": false,
+    "grounding": {
+      "footprint": {
+        "offset": [
+          11,
+          13
+        ],
+        "size": [
+          10,
+          6
+        ]
+      }
+    }
+  },
+  "components": {
+    "movement": {
+      "speed": 1.5,
+      "movement_profile": "player_wasd",
+      "can_move": true
+    },
+    "combat": {
+      "health": 5,
+      "stats": {
+        "base": {
+          "health": 5,
+          "attack_power": 0
+        },
+        "current": {
+          "health": 5,
+          "attack_power": 0
+        }
+      }
+    },
+    "inventory": {},
+    "primary_projectile": {
+      "sheet": "quay",
+      "object_name": "crescent",
+      "size": [
+        12,
+        12
+      ],
+      "speed": 3,
+      "damage": 1,
+      "lifetime_ticks": 14,
+      "launch_distance": 7,
+      "spawn_offset": [
+        10,
+        10
+      ]
+    }
+  },
+  "collision": {
+    "offset": [
+      11,
+      13
+    ],
+    "size": [
+      10,
+      6
+    ],
+    "enabled": true,
+    "trigger": false
+  },
+  "audio": {
+    "footstep_trigger_distance": 16,
+    "hearing_radius": 0,
+    "movement_sound_trigger": "distance",
+    "movement_sound": "",
+    "collision_sound": null
+  },
+  "animations": {
+    "atlas_name": "actors.json",
+    "clips": [
+      {
+        "state": "idle_up",
+        "frame_tiles": [
+          "idle_up0",
+          "idle_up1"
+        ],
+        "frame_duration_ms": 530,
+        "loop_mode": "loop"
+      },
+      {
+        "state": "walk_up",
+        "frame_tiles": [
+          "walk_up0",
+          "walk_up1",
+          "walk_up2",
+          "walk_up3"
+        ],
+        "frame_duration_ms": 110,
+        "loop_mode": "loop"
+      },
+      {
+        "state": "attack_up",
+        "frame_tiles": [
+          "attack_up0",
+          "attack_up1",
+          "attack_up2"
+        ],
+        "frame_duration_ms": 62,
+        "loop_mode": "once"
+      },
+      {
+        "state": "idle_down",
+        "frame_tiles": [
+          "idle_down0",
+          "idle_down1"
+        ],
+        "frame_duration_ms": 530,
+        "loop_mode": "loop"
+      },
+      {
+        "state": "walk_down",
+        "frame_tiles": [
+          "walk_down0",
+          "walk_down1",
+          "walk_down2",
+          "walk_down3"
+        ],
+        "frame_duration_ms": 110,
+        "loop_mode": "loop"
+      },
+      {
+        "state": "attack_down",
+        "frame_tiles": [
+          "attack_down0",
+          "attack_down1",
+          "attack_down2"
+        ],
+        "frame_duration_ms": 62,
+        "loop_mode": "once"
+      },
+      {
+        "state": "idle_right",
+        "frame_tiles": [
+          "idle_right0",
+          "idle_right1"
+        ],
+        "frame_duration_ms": 530,
+        "loop_mode": "loop"
+      },
+      {
+        "state": "walk_right",
+        "frame_tiles": [
+          "walk_right0",
+          "walk_right1",
+          "walk_right2",
+          "walk_right3"
+        ],
+        "frame_duration_ms": 110,
+        "loop_mode": "loop"
+      },
+      {
+        "state": "attack_right",
+        "frame_tiles": [
+          "attack_right0",
+          "attack_right1",
+          "attack_right2"
+        ],
+        "frame_duration_ms": 62,
+        "loop_mode": "once"
+      },
+      {
+        "state": "idle_left",
+        "frame_tiles": [
+          "idle_left0",
+          "idle_left1"
+        ],
+        "frame_duration_ms": 530,
+        "loop_mode": "loop"
+      },
+      {
+        "state": "walk_left",
+        "frame_tiles": [
+          "walk_left0",
+          "walk_left1",
+          "walk_left2",
+          "walk_left3"
+        ],
+        "frame_duration_ms": 110,
+        "loop_mode": "loop"
+      },
+      {
+        "state": "attack_left",
+        "frame_tiles": [
+          "attack_left0",
+          "attack_left1",
+          "attack_left2"
+        ],
+        "frame_duration_ms": 62,
+        "loop_mode": "once"
+      }
+    ],
+    "default_state": "idle_up"
+  }
+}

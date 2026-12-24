@@ -1,0 +1,80 @@
+{
+  "sheet_type": "objects",
+  "image": "weir.png",
+  "tile_size": [
+    16,
+    16
+  ],
+  "objects": {
+    "span": {
+      "position": [
+        0,
+        0
+      ],
+      "size_tiles": [
+        3,
+        3
+      ]
+    },
+    "surf": {
+      "position": [
+        0,
+        3
+      ],
+      "size_tiles": [
+        3,
+        3
+      ]
+    },
+    "refuge": {
+      "position": [
+        0,
+        6
+      ],
+      "size_tiles": [
+        3,
+        4
+      ]
+    },
+    "wide": {
+      "position": [
+        0,
+        10
+      ],
+      "size_tiles": [
+        3,
+        3
+      ]
+    },
+    "close": {
+      "position": [
+        0,
+        13
+      ],
+      "size_tiles": [
+        3,
+        3
+      ]
+    },
+    "last": {
+      "position": [
+        0,
+        16
+      ],
+      "size_tiles": [
+        3,
+        3
+      ]
+    },
+    "burst": {
+      "position": [
+        0,
+        19
+      ],
+      "size_tiles": [
+        3,
+        3
+      ]
+    }
+  }
+}

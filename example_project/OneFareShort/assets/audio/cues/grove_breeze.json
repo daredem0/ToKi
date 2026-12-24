@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "id": "grove_breeze",
+  "kind": "loop",
+  "bus": "environment",
+  "clips": [
+    "breeze"
+  ],
+  "gain_db": -11
+}

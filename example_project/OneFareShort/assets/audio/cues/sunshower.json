@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "id": "sunshower",
+  "kind": "loop",
+  "bus": "environment",
+  "clips": [
+    "rain"
+  ],
+  "gain_db": -8
+}

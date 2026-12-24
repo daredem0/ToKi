@@ -1,0 +1,23 @@
+{
+  "id": "spring",
+  "title": "The Drowned Grove",
+  "entry_node_id": "line0",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "line0",
+      "speaker_name": "Cut into the spring stone",
+      "body": "Four marks, from spring to pool.",
+      "kind": "line",
+      "next_node_id": "line1"
+    },
+    {
+      "id": "line1",
+      "speaker_name": "Cut into the spring stone",
+      "body": "Beyond the roots, the stream turns back.",
+      "kind": "end",
+      "outcome_id": "read"
+    }
+  ]
+}

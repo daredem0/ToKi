@@ -357,6 +357,7 @@ fn moved_bundles_preserve_example_rules_visuals_and_route_revisions() {
     for (name, scene) in [
         ("StarfallFerry", "04_Undertow"),
         ("Bellwake", "01_Hushport"),
+        ("OneFareShort", "01_Quay"),
     ] {
         let temp = tempfile::tempdir().unwrap();
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -374,7 +375,7 @@ fn moved_bundles_preserve_example_rules_visuals_and_route_revisions() {
         unpack_for_test(&path, &unpack);
         let revision = toki_core::playtest::project_revision;
         assert_eq!(revision(&root).unwrap(), revision(&unpack).unwrap());
-        if name == "Bellwake" {
+        if matches!(name, "Bellwake" | "OneFareShort") {
             let layout =
                 toki_core::project_assets::load_ui_layout_from_path(&unpack.join("ui/vitals.json"))
                     .unwrap();

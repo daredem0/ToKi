@@ -1,0 +1,192 @@
+{
+  "name": "03_Adrift",
+  "description": "Overboard",
+  "maps": [
+    "quay"
+  ],
+  "background_music_track_id": "quay",
+  "anchors": [
+    {
+      "id": "start",
+      "kind": "SpawnPoint",
+      "position": [
+        152,
+        136
+      ],
+      "facing": "Up"
+    }
+  ],
+  "player_entry": {
+    "entity_definition_name": "kit",
+    "spawn_point_id": "start"
+  },
+  "entities": [
+    {
+      "id": 10,
+      "position": [
+        72,
+        56
+      ],
+      "size": [
+        176,
+        80
+      ],
+      "entity_kind": "Item",
+      "category": "adrift",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              176,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "quay",
+          "object_name": "adrift"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": true
+    }
+  ],
+  "rules": {
+    "rules": [
+      {
+        "id": "Landing · Rest",
+        "trigger": "OnStart",
+        "conditions": [],
+        "actions": [
+          {
+            "HideUi": {
+              "ui_id": "vitals"
+            }
+          },
+          {
+            "HealEntity": {
+              "target": "Player",
+              "amount": 5
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": "Player",
+              "active": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "Landing · Retry",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "wash_attempt",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "nave_attempt",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SwitchScene": {
+              "scene_name": "01_Quay",
+              "spawn_point_id": "start"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Landing · Return to the Wash House",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "wash_attempt",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "nave_attempt",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SwitchScene": {
+              "scene_name": "02_WashHouse",
+              "spawn_point_id": "start"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Landing · Return to the Nave",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "nave_attempt",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SwitchScene": {
+              "scene_name": "03_Nave",
+              "spawn_point_id": "start"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "lighting": {
+    "style": "original"
+  }
+}

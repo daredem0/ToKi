@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "id": "canopy",
+  "kind": "loop",
+  "bus": "environment",
+  "clips": [
+    "canopy"
+  ],
+  "gain_db": 0
+}

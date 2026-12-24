@@ -1,0 +1,16 @@
+{
+  "id": "carving",
+  "title": "The Sunken Nave",
+  "entry_node_id": "line0",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "line0",
+      "speaker_name": "A carving in the stone",
+      "body": "Fish under reeds. Moon on the water.",
+      "kind": "end",
+      "outcome_id": "read"
+    }
+  ]
+}

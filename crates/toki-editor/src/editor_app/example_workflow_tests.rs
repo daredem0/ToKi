@@ -231,3 +231,80 @@ fn bellwake_project_with_a_draft_in_every_room_keeps_its_runtime_settings() {
         }
     })
 }
+
+#[test]
+fn one_fare_short_reopens_with_tuned_controls_and_a_playable_crossing() {
+    isolated(|| {
+        use crate::project::ProjectSettingsDraft;
+        use toki_core::entity::MovementProfile;
+        use toki_core::game::{InputAction, InputSystem};
+        use toki_core::project_runtime::Controls;
+        let dir = example("OneFareShort");
+        let root = dir.path();
+        let mut app = opened(root);
+        let project = app.core.project_manager.current_project.as_mut().unwrap();
+        let mut draft = ProjectSettingsDraft::from_project(project);
+        let original = Controls {
+            backstep: true,
+            ..Controls::action_layout()
+        };
+        assert_eq!(draft.controls, original);
+        draft.controls.backstep = false;
+        draft.controls.distance = 24;
+        let ui = &mut app.tabs.ui;
+        assert!(commands::change_controls(ui, project, draft.controls));
+        assert!(commands::undo(ui, Some(project)));
+        assert_eq!(project.metadata.runtime.controls, original);
+        assert_eq!(ui.project_settings_draft_for(project).controls, original);
+        assert!(commands::redo(ui, Some(project)));
+        assert_eq!(
+            ui.project_settings_draft_for(project).controls,
+            draft.controls
+        );
+        let mut invalid = draft.controls;
+        invalid.dodge = invalid.secondary;
+        assert!(!commands::change_controls(ui, project, invalid));
+        assert_eq!(project.metadata.runtime.controls, draft.controls);
+        app.save_working_project().unwrap();
+        drop(app);
+        let reopened = opened(root);
+        let runtime = &reopened
+            .core
+            .project_manager
+            .current_project
+            .as_ref()
+            .unwrap()
+            .metadata
+            .runtime;
+        assert_eq!(runtime.controls, draft.controls);
+        let mut game = run_scene(root, "01_Quay", "kit.json");
+        game.set_controls(runtime.controls);
+        game.apply_flag_defaults(&runtime.flags.declarations);
+        let tick = crate::test_support::simulation_tick(root, "quay");
+        tick(&mut game);
+        let profile = MovementProfile::PlayerWasd;
+        InputSystem::handle_profile_key_press(game.runtime_mut(), profile, toki_core::InputKey::Up);
+        InputSystem::handle_profile_action_press(game.runtime_mut(), profile, InputAction::Dodge);
+        for _ in 0..9 {
+            tick(&mut game);
+        }
+        assert_eq!(
+            game.world()
+                .entity_manager()
+                .get_player()
+                .unwrap()
+                .position
+                .y,
+            112
+        );
+        // The shorter hop ends just outside bell range. Walk up to the prompt.
+        for _ in 0..5 {
+            tick(&mut game);
+        }
+        assert_eq!(game.flag("quay_raised"), Some(&FlagValue::Bool(false)));
+        assert!(game.world().entity_manager().get_entity(18).unwrap().active);
+        InputSystem::handle_key_press(game.runtime_mut(), toki_core::InputKey::Interact);
+        tick(&mut game);
+        assert_eq!(game.flag("quay_raised"), Some(&FlagValue::Bool(true)));
+    });
+}

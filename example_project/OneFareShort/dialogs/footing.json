@@ -1,0 +1,16 @@
+{
+  "id": "footing",
+  "title": "Widow’s Quay",
+  "entry_node_id": "start",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "start",
+      "speaker_name": "Mother",
+      "body": "Mind your footing this time.",
+      "kind": "end",
+      "outcome_id": "done"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "id": "spring",
+  "kind": "loop",
+  "bus": "environment",
+  "clips": [
+    "cascade"
+  ],
+  "gain_db": -2,
+  "radius_px": 252
+}

@@ -1,0 +1,23 @@
+{
+  "id": "laundress",
+  "title": "The Wash House",
+  "entry_node_id": "line0",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "line0",
+      "speaker_name": "The laundress",
+      "body": "I stitched that cuff twice.",
+      "kind": "line",
+      "next_node_id": "line1"
+    },
+    {
+      "id": "line1",
+      "speaker_name": "The laundress",
+      "body": "Tell your mother the sheets are dry.",
+      "kind": "end",
+      "outcome_id": "aboard"
+    }
+  ]
+}
