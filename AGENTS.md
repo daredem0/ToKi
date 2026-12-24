@@ -1,5 +1,9 @@
 # Working on ToKi
 
+## Progress updates
+
+Keep the user informed during longer tasks. Aim for a brief update about once a minute while actively working. Explain what you completed or learned, why it matters and what comes next. Flag blockers and changes of direction promptly. Skip repetitive updates when nothing has changed.
+
 ## Before editing
 
 - Check `git status --short` and the relevant diff. Preserve unrelated work, including editor saves in `example_project/`. Use disposable project copies for save, export and playtest experiments. Record and Replay can save pending editor changes.
