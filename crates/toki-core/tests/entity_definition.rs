@@ -275,6 +275,7 @@ fn entity_definition_copies_authored_primary_projectile() {
         speed: 6,
         damage: 4,
         lifetime_ticks: 12,
+        launch_distance: Some(6),
         spawn_offset: [1, -2],
     });
 
@@ -290,6 +291,7 @@ fn entity_definition_copies_authored_primary_projectile() {
     assert_eq!(projectile.object_name, "fireball");
     assert_eq!(projectile.size, [8, 8]);
     assert_eq!(projectile.speed, 6);
+    assert_eq!(projectile.launch_distance, Some(6));
 }
 
 #[test]

@@ -134,7 +134,7 @@ fn entity_schema_rejects_negative_authored_stats() {
 #[test]
 fn entity_schema_accepts_primary_projectile_authoring() {
     let schema = compile_entity_schema();
-    let doc = json!({
+    let mut doc = json!({
         "name": "ranger",
         "display_name": "Ranger",
         "description": "Projectile-capable ranger",
@@ -198,7 +198,20 @@ fn entity_schema_accepts_primary_projectile_authoring() {
         "tags": []
     });
 
+    let scene: serde_json::Value = serde_json::from_str(toki_schemas::SCENE_SCHEMA).unwrap();
+    let embedded =
+        jsonschema::JSONSchema::compile(&scene["definitions"]["entityPrimaryProjectile"]).unwrap();
     assert_valid(&schema, &doc);
+    for distance in [0, 8, 65535, -1, 65536] {
+        doc["components"]["primary_projectile"]["launch_distance"] = json!(distance);
+        let check = if (0..=65535).contains(&distance) {
+            assert_valid
+        } else {
+            assert_invalid
+        };
+        check(&schema, &doc);
+        check(&embedded, &doc["components"]["primary_projectile"]);
+    }
 }
 
 #[test]

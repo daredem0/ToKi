@@ -61,6 +61,7 @@ fn projectile_damage_resolves_and_despawns_on_hit() {
                 speed: 4,
                 damage: 8,
                 lifetime_ticks: 10,
+                launch_distance: None,
                 spawn_offset: [0, 0],
             }),
         );

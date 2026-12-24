@@ -47,6 +47,10 @@ pub struct PrimaryProjectileDef {
     pub lifetime_ticks: u32,
     #[serde(default)]
     pub spawn_offset: [i32; 2],
+    /// Forward travel from the offset origin, in pixels. If omitted, use the
+    /// attacker's width for horizontal shots and height for vertical shots.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub launch_distance: Option<u16>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]

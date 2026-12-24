@@ -549,6 +549,7 @@ fn primary_action_spawns_projectile_when_authored() {
                 speed: 4,
                 damage: 5,
                 lifetime_ticks: 4,
+                launch_distance: None,
                 spawn_offset: [0, 0],
             }),
         );
@@ -595,6 +596,7 @@ fn projectile_moves_and_expires_after_lifetime() {
                 speed: 3,
                 damage: 1,
                 lifetime_ticks: 2,
+                launch_distance: None,
                 spawn_offset: [0, 0],
             }),
         );

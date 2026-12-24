@@ -350,6 +350,12 @@
               "type": "integer",
               "minimum": 1
             },
+            "launch_distance": {
+              "type": "integer",
+              "description": "Forward pixels from the spawn offset. Defaults to the sprite extent along the facing direction.",
+              "minimum": 0,
+              "maximum": 65535
+            },
             "spawn_offset": {
               "type": "array",
               "items": {

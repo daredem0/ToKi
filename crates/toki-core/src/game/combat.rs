@@ -201,12 +201,12 @@ impl<'a> CombatService<'a> {
         }
 
         let facing_vector = Self::facing_vector(facing);
-        let spawn_position = attacker.position
-            + glam::IVec2::new(spec.spawn_offset[0], spec.spawn_offset[1])
-            + glam::IVec2::new(
-                facing_vector.x * attacker.size.x as i32,
-                facing_vector.y * attacker.size.y as i32,
-            );
+        let launch = spec.launch_distance.map_or_else(
+            || attacker.size.as_ivec2(),
+            |pixels| glam::IVec2::splat(i32::from(pixels)),
+        );
+        let spawn_position =
+            attacker.position + glam::IVec2::from_array(spec.spawn_offset) + facing_vector * launch;
         let size = glam::UVec2::new(spec.size[0], spec.size[1]);
         let velocity = glam::IVec2::new(
             facing_vector.x * spec.speed as i32,

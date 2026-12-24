@@ -118,6 +118,7 @@ fn projectile_keeps_its_impact_after_inventory_changes() {
             damage: 2,
             lifetime_ticks: 20,
             spawn_offset: [0, 0],
+            launch_distance: Some(16),
         }),
     );
     target(&mut state, 10, 44);

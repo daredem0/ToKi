@@ -44,6 +44,7 @@ fn create_test_entity_manager() -> EntityManager {
                 speed: 6,
                 damage: 4,
                 lifetime_ticks: 12,
+                launch_distance: Some(6),
                 spawn_offset: [1, -2],
             }),
         );
@@ -499,6 +500,7 @@ fn test_entity_manager_roundtrip() {
         .primary_projectile(original_player_id)
         .expect("player primary projectile should exist");
     assert_eq!(primary_projectile.object_name, "fireball");
+    assert_eq!(primary_projectile.launch_distance, Some(6));
     assert_eq!(primary_projectile.spawn_offset, [1, -2]);
 
     let inventory = deserialized

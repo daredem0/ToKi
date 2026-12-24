@@ -350,6 +350,8 @@ fn render_projectile_settings(
         }
     });
 
+    *dirty |= render_projectile_origin(ui, proj);
+
     // Speed
     ui.horizontal(|ui| {
         ui.label("Speed:");
@@ -383,6 +385,33 @@ fn render_projectile_settings(
             *dirty = true;
         }
     });
+}
+
+fn render_projectile_origin(
+    ui: &mut egui::Ui,
+    proj: &mut toki_core::entity::PrimaryProjectileDef,
+) -> bool {
+    let before = (proj.spawn_offset, proj.launch_distance);
+    ui.horizontal(|ui| {
+        ui.label("Spawn offset");
+        for (axis, offset) in ["X", "Y"].into_iter().zip(&mut proj.spawn_offset) {
+            ui.add(
+                egui::DragValue::new(offset)
+                    .prefix(format!("{axis} "))
+                    .suffix(" px"),
+            );
+        }
+    });
+    let mut custom = proj.launch_distance.is_some();
+    if ui.checkbox(&mut custom, "Custom launch distance").changed() {
+        proj.launch_distance = custom.then_some(0);
+    }
+    if let Some(distance) = &mut proj.launch_distance {
+        ui.add(egui::DragValue::new(distance).suffix(" px forward"));
+    } else {
+        ui.weak("Uses the sprite width or height in the facing direction.");
+    }
+    before != (proj.spawn_offset, proj.launch_distance)
 }
 
 fn render_pickup_section(ui: &mut egui::Ui, ui_state: &mut EditorUI) {

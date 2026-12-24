@@ -18,6 +18,7 @@ pub fn default_projectile_def() -> PrimaryProjectileDef {
         speed: 200,
         damage: 10,
         lifetime_ticks: 60,
+        launch_distance: None,
         spawn_offset: [0, 0],
     }
 }

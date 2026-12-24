@@ -247,6 +247,7 @@ mod tests {
                     speed: 4,
                     damage: 2,
                     lifetime_ticks: 6,
+                    launch_distance: None,
                     spawn_offset: [0, 0],
                 }),
                 projectile: None,
