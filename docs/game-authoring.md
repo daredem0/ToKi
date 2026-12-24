@@ -21,6 +21,34 @@ The last 32 simulation ticks are available on pause or stop. A blocked rule expl
 
 Rules collect actions in batches. Within a trigger, higher priorities run first and ties use the rule ID. A later check in the same batch can still read the old value. Follow the queued action numbers to see what the game actually applied. Hover over the action to inspect the resolved command. A health change can resolve later. The entry shows its source and the resulting health when that happens.
 
+### Find the rule behind a tile
+
+Select lily **#16** in **06_Rebloom** at (10, 2) and click **Show rules**. This pins the object in the Scene Editor. Read each rule as **When**, **If**, **Do**, then **Then** in execution order.
+
+| Rule | Relationship to pad 16 | What happens |
+|---|---|---|
+| `sink_16` | Writes | Leaving the tile deactivates the pad. |
+| `splash_16` | Reads | Re-entering an inactive pad adds a retry, plays the splash and returns to the dock. |
+| `bloom_33` | Writes | Picking the rose restores 17 pads, including this one. |
+
+A **Same tile only** result shares the coordinates. A rule using a participant chosen at runtime appears under **Trigger participants** in the object overview. Neither relationship links the rule to a behaviour. IDs are local to the room. In Last Crossing, object 16 is a star.
+
+Choose **Selection** to pin the current object, **Scene** to unpin, **Project** to search across working rooms, or **Clear** to remove a filter. Ctrl+F focuses the Scene Editor search. Ctrl+Shift+F opens project search. Combine words with spaces. Use Up and Down to move through results, Enter to inspect a match and **Hide list** to give the form more space.
+
+| Search | Try it in |
+|---|---|
+| `write:retries` | In **10_LastCrossing**, find 36 writers. Compare the manual `retry` trigger with the 35 splash rules. |
+| `#16` or `tile:10,2` | Compare explicit references with tile triggers in **06_Rebloom**. |
+| `read:won`, `write:won`, `flag:won` | In Bellwake, follow consumers and producers of a flag across rooms. |
+| `trigger:ontileenter if:active action:playsound` | Find a combination of steps on one rule. |
+| `to:03_TwoBells`, `id:splash`, `disabled`, `enabled`, `issue`, `dynamic` | Narrow by destination, ID, state, validation or runtime participants. |
+
+**Overview** groups the room by trigger, object, flag or problem. One rule can appear in several groups. **Rules** lists matches in scene order. Select **Edit rule** to edit that rule, duplicate it or move it. **+ Rule** starts a new one. Use the ID field to give it a unique name. Priorities and ID tie-breaking determine execution within a trigger.
+
+Click a step and **Focus graph**. **Fit chain** shows the path. **Shared by** lists other rules using the selected node. The same action can belong to both a splash and a manual retry. Check the scope prompt before changing a shared node. Choosing just one independent rule splits its path. A linked rule offers **Settings** instead. This discards the proposed graph edit and opens the instance so you can override a value or detach. **Full graph** shows all connections and supports layout changes. Inspect unfinished nodes in the draft section. **Back** and **Forward** return to previous views, including a search interrupted by a playtest jump. The older **All chains** view and **Edit all rules here** in the scene inspector remain available.
+
+After recording a crossing, pause the game. Click **Last fired** in the selected rule to see the recorded checks and effects for that tick. If the recent history only contains failed checks for the rule, use **Last blocked**. Both links are limited to the same room and revision. The Inspect play filter accepts an exact ID such as `id:splash_16`.
+
 ## 2. Copy an interaction
 
 In **Scene Viewport**, select pad 16 at (2, 2) in Two Bells and choose **Copy with rules**. Click the walkable tile (3, 2). The preview should show a new object and copies of both `sink_16` and `splash_16`. Check the boxes for the rules you want. Sharing a tile only makes a rule a candidate.
@@ -33,6 +61,19 @@ In **Scene Viewport**, select pad 16 at (2, 2) in Two Bells and choose **Copy wi
 To test the copy, place a second pad at (5, 2), undo once, then save and reopen the project. Walk left along row 2 from the right. The copy at (3, 2) should sink before the original at (2, 2). Placing a pad on a water tile such as (4, 3) leaves the water collision in place.
 
 For loot, open Bellwake's **02_Mosswalk**. Select sprout 54, use **Include objects and inactive pickups** to add pickup 55, then choose the attack and reward rules. Choose **Drop item here** to place the inactive pickup at the victim's center tile when it dies. Adjust the item name, count and damage, then check the shared `won` threshold in `open_road`. Changing that threshold affects the whole room.
+
+### Link a reusable behaviour
+
+1. In a disposable Starfall Ferry project, select lily 16 in **03_TwoBells** and open **Copy with rules**. Keep just `sink_16` and `splash_16` checked. Enter **Sinking Pad** in **Name** and choose **Create linked behaviour**. Review and apply. This links the selection in place.
+2. Open **Edit shared defaults** and **Find copies**. Check **03_TwoBells** and **06_Rebloom** first. Click **Find matches**. Expand a room to inspect the proposed bindings. A difference in an exposed value can become a local override. A missing half, conflicting bindings, or a duplicate match requires inspection. Rooms with unfinished graph changes appear in the exclusions. Nothing is adopted during the search.
+3. To cover the supplied project, select **All rooms**, search again and choose **Select exact only**. Expect 216 further matches. Review the nine affected rooms, then **Apply changes**. The first pad brings the total to 217. Undo once to reverse the entire batch. In **10_LastCrossing**, **Overview** now shows a group of 35 pads and ten room rules. **Rules** still has all 80.
+4. Open a pad from its inspector button or the expanded behaviour group. Select **Override** for the retry increment, enter 7, review and apply. An explicit override remains local even when it equals the default. **Reset to default** resumes inheritance.
+5. Open **Edit shared defaults** and change the increment from 1 to 3. **Review shared change** should show 216 affected instances and one exception. Check manual retry and the rose before saving. To make a structural change to just one pair, **Detach** it first. Its ordinary scene rules and object IDs remain.
+6. Use **Behaviours** in the Scene Editor or **Linked behaviours** in the Toolbox for the project library. Choose **Place linked**, choose a tile and return anchor and review the placement. To make an independent variation, use **Place copy** or **Save to toolbox** instead.
+
+In Bellwake's **02_Mosswalk**, try the same process with sprout 54 and its existing inactive pickup 55. Include both objects and their attack and reward rules. Leave the room-wide `open_road` check outside the selection. Compare the match for objects 56 and 57. Edit damage and reward count separately. Use the existing pickup when extracting, since **Drop item here** builds a new drop for an independent copy.
+
+**Save Project** publishes the definitions, bindings, overrides and applied revisions in `.toki/behaviours-v1.json` with the affected scenes and authored graphs. Include this hidden file in project copies and version control. The runtime and exported packs use ordinary rules and pickup components. A missing file leaves them playable but loses the links. Restore the file from the same project revision to recover those links. An unreadable or newer file is left intact. Resolve diverged rules, changed maps, unfinished graph edits and external file changes before applying a shared edit. Reopen and review again if the files changed on disk.
 
 ## 3. Check an edit by replaying a route
 

@@ -1,3 +1,5 @@
+#[path = "linked_workflow_tests.rs"]
+mod linked_workflow;
 use super::EditorApp;
 use crate::project::Project;
 use crate::ui::editor_context::{ui_editor_state, ui_editor_state_mut};

@@ -173,18 +173,26 @@ pub fn render_rules_editor_section(
         declared_flags,
         persistent,
     );
-    rules_changed |= InspectorSystem::render_scene_rules_editor(
-        ui,
-        SceneRulesEditorParams {
-            scene_name,
-            rule_set: &mut edited_rules,
-            scenes: &ctx.ui_state.scenes,
-            declared_flags,
-            available_dialog_outcomes: &ctx.ui_state.project.available_dialog_outcomes,
-            config: ctx.config,
-            map_size,
-        },
-    );
+    if ui
+        .button(format!("Open rules ({})", before_rules.rules.len()))
+        .clicked()
+    {
+        crate::ui::rule_browser::open_scene(ctx.ui_state, scene_name);
+    }
+    ui.collapsing("Edit all rules here", |ui| {
+        rules_changed |= InspectorSystem::render_scene_rules_editor(
+            ui,
+            SceneRulesEditorParams {
+                scene_name,
+                rule_set: &mut edited_rules,
+                scenes: &ctx.ui_state.scenes,
+                declared_flags,
+                available_dialog_outcomes: &ctx.ui_state.project.available_dialog_outcomes,
+                config: ctx.config,
+                map_size,
+            },
+        );
+    });
 
     rules_changed
         && crate::ui::editor_ui::edit_scene_rules(

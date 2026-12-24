@@ -174,6 +174,7 @@ impl PanelSystem {
             ui_state.with_active_context(|context, shell| {
                 context.render_center_panel(shell, ui, ctx, host);
             });
+            super::rule_browser::finish_navigation(ui_state);
         });
     }
 

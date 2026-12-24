@@ -91,11 +91,14 @@ pub(crate) fn require_ready(root: &Path) -> Result<()> {
     Ok(())
 }
 
+pub(crate) const BEHAVIORS_FILE: &str = ".toki/behaviours-v1.json";
+
 fn validate_paths(root: &Path, changes: &[ProjectFileChange]) -> Result<()> {
     let mut seen = BTreeSet::new();
     for change in changes {
         let path = &change.relative_path;
         let allowed = path == Path::new("project.toml")
+            || path == Path::new(BEHAVIORS_FILE)
             || (path
                 .extension()
                 .is_some_and(|ext| ext.eq_ignore_ascii_case("json"))

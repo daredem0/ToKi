@@ -1916,6 +1916,44 @@ RELATIONS:
   VALUE: NEED-005
 
 [REQUIREMENT]
+UID: SYS-295
+STATUS: Draft
+TITLE: Find gameplay across rooms
+STATEMENT: ToKi shall let a creator find and follow a rule step from an object, working scene, project search or recorded tick without editing the project.
+COMMENT: >>>
+**Check**  Find a pad, a reset from a different object and an unsaved flag change in another room. Follow a recorded action, return to the search and compare the project documents and history.
+
+**Source**  `crates/toki-editor/src/ui/rule_browser/mod.rs`, `crates/toki-editor/src/ui/rule_browser/navigation.rs`, `crates/toki-editor/src/ui/rule_browser/index.rs`
+
+**Related tests**  `crates/toki-editor/src/ui/rule_browser/workflow_tests.rs#a_project_result_opens_an_unsaved_room_at_the_right_step_and_goes_back`, `crates/toki-editor/src/ui/rule_browser/navigation_tests.rs#a_hidden_trace_step_can_be_revealed_then_back_restores_the_entire_view`, `crates/toki-editor/src/ui/scene_rules_bench.rs#the_rule_list_can_be_browsed_without_materializing_or_publishing_a_graph`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: NEED-014
+- TYPE: Parent
+  VALUE: NEED-016
+
+[REQUIREMENT]
+UID: SYS-296
+STATUS: Draft
+TITLE: Maintain linked interactions across scenes
+STATEMENT: ToKi shall let a creator apply a shared gameplay setting to explicitly linked instances as one reversible change while preserving local overrides and independent interactions.
+COMMENT: >>>
+**Check**  Extract a sinking pad, adopt complete matches, override one increment and detach a pair. Change the shared cost. Compare every concrete rule, undo, redo, save and reopen.
+
+**Source**  `crates/toki-editor/src/editor_services/behaviors/plan.rs`, `crates/toki-editor/src/editor_services/behaviors/transaction.rs`, `crates/toki-editor/src/ui/behaviors/mod.rs`
+
+**Related tests**  `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#one_shared_penalty_skips_a_local_override_a_detached_copy_and_the_manual_retry`, `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#matching_and_review_keep_a_game_wide_adoption_readable_by_room`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: NEED-005
+- TYPE: Parent
+  VALUE: NEED-014
+- TYPE: Parent
+  VALUE: NEED-016
+
+[REQUIREMENT]
 UID: SYS-102
 STATUS: Draft
 TITLE: Distinguish a draft from executable rules

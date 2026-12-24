@@ -17,7 +17,7 @@ impl PanelSystem {
             .nodes
             .iter()
             .map(|node| {
-                let title = node_title(&node.kind);
+                let title = Self::node_title(&node.kind);
                 let width = measured_title_width(painter, &title, 1.0);
                 (node.id, egui::vec2(width, default_size.y))
             })
@@ -300,18 +300,18 @@ impl PanelSystem {
             let _ = graph.set_node_position(node_id, position);
         }
     }
-}
 
-fn node_title(kind: &RuleGraphNodeKind) -> String {
-    match kind {
-        RuleGraphNodeKind::Trigger(t) => {
-            rule_graph_trigger_summary(t.clone(), RuleGraphSummaryStyle::Compact)
-        }
-        RuleGraphNodeKind::Condition(c) => {
-            rule_graph_condition_summary(c, RuleGraphSummaryStyle::Compact)
-        }
-        RuleGraphNodeKind::Action(a) => {
-            rule_graph_action_summary(a, RuleGraphSummaryStyle::Compact)
+    pub(in crate::ui) fn node_title(kind: &RuleGraphNodeKind) -> String {
+        match kind {
+            RuleGraphNodeKind::Trigger(t) => {
+                rule_graph_trigger_summary(t.clone(), RuleGraphSummaryStyle::Compact)
+            }
+            RuleGraphNodeKind::Condition(c) => {
+                rule_graph_condition_summary(c, RuleGraphSummaryStyle::Compact)
+            }
+            RuleGraphNodeKind::Action(a) => {
+                rule_graph_action_summary(a, RuleGraphSummaryStyle::Compact)
+            }
         }
     }
 }

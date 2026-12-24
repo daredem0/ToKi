@@ -423,3 +423,7 @@ I also used the [project asset writer](../../crates/toki-editor/src/project/asse
 * I gave two rules the same sequence of two final actions. Both ended at node 2. Replacing that action with PlayMusic changed the first rule. The other retained its item spawn at (10, 20).
 
 The rebuild starts from the executable rule lists. Detached nodes have no corresponding list elements, and a shared node can appear in more than one list. A saved position keyed by node number can later describe a different operation. See [A20](approvals.md#a20--make-graph-execution-order-visible) and [A94](approvals.md#a94--retain-unconnected-work-when-editing-rules).
+
+### Working revision on 24 December 2026
+
+The [scope prompt](../../crates/toki-editor/src/ui/rule_browser/shared.rs) identifies affected rules before publishing a change to multiple consumers. In a disposable Rebloom room the retry increment had 18 consumers. Choosing only `splash_16` kept the other 17 on the original node. A regression test follows the inspector onto the new node and back after Undo. A separate [link document](../../crates/toki-editor/src/editor_services/behaviors/document.rs) records deliberate ownership. A shared suffix alone cannot establish that ownership. See [A105](approvals.md#a105--navigate-large-rooms-and-choose-the-scope-of-a-graph-edit) and [A106](approvals.md#a106--share-gameplay-settings-without-losing-local-exceptions).

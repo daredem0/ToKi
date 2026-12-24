@@ -129,6 +129,85 @@ mod tests {
     }
 
     #[test]
+    fn the_rule_detail_reopens_the_last_firing_in_this_room_only_while_revisions_match() {
+        let copy = crate::test_support::example("Bellwake");
+        let (scene, mut report) = forge_trace(copy.path());
+        let tick = report.history.back().unwrap().clone();
+        let mut later = tick.clone();
+        later.number += 1;
+        let eval = later.rules.iter_mut().find(|r| r.id == "sunblade").unwrap();
+        eval.conditions.push(toki_core::game::trace::Check {
+            passed: Some(false),
+            reads: vec![],
+        });
+        report.history.push_back(later);
+        let mut other = tick.clone();
+        other.number += 2;
+        other.scene = "Elsewhere".into();
+        report.history.push_back(other);
+        let mut editor = EditorUI::new();
+        editor.load_scenes_from_project(vec![scene]);
+        let ctx = egui::Context::default();
+        focus(
+            &ctx,
+            &mut editor,
+            &tick.scene,
+            &tick.revision,
+            details::Jump::Flat("sunblade".into(), Part::Action(0)),
+        )
+        .unwrap();
+        editor.playtest.report = Some(report);
+        editor.playtest.entity = Some(999);
+        let draw = |editor: &mut EditorUI, events: Vec<egui::Event>| {
+            let input = egui::RawInput {
+                events,
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(970., 680.),
+                )),
+                ..Default::default()
+            };
+            let output = ctx.run(input, |ctx| {
+                egui::CentralPanel::default().show(ctx, |ui| {
+                    crate::ui::panels::PanelSystem::render_scene_graph(ui, editor, &[], None);
+                });
+            });
+            output.shapes.into_iter().find_map(|s| match s.shape {
+                egui::Shape::Text(t)
+                    if t.galley.text() == format!("Last fired · tick {}", tick.number) =>
+                {
+                    Some(t.pos + t.galley.size() * 0.5)
+                }
+                _ => None,
+            })
+        };
+        let pos =
+            draw(&mut editor, vec![]).expect("An earlier firing still explains the shell debit");
+        for pressed in [true, false] {
+            draw(
+                &mut editor,
+                vec![
+                    egui::Event::PointerMoved(pos),
+                    egui::Event::PointerButton {
+                        pos,
+                        button: egui::PointerButton::Primary,
+                        pressed,
+                        modifiers: Default::default(),
+                    },
+                ],
+            );
+        }
+        let panel = &editor.playtest;
+        assert!(panel.open);
+        assert!(panel.entity.is_none());
+        assert_eq!(panel.tick, Some(tick.number));
+        assert_eq!(panel.filter, "id:sunblade");
+        assert!(panel.fired_only);
+        editor.scenes[0].rules.rules[0].priority += 1;
+        assert!(draw(&mut editor, vec![]).is_none());
+    }
+
+    #[test]
     fn bellwake_replay_follows_the_shell_debit_in_both_inspectors() {
         let copy = crate::test_support::example("Bellwake");
         let (scene, report) = forge_trace(copy.path());
@@ -219,7 +298,7 @@ mod tests {
 
 pub(crate) use super::rule_graph::RulePart as Part;
 
-fn resolve_node(graph: &RuleGraph, revision: &str, id: &str, part: Part) -> Option<u64> {
+pub(super) fn resolve_node(graph: &RuleGraph, revision: &str, id: &str, part: Part) -> Option<u64> {
     let mut picked = None;
     let rules = graph
         .compile_with_origins(|index, node, current| {
@@ -826,41 +905,20 @@ fn focus(
             "Rules changed since this tick. Record a fresh session to select the new nodes.".into(),
         );
     }
-    let selected = match selection {
+    match selection {
         details::Jump::Entity(id) => {
             editor.set_active_tab(CenterPanelTab::SceneViewport);
-            Selection::Entity(id)
+            editor.active_scene = Some(scene.into());
+            editor.set_selection(Selection::Entity(id));
         }
         details::Jump::Flat(id, part) => {
-            editor.set_active_tab(CenterPanelTab::SceneViewport);
+            super::rule_browser::reveal_trace(ctx, editor, scene, revision, &id, part, false)?;
             ctx.data_mut(|d| d.insert_temp(focus_id(scene, &id), part));
-            Selection::Scene(scene.into())
         }
         details::Jump::Graph(id, part) => {
-            // Navigation must leave any existing graph draft intact.
-            if editor_ui::rule_graph_for_scene(editor, scene).is_none() {
-                let graph = RuleGraph::from_rule_set(rules);
-                editor_ui::set_rule_graph_for_scene(editor, scene.to_owned(), graph);
-            }
-            let graph =
-                editor_ui::rule_graph_for_scene(editor, scene).ok_or("No graph for scene")?;
-            let node = resolve_node(graph, revision, &id, part).ok_or(
-                "Graph draft differs from compiled rules. Finish the draft before navigating.",
-            )?;
-            let key = graph.stable_node_key(node).ok_or("Node no longer exists")?;
-            editor.set_active_tab(CenterPanelTab::SceneGraph);
-            super::editor_context::graph_state_mut(editor).sub_view =
-                editor_ui::SceneEditorSubView::Graph;
-            // The graph pane knows its final size only after switching tabs.
-            ctx.data_mut(|d| d.insert_temp(egui::Id::new(("inspect-graph", scene)), node));
-            Selection::RuleGraphNode {
-                scene_name: scene.into(),
-                node_key: key,
-            }
+            super::rule_browser::reveal_trace(ctx, editor, scene, revision, &id, part, true)?;
         }
-    };
-    editor.active_scene = Some(scene.into());
-    editor.set_selection(selected);
+    }
     editor.visibility.show_inspector = true;
     editor.workspace.right_panel_tab = editor_ui::RightPanelTab::Inspector;
     Ok(())
@@ -895,4 +953,53 @@ fn closing_inspect_keeps_controls_alive_until_the_child_exits() {
         std::thread::sleep(Duration::from_millis(10));
     }
     assert!(!dir.exists());
+}
+
+#[test]
+fn inspect_play_opens_the_matching_rule_in_the_browser_and_leaves_the_graph_untouched() {
+    let scene: toki_core::Scene = serde_json::from_str(include_str!(
+        "../../../../example_project/StarfallFerry/scenes/06_Rebloom.json"
+    ))
+    .unwrap();
+    let rev = playtest::revision(&scene.rules);
+    let mut editor = EditorUI::new();
+    let name = scene.name.clone();
+    editor.load_scenes_from_project(vec![scene]);
+    let ctx = egui::Context::default();
+    focus(
+        &ctx,
+        &mut editor,
+        &name,
+        &rev,
+        details::Jump::Flat("splash_16".into(), Part::Action(1)),
+    )
+    .unwrap();
+    assert_eq!(editor.active_tab(), CenterPanelTab::SceneGraph);
+    assert_eq!(
+        editor.rule_graph_context_mut().graph.sub_view,
+        editor_ui::SceneEditorSubView::Rules
+    );
+    assert!(editor_ui::rule_graph_for_scene(&editor, &name).is_none());
+    focus(
+        &ctx,
+        &mut editor,
+        &name,
+        &rev,
+        details::Jump::Graph("splash_16".into(), Part::Action(1)),
+    )
+    .unwrap();
+    let graph = editor_ui::rule_graph_for_scene(&editor, &name)
+        .unwrap()
+        .clone();
+    let _ = ctx.run(Default::default(), |ctx| {
+        egui::CentralPanel::default().show(ctx, |ui| {
+            crate::ui::panels::PanelSystem::render_scene_graph(ui, &mut editor, &[], None);
+        });
+    });
+    assert_eq!(
+        editor_ui::rule_graph_for_scene(&editor, &name),
+        Some(&graph)
+    );
+    assert!(!editor_ui::is_graph_layout_dirty(&editor));
+    assert!(!editor.scene_content_changed);
 }

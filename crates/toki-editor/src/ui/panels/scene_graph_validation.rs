@@ -27,9 +27,10 @@ impl PanelSystem {
             issues.push(Self::rule_graph_error_issue(graph, node_badges, error));
         }
 
+        let paths = graph.paths();
         let mut serialized_nodes = HashSet::<u64>::new();
         for chain in &graph.chains {
-            if let Ok(sequence) = graph.chain_node_sequence(chain.trigger_node_id) {
+            if let Ok(sequence) = paths.sequence(chain) {
                 serialized_nodes.extend(sequence);
             }
         }

@@ -66,6 +66,60 @@ RELATIONS:
   VALUE: SYS-008
 
 [REQUIREMENT]
+UID: DATA-147
+STATUS: Draft
+TITLE: Keep behaviour links in an optional project document
+STATEMENT: The editor shall read version 1 of .toki/behaviours-v1.json as definitions, step IDs, bindings, overrides and applied fingerprints while retaining concrete scene rules when the document is missing or unreadable.
+COMMENT: >>>
+**Check**  Copy the whole project including the hidden file, reopen the copy and compare the links. Remove the file or replace it with an unsupported version. Compare the concrete rules and any existing file after opening and saving.
+
+**Source**  `crates/toki-editor/src/editor_services/behaviors/document.rs#Session`, `crates/toki-editor/src/editor_services/behaviors/model.rs#Library`, `crates/toki-editor/src/project/files.rs`
+
+**Related tests**  `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#a_corrupt_or_newer_library_remains_untouched_and_concrete_rules_still_load`, `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#an_explicit_equal_override_survives_reload_until_reset_and_a_missing_file_is_optional`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-296
+- TYPE: Parent
+  VALUE: SYS-006
+
+[REQUIREMENT]
+UID: DATA-148
+STATUS: Draft
+TITLE: Publish links and concrete content together
+STATEMENT: A project save shall publish a modified behaviour document in the same recoverable file transaction as the affected scenes and authored graph metadata.
+COMMENT: >>>
+**Check**  Interrupt a save between replacements, recover twice and compare the link and scene bytes with the pre-save versions. Then retry and check both new versions together.
+
+**Source**  `crates/toki-editor/src/project/files.rs`, `crates/toki-editor/src/editor_services/documents.rs#working`, `crates/toki-editor/src/editor_services/behaviors/document.rs#change`
+
+**Related tests**  `crates/toki-editor/src/project/files_tests.rs#behaviour_document_and_scene_share_rollback_and_recovery`, `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#one_shared_penalty_skips_a_local_override_a_detached_copy_and_the_manual_retry`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-296
+- TYPE: Parent
+  VALUE: SYS-006
+
+[REQUIREMENT]
+UID: DATA-149
+STATUS: Draft
+TITLE: Export concrete gameplay
+STATEMENT: The exported game shall use the ordinary scene rules and components produced by a linked edit while omitting the editor behaviour document from the pack.
+COMMENT: >>>
+**Check**  Set a splash cost of seven, save, export and relocate the game. Compare the retry flag in the loose project and the extracted pack after re-entering the sunken tile.
+
+**Source**  `crates/toki-editor/src/project/export.rs#export_hybrid_bundle`, `crates/toki-editor/src/editor_services/behaviors/model.rs#Output`
+
+**Related tests**  `crates/toki-editor/src/project/export_tests.rs#the_same_linked_penalty_runs_in_the_loose_game_and_a_relocated_pack_without_editor_files`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-296
+- TYPE: Parent
+  VALUE: SYS-182
+
+[REQUIREMENT]
 UID: DATA-004
 STATUS: Draft
 TITLE: Default missing runtime metadata

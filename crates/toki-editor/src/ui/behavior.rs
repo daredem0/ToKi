@@ -18,6 +18,7 @@ use toki_core::{
 #[derive(Default)]
 pub(crate) struct BehaviorPanel {
     recipe: Option<Blueprint>,
+    linked: Option<u64>,
     dest: Placement,
     room: String,
     project: Option<PathBuf>,
@@ -26,6 +27,16 @@ pub(crate) struct BehaviorPanel {
     preview: Vec<(IVec2, UVec2)>,
     victim: Option<EntityId>,
     item: Option<EntityId>,
+}
+
+pub(super) fn begin_linked(editor: &mut EditorUI, key: u64, recipe: Blueprint) {
+    editor.behavior = BehaviorPanel {
+        room: editor.active_scene.clone().unwrap_or_default(),
+        dest: Placement::at(recipe.origin()),
+        recipe: Some(recipe),
+        linked: Some(key),
+        ..Default::default()
+    };
 }
 
 pub(crate) fn begin(
@@ -89,6 +100,9 @@ pub(crate) fn open_preset(
 }
 
 pub(crate) fn toolbox(editor: &mut EditorUI, ui: &mut egui::Ui, project: &Path) {
+    if ui.button("Linked behaviours").clicked() {
+        editor.behavior_links.open_library();
+    }
     ui.collapsing("Saved interactions", |ui| {
         let files = Blueprint::saved(project);
         if files.is_empty() {
@@ -153,8 +167,17 @@ impl BehaviorPanel {
     }
 }
 
+enum PlacementAction {
+    Close,
+    Extract,
+    Review(u64),
+    Commit(Box<behavior::Proposal>),
+}
+
 pub fn show(ctx: &egui::Context, editor: &mut EditorUI, path: Option<&Path>, grid: Option<Grid>) {
-    if editor.behavior.recipe.is_none() {
+    use crate::editor_services::behaviors::Edit;
+
+    if !editor.behavior.has_pending_placement() || editor.behavior_links.reviewing_placement() {
         return;
     }
     let mut panel = std::mem::take(&mut editor.behavior);
@@ -169,86 +192,220 @@ pub fn show(ctx: &egui::Context, editor: &mut EditorUI, path: Option<&Path>, gri
     else {
         return;
     };
-    let Some(mut recipe) = panel.recipe.take() else {
+    let Some(mut recipe) = panel.take_for_room(scene) else {
         return;
     };
-    if panel.room != scene.name {
-        if panel.dest.moving {
-            return;
-        }
-        panel.room = scene.name.clone();
-        panel.dest = Placement::at(IVec2::ZERO);
-        recipe.extend.clear();
-    }
-    panel.preview.clear();
-    let mut open = true;
-    let mut placement = None;
-    let mut cancel = false;
-    let title = if panel.dest.moving {
-        "Move with rules"
-    } else {
-        "Copy with rules"
+    let context = PlacementContext {
+        scenes: &editor.scenes,
+        unsaved_flags: editor.project.linked.is_dirty(),
+        scene,
+        path,
+        grid,
     };
-    egui::Window::new(title)
-        .open(&mut open)
-        .default_width(430.)
-        .default_height(490.)
-        .vscroll(true)
-        .show(ctx, |ui| {
-            let Some(grid) = grid else {
-                ui.label("Open a room with a map to place the selection.");
-                return;
-            };
-            let unsaved = editor.project.linked.is_dirty();
-            panel.options(ui, &mut recipe, scene, grid, path.filter(|_| !unsaved));
-            if unsaved && !panel.dest.moving {
-                ui.small("Save the project before writing a toolbox preset with these flags.");
-            }
-            let result = recipe.preview(scene, grid, &panel.dest).and_then(|patch| {
-                patch.check_exits(&editor.scenes)?;
-                Ok(patch)
+    match panel.window(ctx, &mut recipe, &context) {
+        Some(PlacementAction::Close) => return,
+        Some(PlacementAction::Extract) => {
+            editor
+                .behavior_links
+                .review(Edit::Extract(Box::new(recipe.clone())));
+        }
+        Some(PlacementAction::Review(definition)) => {
+            editor.behavior_links.review(Edit::Place {
+                definition,
+                room: panel.room.clone(),
+                dest: Box::new(panel.dest.clone()),
             });
-            match result {
-                Ok(patch) => {
-                    ui.strong("Preview");
-                    for message in &patch.changes {
-                        ui.label(message);
-                    }
-                    panel.preview = patch
-                        .ids
-                        .values()
-                        .filter_map(|&id| patch.after.entity(id).map(|e| (e.position, e.size)))
-                        .collect();
-                    ui.horizontal(|ui| {
-                        let label = if panel.dest.moving {
-                            "Move selection"
-                        } else {
-                            "Place copy"
-                        };
-                        if ui.button(label).clicked() {
-                            placement = Some(patch);
-                        }
-                        cancel = ui.button("Cancel").clicked();
-                    });
-                }
-                Err(error) => {
-                    ui.colored_label(ui.visuals().error_fg_color, error);
-                }
-            }
-        });
-    if let Some(patch) = placement {
-        match behavior::commit(editor, patch) {
+        }
+        Some(PlacementAction::Commit(patch)) => match behavior::commit(editor, *patch) {
             Ok(()) => return,
             Err(e) => panel.warning = e,
-        }
+        },
+        None => {}
     }
-    if open && !cancel {
-        panel.recipe = Some(recipe);
-        editor.behavior = panel;
-    }
+    // A linked review can be cancelled. Keep the precise selection and destination.
+    panel.recipe = Some(recipe);
+    editor.behavior = panel;
+}
+
+struct PlacementContext<'a> {
+    scenes: &'a [Scene],
+    unsaved_flags: bool,
+    scene: &'a Scene,
+    path: Option<&'a Path>,
+    grid: Option<Grid>,
 }
 
 impl BehaviorPanel {
+    fn take_for_room(&mut self, scene: &Scene) -> Option<Blueprint> {
+        let mut recipe = self.recipe.take()?;
+        self.preview.clear();
+        if self.room == scene.name {
+            return Some(recipe);
+        }
+        if self.dest.moving {
+            return None;
+        }
+        self.room.clone_from(&scene.name);
+        self.dest = Placement::at(IVec2::ZERO);
+        recipe.extend.clear();
+        Some(recipe)
+    }
+
+    fn window(
+        &mut self,
+        ctx: &egui::Context,
+        recipe: &mut Blueprint,
+        context: &PlacementContext<'_>,
+    ) -> Option<PlacementAction> {
+        let title = if self.linked.is_some() {
+            "Place linked"
+        } else if self.dest.moving {
+            "Move with rules"
+        } else {
+            "Copy with rules"
+        };
+        let mut open = true;
+        let mut action = None;
+        egui::Window::new(title)
+            .open(&mut open)
+            .default_width(430.)
+            .default_height(490.)
+            .vscroll(true)
+            .show(ctx, |ui| {
+                action = self.controls(ui, recipe, context);
+            });
+        if open {
+            action
+        } else {
+            Some(PlacementAction::Close)
+        }
+    }
+
+    fn controls(
+        &mut self,
+        ui: &mut egui::Ui,
+        recipe: &mut Blueprint,
+        context: &PlacementContext<'_>,
+    ) -> Option<PlacementAction> {
+        let scene = context.scene;
+        let Some(grid) = context.grid else {
+            ui.label("Open a room with a map to place the selection.");
+            return cancel_button(ui);
+        };
+        if self.linked.is_some() {
+            self.linked_options(ui, recipe, scene);
+        } else {
+            let unsaved = context.unsaved_flags;
+            self.options(ui, recipe, scene, grid, context.path.filter(|_| !unsaved));
+            if !self.dest.moving && recipe.source == scene.name {
+                let extract = ui.button("Create linked behaviour").on_hover_text(
+                    "Link the checked rules to this selection. Incoming rules stay separate.",
+                );
+                if extract.clicked() {
+                    return Some(PlacementAction::Extract);
+                }
+                ui.separator();
+            }
+            if unsaved && !self.dest.moving {
+                ui.small("Save the project before writing a toolbox preset with these flags.");
+            }
+        }
+        if !self.warning.is_empty() {
+            ui.colored_label(ui.visuals().warn_fg_color, &self.warning);
+        }
+        let result = recipe.preview(scene, grid, &self.dest).and_then(|patch| {
+            patch.check_exits(context.scenes)?;
+            Ok(patch)
+        });
+        match result {
+            Ok(patch) => self.show_patch(ui, patch),
+            Err(error) => {
+                ui.colored_label(ui.visuals().error_fg_color, error);
+                cancel_button(ui)
+            }
+        }
+    }
+
+    fn show_patch(
+        &mut self,
+        ui: &mut egui::Ui,
+        patch: behavior::Proposal,
+    ) -> Option<PlacementAction> {
+        ui.strong("Preview");
+        for message in &patch.changes {
+            ui.label(message);
+        }
+        self.preview = patch
+            .ids
+            .values()
+            .filter_map(|&id| patch.after.entity(id).map(|e| (e.position, e.size)))
+            .collect();
+        let label = if self.linked.is_some() {
+            "Review placement"
+        } else if self.dest.moving {
+            "Move selection"
+        } else {
+            "Place copy"
+        };
+        ui.horizontal(|ui| {
+            if !ui.button(label).clicked() {
+                return cancel_button(ui);
+            }
+            Some(match self.linked {
+                Some(key) => PlacementAction::Review(key),
+                None => PlacementAction::Commit(Box::new(patch)),
+            })
+        })
+        .inner
+    }
+}
+
+fn cancel_button(ui: &mut egui::Ui) -> Option<PlacementAction> {
+    ui.button("Cancel")
+        .clicked()
+        .then_some(PlacementAction::Close)
+}
+
+impl BehaviorPanel {
+    fn linked_options(&mut self, ui: &mut egui::Ui, recipe: &Blueprint, scene: &Scene) {
+        ui.heading(&recipe.name);
+        ui.label(format!(
+            "{} · {} objects · {} rules",
+            scene.name,
+            recipe.entities.len(),
+            recipe.candidates.len()
+        ));
+        ui.label("Click a tile, change rooms or enter a position.");
+        ui.horizontal(|ui| {
+            ui.label("Tile");
+            ui.add(egui::DragValue::new(&mut self.dest.tile.x).prefix("x "));
+            ui.add(egui::DragValue::new(&mut self.dest.tile.y).prefix("y "));
+        });
+        let anchor = recipe
+            .candidates
+            .iter()
+            .flat_map(|r| Links::inspect(r).exits)
+            .find(|(room, _)| room == &recipe.source)
+            .map(|(_, dock)| dock);
+        if let Some(anchor) = anchor {
+            if self.dest.dock.is_none() && scene.get_anchor(&anchor).is_some() {
+                self.dest.dock = Some(anchor);
+            }
+            egui::ComboBox::from_label("Return anchor")
+                .selected_text(
+                    self.dest
+                        .dock
+                        .as_deref()
+                        .unwrap_or("Choose a return anchor"),
+                )
+                .show_ui(ui, |ui| {
+                    for a in &scene.anchors {
+                        ui.selectable_value(&mut self.dest.dock, Some(a.id.clone()), &a.id);
+                    }
+                });
+        }
+    }
+
     fn options(
         &mut self,
         ui: &mut egui::Ui,
@@ -280,29 +437,30 @@ impl BehaviorPanel {
         self.rules(ui, recipe, scene);
         if !self.dest.moving {
             self.settings(ui, recipe, scene);
-            if let Some(root) = path {
-                self.preset(ui, recipe, root);
-            }
+            self.preset(ui, recipe, path);
         }
         ui.separator();
-        if !self.warning.is_empty() {
-            ui.colored_label(ui.visuals().warn_fg_color, &self.warning);
-        }
     }
 
-    fn preset(&mut self, ui: &mut egui::Ui, recipe: &mut Blueprint, root: &Path) {
+    pub(super) fn placement_error(&mut self, message: String) {
+        self.warning = message;
+    }
+
+    fn preset(&mut self, ui: &mut egui::Ui, recipe: &mut Blueprint, root: Option<&Path>) {
         ui.horizontal_wrapped(|ui| {
+            ui.label("Name");
             if ui
                 .add(
                     egui::TextEdit::singleline(&mut recipe.name)
                         .desired_width(140.)
-                        .hint_text("Preset name"),
+                        .hint_text("Behaviour or preset"),
                 )
                 .changed()
             {
                 self.replace_preset = false;
                 self.warning.clear();
             }
+            let Some(root) = root else { return };
             let label = if self.replace_preset {
                 "Replace saved preset"
             } else {
@@ -394,7 +552,7 @@ impl BehaviorPanel {
 impl BehaviorPanel {
     fn rules(&mut self, ui: &mut egui::Ui, recipe: &mut Blueprint, scene: &Scene) {
         ui.separator();
-        ui.strong("Linked rules");
+        ui.strong("Rules to include");
         let mut dock = false;
         for r in &recipe.candidates {
             let links = Links::inspect(r);

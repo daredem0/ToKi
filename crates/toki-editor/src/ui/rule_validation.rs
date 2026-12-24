@@ -6,14 +6,14 @@ use toki_core::rules::{
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) struct RuleValidationIssue {
+pub(crate) struct RuleValidationIssue {
     pub rule_index: usize,
     pub action_index: Option<usize>,
     pub message: String,
 }
 
 #[derive(Clone, Copy)]
-pub(super) struct ActionChoices<'a> {
+pub(crate) struct ActionChoices<'a> {
     pub scenes: &'a [toki_core::Scene],
     pub dialogs: &'a std::collections::BTreeMap<String, Vec<String>>,
     pub flags: &'a [toki_core::project_runtime::ProjectFlagDefinition],

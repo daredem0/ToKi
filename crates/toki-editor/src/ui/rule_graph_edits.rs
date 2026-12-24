@@ -85,10 +85,9 @@ impl<'a> GraphEdit<'a> {
         let mut compiled = HashSet::new();
         let mut shared = HashSet::new();
         let mut paths = Vec::new();
+        let index = original.paths();
         for chain in &original.chains {
-            let ids = original
-                .chain_node_sequence(chain.trigger_node_id)
-                .map_err(|err| format!("{err:?}"))?;
+            let ids = index.sequence(chain).map_err(|err| format!("{err:?}"))?;
             shared.extend(ids.iter().copied().filter(|id| !compiled.insert(*id)));
             paths.push(ids);
         }

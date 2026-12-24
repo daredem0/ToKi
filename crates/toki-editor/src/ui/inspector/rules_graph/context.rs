@@ -45,10 +45,8 @@ impl NodeEditorContext {
             .get(scene_name)
             .cloned();
 
-        crate::ui::editor_ui::sync_rule_graph_with_rule_set(ui_state, scene_name, &scene_rules);
-
-        let graph = crate::ui::editor_ui::rule_graph_for_scene(ui_state, scene_name)
-            .cloned()
+        let graph = before_graph
+            .clone()
             .unwrap_or_else(|| RuleGraph::from_rule_set(&scene_rules));
         let node_badges = rule_graph_node_badges(&graph);
         let audio_choices = InspectorSystem::load_rule_audio_choices(config);

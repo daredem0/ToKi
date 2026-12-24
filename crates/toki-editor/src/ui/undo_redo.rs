@@ -100,6 +100,9 @@ impl<T> History<T> {
     }
 }
 
+#[path = "undo_redo_links.rs"]
+mod links;
+
 #[derive(Debug, Clone, Default)]
 pub struct UndoRedoHistory {
     history: History<EditorCommand>,
@@ -115,6 +118,13 @@ impl UndoRedoHistory {
         if let EditorCommand::RemoveEntity(remove) = &mut command {
             remove.capture_lamps(ui_state);
         }
+        let command = match command.with_links(ui_state) {
+            Ok(command) => command,
+            Err(error) => {
+                ui_state.project.error = Some(format!("{error:#}"));
+                return false;
+            }
+        };
         if command.apply(ui_state, project) {
             command.mark_post_apply(ui_state);
             self.history.push(command);
@@ -177,6 +187,7 @@ impl UndoRedoHistory {
 
 #[derive(Debug, Clone)]
 pub enum EditorCommand {
+    Behaviors(Box<crate::editor_services::behaviors::Command>),
     Flags(Box<crate::editor_services::flags::FlagCommand>),
     AddEntity(Box<AddEntityCommand>),
     AddStoredEntity(Box<AddStoredEntityCommand>),
@@ -279,6 +290,7 @@ impl EditorCommand {
 
     pub fn apply(&self, ui_state: &mut EditorUI, project: Option<&mut Project>) -> bool {
         match self {
+            Self::Behaviors(command) => command.apply(ui_state, true),
             Self::Flags(command) => command.apply(ui_state, project, true),
             Self::AddEntity(command) => command.apply(ui_state),
             Self::AddStoredEntity(command) => command.apply(ui_state),
@@ -294,6 +306,7 @@ impl EditorCommand {
 
     pub fn undo(&self, ui_state: &mut EditorUI, project: Option<&mut Project>) -> bool {
         match self {
+            Self::Behaviors(command) => command.apply(ui_state, false),
             Self::Flags(command) => command.apply(ui_state, project, false),
             Self::AddEntity(command) => command.undo(ui_state),
             Self::AddStoredEntity(command) => command.undo(ui_state),

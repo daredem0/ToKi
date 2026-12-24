@@ -34,6 +34,12 @@ impl Inspector for EntityInspector {
             if let Some(scene_entity) =
                 InspectorSystem::find_selected_scene_entity(ctx.ui_state, self.entity_id)
             {
+                let flags = ctx
+                    .project
+                    .as_deref()
+                    .map(|p| p.metadata.runtime.flags.declarations.as_slice())
+                    .unwrap_or_default();
+                crate::ui::rule_browser::inspector(ui, ctx.ui_state, flags, self.entity_id);
                 let warnings = toki_core::entity::validate_stored_entity_warnings(&scene_entity);
                 for warning in &warnings {
                     ui.colored_label(egui::Color32::from_rgb(255, 210, 80), warning);

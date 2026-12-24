@@ -1819,3 +1819,16 @@ fn the_completed_validation_summary_remains_visible_after_the_worker_stops() {
     assert!(!ui.background_task_running);
     assert_eq!(ui.background_task_status.as_deref(), Some(status));
 }
+
+#[test]
+fn the_shared_step_menu_and_change_review_get_escape_before_the_exit_prompt() {
+    let ctx = egui::Context::default();
+    assert!(!EditorApp::overlay_handles_escape(&ctx));
+    egui::Popup::open_id(&ctx, egui::Id::new("shared paths"));
+    assert!(EditorApp::overlay_handles_escape(&ctx));
+    egui::Popup::close_all(&ctx);
+    let _ = ctx.run(Default::default(), |ctx| {
+        egui::Modal::new(egui::Id::new("shared-step")).show(ctx, |ui| ui.label("Changes"));
+    });
+    assert!(EditorApp::overlay_handles_escape(&ctx));
+}

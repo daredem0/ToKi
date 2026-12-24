@@ -53,12 +53,14 @@ pub(crate) use editor_ui_dialog_editor::{
 pub(crate) use editor_ui_entity_editor::{
     create_default_definition, EntityCategory, EntityEditState, EntitySummary,
 };
+#[cfg(test)]
+pub(crate) use editor_ui_graph::sync_rule_graph_with_rule_set;
 pub(crate) use editor_ui_graph::{
     build_scene_graph_layout_snapshot, clear_graph_layout_dirty, edit_scene_rules,
     execute_scene_rules_graph_command, export_graph_layouts_for_project, graph_layout_position,
     graph_view_for_scene, is_graph_layout_dirty, load_graph_layouts_from_project,
-    load_rule_graph_drafts_from_project, rule_graph_for_scene, set_graph_view_for_scene,
-    set_rule_graph_for_scene, sync_rule_graph_with_rule_set, SceneRulesGraphCommandData,
+    load_rule_graph_drafts_from_project, publish_graph_edit, rule_graph_for_scene,
+    set_graph_view_for_scene, set_rule_graph_for_scene, SceneRulesGraphCommandData,
 };
 #[allow(unused_imports)]
 pub(crate) use editor_ui_map_editor::{
@@ -272,6 +274,7 @@ pub struct ProjectEditorState {
     pub session: Option<crate::project::SessionId>,
     pub pending_switch: Option<PendingSwitch>,
     pub(crate) linked: crate::editor_services::flags::LinkedDocuments,
+    pub(crate) behaviors: crate::editor_services::behaviors::Session,
     pub(crate) flag_panel: FlagPanel,
     pub error: Option<String>,
     // Pending project request
@@ -304,6 +307,7 @@ impl Default for ProjectEditorState {
             session: None,
             pending_switch: None,
             linked: Default::default(),
+            behaviors: Default::default(),
             flag_panel: Default::default(),
             error: None,
             pending_request: None,
@@ -611,8 +615,10 @@ impl PlacementState {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub(crate) enum SceneEditorSubView {
     #[default]
-    Graph,
+    Overview,
     Rules,
+    Graph,
+    Chains,
 }
 
 /// Scene graph editor state: connection mode, view state, and persistent layouts
@@ -753,6 +759,7 @@ pub struct EditorUI {
     pub project: ProjectEditorState,
     pub project_settings_draft: Option<(PathBuf, ProjectSettingsDraft)>,
 
+    pub(crate) rule_browser: super::rule_browser::Browser,
     pub workspace: WorkspaceUiState,
     active_tab: CenterPanelTab,
     active_context: Box<dyn EditorContext>,
@@ -768,6 +775,7 @@ pub struct EditorUI {
     pub(crate) lighting: super::lighting::Panel,
     pub(crate) show_reach: bool,
     pub(crate) behavior: super::behavior::BehaviorPanel,
+    pub(crate) behavior_links: super::behaviors::Panel,
     pub(crate) playtest: super::playtest::PlaytestPanel,
     pub collision_preview:
         crate::ui::panels::entity_editor::collision_preview::CollisionPreviewState,
@@ -1014,6 +1022,7 @@ impl EditorUI {
             project: ProjectEditorState::default(),
             project_settings_draft: None,
 
+            rule_browser: Default::default(),
             workspace: WorkspaceUiState::default(),
             active_tab: CenterPanelTab::SceneViewport,
             active_context: default_active_context(CenterPanelTab::SceneViewport),
@@ -1029,6 +1038,7 @@ impl EditorUI {
             lighting: Default::default(),
             show_reach: false,
             behavior: Default::default(),
+            behavior_links: Default::default(),
             playtest: Default::default(),
             collision_preview: Default::default(),
         }
@@ -1069,6 +1079,8 @@ impl EditorUI {
 
     pub fn load_scenes_from_project(&mut self, loaded_scenes: Vec<Scene>) {
         tracing::info!("Loading {} scenes into UI hierarchy", loaded_scenes.len());
+        self.rule_browser = Default::default();
+        self.behavior_links = Default::default();
         self.scenes = loaded_scenes;
         crate::ui::editor_context::graph_state_mut(self)
             .rule_graphs_by_scene
@@ -1205,6 +1217,12 @@ impl EditorUI {
             renderer,
         };
         let config_readonly = context_host.config.as_deref();
+        self.rule_browser.grid = context_host
+            .scene_viewport
+            .as_deref()
+            .and_then(|v| v.tilemap())
+            .map(Into::into);
+        super::rule_browser::shortcuts(ctx, self);
         MenuSystem::render_top_menu(
             self,
             ctx,
@@ -1233,6 +1251,7 @@ impl EditorUI {
                 .and_then(|v| v.tilemap())
                 .map(Into::into),
         );
+        super::behaviors::show(ctx, self, context_host.project.as_deref());
         if matches!(
             self.selection,
             Some(Selection::Scene(_) | Selection::RuleGraphNode { .. })

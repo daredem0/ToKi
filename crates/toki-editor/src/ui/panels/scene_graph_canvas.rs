@@ -1,15 +1,12 @@
 use super::*;
-use crate::rule_graph_ui::{
-    rule_graph_action_summary, rule_graph_condition_summary, rule_graph_node_badge_color,
-    rule_graph_node_kind_type, rule_graph_trigger_summary, RuleGraphSummaryStyle,
-};
+use crate::rule_graph_ui::{rule_graph_node_badge_color, rule_graph_node_kind_type};
 use crate::ui::graph_canvas::{
     render_graph_canvas, GraphCanvasAction, GraphCanvasBadge, GraphCanvasEdge, GraphCanvasNode,
     GraphCanvasNodeStyle, GraphCanvasPort, GraphCanvasState,
 };
 
 impl PanelSystem {
-    pub(super) fn render_graph_canvas(
+    pub(in crate::ui) fn render_graph_canvas(
         ui: &mut egui::Ui,
         graph: &RuleGraph,
         node_badges: &HashMap<u64, String>,
@@ -47,17 +44,7 @@ fn rule_graph_to_canvas(
                 .get(&node.id)
                 .cloned()
                 .unwrap_or_else(|| "?".to_string());
-            let title = match &node.kind {
-                RuleGraphNodeKind::Trigger(t) => {
-                    rule_graph_trigger_summary(t.clone(), RuleGraphSummaryStyle::Compact)
-                }
-                RuleGraphNodeKind::Condition(c) => {
-                    rule_graph_condition_summary(c, RuleGraphSummaryStyle::Compact)
-                }
-                RuleGraphNodeKind::Action(a) => {
-                    rule_graph_action_summary(a, RuleGraphSummaryStyle::Compact)
-                }
-            };
+            let title = PanelSystem::node_title(&node.kind);
             let (fill, stroke) = node_style_colors(&node.kind);
             GraphCanvasNode {
                 id: node.id.to_string(),

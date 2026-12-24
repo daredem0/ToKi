@@ -4,13 +4,13 @@ Every proposal here is **open**. The [requirements](README.md) describe the curr
 
 ## Working draft evidence
 
-These observations reflect work on 23 December 2026. **No owner decisions have been recorded.** The original cases below retain the rationale for each proposal. See the [editor and game checks](verification.md#editor-refactoring-and-workflow-checks) for the scope of the runs.
+These observations reflect work on 23 and 24 December 2026. **No owner decisions have been recorded.** The original cases below retain the rationale for each proposal. See the [editor and game checks](verification.md#editor-refactoring-and-workflow-checks) for the scope of the runs.
 
 | Proposals | Current implementation and limits |
 | --- | --- |
 | A01 | Editor and runtime discovery agree on mapped scenes and conventional fallbacks in the checked cases. A changed destination or ambiguous deletion stops the edit. The editor requires scene JSON files under `scenes/`. Mapping repairs remain manual. |
 | A05, A30, A38 | The scan separates file, JSON, schema, decode and supported reference failures. All four example projects’ scenes round-trip. DATA-145 records stricter authoring checks for save upgrades. The scan still covers five asset kinds. |
-| A20, A94 | Rule edits reconcile a candidate graph, preserve detached work and check compiled origins. The execution-order display remains a separate decision. |
+| A20, A94, A105 | Rule edits preserve detached work and check compiled origins. The rule view distinguishes trigger priority from list order and the graph asks which rules to change when a step has multiple affected consumers. |
 | A40 | EDIT-205, EDIT-206 and EDIT-499 through EDIT-501 cover explicit operations, reference previews, rejection of referenced deletion and undo across documents. Existing slots and routes keep the old flag names. |
 | A41, A43, A44 | Both example bundles launched after relocation. The working reader uses the same 8 MiB bound for project settings and the scene index under RUN-056. Older builds can still refuse runtime settings over 1 MiB. The root .toki directory and route files are excluded. Export stops on pending recovery. This does not guarantee rollback of every possible late bundle error or provide a complete package allowlist. |
 | A69 through A71, A73 | Layer edits keep completed strokes. Map history restores entries and affected cells together. Dirty New Map requests stop with a reminder. Modified differently named shared tilesets get private copies when available. |
@@ -18,6 +18,7 @@ These observations reflect work on 23 December 2026. **No owner decisions have b
 | A91 through A93 | Project switches offer Save, Discard and Cancel. A failed switch keeps the previous session. Conversation and layout ID edits save copies and reject collisions. A full reference-aware document rename remains open. |
 | A57 and A103 | The shared shaper supplies a fallback when its database is empty. The separate proposal to load registered project fonts on every named-scene path remains open. |
 | A96 through A98 | SYS-291 through SYS-294 cover independent interaction copies, Inspect play, Replay and room entry reasons. The examples exercised the tools together. See EDIT-502 through EDIT-510 for the detailed checks. |
+| A106 | The optional link document and project commands maintain shared gameplay settings. Search and play remain available without links. |
 | A100 | Both generated hierarchy helper pages link to the `ToolboxTab` enum. The documentation build completed without warnings. |
 
 ## Suggested first discussion
@@ -888,3 +889,19 @@ High priority means a plausible loss of work, broken gameplay or incorrect deliv
 **Recommendation.** Keep lighting opt-in and protect the gameplay interface from world effects. Allow an independent player preference for graphics quality and visual comfort.
 
 **Acceptance check.** Place a lamp and paint an unlit region. Undo and redo, save, reopen and move an export. Compare original and lit output. Check that the player can suppress temporary flashes while the combat warning, damage timing and HUD stay intact.
+
+## A105 · Navigate large rooms and choose the scope of a graph edit
+
+**Owner direction.** Implement the scene rules roadmap using test-first development. The working proposal covers SYS-295, EDIT-157, EDIT-471, EDIT-472 and EDIT-511 through EDIT-516. The earlier graph editor could change the first consumer even when another rule was being inspected.
+
+**Recommendation.** Keep the compact navigator, explicit scope choice and focused chain. Retain the older forms until a creator unfamiliar with the example rooms has tried both workflows.
+
+**Acceptance check.** Find what restores pad 16 in Rebloom. Explain why manual retry and splash share an action. Change just one splash and return from a trace jump. Compare time, wrong turns and unintended edits in each workflow. Check Back, Undo and saved scene bytes separately.
+
+## A106 · Share gameplay settings without losing local exceptions
+
+**Owner direction.** Implement opt-in project behaviours and adoption of existing copies under SYS-296, EDIT-517 through EDIT-524 and DATA-147 through DATA-149. Independent copies under SYS-291 remain useful for one-off changes.
+
+**Recommendation.** Keep version 1 authoring data under `.toki/behaviours-v1.json` in source control. Use concrete rules and components for runtime, export and recovery when the link file is absent. Require review of explicit matches and shared changes. Keep structural changes local after detachment.
+
+**Acceptance check.** Adopt the 217 verified pads without changing any executable scene. Override one, change the shared penalty and verify both outcomes through undo, save, reopen and play. Compare the loose game and relocated pack. Repeat with Bellwake's sprout and pickup while leaving the victory threshold independent.

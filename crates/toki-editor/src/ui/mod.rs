@@ -23,6 +23,7 @@ pub mod widgets;
 pub(crate) use crate::rule_graph;
 pub use editor_ui::EditorUI;
 pub(crate) mod behavior;
+pub(crate) mod behaviors;
 pub(crate) mod hud_preview;
 pub(crate) mod lighting;
 pub(crate) mod playtest;
@@ -31,3 +32,7 @@ pub(crate) mod spatial;
 
 #[cfg(test)]
 mod action_tests;
+
+mod rule_browser;
+#[cfg(test)]
+mod scene_rules_bench;

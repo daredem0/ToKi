@@ -269,3 +269,47 @@ fn recovery_preserves_replaced_staging_files_and_unrelated_paths() {
     assert_eq!(fs::read_to_string(replaced).unwrap(), "unrelated text");
     assert_eq!(fs::read_to_string(external).unwrap(), "updated");
 }
+
+#[test]
+fn behaviour_document_and_scene_share_rollback_and_recovery() {
+    let dir = fixture();
+    let root = dir.path();
+    fs::create_dir_all(root.join("scenes")).unwrap();
+    fs::write(root.join("scenes/room.json"), "old scene").unwrap();
+    let changes = [
+        change(BEHAVIORS_FILE, None, Some("new links")),
+        change("scenes/room.json", Some("old scene"), Some("new scene")),
+    ];
+    let failed = commit_with(root, &changes, |i| {
+        anyhow::ensure!(i != 1, "failed publish");
+        Ok(())
+    });
+    assert!(failed.is_err());
+    assert!(!root.join(BEHAVIORS_FILE).exists());
+    let interrupted = std::panic::catch_unwind(|| {
+        let _ = commit_with(root, &changes, |i| {
+            assert_ne!(i, 1, "interrupted publish");
+            Ok(())
+        });
+    });
+    assert!(interrupted.is_err());
+    assert_eq!(
+        fs::read_to_string(root.join(BEHAVIORS_FILE)).unwrap(),
+        "new links"
+    );
+    recover(root).unwrap();
+    recover(root).unwrap();
+    assert!(!root.join(BEHAVIORS_FILE).exists());
+    assert_eq!(
+        fs::read_to_string(root.join("scenes/room.json")).unwrap(),
+        "old scene"
+    );
+    commit(root, &changes).unwrap();
+    for change in changes {
+        assert_eq!(
+            read(root, &change.relative_path).unwrap(),
+            change.after_contents
+        );
+    }
+    assert!(commit(root, &[change(".toki/other.json", None, Some("{}"))]).is_err());
+}

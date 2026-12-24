@@ -456,3 +456,91 @@ fn unpack_for_test(path: &std::path::Path, unpack: &std::path::Path) {
         fs::write(target, entry.compression.decompress(&stored).unwrap()).unwrap();
     }
 }
+
+#[test]
+fn the_same_linked_penalty_runs_in_the_loose_game_and_a_relocated_pack_without_editor_files() {
+    use crate::{
+        editor_services::{
+            behavior::Blueprint,
+            behaviors::{self, Edit, Value},
+            documents,
+        },
+        project::ProjectManager,
+        ui::EditorUI,
+    };
+    let temp = tempfile::tempdir().unwrap();
+    let dir = crate::test_support::example("StarfallFerry");
+    let mut manager = ProjectManager::new();
+    manager.open_project(dir.path().to_owned()).unwrap();
+    let mut ui = EditorUI::new();
+    ui.load_scenes_from_project(manager.load_scenes().unwrap());
+    let p = manager.current_project.as_ref().unwrap();
+    ui.project.session = Some(p.session);
+    let room = ui.get_scene("03_TwoBells").unwrap();
+    let recipe = Blueprint::capture(room, &[16], behaviors::grid(p, room).unwrap()).unwrap();
+    behaviors::preview(&ui, p, Edit::Extract(Box::new(recipe)))
+        .unwrap()
+        .apply(&mut ui, p)
+        .unwrap();
+    let (&definition, d) = ui
+        .project
+        .behaviors
+        .library()
+        .definitions
+        .first_key_value()
+        .unwrap();
+    let field = d
+        .parameters()
+        .into_iter()
+        .find(|p| p.value == Value::Integer(1))
+        .unwrap()
+        .id;
+    let edit = Edit::Default {
+        definition,
+        field,
+        value: Value::Integer(7),
+    };
+    behaviors::preview(&ui, p, edit)
+        .unwrap()
+        .apply(&mut ui, p)
+        .unwrap();
+    let docs = documents::working(&ui, p).unwrap();
+    let changes = manager.save_current_project(docs).unwrap();
+    documents::acknowledge(&mut ui, &changes);
+    assert!(dir.path().join(behaviors::FILE).is_file());
+
+    let runtime = TestProjectBuilder::runtime_binary(temp.path());
+    let bundle = export_hybrid_bundle(
+        manager.current_project.as_ref().unwrap(),
+        &runtime,
+        temp.path(),
+        Some("03_TwoBells"),
+        0,
+    )
+    .unwrap();
+    let moved = temp.path().join("moved");
+    fs::rename(bundle, &moved).unwrap();
+    let mount = temp.path().join("game");
+    unpack_for_test(&moved.join("game.toki.pak"), &mount);
+    assert!(!mount.join(".toki").exists());
+    for path in [dir.path(), mount.as_path()] {
+        play_linked_penalty(path);
+    }
+}
+
+fn play_linked_penalty(path: &std::path::Path) {
+    use crate::test_support::{run_scene, simulation_tick};
+    let mut game = run_scene(path, "03_TwoBells", "skipper.json");
+    let tick = simulation_tick(path, "03_TwoBells");
+    let id = game.world().player_id().unwrap();
+    for x in [2, 3, 2] {
+        let player = game
+            .world_mut()
+            .entity_manager_mut()
+            .get_entity_mut(id)
+            .unwrap();
+        player.position = glam::IVec2::new(16 * x + 8, 40) - player.size.as_ivec2() / 2;
+        tick(&mut game);
+    }
+    assert_eq!(game.flag("retries"), Some(&toki_core::FlagValue::Int(7)));
+}

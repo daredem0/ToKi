@@ -66,6 +66,16 @@ impl PanelSystem {
                     );
                 ui.label(format!("Mode: {current_mode_label}"));
                 if let Some(map) = viewport.tilemap() {
+                    if let Some(&id) = ui_state.selected_entity_ids().first() {
+                        if ui
+                            .button("Show rules")
+                            .on_hover_text("Inspect reads, writes and nearby tile triggers")
+                            .clicked()
+                        {
+                            let tile = crate::ui::rule_browser::tile(ui_state, map.into(), id);
+                            crate::ui::rule_browser::open_subject(ui_state, id, tile);
+                        }
+                    }
                     let has_selection = !ui_state.selected_entity_ids().is_empty();
                     if ui
                         .add_enabled(has_selection, egui::Button::new("Copy with rules"))

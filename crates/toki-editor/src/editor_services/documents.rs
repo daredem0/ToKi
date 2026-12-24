@@ -73,6 +73,10 @@ fn other_documents(
     dialog: Option<&DialogTree>,
 ) -> Result<Vec<crate::project::files::ProjectFileChange>> {
     let mut extra = Vec::new();
+    if let Some(change) = ui.project.behaviors.change(project)? {
+        ui.project.behaviors.library().check_links(ui)?;
+        extra.push(change);
+    }
     for change in ui.project.linked.changes() {
         change.verify(&project.path)?;
         let path = &change.relative_path;
@@ -108,6 +112,7 @@ fn dirty_draft<'a, T>(dirty: bool, draft: &'a Option<T>, name: &str) -> Result<O
 /// The caller retains exclusive access to the editor from capture to acknowledgement.
 pub(crate) fn acknowledge(ui: &mut EditorUI, changes: &[crate::project::files::ProjectFileChange]) {
     ui.project.linked.acknowledge(changes);
+    ui.project.behaviors.acknowledge(changes);
     let layout = &mut context::ui_editor_state_mut(ui).ui;
     if layout.dirty {
         let id = layout.draft.as_ref().map(|doc| doc.id.to_string());

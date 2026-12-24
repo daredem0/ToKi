@@ -13,7 +13,7 @@ use toki_core::{
 #[path = "behavior_tests.rs"]
 mod tests;
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Grid {
     pub size: UVec2,
     pub tile: UVec2,
@@ -27,7 +27,7 @@ impl From<&toki_core::assets::tilemap::TileMap> for Grid {
     }
 }
 impl Grid {
-    fn validate(self) -> Result<(), String> {
+    pub(super) fn validate(self) -> Result<(), String> {
         if self.size.min_element() == 0
             || self.tile.min_element() == 0
             || u64::from(self.size.max_element()) * u64::from(self.tile.max_element())
@@ -43,7 +43,7 @@ impl Grid {
         }
         Ok(())
     }
-    fn center(self, stored: &StoredEntity) -> IVec2 {
+    pub(super) fn center(self, stored: &StoredEntity) -> IVec2 {
         let e = &stored.entity;
         (e.position.as_i64vec2() + e.size.as_i64vec2() / 2)
             .div_euclid(self.tile.as_i64vec2())
@@ -329,6 +329,54 @@ impl Blueprint {
 }
 
 impl Blueprint {
+    /// The same substitutions are used for independent copies and live instances.
+    pub(super) fn bind_rule(
+        &self,
+        original: &Rule,
+        room: &Scene,
+        grid: Grid,
+        dest: &Placement,
+        bindings: &BTreeMap<EntityId, EntityId>,
+    ) -> Result<Rule, String> {
+        let mut r = original.clone();
+        Links::remap(&mut r, bindings).map_err(|error| format!("{} · {error}", r.id))?;
+        if let RuleTrigger::OnTileEnter { x, y } | RuleTrigger::OnTileExit { x, y } = &mut r.trigger
+        {
+            let tile = UVec2::new(*x, *y).as_i64vec2() + dest.tile.as_i64vec2()
+                - self.origin().as_i64vec2();
+            if tile.min_element() < 0 || tile.cmpge(grid.size.as_i64vec2()).any() {
+                return Err(format!("Tile trigger in {} would be outside the map", r.id));
+            }
+            *x = tile.x as u32;
+            *y = tile.y as u32;
+        }
+        for action in &mut r.actions {
+            if let RuleAction::SwitchScene {
+                scene_name,
+                spawn_point_id,
+                ..
+            } = action
+            {
+                if scene_name.as_str() == self.source
+                    && (self.source != room.name || dest.dock.is_some())
+                {
+                    *scene_name = room.name.clone().into();
+                    *spawn_point_id = dest
+                        .dock
+                        .clone()
+                        .ok_or("Choose a return dock in the destination room")?;
+                }
+                if scene_name.trim().is_empty() || spawn_point_id.trim().is_empty() {
+                    return Err(format!("{} needs a destination room and anchor", r.id));
+                }
+                if scene_name.as_str() == room.name && room.get_anchor(spawn_point_id).is_none() {
+                    return Err(format!("Missing destination anchor {spawn_point_id}"));
+                }
+            }
+        }
+        Ok(r)
+    }
+
     fn copy_lamps(
         &self,
         scene: &mut Scene,
@@ -399,47 +447,13 @@ impl Blueprint {
             if !self.selected.contains(&original.id) {
                 continue;
             }
-            let mut r = original.clone();
-            Links::remap(&mut r, bindings).map_err(|error| format!("{} · {error}", r.id))?;
-            if let RuleTrigger::OnTileEnter { x, y } | RuleTrigger::OnTileExit { x, y } =
-                &mut r.trigger
-            {
-                let tile = UVec2::new(*x, *y).as_i64vec2() + dest.tile.as_i64vec2()
-                    - self.origin().as_i64vec2();
-                if tile.min_element() < 0 || tile.cmpge(grid.size.as_i64vec2()).any() {
-                    return Err(format!("Tile trigger in {} would be outside the map", r.id));
-                }
-                *x = tile.x as u32;
-                *y = tile.y as u32;
-            }
-            for action in &mut r.actions {
-                if let RuleAction::SwitchScene {
-                    scene_name,
-                    spawn_point_id,
-                    ..
-                } = action
-                {
-                    if scene_name.as_str() == self.source && self.source != patch.after.name {
-                        *scene_name = patch.after.name.clone().into();
-                        *spawn_point_id = dest
-                            .dock
-                            .clone()
-                            .ok_or("Choose a return dock in the destination room")?;
-                    }
-                    if scene_name.trim().is_empty() || spawn_point_id.trim().is_empty() {
-                        return Err(format!("{} needs a destination room and anchor", r.id));
-                    }
-                    if scene_name.as_str() == patch.after.name {
-                        if patch.after.get_anchor(spawn_point_id).is_none() {
-                            return Err(format!("Missing destination anchor {spawn_point_id}"));
-                        }
-                    } else {
-                        patch
-                            .external_exits
-                            .insert((scene_name.to_string(), spawn_point_id.clone()));
-                    }
-                }
-            }
+            let mut r = self.bind_rule(original, &patch.after, grid, dest, bindings)?;
+            patch.external_exits.extend(
+                Links::inspect(&r)
+                    .exits
+                    .into_iter()
+                    .filter(|(room, _)| room != &patch.after.name),
+            );
             if let Some((victim, pickup)) = self.drop {
                 let victim = patch.ids.get(&victim).ok_or("Missing victim")?;
                 let loot = *patch.ids.get(&pickup).ok_or("Missing pickup")?;

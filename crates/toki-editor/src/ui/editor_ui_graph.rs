@@ -171,6 +171,18 @@ pub(crate) fn execute_scene_rules_graph_command(
         ));
         return false;
     }
+    if let Some(review) = crate::ui::rule_browser::SharedChange::preview(scene_name, &data) {
+        ui_state.rule_browser.shared = Some(review);
+        return false;
+    }
+    publish_graph_edit(ui_state, scene_name, data)
+}
+
+pub(crate) fn publish_graph_edit(
+    ui_state: &mut EditorUI,
+    scene_name: &str,
+    data: SceneRulesGraphCommandData,
+) -> bool {
     let after_layout = build_scene_graph_layout_snapshot(
         ui_state,
         scene_name,
@@ -193,6 +205,7 @@ pub(crate) fn execute_scene_rules_graph_command(
     )
 }
 
+#[cfg(test)]
 pub(crate) fn sync_rule_graph_with_rule_set(
     ui_state: &mut EditorUI,
     scene_name: &str,

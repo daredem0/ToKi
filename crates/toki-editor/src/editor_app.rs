@@ -354,7 +354,21 @@ impl EditorApp {
         }
     }
 
+    fn overlay_handles_escape(ctx: &egui::Context) -> bool {
+        egui::Popup::is_any_open(ctx)
+            || ctx.memory(|memory| memory.top_modal_layer().is_some())
+            || ctx.wants_keyboard_input()
+    }
+
     fn handle_escape_key(&mut self) {
+        if self
+            .platform
+            .egui_winit
+            .as_ref()
+            .is_some_and(|state| Self::overlay_handles_escape(state.egui_ctx()))
+        {
+            return;
+        }
         if crate::ui::editor_context::scene_viewport_context(&self.tabs.ui)
             .placement
             .is_in_placement_mode()

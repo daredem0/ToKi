@@ -1,4 +1,5 @@
 pub mod behavior;
+pub(crate) mod behaviors;
 pub mod commands;
 pub(crate) mod documents;
 mod flag_refs;

@@ -9,6 +9,7 @@ struct RuleActionEditorContext<'a> {
 }
 
 pub(in super::super) struct RuleEditorContext<'a> {
+    pub focused: bool,
     pub scene_name: &'a str,
     pub rule_index: usize,
     pub validation_issues: &'a [RuleValidationIssue],
@@ -33,6 +34,7 @@ impl InspectorSystem {
         ctx: RuleEditorContext<'_>,
     ) -> RuleEditorOutcome {
         let RuleEditorContext {
+            focused,
             scene_name,
             rule_index,
             validation_issues,
@@ -47,7 +49,7 @@ impl InspectorSystem {
             .any(|issue| issue.rule_index == rule_index && issue.action_index.is_none());
 
         let header = if has_rule_issues {
-            format!("⚠ {} ({:?})", rule.id, rule.trigger)
+            format!("Warning · {} ({:?})", rule.id, rule.trigger)
         } else {
             format!("{} ({:?})", rule.id, rule.trigger)
         };
@@ -57,28 +59,25 @@ impl InspectorSystem {
             ))
         });
         egui::CollapsingHeader::new(header)
-            .open(jump.map(|_| true))
+            .open((focused || jump.is_some()).then_some(true))
             .id_salt(format!("rule_header_{}_{}", scene_name, rule_index))
             .show(ui, |ui| {
-                ui.horizontal(|ui| {
-                    if ui.small_button("⧉ Duplicate").clicked() {
+                ui.horizontal_wrapped(|ui| {
+                    if ui.small_button("Duplicate").clicked() {
                         outcome.command = Some(RuleEditorCommand::Duplicate(rule_index));
                     }
-                    if ui.small_button("↑").clicked() {
+                    if ui.small_button("Up").clicked() {
                         outcome.command = Some(RuleEditorCommand::MoveUp(rule_index));
                     }
-                    if ui.small_button("↓").clicked() {
+                    if ui.small_button("Down").clicked() {
                         outcome.command = Some(RuleEditorCommand::MoveDown(rule_index));
                     }
-                    if ui.small_button("🗑 Remove").clicked() {
+                    if ui.small_button("Remove rule").clicked() {
                         outcome.command = Some(RuleEditorCommand::Remove(rule_index));
                     }
                 });
 
-                ui.horizontal(|ui| {
-                    ui.label("Id:");
-                    outcome.changed |= ui.text_edit_singleline(&mut rule.id).changed();
-                });
+                outcome.changed |= edit_rule_id(ui, rule, scene_name, rule_index, choices.scenes);
 
                 ui.horizontal(|ui| {
                     outcome.changed |= ui.checkbox(&mut rule.enabled, "Enabled").changed();
@@ -226,7 +225,7 @@ impl InspectorSystem {
                             ui.colored_label(
                                 egui::Color32::from_rgb(255, 150, 80),
                                 format!(
-                                    "⚠ X coordinate {} is out of bounds (map width: {})",
+                                    "Warning · X coordinate {} is out of bounds (map width: {})",
                                     *x, map_width
                                 ),
                             );
@@ -250,7 +249,7 @@ impl InspectorSystem {
                             ui.colored_label(
                                 egui::Color32::from_rgb(255, 150, 80),
                                 format!(
-                                    "⚠ Y coordinate {} is out of bounds (map height: {})",
+                                    "Warning · Y coordinate {} is out of bounds (map height: {})",
                                     *y, map_height
                                 ),
                             );
@@ -258,10 +257,6 @@ impl InspectorSystem {
                     }
                 }
 
-                if rule.conditions.is_empty() {
-                    rule.conditions.push(RuleCondition::Always);
-                    outcome.changed = true;
-                }
                 ui.separator();
                 super::rule_hints(ui, rule);
                 ui.label("Conditions");
@@ -1244,4 +1239,44 @@ fn action_controls_in_the_flat_inspector() {
             },
         )
     });
+}
+
+/// Keep partial input outside the saved rule and commit one valid rename on blur.
+fn edit_rule_id(
+    ui: &mut egui::Ui,
+    rule: &mut Rule,
+    scene: &str,
+    index: usize,
+    scenes: &[toki_core::Scene],
+) -> bool {
+    let key = egui::Id::new(("edit-rule-id", scene, &rule.id));
+    let mut name = ui
+        .data_mut(|d| d.remove_temp::<String>(key))
+        .unwrap_or_else(|| rule.id.clone());
+    let response = ui
+        .horizontal(|ui| {
+            ui.label("ID");
+            ui.add(egui::TextEdit::singleline(&mut name).id(key))
+        })
+        .inner;
+    if name == rule.id || ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+        return false;
+    }
+    let taken = scenes
+        .iter()
+        .filter(|s| s.name == scene)
+        .flat_map(|s| s.rules.rules.iter().enumerate())
+        .any(|(i, r)| i != index && r.id == name);
+    let valid = !name.trim().is_empty() && !taken;
+    if !valid {
+        ui.colored_label(ui.visuals().warn_fg_color, "Choose a unique, nonempty ID.");
+    }
+    if response.lost_focus() {
+        if valid {
+            rule.id = name;
+        }
+        return valid;
+    }
+    ui.data_mut(|d| d.insert_temp(key, name));
+    false
 }

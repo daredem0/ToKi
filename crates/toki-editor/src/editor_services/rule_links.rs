@@ -48,6 +48,7 @@ mod tests {
 
 #[derive(Default, Debug)]
 pub struct Links {
+    pub dynamic: bool,
     pub reads: BTreeSet<EntityId>,
     pub writes: BTreeSet<EntityId>,
     pub flags: BTreeSet<String>,
@@ -85,17 +86,40 @@ impl Links {
     }
 
     fn walk(rule: &mut Rule, replacements: &BTreeMap<EntityId, EntityId>) -> Self {
+        let mut visitor = Self::start(&mut rule.trigger, replacements);
+        for check in &mut rule.conditions {
+            visitor.local.clear();
+            visitor.condition(check);
+            visitor
+                .links
+                .checks
+                .push(std::mem::take(&mut visitor.local));
+        }
+        for action in &mut rule.actions {
+            visitor.local.clear();
+            visitor.action(action);
+            visitor
+                .links
+                .effects
+                .push(std::mem::take(&mut visitor.local));
+        }
+        visitor.links
+    }
+    fn start<'a>(
+        trigger: &mut RuleTrigger,
+        replacements: &'a BTreeMap<EntityId, EntityId>,
+    ) -> Visitor<'a> {
         let mut visitor = Visitor {
             links: Self {
-                tile: rule.trigger.tile_coordinates(),
+                tile: trigger.tile_coordinates(),
                 ..Default::default()
             },
             local: BTreeSet::new(),
-            context: rule.trigger.provides_context(),
+            context: trigger.provides_context(),
             replacements,
             flags: None,
         };
-        match &mut rule.trigger {
+        match trigger {
             RuleTrigger::OnCollision { entity }
             | RuleTrigger::OnDeath { entity }
             | RuleTrigger::OnDamaged { entity }
@@ -115,23 +139,25 @@ impl Links {
             }
             _ => {}
         }
-        for check in &mut rule.conditions {
-            visitor.local.clear();
-            visitor.condition(check);
-            visitor
-                .links
-                .checks
-                .push(std::mem::take(&mut visitor.local));
+        visitor
+    }
+
+    /// Keep a typed match attached to its precise step, including references
+    /// inside expressions. A trigger target belongs to the trigger alone.
+    pub(crate) fn steps(rule: &Rule) -> Vec<Self> {
+        let empty = BTreeMap::new();
+        let mut visitor = Self::start(&mut rule.trigger.clone(), &empty);
+        let mut steps = Vec::with_capacity(1 + rule.conditions.len() + rule.actions.len());
+        steps.push(std::mem::take(&mut visitor.links));
+        for condition in &rule.conditions {
+            visitor.condition(&mut condition.clone());
+            steps.push(std::mem::take(&mut visitor.links));
         }
-        for action in &mut rule.actions {
-            visitor.local.clear();
-            visitor.action(action);
-            visitor
-                .links
-                .effects
-                .push(std::mem::take(&mut visitor.local));
+        for action in &rule.actions {
+            visitor.action(&mut action.clone());
+            steps.push(std::mem::take(&mut visitor.links));
         }
-        visitor.links
+        steps
     }
 }
 
@@ -147,6 +173,7 @@ impl Visitor<'_> {
         if self.flags.is_some() {
             return;
         }
+        self.links.dynamic |= target.requires_trigger_context();
         if let RuleTarget::Entity(id) = target {
             self.local.insert(*id);
             if write {

@@ -2447,6 +2447,118 @@ RELATIONS:
 TITLE: Rule list and validation
 
 [REQUIREMENT]
+UID: EDIT-511
+STATUS: Draft
+TITLE: Inspect an object in its room
+STATEMENT: The editor shall pin a selected object in its scene and distinguish direct reads, writes and tile matches from references to participants resolved at runtime.
+COMMENT: >>>
+**Check**  Open object 16 in Two Bells, Rebloom and Last Crossing. Compare the direct and tile-only results and check that choosing the rose action keeps the pad inspector.
+
+**Source**  `crates/toki-editor/src/ui/rule_browser/entry.rs`, `crates/toki-editor/src/ui/rule_browser/index.rs`, `crates/toki-editor/src/ui/rule_browser/list.rs`, `crates/toki-editor/src/ui/rule_browser/search.rs#scope`
+
+**Related tests**  `crates/toki-editor/src/ui/rule_browser/index_tests.rs#pad_references_are_local_to_a_room_and_distinct_from_nearby_tiles`, `crates/toki-editor/src/ui/rule_browser/index_tests.rs#typed_filters_do_not_match_text_inside_a_literal_or_a_longer_id`, `crates/toki-editor/src/ui/rule_browser/navigation_tests.rs#the_visible_rows_include_object_relationships_and_keep_the_inspector_pinned`, `crates/toki-editor/src/ui/rule_browser/navigation_tests.rs#the_viewport_narrows_to_a_selected_pad_and_back_restores_the_object`, `crates/toki-editor/src/ui/rule_browser/workflow_tests.rs#the_current_selection_can_be_pinned_from_the_list_and_tracks_its_working_tile`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-295
+- TYPE: Parent
+  VALUE: SYS-100
+
+[REQUIREMENT]
+UID: EDIT-512
+STATUS: Draft
+TITLE: Search working rules
+STATEMENT: The editor shall filter working rules by text, ID, object, trigger, tile, condition, action, destination, flag access, enabled state and warnings and reveal the matching step.
+COMMENT: >>>
+**Check**  Find 36 retry writers in Last Crossing. Compare readers and writers of won in Belfry. Change an anchor and a rule in unsaved rooms and repeat the queries.
+
+**Source**  `crates/toki-editor/src/ui/rule_browser/index.rs#refresh`, `crates/toki-editor/src/ui/rule_browser/list.rs#results`
+
+**Related tests**  `crates/toki-editor/src/ui/rule_browser/index_tests.rs#a_flag_search_returns_the_exact_step_and_distinguishes_reads_and_writes`, `crates/toki-editor/src/ui/rule_browser/index_tests.rs#unsaved_edits_refresh_results_without_reindexing_unchanged_rooms`, `crates/toki-editor/src/ui/rule_browser/index_tests.rs#anchor_changes_update_warnings_in_other_scenes`, `crates/toki-editor/src/ui/rule_browser/navigation_tests.rs#typing_a_flag_search_reveals_its_exact_action_even_on_an_already_selected_rule`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-295
+- TYPE: Parent
+  VALUE: SYS-103
+
+[REQUIREMENT]
+UID: EDIT-513
+STATUS: Draft
+TITLE: Show one rule at a time
+STATEMENT: The editor shall render a window of compact matching rows and a single selected rule with controls to inspect and edit its ordered steps by scene and unique rule ID.
+COMMENT: >>>
+**Check**  Add, duplicate, move and delete a rule, then undo and redo. Compare the selected ID after each operation. Repeat with an ambiguous ID and inspect the warning.
+
+**Source**  `crates/toki-editor/src/ui/rule_browser/rows.rs`, `crates/toki-editor/src/ui/rule_browser/detail.rs`, `crates/toki-editor/src/ui/rule_browser/list.rs#rows`
+
+**Related tests**  `crates/toki-editor/src/ui/rule_browser/workflow_tests.rs#one_form_handles_add_duplicate_reorder_remove_and_history_without_losing_the_selected_id`, `crates/toki-editor/src/ui/rule_browser/navigation_tests.rs#the_selected_rule_follows_reordering_and_never_resolves_by_list_position`, `crates/toki-editor/src/ui/inspector/rules.rs#inspecting_an_unconditional_rule_does_not_insert_an_always_condition`, `crates/toki-editor/src/ui/inspector/rules.rs#the_single_rule_editor_keeps_empty_or_duplicate_ids_in_a_local_draft`, `crates/toki-editor/src/ui/scene_rules_bench.rs#measure_scene_rules`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-295
+- TYPE: Parent
+  VALUE: SYS-100
+
+[REQUIREMENT]
+UID: EDIT-514
+STATUS: Draft
+TITLE: Read a room overview
+STATEMENT: The editor shall group rules by trigger, object, flag access and problem while counting each executable rule once in the room total.
+COMMENT: >>>
+**Check**  Group Rebloom by object and flag. Check that the rose occurs under several objects and that opening the retries writers selects the increment.
+
+**Source**  `crates/toki-editor/src/ui/rule_browser/overview.rs`
+
+**Related tests**  `crates/toki-editor/src/ui/rule_browser/navigation_tests.rs#overview_keeps_independent_logic_and_counts_overlapping_references_once`, `crates/toki-editor/src/ui/rule_browser/navigation_tests.rs#opening_a_flag_group_navigates_to_the_matching_action`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-295
+- TYPE: Parent
+  VALUE: SYS-103
+
+[REQUIREMENT]
+UID: EDIT-515
+STATUS: Draft
+TITLE: Follow a rule through a graph
+STATEMENT: The editor shall show the focused chain with links to the other consumers of its selected step while keeping the full graph and unfinished work accessible.
+COMMENT: >>>
+**Check**  From a splash action reveal the manual retry path. Inspect the same action after a split and Undo. Fit the splash and rose paths. Confirm that all nodes are visible and separate. Visit a divergent draft and compare the original positions and connections.
+
+**Source**  `crates/toki-editor/src/ui/rule_browser/graph.rs`, `crates/toki-editor/src/ui/rule_browser/origins.rs`, `crates/toki-editor/src/ui/rule_browser/navigation.rs`, `crates/toki-editor/src/ui/rule_browser/graph/layout.rs#arrange`, `crates/toki-editor/src/ui/rule_browser/shared.rs#review`
+
+**Related tests**  `crates/toki-editor/src/ui/rule_browser/navigation_tests.rs#shared_consumers_are_visible_and_detached_and_broken_drafts_remain_navigable`, `crates/toki-editor/src/ui/rule_browser/navigation_tests.rs#the_inspector_follows_the_focused_step_after_a_split_and_undo`, `crates/toki-editor/src/ui/rule_browser/navigation_tests.rs#visiting_the_full_graph_leaves_a_divergent_draft_and_pristine_layout_alone`, `crates/toki-editor/src/editor_app_tests.rs#the_shared_step_menu_and_change_review_get_escape_before_the_exit_prompt`, `crates/toki-editor/src/ui/inspector/rules.rs#a_shared_node_keeps_the_editor_controls_above_the_list_of_consumers`, `crates/toki-editor/src/ui/rule_browser/navigation_tests.rs#shared_graph_review_directs_linked_rules_to_their_instance_settings`, `crates/toki-editor/src/ui/rule_browser/navigation_tests.rs#a_shared_node_change_requires_scope_confirmation_before_updating_retry`, `crates/toki-editor/src/ui/rule_browser/workflow_tests.rs#fitting_a_focused_path_keeps_every_step_visible_and_separate`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-295
+- TYPE: Parent
+  VALUE: SYS-101
+- TYPE: Parent
+  VALUE: SYS-102
+
+[REQUIREMENT]
+UID: EDIT-516
+STATUS: Draft
+TITLE: Navigate from a recorded step
+STATEMENT: The editor shall check a recorded scene revision before revealing a step and retain the prior filter, scroll, selection and camera for Back.
+COMMENT: >>>
+**Check**  Jump to an action hidden by the current search. Navigate back from the focused graph, compare the restored view, open the last firing from that rule, change the rule and retry the old jump.
+
+**Source**  `crates/toki-editor/src/ui/rule_browser/navigation.rs#reveal`, `crates/toki-editor/src/ui/playtest.rs#focus`, `crates/toki-editor/src/ui/playtest_details.rs#last_observation`
+
+**Related tests**  `crates/toki-editor/src/ui/rule_browser/navigation_tests.rs#a_hidden_trace_step_can_be_revealed_then_back_restores_the_entire_view`, `crates/toki-editor/src/ui/playtest.rs#playtest_follows_compiled_conditions_and_stops_at_stale_graphs`, `crates/toki-editor/src/ui/rule_browser/workflow_tests.rs#a_new_draft_does_not_replace_the_step_under_a_focused_trace`, `crates/toki-editor/src/ui/playtest.rs#the_rule_detail_reopens_the_last_firing_in_this_room_only_while_revisions_match`, `crates/toki-editor/src/ui/playtest.rs#inspect_play_opens_the_matching_rule_in_the_browser_and_leaves_the_graph_untouched`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-295
+- TYPE: Parent
+  VALUE: SYS-292
+- TYPE: Parent
+  VALUE: SYS-008
+
+[REQUIREMENT]
 UID: EDIT-139
 STATUS: Draft
 TITLE: Initialize a list rule
@@ -2788,6 +2900,150 @@ RELATIONS:
   VALUE: SYS-180
 
 [REQUIREMENT]
+UID: EDIT-517
+STATUS: Draft
+TITLE: Link an interaction in place
+STATEMENT: The editor shall extract explicitly selected objects and complete rules into a project behaviour with stable step identities and an initial binding to the existing objects and rules.
+COMMENT: >>>
+**Check**  Select the Two Bells pad and its two rules, cancel and retry. Compare the selected objects, rule IDs and original order. Place a new instance and inspect its tile, return anchor and attached data.
+
+**Source**  `crates/toki-editor/src/editor_services/behaviors/model.rs#Definition`, `crates/toki-editor/src/editor_services/behaviors/plan.rs#extract`, `crates/toki-editor/src/editor_services/behaviors/plan.rs#place`, `crates/toki-editor/src/ui/behavior.rs#show`
+
+**Related tests**  `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#cancel_restores_the_selected_objects_and_rules_for_extraction_and_placement`, `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#placing_a_pad_binds_the_room_tile_and_dock_and_leaves_the_rose_external`, `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#linked_placement_preserves_attached_scene_data_through_undo_redo_and_reopen`, `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#an_invalid_linked_placement_can_be_cancelled_without_changing_the_project`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-291
+- TYPE: Parent
+  VALUE: SYS-296
+
+[REQUIREMENT]
+UID: EDIT-518
+STATUS: Draft
+TITLE: Keep explicit local settings
+STATEMENT: The editor shall offer an instance local overrides and reset controls for its supported numeric, expression, sound and pickup settings while preserving explicit overrides equal to a default.
+COMMENT: >>>
+**Check**  Override one value to its current default. Save, reopen and change the default. Inspect the bound IDs and values before and after resetting the local value.
+
+**Source**  `crates/toki-editor/src/editor_services/behaviors/fields.rs`, `crates/toki-editor/src/ui/behaviors/fields.rs`
+
+**Related tests**  `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#an_explicit_equal_override_survives_reload_until_reset_and_a_missing_file_is_optional`, `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#local_field_labels_use_the_actual_rule_ids_of_the_selected_instance`, `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#the_instance_inspector_defaults_to_local_edits_and_review_cancel_is_inert`, `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#the_same_checks_apply_to_shared_and_local_values_as_to_an_independent_rule`, `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#an_override_cannot_hide_a_broken_default_for_future_placements`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-296
+
+[REQUIREMENT]
+UID: EDIT-519
+STATUS: Draft
+TITLE: Compare possible bindings
+STATEMENT: The editor shall compare complete rules against the bound template and leave missing, ambiguous or unapproved matches unlinked.
+COMMENT: >>>
+**Check**  Remove half a pair, duplicate another, rename one rule and change one increment. Compare exact candidates, local differences and exclusions. Repeat with an unavailable map, a divergent graph and two plausible return anchors.
+
+**Source**  `crates/toki-editor/src/editor_services/behaviors/discovery.rs#scan`, `crates/toki-editor/src/editor_services/behaviors/discovery.rs#differences`, `crates/toki-editor/src/ui/behaviors/adoption.rs`
+
+**Related tests**  `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#discovery_never_links_missing_ambiguous_or_unapproved_rules`, `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#a_room_without_a_map_does_not_hide_valid_adoption_candidates_elsewhere`, `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#discovery_excludes_an_unfinished_graph_and_can_still_adopt_the_other_rooms`, `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#discovery_binds_a_unique_return_anchor_and_excludes_two_plausible_returns`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-296
+- TYPE: Parent
+  VALUE: SYS-103
+
+[REQUIREMENT]
+UID: EDIT-520
+STATUS: Draft
+TITLE: Adopt approved matches without rewriting rules
+STATEMENT: The editor shall link the approved existing matches as one undoable operation preserving the concrete scene rules, identifiers and order.
+COMMENT: >>>
+**Check**  Adopt 216 matches of an existing pad across nine rooms. Compare the scene files before and after saving. Undo, save, reopen and count links. Repeat after Redo.
+
+**Source**  `crates/toki-editor/src/editor_services/behaviors/plan.rs#adopt`, `crates/toki-editor/src/editor_services/behaviors/transaction.rs#Command`
+
+**Related tests**  `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#adopting_all_217_ferry_pairs_preserves_the_original_scene_bytes_and_undo_after_save`, `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#matching_and_review_keep_a_game_wide_adoption_readable_by_room`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-296
+- TYPE: Parent
+  VALUE: SYS-006
+
+[REQUIREMENT]
+UID: EDIT-521
+STATUS: Draft
+TITLE: Review and apply current changes
+STATEMENT: The editor shall show the affected rooms, instances, changed values and preserved overrides before publication and reject a stale review without publishing any part of it.
+COMMENT: >>>
+**Check**  Preview a shared change. Cancel, then separately change an unsaved rule, a scene file, the project manifest and the behaviour document before applying. Compare the history and each target after every attempt. Repeat for detachment.
+
+**Source**  `crates/toki-editor/src/editor_services/behaviors/review.rs#Review`, `crates/toki-editor/src/editor_services/behaviors/plan.rs#apply`, `crates/toki-editor/src/ui/behaviors/review.rs`
+
+**Related tests**  `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#cancel_or_a_stale_impact_review_never_changes_a_single_target`, `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#detaching_requires_a_current_review_even_though_it_leaves_concrete_rules_untouched`, `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#a_new_map_grid_in_the_working_copy_invalidates_preview_before_save`, `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#a_linked_exit_requires_a_valid_destination_through_confirmation`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-296
+- TYPE: Parent
+  VALUE: SYS-006
+- TYPE: Parent
+  VALUE: SYS-290
+
+[REQUIREMENT]
+UID: EDIT-522
+STATUS: Draft
+TITLE: Protect bound rule structure
+STATEMENT: The editor shall require explicit detachment before destructive local edits to a linked object or its managed rule and leave ordinary concrete content in place when detaching.
+COMMENT: >>>
+**Check**  Attempt to replace a managed rule and delete its host. Detach first, change the shared definition and verify the independent rule retains the old value.
+
+**Source**  `crates/toki-editor/src/editor_services/behaviors/lifecycle.rs#guard_rules`, `crates/toki-editor/src/ui/undo_redo_links.rs#with_links`, `crates/toki-editor/src/editor_services/behaviors/plan.rs#detach`
+
+**Related tests**  `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#linked_objects_and_rules_require_detachment_for_destructive_local_edits`, `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#one_shared_penalty_skips_a_local_override_a_detached_copy_and_the_manual_retry`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-296
+- TYPE: Parent
+  VALUE: SYS-101
+
+[REQUIREMENT]
+UID: EDIT-523
+STATUS: Draft
+TITLE: Maintain links during authoring
+STATEMENT: The editor shall carry the affected bindings and applied revisions through host moves and project flag renames in the corresponding undo operation.
+COMMENT: >>>
+**Check**  Move a linked pad and create an independent copy. Rename its flag, undo and inspect the template, concrete rules and incoming references after reopening.
+
+**Source**  `crates/toki-editor/src/editor_services/behaviors/lifecycle.rs#moving`, `crates/toki-editor/src/editor_services/behaviors/lifecycle.rs#FlagEdit`, `crates/toki-editor/src/editor_services/flags.rs`
+
+**Related tests**  `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#a_linked_move_carries_its_tile_rules_while_an_independent_copy_stays_local`, `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#flag_rename_updates_templates_bindings_and_recorded_revisions_in_one_undo`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-296
+- TYPE: Parent
+  VALUE: SYS-291
+
+[REQUIREMENT]
+UID: EDIT-524
+STATUS: Draft
+TITLE: Separate linked logic from room logic
+STATEMENT: The editor shall group explicitly owned rules by behaviour in the room overview and keep independent rules accessible as individual entries.
+COMMENT: >>>
+**Check**  Open Last Crossing after adoption. Expect 35 pad instances, ten independent rules and 80 executable rules. In Mosswalk compare the sprout and pickup with the independent victory threshold.
+
+**Source**  `crates/toki-editor/src/ui/rule_browser/gameplay.rs`, `crates/toki-editor/src/ui/behaviors/mod.rs`
+
+**Related tests**  `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#the_room_overview_collapses_35_linked_pads_and_keeps_ten_room_rules_visible`, `crates/toki-editor/src/editor_app/linked_workflow_tests.rs#mosswalk_links_a_sprout_and_its_inactive_reward_without_owning_the_victory_threshold`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-295
+- TYPE: Parent
+  VALUE: SYS-296
+
+[REQUIREMENT]
 UID: EDIT-507
 STATUS: Draft
 TITLE: Create a guarded visit reset
@@ -2843,13 +3099,13 @@ RELATIONS:
 UID: EDIT-157
 STATUS: Draft
 TITLE: Toggle logging on a chain
-STATEMENT: The editor shall apply a connected node's logging toggle to the first containing trigger chain in chain order.
+STATEMENT: The editor shall identify the connected chains affected by a logging change and request a scope when several would change.
 COMMENT: >>>
-**Check**  Create two chains with a common tail. Toggle logging on the shared node and inspect each rule's flag, then undo.
+**Check**  Toggle logging on a shared step. Compare the chosen chain with the remaining consumers before and after Undo. Repeat with all affected chains.
 
-**Source**  `crates/toki-editor/src/ui/rule_graph.rs#logging_for_node`, `crates/toki-editor/src/ui/rule_graph.rs#set_logging_for_node`
+**Source**  `crates/toki-editor/src/ui/rule_graph.rs#logging_for_node`, `crates/toki-editor/src/ui/rule_graph.rs#set_logging_for_node`, `crates/toki-editor/src/ui/rule_browser/shared.rs#SharedChange`
 
-**Related tests**  `crates/toki-editor/src/ui/rule_graph_tests.rs#set_logging_for_node_updates_owning_rule_chain`
+**Related tests**  `crates/toki-editor/src/ui/rule_graph_tests.rs#set_logging_for_node_updates_owning_rule_chain`, `crates/toki-editor/src/ui/rule_graph_tests.rs#proposed_shared_node_edits_include_every_consumer_before_the_scope_decision`, `crates/toki-editor/src/ui/rule_browser/navigation_tests.rs#shared_change_applies_to_the_chosen_chain_or_all_consumers_and_rejects_stale_previews`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -8547,13 +8803,13 @@ RELATIONS:
 UID: EDIT-471
 STATUS: Draft
 TITLE: Edit a shared graph suffix
-STATEMENT: The editor shall edit a shared condition or action for the first containing chain in graph order, splitting the edited path as needed to leave other chains intact and changing a detached node in place when conversion succeeds.
+STATEMENT: The editor shall offer one affected chain or all affected chains before applying a condition or action edit that changes multiple rules and split a single edited path while preserving unrelated consumers.
 COMMENT: >>>
-**Check**  Edit an action shared by two triggers. Compare both targets and the original trigger IDs, then edit a detached condition and verify the compiled rules stay the same.
+**Check**  Edit the retry increment shared by a manual retry and several splash rules. Cancel, edit one splash rule, undo, then edit all. Compare rule IDs, the actual values and detached work.
 
-**Source**  `crates/toki-editor/src/ui/rule_graph.rs#set_condition_for_node`, `crates/toki-editor/src/ui/rule_graph.rs#set_action_for_node`, `crates/toki-editor/src/ui/rule_graph_edits.rs#apply_rule_edits`
+**Source**  `crates/toki-editor/src/ui/rule_graph.rs#set_condition_for_node`, `crates/toki-editor/src/ui/rule_graph.rs#set_action_for_node`, `crates/toki-editor/src/ui/rule_graph_edits.rs#apply_rule_edits`, `crates/toki-editor/src/ui/rule_browser/shared.rs#SharedChange`
 
-**Related tests**  `crates/toki-editor/src/ui/rule_graph_tests.rs#editing_one_shared_action_splits_only_the_affected_path`, `crates/toki-editor/src/ui/rule_graph_tests.rs#from_rule_set_merges_shared_action_nodes_for_multiple_triggers`, `crates/toki-editor/src/ui/rule_graph_tests.rs#from_rule_set_merges_shared_condition_and_action_suffixes`, `crates/toki-editor/src/ui/rule_graph_tests.rs#graph_operations_do_not_rebuild_detached_work`
+**Related tests**  `crates/toki-editor/src/ui/rule_graph_tests.rs#editing_one_shared_action_splits_only_the_affected_path`, `crates/toki-editor/src/ui/rule_graph_tests.rs#from_rule_set_merges_shared_action_nodes_for_multiple_triggers`, `crates/toki-editor/src/ui/rule_graph_tests.rs#from_rule_set_merges_shared_condition_and_action_suffixes`, `crates/toki-editor/src/ui/rule_graph_tests.rs#graph_operations_do_not_rebuild_detached_work`, `crates/toki-editor/src/ui/rule_graph_tests.rs#proposed_shared_node_edits_include_every_consumer_before_the_scope_decision`, `crates/toki-editor/src/ui/rule_browser/navigation_tests.rs#shared_change_applies_to_the_chosen_chain_or_all_consumers_and_rejects_stale_previews`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -8565,13 +8821,13 @@ RELATIONS:
 UID: EDIT-472
 STATUS: Draft
 TITLE: Remove a graph node
-STATEMENT: The editor shall remove a detached node with its incident edges or remove a connected node from the first containing chain, retaining unaffected chains and detached work after successful conversion.
+STATEMENT: The editor shall remove a detached node with its incident edges or offer the affected scopes when removal of a connected step changes several rules, retaining unrelated chains and detached work.
 COMMENT: >>>
-**Check**  Remove a detached node and a connected action in separate drafts. Compare the surviving node IDs and rule origins. Verify an ambiguous conversion leaves the draft unchanged.
+**Check**  Remove a detached node and a connected shared action in separate drafts. Compare the surviving node IDs and rule origins. Verify an ambiguous conversion leaves the draft unchanged.
 
-**Source**  `crates/toki-editor/src/ui/rule_graph.rs#remove_node`, `crates/toki-editor/src/ui/rule_graph_edits.rs#apply_rule_edits`
+**Source**  `crates/toki-editor/src/ui/rule_graph.rs#remove_node`, `crates/toki-editor/src/ui/rule_graph_edits.rs#apply_rule_edits`, `crates/toki-editor/src/ui/rule_browser/shared.rs#SharedChange`
 
-**Related tests**  `crates/toki-editor/src/ui/rule_graph_tests.rs#ambiguous_edits_leave_the_original_graph_byte_for_byte_intact`, `crates/toki-editor/src/ui/rule_graph_tests.rs#append_condition_and_remove_node_roundtrip`, `crates/toki-editor/src/ui/rule_graph_tests.rs#graph_operations_do_not_rebuild_detached_work`, `crates/toki-editor/src/ui/rule_graph_tests.rs#rule_reordering_insertion_and_removal_keep_surviving_origins`
+**Related tests**  `crates/toki-editor/src/ui/rule_graph_tests.rs#ambiguous_edits_leave_the_original_graph_byte_for_byte_intact`, `crates/toki-editor/src/ui/rule_graph_tests.rs#append_condition_and_remove_node_roundtrip`, `crates/toki-editor/src/ui/rule_graph_tests.rs#graph_operations_do_not_rebuild_detached_work`, `crates/toki-editor/src/ui/rule_graph_tests.rs#rule_reordering_insertion_and_removal_keep_surviving_origins`, `crates/toki-editor/src/ui/rule_graph_tests.rs#proposed_shared_node_edits_include_every_consumer_before_the_scope_decision`, `crates/toki-editor/src/ui/rule_browser/navigation_tests.rs#shared_change_applies_to_the_chosen_chain_or_all_consumers_and_rejects_stale_previews`
 <<<
 RELATIONS:
 - TYPE: Parent

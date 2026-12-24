@@ -399,7 +399,7 @@ impl EditorContext for RuleGraphContext {
             .as_deref()
             .map(|p| p.metadata.runtime.flags.declarations.as_slice())
             .unwrap_or_default();
-        PanelSystem::render_scene_graph(ui, shell, flags);
+        PanelSystem::render_scene_graph(ui, shell, flags, host.config.as_deref());
     }
 
     fn as_any(&self) -> &dyn Any {

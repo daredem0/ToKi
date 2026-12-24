@@ -54,6 +54,7 @@ impl EditorApp {
                         != p.metadata.editor.rule_graph_drafts
             })
             || ui.project.linked.is_dirty()
+            || ui.project.behaviors.is_dirty()
             || context::map_state(ui).dirty
             || context::ui_editor_state(ui).ui.dirty
             || context::dialog_state(ui).dirty
@@ -124,6 +125,7 @@ impl EditorApp {
         let mut ui = EditorUI::new();
         ui.apply_config(&self.core.config);
         ui.project.session = Some(project.session);
+        ui.project.behaviors = crate::editor_services::behaviors::Session::load(project);
         ui.set_title(&project.name);
         ui.load_scenes_from_project(scenes);
         graph_metadata::load_into_ui(&mut ui, Some(project));

@@ -52,6 +52,36 @@ pub(super) enum Jump {
 }
 
 impl PlaytestPanel {
+    /// Prefer the last recorded firing. A later blocked check must not hide it.
+    pub(in crate::ui) fn last_observation(&self, scene: &str, id: &str) -> Option<(&Tick, bool)> {
+        let mut blocked = None;
+        for tick in self
+            .report
+            .as_ref()?
+            .history
+            .iter()
+            .rev()
+            .filter(|t| t.scene == scene)
+        {
+            for evaluation in tick.rules.iter().filter(|evaluation| evaluation.id == id) {
+                if evaluation.fired() {
+                    return Some((tick, true));
+                }
+                blocked.get_or_insert((tick, false));
+            }
+        }
+        blocked
+    }
+
+    pub(in crate::ui) fn inspect_observation(&mut self, id: &str, number: u64, fired: bool) {
+        self.followed_frame = self.report.as_ref().map(|r| r.frame);
+        self.open = true;
+        self.tick = Some(number);
+        self.entity = None;
+        self.filter = format!("id:{id}");
+        self.fired_only = fired;
+    }
+
     pub(super) fn details(&mut self, ui: &mut egui::Ui, editor: &mut EditorUI) {
         let Some(report) = &self.report else {
             return;
@@ -187,7 +217,7 @@ impl PlaytestPanel {
             current,
             jump: None,
             subject: self.entity,
-            query: self.filter.trim().to_lowercase(),
+            query: self.filter.trim().to_owned(),
         };
         detail.rules(ui, self.fired_only);
         if let Some(jump) = detail.jump {
@@ -207,6 +237,13 @@ struct Details<'a> {
     query: String,
 }
 impl Details<'_> {
+    fn matches(&self, id: &str) -> bool {
+        if let Some(exact) = self.query.strip_prefix("id:") {
+            return id == exact;
+        }
+        self.query.is_empty() || id.to_lowercase().contains(&self.query.to_lowercase())
+    }
+
     fn rules(&mut self, ui: &mut egui::Ui, fired_only: bool) {
         let rules = self
             .scene
@@ -218,7 +255,7 @@ impl Details<'_> {
         let mut seen = std::collections::BTreeSet::new();
         for (i, eval) in self.tick.rules.iter().enumerate() {
             seen.insert(eval.id.as_str());
-            if (fired_only && !eval.fired()) || !eval.id.to_lowercase().contains(&self.query) {
+            if (fired_only && !eval.fired()) || !self.matches(&eval.id) {
                 continue;
             }
             let rule = rules
@@ -269,7 +306,7 @@ impl Details<'_> {
             return;
         }
         for rule in &self.scene.rules.rules {
-            if seen.contains(rule.id.as_str()) || !rule.id.to_lowercase().contains(&self.query) {
+            if seen.contains(rule.id.as_str()) || !self.matches(&rule.id) {
                 continue;
             }
             let links = Links::inspect(rule);

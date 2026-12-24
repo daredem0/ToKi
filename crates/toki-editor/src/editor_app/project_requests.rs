@@ -58,6 +58,10 @@ impl EditorApp {
         match self.core.project_manager.load_scenes() {
             Ok(loaded_scenes) => {
                 self.tabs.ui.load_scenes_from_project(loaded_scenes);
+                if let Some(project) = self.core.project_manager.current_project.as_ref() {
+                    self.tabs.ui.project.behaviors =
+                        crate::editor_services::behaviors::Session::load(project);
+                }
                 graph_metadata::load_into_ui(
                     &mut self.tabs.ui,
                     self.core.project_manager.current_project.as_ref(),

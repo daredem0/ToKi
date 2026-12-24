@@ -82,6 +82,66 @@ pub enum RuleGraphEditError {
     InvalidConnection { reason: String },
 }
 
+/// One adjacency index serves all chains, including joined triggers and invalid drafts.
+pub(crate) struct ChainPaths<'a> {
+    pub nodes: HashMap<u64, &'a RuleGraphNode>,
+    pub outgoing: HashMap<u64, Vec<u64>>,
+}
+
+impl ChainPaths<'_> {
+    pub fn sequence(&self, chain: &RuleGraphChain) -> Result<Vec<u64>, RuleGraphError> {
+        let trigger_node_id = chain.trigger_node_id;
+        let Some(trigger_node) = self.nodes.get(&trigger_node_id).copied() else {
+            return Err(RuleGraphError::MissingTriggerNode {
+                rule_id: chain.rule_id.clone(),
+                node_id: trigger_node_id,
+            });
+        };
+        if !matches!(trigger_node.kind, RuleGraphNodeKind::Trigger(_)) {
+            return Err(RuleGraphError::TriggerNodeKindMismatch {
+                rule_id: chain.rule_id.clone(),
+                node_id: trigger_node_id,
+            });
+        }
+
+        let mut sequence = vec![trigger_node_id];
+        let mut visited = HashSet::new();
+        visited.insert(trigger_node_id);
+        let mut current_id = trigger_node_id;
+        loop {
+            let next_nodes = self
+                .outgoing
+                .get(&current_id)
+                .map(Vec::as_slice)
+                .unwrap_or_default();
+            if next_nodes.len() > 1 {
+                return Err(RuleGraphError::NonLinearChain {
+                    rule_id: chain.rule_id.clone(),
+                    node_id: current_id,
+                });
+            }
+            let Some(next_id) = next_nodes.first().copied() else {
+                break;
+            };
+            if !visited.insert(next_id) {
+                return Err(RuleGraphError::CycleDetected {
+                    rule_id: chain.rule_id.clone(),
+                    node_id: next_id,
+                });
+            }
+            if !self.nodes.contains_key(&next_id) {
+                return Err(RuleGraphError::MissingNode {
+                    rule_id: chain.rule_id.clone(),
+                    node_id: next_id,
+                });
+            }
+            sequence.push(next_id);
+            current_id = next_id;
+        }
+        Ok(sequence)
+    }
+}
+
 impl RuleGraph {
     // Auto-layout spacing between node edges.
     const H_SPACING: f32 = 60.0;
@@ -206,31 +266,25 @@ impl RuleGraph {
         }
     }
 
-    fn apply_auto_layout_positions(&mut self) {
-        let mut positioned = HashSet::<RuleGraphNodeId>::new();
-        for (chain_index, chain) in self.chains.iter().enumerate() {
-            let Ok(sequence) = self.chain_node_sequence(chain.trigger_node_id) else {
+    pub(crate) fn apply_auto_layout_positions(&mut self) {
+        let paths = self.paths();
+        let mut positions = HashMap::with_capacity(self.nodes.len());
+        for (row, chain) in self.chains.iter().enumerate() {
+            let Ok(sequence) = paths.sequence(chain) else {
                 continue;
             };
-
-            let y = Self::AUTO_LAYOUT_START_Y
-                + (chain_index as f32 * Self::auto_layout_vertical_step());
-            let mut x = Self::AUTO_LAYOUT_START_X;
-            for node_id in sequence {
-                if positioned.insert(node_id) {
-                    if let Some(node) = self.nodes.iter_mut().find(|node| node.id == node_id) {
-                        node.position = [x, y];
-                    }
-                }
-                x += Self::auto_layout_horizontal_step();
+            let y = Self::AUTO_LAYOUT_START_Y + row as f32 * Self::auto_layout_vertical_step();
+            for (column, id) in sequence.into_iter().enumerate() {
+                let x =
+                    Self::AUTO_LAYOUT_START_X + column as f32 * Self::auto_layout_horizontal_step();
+                positions.entry(id).or_insert([x, y]);
             }
         }
-
         for node in &mut self.nodes {
-            if positioned.contains(&node.id) {
-                continue;
-            }
-            node.position = [Self::AUTO_LAYOUT_START_X, Self::AUTO_LAYOUT_START_Y];
+            node.position = positions
+                .get(&node.id)
+                .copied()
+                .unwrap_or([Self::AUTO_LAYOUT_START_X, Self::AUTO_LAYOUT_START_Y]);
         }
     }
 
@@ -274,66 +328,19 @@ impl RuleGraph {
         &self,
         mut record: impl FnMut(usize, RuleGraphNodeId, RulePart),
     ) -> Result<RuleSet, RuleGraphError> {
-        let node_by_id = self
-            .nodes
-            .iter()
-            .map(|node| (node.id, node))
-            .collect::<HashMap<_, _>>();
-        let mut outgoing = HashMap::<RuleGraphNodeId, Vec<RuleGraphNodeId>>::new();
-        for edge in &self.edges {
-            outgoing.entry(edge.from).or_default().push(edge.to);
-        }
-
+        let paths = self.paths();
         let mut rules = Vec::with_capacity(self.chains.len());
         for chain in &self.chains {
-            let Some(trigger_node) = node_by_id.get(&chain.trigger_node_id).copied() else {
-                return Err(RuleGraphError::MissingTriggerNode {
-                    rule_id: chain.rule_id.clone(),
-                    node_id: chain.trigger_node_id,
-                });
+            let sequence = paths.sequence(chain)?;
+            let RuleGraphNodeKind::Trigger(trigger) = &paths.nodes[&chain.trigger_node_id].kind
+            else {
+                unreachable!("sequence checks the trigger kind");
             };
-            let RuleGraphNodeKind::Trigger(ref trigger) = trigger_node.kind else {
-                return Err(RuleGraphError::TriggerNodeKindMismatch {
-                    rule_id: chain.rule_id.clone(),
-                    node_id: chain.trigger_node_id,
-                });
-            };
-
             record(rules.len(), chain.trigger_node_id, RulePart::Trigger);
             let mut conditions = Vec::new();
             let mut actions = Vec::new();
-            let mut visited = HashSet::new();
-            let mut current_id = chain.trigger_node_id;
-            visited.insert(current_id);
-
-            loop {
-                let next_nodes = outgoing
-                    .get(&current_id)
-                    .map(Vec::as_slice)
-                    .unwrap_or_default();
-                if next_nodes.len() > 1 {
-                    return Err(RuleGraphError::NonLinearChain {
-                        rule_id: chain.rule_id.clone(),
-                        node_id: current_id,
-                    });
-                }
-                let Some(next_id) = next_nodes.first().copied() else {
-                    break;
-                };
-                if !visited.insert(next_id) {
-                    return Err(RuleGraphError::CycleDetected {
-                        rule_id: chain.rule_id.clone(),
-                        node_id: next_id,
-                    });
-                }
-
-                let Some(next_node) = node_by_id.get(&next_id).copied() else {
-                    return Err(RuleGraphError::MissingNode {
-                        rule_id: chain.rule_id.clone(),
-                        node_id: next_id,
-                    });
-                };
-
+            for next_id in sequence.into_iter().skip(1) {
+                let next_node = paths.nodes[&next_id];
                 match &next_node.kind {
                     RuleGraphNodeKind::Trigger(_) => {}
                     RuleGraphNodeKind::Condition(condition) => {
@@ -345,7 +352,6 @@ impl RuleGraph {
                         actions.push(action.clone());
                     }
                 }
-                current_id = next_id;
             }
 
             rules.push(Rule {
@@ -428,31 +434,19 @@ impl RuleGraph {
         node_id: RuleGraphNodeId,
         log_enabled: bool,
     ) -> Result<(), RuleGraphEditError> {
-        let mut rules = self
-            .to_rule_set()
-            .map_err(RuleGraphEditError::GraphInvalid)?;
-
-        let mut chain_hit = None::<usize>;
-        for (chain_index, chain) in self.chains.iter().enumerate() {
-            let sequence = self
-                .chain_node_sequence(chain.trigger_node_id)
-                .map_err(RuleGraphEditError::GraphInvalid)?;
-            if sequence.contains(&node_id) {
-                chain_hit = Some(chain_index);
-                break;
+        let mut hits = Vec::new();
+        self.compile_with_origins(|i, id, _| {
+            if id == node_id {
+                hits.push(i);
             }
-        }
-        let Some(chain_index) = chain_hit else {
+        })
+        .map_err(RuleGraphEditError::GraphInvalid)?;
+        if hits.is_empty() {
             return Err(RuleGraphEditError::MissingNode { node_id });
-        };
-        let chain = &self.chains[chain_index];
-        let Some(rule) = rules.rules.iter_mut().find(|rule| rule.id == chain.rule_id) else {
-            return Err(RuleGraphEditError::MissingChain {
-                trigger_node_id: chain.trigger_node_id,
-            });
-        };
-        rule.log_enabled = log_enabled;
-        self.replace_rules(&rules)?;
+        }
+        for i in hits {
+            self.chains[i].log_enabled = log_enabled;
+        }
         Ok(())
     }
 
@@ -513,122 +507,54 @@ impl RuleGraph {
     }
 
     pub fn remove_node(&mut self, node_id: RuleGraphNodeId) -> Result<(), RuleGraphEditError> {
-        let node_by_id = self
-            .nodes
-            .iter()
-            .map(|node| (node.id, node))
-            .collect::<HashMap<_, _>>();
-        let node = node_by_id
-            .get(&node_id)
-            .copied()
-            .ok_or(RuleGraphEditError::MissingNode { node_id })?;
-
-        let mut rules = self
-            .to_rule_set()
-            .map_err(RuleGraphEditError::GraphInvalid)?;
-
-        let mut chain_hit = None::<(usize, Vec<RuleGraphNodeId>)>;
-        for (chain_index, chain) in self.chains.iter().enumerate() {
-            let sequence = self
-                .chain_node_sequence(chain.trigger_node_id)
-                .map_err(RuleGraphEditError::GraphInvalid)?;
-            if sequence.contains(&node_id) {
-                chain_hit = Some((chain_index, sequence));
-                break;
-            }
-        }
-        let Some((chain_index, sequence)) = chain_hit else {
-            self.nodes.retain(|candidate| candidate.id != node_id);
-            self.edges
-                .retain(|edge| edge.from != node_id && edge.to != node_id);
-            return Ok(());
-        };
-        let chain = &self.chains[chain_index];
-        let Some(rule) = rules.rules.iter_mut().find(|rule| rule.id == chain.rule_id) else {
-            return Err(RuleGraphEditError::MissingChain {
-                trigger_node_id: chain.trigger_node_id,
-            });
-        };
-
-        let Some(node_position) = sequence.iter().position(|id| *id == node_id) else {
+        if !self.nodes.iter().any(|n| n.id == node_id) {
             return Err(RuleGraphEditError::MissingNode { node_id });
-        };
-        match node.kind {
-            RuleGraphNodeKind::Trigger(_) => {
-                rules
-                    .rules
-                    .retain(|candidate| candidate.id != chain.rule_id);
-            }
-            RuleGraphNodeKind::Condition(_) => {
-                if node_position == 0 || node_position > rule.conditions.len() {
-                    return Err(RuleGraphEditError::MissingNode { node_id });
+        }
+        let mut hits = Vec::new();
+        let mut rules = self
+            .compile_with_origins(|i, id, part| {
+                if id == node_id {
+                    hits.push((i, part));
                 }
-                rule.conditions.remove(node_position - 1);
-            }
-            RuleGraphNodeKind::Action(_) => {
-                let action_start = 1 + rule.conditions.len();
-                if node_position < action_start {
-                    return Err(RuleGraphEditError::MissingNode { node_id });
+            })
+            .map_err(RuleGraphEditError::GraphInvalid)?;
+        if hits.is_empty() {
+            self.nodes.retain(|n| n.id != node_id);
+            self.edges.retain(|e| e.from != node_id && e.to != node_id);
+            return Ok(());
+        }
+        for (i, part) in hits.into_iter().rev() {
+            match part {
+                RulePart::Trigger => {
+                    rules.rules.remove(i);
                 }
-                let action_index = node_position - action_start;
-                if action_index >= rule.actions.len() {
-                    return Err(RuleGraphEditError::MissingNode { node_id });
+                RulePart::Condition(n) => {
+                    rules.rules[i].conditions.remove(n);
                 }
-                rule.actions.remove(action_index);
+                RulePart::Action(n) => {
+                    rules.rules[i].actions.remove(n);
+                }
             }
         }
-
-        self.replace_rules(&rules)?;
-        Ok(())
+        self.replace_rules(&rules)
     }
 
+    // Describe the edit to the actual node. The editor offers one path or
+    // all affected rules before publishing this proposed graph.
     pub fn set_condition_for_node(
         &mut self,
         node_id: RuleGraphNodeId,
         condition: RuleCondition,
     ) -> Result<(), RuleGraphEditError> {
-        let mut rules = self
-            .to_rule_set()
-            .map_err(RuleGraphEditError::GraphInvalid)?;
-
-        let mut chain_hit = None::<(usize, Vec<RuleGraphNodeId>)>;
-        for (chain_index, chain) in self.chains.iter().enumerate() {
-            let sequence = self
-                .chain_node_sequence(chain.trigger_node_id)
-                .map_err(RuleGraphEditError::GraphInvalid)?;
-            if sequence.contains(&node_id) {
-                chain_hit = Some((chain_index, sequence));
-                break;
-            }
-        }
-        let Some((chain_index, sequence)) = chain_hit else {
-            let Some(node) = self
-                .nodes
-                .iter_mut()
-                .find(|candidate| candidate.id == node_id)
-            else {
-                return Err(RuleGraphEditError::MissingNode { node_id });
-            };
-            if !matches!(node.kind, RuleGraphNodeKind::Condition(_)) {
-                return Err(RuleGraphEditError::MissingNode { node_id });
-            }
-            node.kind = RuleGraphNodeKind::Condition(condition);
-            return Ok(());
-        };
-        let chain = &self.chains[chain_index];
-        let Some(rule) = rules.rules.iter_mut().find(|rule| rule.id == chain.rule_id) else {
-            return Err(RuleGraphEditError::MissingChain {
-                trigger_node_id: chain.trigger_node_id,
-            });
-        };
-        let Some(node_position) = sequence.iter().position(|id| *id == node_id) else {
+        let Some(RuleGraphNodeKind::Condition(value)) = self
+            .nodes
+            .iter_mut()
+            .find(|node| node.id == node_id)
+            .map(|node| &mut node.kind)
+        else {
             return Err(RuleGraphEditError::MissingNode { node_id });
         };
-        if node_position == 0 || node_position > rule.conditions.len() {
-            return Err(RuleGraphEditError::MissingNode { node_id });
-        }
-        rule.conditions[node_position - 1] = condition;
-        self.replace_rules(&rules)?;
+        *value = condition;
         Ok(())
     }
 
@@ -637,53 +563,15 @@ impl RuleGraph {
         node_id: RuleGraphNodeId,
         action: RuleAction,
     ) -> Result<(), RuleGraphEditError> {
-        let mut rules = self
-            .to_rule_set()
-            .map_err(RuleGraphEditError::GraphInvalid)?;
-
-        let mut chain_hit = None::<(usize, Vec<RuleGraphNodeId>)>;
-        for (chain_index, chain) in self.chains.iter().enumerate() {
-            let sequence = self
-                .chain_node_sequence(chain.trigger_node_id)
-                .map_err(RuleGraphEditError::GraphInvalid)?;
-            if sequence.contains(&node_id) {
-                chain_hit = Some((chain_index, sequence));
-                break;
-            }
-        }
-        let Some((chain_index, sequence)) = chain_hit else {
-            let Some(node) = self
-                .nodes
-                .iter_mut()
-                .find(|candidate| candidate.id == node_id)
-            else {
-                return Err(RuleGraphEditError::MissingNode { node_id });
-            };
-            if !matches!(node.kind, RuleGraphNodeKind::Action(_)) {
-                return Err(RuleGraphEditError::MissingNode { node_id });
-            }
-            node.kind = RuleGraphNodeKind::Action(action);
-            return Ok(());
-        };
-        let chain = &self.chains[chain_index];
-        let Some(rule) = rules.rules.iter_mut().find(|rule| rule.id == chain.rule_id) else {
-            return Err(RuleGraphEditError::MissingChain {
-                trigger_node_id: chain.trigger_node_id,
-            });
-        };
-        let Some(node_position) = sequence.iter().position(|id| *id == node_id) else {
+        let Some(RuleGraphNodeKind::Action(value)) = self
+            .nodes
+            .iter_mut()
+            .find(|node| node.id == node_id)
+            .map(|node| &mut node.kind)
+        else {
             return Err(RuleGraphEditError::MissingNode { node_id });
         };
-        let action_start = 1 + rule.conditions.len();
-        if node_position < action_start {
-            return Err(RuleGraphEditError::MissingNode { node_id });
-        }
-        let action_index = node_position - action_start;
-        if action_index >= rule.actions.len() {
-            return Err(RuleGraphEditError::MissingNode { node_id });
-        }
-        rule.actions[action_index] = action;
-        self.replace_rules(&rules)?;
+        *value = action;
         Ok(())
     }
 
@@ -770,60 +658,18 @@ impl RuleGraph {
                 rule_id: "<unknown>".to_string(),
                 node_id: trigger_node_id,
             })?;
-        let node_by_id = self
-            .nodes
-            .iter()
-            .map(|node| (node.id, node))
-            .collect::<HashMap<_, _>>();
-        let mut outgoing = HashMap::<RuleGraphNodeId, Vec<RuleGraphNodeId>>::new();
+        self.paths().sequence(chain)
+    }
+
+    pub(crate) fn paths(&self) -> ChainPaths<'_> {
+        let mut outgoing = HashMap::<u64, Vec<u64>>::new();
         for edge in &self.edges {
             outgoing.entry(edge.from).or_default().push(edge.to);
         }
-
-        let Some(trigger_node) = node_by_id.get(&trigger_node_id).copied() else {
-            return Err(RuleGraphError::MissingTriggerNode {
-                rule_id: chain.rule_id.clone(),
-                node_id: trigger_node_id,
-            });
-        };
-        if !matches!(trigger_node.kind, RuleGraphNodeKind::Trigger(_)) {
-            return Err(RuleGraphError::TriggerNodeKindMismatch {
-                rule_id: chain.rule_id.clone(),
-                node_id: trigger_node_id,
-            });
+        ChainPaths {
+            nodes: self.nodes.iter().map(|n| (n.id, n)).collect(),
+            outgoing,
         }
-
-        let mut sequence = vec![trigger_node_id];
-        let mut visited = HashSet::new();
-        visited.insert(trigger_node_id);
-        let mut current_id = trigger_node_id;
-        loop {
-            let next_nodes = outgoing.get(&current_id).cloned().unwrap_or_default();
-            if next_nodes.len() > 1 {
-                return Err(RuleGraphError::NonLinearChain {
-                    rule_id: chain.rule_id.clone(),
-                    node_id: current_id,
-                });
-            }
-            let Some(next_id) = next_nodes.first().copied() else {
-                break;
-            };
-            if !visited.insert(next_id) {
-                return Err(RuleGraphError::CycleDetected {
-                    rule_id: chain.rule_id.clone(),
-                    node_id: next_id,
-                });
-            }
-            if !node_by_id.contains_key(&next_id) {
-                return Err(RuleGraphError::MissingNode {
-                    rule_id: chain.rule_id.clone(),
-                    node_id: next_id,
-                });
-            }
-            sequence.push(next_id);
-            current_id = next_id;
-        }
-        Ok(sequence)
     }
 
     fn next_rule_id(rule_set: &RuleSet) -> String {

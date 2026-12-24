@@ -771,3 +771,32 @@ fn ambiguous_edits_leave_the_original_graph_byte_for_byte_intact() {
     assert!(graph.apply_rule_edits(&before, &after).is_err());
     assert_eq!(graph, snapshot);
 }
+
+#[test]
+fn proposed_shared_node_edits_include_every_consumer_before_the_scope_decision() {
+    let rules: RuleSet = serde_json::from_str(
+        r#"{"rules":[
+        {"id":"a","trigger":"OnStart","actions":[{"ClearFlag":{"flag":"key"}}]},
+        {"id":"b","trigger":"OnUpdate","actions":[{"ClearFlag":{"flag":"key"}}]}
+    ]}"#,
+    )
+    .unwrap();
+    let mut graph = RuleGraph::from_rule_set(&rules);
+    let id = graph
+        .chain_node_sequence(graph.chains[0].trigger_node_id)
+        .unwrap()[1];
+    graph.set_logging_for_node(id, true).unwrap();
+    assert!(graph
+        .to_rule_set()
+        .unwrap()
+        .rules
+        .iter()
+        .all(|r| r.log_enabled));
+    graph.remove_node(id).unwrap();
+    assert!(graph
+        .to_rule_set()
+        .unwrap()
+        .rules
+        .iter()
+        .all(|r| r.actions.is_empty()));
+}

@@ -107,6 +107,7 @@ pub(crate) struct FlagCommand {
     registry: Change<Vec<Declaration>>,
     rules: RuleEdits,
     assets: Vec<AssetEdit>,
+    behaviors: Option<super::behaviors::FlagEdit>,
 }
 
 #[derive(Default, Debug, Clone, PartialEq)]
@@ -141,12 +142,14 @@ pub(crate) fn preview(
         },
         rules: RuleEdits::default(),
         assets: Vec::new(),
+        behaviors: None,
     };
     let (sources, sites) = if let Some(mut refs) = operation.references() {
         require_closed_placement(ui)?;
         let sources = Sources::read(project)?;
         sources.verify_scenes(ui)?;
         command.rules.collect(ui, &sources, &mut refs)?;
+        command.behaviors = super::behaviors::FlagEdit::collect(ui, project, &mut refs)?;
         command.assets = sources.collect_assets(ui, &project.path, &mut refs)?;
         (sources, refs.finish()?)
     } else {
@@ -210,6 +213,7 @@ pub(super) fn check_removed_ids(ui: &EditorUI, project: &Project) -> Result<()> 
     for flag in removed {
         let mut refs = FlagReferences::new(&flag.id, &flag.id);
         RuleEdits::default().collect(ui, &sources, &mut refs)?;
+        super::behaviors::FlagEdit::collect(ui, project, &mut refs)?;
         sources.collect_assets(ui, &project.path, &mut refs)?;
         refs.finish()?;
     }
@@ -289,6 +293,9 @@ impl FlagCommand {
         {
             require_closed_placement(ui)?;
         }
+        if let Some(edit) = &self.behaviors {
+            edit.verify(&ui.project.behaviors, forward)?;
+        }
         let graphs = self.rules.prepare(ui, forward)?;
         let updates = assets::prepare_updates(ui, project, &self.assets, forward)?;
         let saved = project
@@ -301,6 +308,9 @@ impl FlagCommand {
             toml::Value::try_from(old).ok() != toml::Value::try_from(&project.metadata).ok()
         });
         self.rules.install(ui, forward, graphs);
+        if let Some(edit) = &self.behaviors {
+            edit.install(&mut ui.project.behaviors, forward);
+        }
         updates.install(ui);
         ui.project.linked.flags_dirty = saved
             .as_ref()

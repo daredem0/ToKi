@@ -38,17 +38,14 @@ pub struct NodeActionResult {
 }
 
 pub fn rule_graph_node_badges(graph: &RuleGraph) -> HashMap<u64, String> {
-    let mut node_ids = graph.nodes.iter().map(|node| node.id).collect::<Vec<_>>();
-    node_ids.sort_unstable();
+    let mut nodes = graph.nodes.iter().collect::<Vec<_>>();
+    nodes.sort_unstable_by_key(|n| n.id);
 
     let mut trigger_index = 0usize;
     let mut condition_index = 0usize;
     let mut action_index = 0usize;
     let mut badges = HashMap::new();
-    for node_id in node_ids {
-        let Some(node) = graph.nodes.iter().find(|candidate| candidate.id == node_id) else {
-            continue;
-        };
+    for node in nodes {
         let badge = match node.kind {
             RuleGraphNodeKind::Trigger(_) => {
                 trigger_index += 1;
@@ -63,7 +60,7 @@ pub fn rule_graph_node_badges(graph: &RuleGraph) -> HashMap<u64, String> {
                 format!("A{}", action_index)
             }
         };
-        badges.insert(node_id, badge);
+        badges.insert(node.id, badge);
     }
     badges
 }

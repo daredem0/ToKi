@@ -479,7 +479,7 @@ pub fn rule_target_label(target: RuleTarget) -> String {
     }
 }
 
-pub(super) use super::rule_validation::ActionChoices;
+pub(crate) use super::rule_validation::ActionChoices;
 
 pub(super) struct FadeOverride<'a> {
     pub transition: &'a mut Option<toki_core::SceneTransitionEffect>,

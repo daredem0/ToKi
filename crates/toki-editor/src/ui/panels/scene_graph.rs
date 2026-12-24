@@ -18,17 +18,13 @@ impl PanelSystem {
         ui: &mut egui::Ui,
         ui_state: &mut EditorUI,
         flags: &[toki_core::project_runtime::ProjectFlagDefinition],
+        config: Option<&EditorConfig>,
     ) {
-        let show_scene_rules = {
-            let sub_view = &mut crate::ui::editor_context::graph_state_mut(ui_state).sub_view;
-            ui.horizontal(|ui| {
-                ui.selectable_value(sub_view, SceneEditorSubView::Graph, "Graph");
-                ui.selectable_value(sub_view, SceneEditorSubView::Rules, "Rules");
-            });
-            *sub_view == SceneEditorSubView::Rules
-        };
-        ui.separator();
-
+        if crate::ui::rule_browser::show(ui, ui_state, flags, config) {
+            return;
+        }
+        let show_scene_rules =
+            crate::ui::editor_context::graph_state(ui_state).sub_view == SceneEditorSubView::Chains;
         let Some(active_scene_name) = ui_state.active_scene.clone() else {
             ui.label("No active scene selected.");
             return;
@@ -70,31 +66,17 @@ impl PanelSystem {
         let mut selected_graph_node: Option<u64> = None;
 
         {
-            let scene_rules = before_rule_set.clone();
-            crate::ui::editor_ui::sync_rule_graph_with_rule_set(
-                ui_state,
-                &active_scene_name,
-                &scene_rules,
-            );
-            let mut graph =
-                crate::ui::editor_ui::rule_graph_for_scene(ui_state, &active_scene_name)
-                    .cloned()
-                    .unwrap_or_else(|| RuleGraph::from_rule_set(&scene_rules));
+            let mut graph = before_graph_snapshot
+                .clone()
+                .unwrap_or_else(|| RuleGraph::from_rule_set(&before_rule_set));
             let mut pending_command: Option<GraphCommand> = None;
-
-            let node_ids = graph.nodes.iter().map(|node| node.id).collect::<Vec<_>>();
-            for node_id in node_ids {
-                let Some(node_key) = graph.stable_node_key(node_id) else {
-                    continue;
-                };
-                let Some(position) = crate::ui::editor_ui::graph_layout_position(
-                    ui_state,
-                    &active_scene_name,
-                    &node_key,
-                ) else {
-                    continue;
-                };
-                let _ = graph.set_node_position(node_id, position);
+            if let Some(layout) = &before_layout_snapshot {
+                for node in &mut graph.nodes {
+                    if let Some(position) = layout.node_positions.get(&format!("node:{}", node.id))
+                    {
+                        node.position = *position;
+                    }
+                }
             }
 
             if let Some(Selection::RuleGraphNode {
@@ -332,8 +314,10 @@ impl PanelSystem {
                         pan: canvas_state.pan,
                     },
                 ) {
-                    operation_error =
-                        Some("Failed to record scene graph change in undo history.".to_string());
+                    scene_changed = false;
+                    if ui_state.rule_browser.shared.is_none() {
+                        operation_error = Some("The graph edit could not be applied.".to_string());
+                    }
                 }
             } else if crate::ui::editor_ui::rule_graph_for_scene(ui_state, &active_scene_name)
                 .is_none()
@@ -358,12 +342,14 @@ impl PanelSystem {
         crate::ui::editor_context::graph_state_mut(ui_state).connect_from_node = connect_from;
         crate::ui::editor_context::graph_state_mut(ui_state).connect_to_node = connect_to;
         crate::ui::editor_context::graph_state_mut(ui_state).canvas_state = canvas_state.clone();
-        crate::ui::editor_ui::set_graph_view_for_scene(
-            ui_state,
-            &active_scene_name,
-            canvas_state.zoom,
-            canvas_state.pan,
-        );
+        if (canvas_state.zoom, canvas_state.pan) != (persisted_zoom, persisted_pan) {
+            crate::ui::editor_ui::set_graph_view_for_scene(
+                ui_state,
+                &active_scene_name,
+                canvas_state.zoom,
+                canvas_state.pan,
+            );
+        }
         if scene_changed {
             ui_state.scene_content_changed = true;
         }
@@ -380,16 +366,7 @@ impl PanelSystem {
         selected_graph_node: &mut Option<u64>,
         choices: ActionChoices<'_>,
     ) -> Option<GraphCommand> {
-        let node_by_id = graph
-            .nodes
-            .iter()
-            .map(|node| (node.id, node))
-            .collect::<HashMap<_, _>>();
-        let mut outgoing = HashMap::<u64, Vec<u64>>::new();
-        for edge in &graph.edges {
-            outgoing.entry(edge.from).or_default().push(edge.to);
-        }
-
+        let paths = graph.paths();
         let mut pending_command = None;
         egui::ScrollArea::vertical().show(ui, |ui| {
             for (rule_index, chain) in graph.chains.iter().enumerate() {
@@ -406,7 +383,7 @@ impl PanelSystem {
                             }
                         });
 
-                        let sequence = match graph.chain_node_sequence(chain.trigger_node_id) {
+                        let sequence = match paths.sequence(chain) {
                             Ok(sequence) => sequence,
                             Err(error) => {
                                 ui.colored_label(
@@ -419,7 +396,7 @@ impl PanelSystem {
                         let sequence_set = sequence.iter().copied().collect::<HashSet<_>>();
 
                         for node_id in sequence {
-                            let Some(node) = node_by_id.get(&node_id) else {
+                            let Some(node) = paths.nodes.get(&node_id) else {
                                 continue;
                             };
                             ui.push_id(("graph_node", node_id), |ui| {
@@ -675,7 +652,7 @@ impl PanelSystem {
                                 });
                         }
 
-                        if let Some(next_nodes) = outgoing.get(&chain.trigger_node_id) {
+                        if let Some(next_nodes) = paths.outgoing.get(&chain.trigger_node_id) {
                             if next_nodes.is_empty() {
                                 ui.colored_label(
                                     egui::Color32::from_rgb(255, 210, 80),

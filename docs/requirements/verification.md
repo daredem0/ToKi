@@ -2,7 +2,40 @@
 
 The [scope and working copy](README.md#scope-of-the-review) identify the version reviewed on 23 December 2026. A check in a requirement is a procedure for confirming it. This record distinguishes checks actually run from checks still available to run.
 
-## Traceability
+## Scene rules and linked behaviours
+
+On 24 December 2026 the working copy contained 1,558 statements, 2,859 parent links, 451 source files and 2,292 distinct test links. All 16 baseline checksums matched. [A105 and A106](approvals.md#a105--navigate-large-rooms-and-choose-the-scope-of-a-graph-edit) remain working proposals.
+
+### Finding a rule
+
+The [headless benchmark](../../crates/toki-editor/src/ui/scene_rules_bench.rs) uses a 970 by 680 point egui panel on Linux. It opens Last Crossing and repeats its rules with unique IDs for the larger rooms. It sends a wheel event, then types `write:retries` and requires the increment action to appear. Times in milliseconds include tessellation. They exclude the window server, GPU and display. These are local observations from an unoptimized build on a shared machine.
+
+| Rules | Previous open | Previous idle | Previous scroll | New open | New idle | New scroll | Search to paint |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 80 | 973.36 | 392.98 | 379.18 | 29.50 | 3.57 | 3.74 | 4.84 |
+| 500 | 6,521.71 | 5,258.94 | 4,704.19 | 35.09 | 3.81 | 3.68 | 5.40 |
+| 2,000 | 46,705.56 | 30,253.20 | 30,856.65 | 68.81 | 5.41 | 5.42 | 9.48 |
+
+The previous forms were measured once before replacing the default list. They had no equivalent search. The new columns show medians from five runs. Run `cargo test --locked -p toki-editor --bin toki-editor measure_scene_rules -- --ignored --nocapture` to repeat the new measurements. The 500-rule search met the 100 ms goal in all five runs.
+
+### Editor and game checks
+
+All changes below used disposable project copies. The interactive checks used a private Linux X11 display with software rendering.
+
+| Check | Observation |
+|---|---|
+| Select pad 16 in Rebloom, open its rules, inspect the rose and edit the shared retry increment | The rose restores 17 pads. The shared action has 18 consumers including manual retry. Changing only `splash_16` split its path. Undo restored the path. |
+| Create Sinking Pad from the selection, find copies, select exact matches and save | The first pair plus 216 matches covered 434 rules in nine rooms. All 12 scene files remained byte-identical. The editor reopened the links from `.toki/behaviours-v1.json`. |
+| Open Last Crossing and search for `write:retries` | Overview grouped 35 pads and listed ten independent rules. Search returned 36 writers out of 80 rules. Down moved from manual retry to the increment on the first splash. Fitting the focused chain kept its destination visible. |
+| Record a failed Lotus Lane crossing in Inspect play | At tick 41, `splash_24` passed its inactive-pad check, raised retries from zero to one and requested a return to the dock. Rule inspector selected the increment. Last fired reopened tick 41. Replay matched all 67 frames. |
+| Export the saved project using the editor exporter, relocate the bundle and inspect the pack | The pack omitted the editor document. A temporary harness ran all ten Starfall Ferry route tests on both loose and unpacked data. The relocated runtime and loose runtime each matched a separate 71-frame recording, including the failed crossing. |
+| [Exercise a shared edit](../../crates/toki-editor/src/editor_app/linked_workflow_tests.rs) | Automated checks kept a local exception and manual retry intact, then exercised undo, redo, save, reopen, stale review rejection and interrupted publication. A sprout and its inactive pickup in Bellwake kept the room's victory threshold independent. |
+
+The Linux **File → Export Game** check used the GTK folder picker on an isolated D-Bus session. The background export produced the same pack bytes as the direct exporter check. A relocated copy matched the scene, revision, state and trace history of all 71 frames.
+
+A timed comparison with a creator unfamiliar with the room is still open. Have the creator find the rose reset, distinguish manual retry from splash, and edit one exception using each workflow. Record elapsed time, wrong turns and unintended changes. Retain the legacy views until that comparison is complete.
+
+## Traceability on 23 December 2026
 
 | Document | Statements | Parent links | With related Rust tests | Check only |
 |---|---:|---:|---:|---:|
