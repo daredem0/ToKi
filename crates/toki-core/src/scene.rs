@@ -48,6 +48,7 @@ pub struct SceneSaveUpgrade {
 /// Unlike GameState which is for runtime execution, Scene is for data persistence and editing.
 #[derive(Debug, Clone)]
 pub struct Scene {
+    pub daylight: Option<crate::environment::Daylight>,
     pub atmosphere: Option<crate::atmosphere::Atmosphere>,
     pub lighting: Option<crate::lighting::SceneLighting>,
     /// Scene metadata
@@ -88,6 +89,8 @@ pub struct Scene {
 #[derive(Serialize, Deserialize)]
 struct SceneWire {
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    daylight: Option<crate::environment::Daylight>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     atmosphere: Option<crate::atmosphere::Atmosphere>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     lighting: Option<crate::lighting::SceneLighting>,
@@ -124,6 +127,7 @@ impl Serialize for Scene {
             })
             .collect::<Vec<_>>();
         SceneWire {
+            daylight: self.daylight,
             atmosphere: self.atmosphere.clone(),
             lighting: self.lighting.clone(),
             save_upgrade: self.save_upgrade.clone(),
@@ -159,6 +163,7 @@ impl<'de> Deserialize<'de> for Scene {
         if let Some(atmosphere) = &wire.atmosphere {
             atmosphere.validate().map_err(serde::de::Error::custom)?;
         }
+        scene.daylight = wire.daylight;
         scene.atmosphere = wire.atmosphere;
         scene.save_upgrade = wire.save_upgrade;
         scene.camera_position = wire.camera_position;
@@ -183,6 +188,7 @@ impl Scene {
             entities: Vec::new(),
             components: OptionalComponentRegistry::default(),
             rules: RuleSet::default(),
+            daylight: None,
             atmosphere: None,
             lighting: None,
             save_upgrade: None,
@@ -203,6 +209,7 @@ impl Scene {
             entities: Vec::new(),
             components: OptionalComponentRegistry::default(),
             rules: RuleSet::default(),
+            daylight: None,
             atmosphere: None,
             lighting: None,
             save_upgrade: None,

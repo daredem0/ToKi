@@ -19,7 +19,7 @@ trap 'rm -f -- "$output"' EXIT
 cargo about -L "${LOG_LEVEL}" generate --locked about.hbs >"$output"
 # Vendored Watchtower motion is outside the Cargo dependency graph.
 {
-  printf '\n## Difficile Watchtower wind and embers\n\n'
+  printf '\n## Difficile Watchtower wind, embers, clouds and lightning\n\n'
   cat crates/toki-core/src/atmosphere/LICENSE-DIFFICILE
 } >>"$output"
 cat "$output" >THIRD_PARTY_LICENSES.md

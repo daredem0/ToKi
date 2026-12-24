@@ -13,6 +13,8 @@ pub enum HiddenBy {
     Particles,
     ReducedFlashes,
     ColdEmbers,
+    NoSound,
+    ThunderOff,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -44,12 +46,34 @@ impl AtmosphereState {
         prefs: &LightingPreferences,
         limits: Option<Limits>,
     ) -> Option<HiddenBy> {
-        if self.level(ch) <= 0. {
+        if matches!(ch, Channel::Lightning | Channel::Rumble) && self.storm.is_some() {
+            if !self.thunder_enabled() {
+                return Some(HiddenBy::ThunderOff);
+            }
+            if prefs.suppressed[Channel::Thunder as usize] {
+                return Some(HiddenBy::Player);
+            }
+        }
+        if ch == Channel::Rumble && self.storm.is_some() && self.settings.storm.is_none() {
+            return Some(HiddenBy::NoSound);
+        }
+        if self.level(ch) <= 0. && !(ch == Channel::Thunder && self.thunder_enabled()) {
             return Some(if self.overridden(ch) {
                 HiddenBy::Rule
             } else {
                 HiddenBy::Scene
             });
+        }
+        if ch == Channel::Rumble {
+            if prefs.suppressed[ch as usize] {
+                return Some(HiddenBy::Player);
+            }
+            return self
+                .settings
+                .storm
+                .as_ref()
+                .is_none_or(|s| s.sounds.is_empty())
+                .then_some(HiddenBy::NoSound);
         }
         let Some(limits) = limits else {
             return Some(HiddenBy::Quality);

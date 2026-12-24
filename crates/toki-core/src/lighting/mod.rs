@@ -49,6 +49,7 @@ pub struct LightingSettings {
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(default)]
 pub struct LightingPreferences {
+    #[serde(with = "suppression")]
     pub suppressed: [bool; crate::atmosphere::Channel::ALL.len()],
     pub quality: Option<Quality>,
     pub effects: Effects,
@@ -341,6 +342,8 @@ mod timeline;
 pub use timeline::*;
 mod bursts;
 mod frame;
+mod storm;
+mod suppression;
 mod visual;
 pub use frame::*;
 pub use visual::*;

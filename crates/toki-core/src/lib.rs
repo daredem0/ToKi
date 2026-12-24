@@ -89,6 +89,7 @@ pub use timing::{TimestepIterator, TimingSystem};
 
 pub mod atmosphere;
 pub mod entity;
+pub mod environment;
 pub mod lighting;
 pub mod rules;
 pub mod scene;

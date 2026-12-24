@@ -121,9 +121,23 @@ impl App {
         });
         self.audio_system.set_listener_position(listener_position);
 
+        use toki_core::atmosphere::Channel;
+        let hidden = self.launch_options.lighting_preferences.suppressed;
+        let allow_thunder = !hidden[Channel::Thunder as usize]
+            && !hidden[Channel::Rumble as usize]
+            && game_result.scene_switch_request.is_none()
+            && !self.scene_transition.is_active()
+            && !matches!(
+                game_result.persistence_request,
+                Some(toki_core::PersistenceRequest::LoadSlot { .. })
+            );
+        let game = &self.game_system.game_state;
+        self.audio_system
+            .begin_weather(game.scene_visit(), game.visual_tick(), allow_thunder);
         for event in &game_result.events {
             self.audio_system.handle(event);
         }
+        self.audio_system.play_due_thunder();
 
         if let Some(request) = game_result.dialog_start_request.take() {
             self.apply_dialog_start_request(request);

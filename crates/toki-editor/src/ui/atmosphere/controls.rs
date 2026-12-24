@@ -6,15 +6,47 @@ fn percent(ui: &mut egui::Ui, label: &str, value: &mut u8) {
 
 impl Panel {
     pub(super) fn controls(&mut self, ui: &mut egui::Ui, data: &mut Atmosphere) {
+        let mut enabled = !data.disabled;
+        if ui.checkbox(&mut enabled, "Weather enabled").changed() {
+            data.disabled = !enabled;
+        }
         self.playback(ui, data);
+        self.presets.show(ui, data);
+        let legacy = data.storm.is_none();
+        let was_lightning = data.lightning.enabled;
+        if legacy {
+            // Accessors use the same scalar controls as rules. Opening this panel
+            // must never opt a legacy project into the new storm scheduler.
+            data.storm = Some(Default::default());
+        }
         ui.separator();
         egui::Grid::new("weather_layers")
             .num_columns(4)
             .spacing([10., 4.])
             .show(ui, |ui| {
-                for ch in Channel::ALL {
+                for ch in [
+                    Channel::Wind,
+                    Channel::Rain,
+                    Channel::Thunder,
+                    Channel::Clouds,
+                    Channel::Fog,
+                    Channel::Leaves,
+                    Channel::Embers,
+                ] {
                     let (on, _) = data.controls(ch);
-                    ui.push_id(ch as u8, |ui| ui.checkbox(on, ""));
+                    if ui
+                        .push_id(ch as u8, |ui| ui.checkbox(on, ""))
+                        .inner
+                        .changed()
+                    {
+                        self.select(ch);
+                        if ch == Channel::Thunder && *on && legacy {
+                            if was_lightning && !self.converting {
+                                self.preview_storm = true;
+                            }
+                            data.lightning.enabled = true;
+                        }
+                    }
                     if ui
                         .selectable_label(self.selected == ch, format!("{ch:?}"))
                         .clicked()
@@ -34,9 +66,21 @@ impl Panel {
             });
         ui.separator();
         ui.push_id(self.selected as u8, |ui| {
+            if legacy && was_lightning && self.selected == Channel::Thunder && !self.preview_storm {
+                ui.small("Legacy lightning keeps its fixed cadence until you convert to Thunder.");
+            }
             self.settings(ui, data);
             self.regions(ui, data);
         });
+        if legacy && !was_lightning && data.lightning.enabled {
+            data.storm.get_or_insert_default().enabled = true;
+        }
+        if legacy && data.storm.as_ref() == Some(&Storm::default()) {
+            data.storm = None;
+        }
+        if legacy && was_lightning && data.storm.is_some() && !self.converting {
+            self.preview_storm = true;
+        }
     }
 
     fn select(&mut self, channel: Channel) {
@@ -49,7 +93,11 @@ impl Panel {
     fn settings(&mut self, ui: &mut egui::Ui, data: &mut Atmosphere) {
         use Channel::*;
         let level = match self.selected {
-            Wind | Lightning => "Strength",
+            Wind => "Wind speed",
+            Lightning => "Strength",
+            Clouds => "Cover",
+            Thunder => "Frequency",
+            Rumble => "Volume",
             Rain | Fog => "Density",
             Leaves | Embers => "Amount",
         };
@@ -58,15 +106,21 @@ impl Panel {
         match self.selected {
             Wind => {
                 direction(ui, &mut data.wind.direction);
-                percent(ui, "Gustiness", &mut data.wind.gustiness);
-                percent(ui, "Squall rate", &mut data.wind.squall_frequency);
-                percent(ui, "Squall strength", &mut data.wind.squall_strength);
-                ui.add(egui::DragValue::new(&mut data.seed).prefix("Scene seed "));
+                wind_graph(ui, &self.cache.borrow().wind_history());
+                ui.small("Speed scales the breeze and gusts. Direction can change during a front.");
+                ui.collapsing("Advanced wind", |ui| {
+                    percent(ui, "Gustiness", &mut data.wind.gustiness);
+                    percent(ui, "Squall rate", &mut data.wind.squall_frequency);
+                    percent(ui, "Squall strength", &mut data.wind.squall_strength);
+                    ui.add(egui::DragValue::new(&mut data.seed).prefix("Scene seed "));
+                });
             }
             Rain => {
                 percent(ui, "Wind response", &mut data.rain.wind_response);
                 color(ui, "Drop tint", &mut data.rain.tint.0);
             }
+            Clouds => clouds(ui, &mut data.clouds),
+            Thunder | Rumble => self.thunder_controls(ui, data),
             Fog => fog(ui, &mut data.fog),
             Leaves => {
                 let leaves = &mut data.leaves;
@@ -207,4 +261,106 @@ fn direction(ui: &mut egui::Ui, value: &mut Direction) {
         response.on_hover_text("Drag to choose which way the wind blows.");
         ui.selectable_value(value, Direction::Right, "Right");
     });
+}
+
+impl Panel {
+    fn thunder_controls(&mut self, ui: &mut egui::Ui, data: &mut Atmosphere) {
+        let Some(storm) = data.storm.as_mut() else {
+            return;
+        };
+        ui.checkbox(&mut data.lightning.enabled, "Lightning");
+        percent(ui, "Flash strength", &mut data.lightning.strength);
+        ui.checkbox(&mut storm.rumble, "Rumble");
+        if storm.rumble {
+            percent(ui, "Volume", &mut storm.gain);
+            self.audition.picker(ui, &mut storm.sounds);
+        }
+        if ui
+            .add_enabled(
+                storm.enabled && !data.disabled,
+                egui::Button::new("Test strike"),
+            )
+            .clicked()
+        {
+            self.test_command(AtmosphereCommand::TriggerStrike);
+            if storm.rumble
+                && storm.gain > 0
+                && !self.clear
+                && !self.muted[Channel::Thunder as usize]
+                && self.solo.is_none_or(|channel| channel == Channel::Thunder)
+            {
+                if let Some(id) = storm.sounds.first() {
+                    self.audition.play(id, storm.gain);
+                }
+            }
+        }
+        ui.small(
+            "Set frequency to 0% for scripted strikes only. Only Test strike auditions sound.",
+        );
+    }
+}
+
+fn clouds(ui: &mut egui::Ui, c: &mut Clouds) {
+    ui.small("Clouds cast moving shadows on the map.");
+    percent(ui, "Shadow", &mut c.shadow);
+    percent(ui, "Softness", &mut c.softness);
+    percent(ui, "Wind response", &mut c.wind_response);
+    let mut sky = c.sky.is_some();
+    if ui
+        .checkbox(&mut sky, "Show a cloud bank in the sky")
+        .changed()
+    {
+        c.sky = sky.then_some(Region {
+            position: [0, 0],
+            size: [320, 64],
+        });
+    }
+    if let Some(r) = &mut c.sky {
+        ui.horizontal(|ui| {
+            ui.add(egui::DragValue::new(&mut r.position[0]).prefix("X "));
+            ui.add(egui::DragValue::new(&mut r.position[1]).prefix("Y "));
+        });
+        ui.horizontal(|ui| {
+            ui.add(
+                egui::DragValue::new(&mut r.size[0])
+                    .range(1..=u32::MAX)
+                    .prefix("Width "),
+            );
+            ui.add(
+                egui::DragValue::new(&mut r.size[1])
+                    .range(1..=u32::MAX)
+                    .prefix("Height "),
+            );
+        });
+    }
+}
+
+fn wind_graph(ui: &mut egui::Ui, samples: &[f32]) {
+    let Some(&speed) = samples.last() else { return };
+    let mean = samples.iter().map(|x| x.abs()).sum::<f32>() / samples.len() as f32;
+    ui.small(format!("Now {speed:+.1} px/s     Average {mean:.1} px/s"));
+    let (rect, _) =
+        ui.allocate_exact_size(egui::vec2(ui.available_width(), 42.), egui::Sense::hover());
+    let painter = ui.painter();
+    painter.rect_filled(rect, 3., ui.visuals().extreme_bg_color);
+    painter.hline(
+        rect.x_range(),
+        rect.center().y,
+        ui.visuals().widgets.noninteractive.bg_stroke,
+    );
+    let range = samples.iter().map(|v| v.abs()).fold(30., f32::max);
+    let points = samples
+        .iter()
+        .enumerate()
+        .map(|(i, v)| {
+            egui::pos2(
+                rect.right() - (samples.len() - i - 1) as f32 * rect.width() / 480.,
+                rect.center().y - v / range * 18.,
+            )
+        })
+        .collect();
+    painter.add(egui::Shape::line(
+        points,
+        egui::Stroke::new(1.5, egui::Color32::LIGHT_BLUE),
+    ));
 }

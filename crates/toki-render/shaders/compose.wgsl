@@ -97,6 +97,7 @@ fn fs_main(@builtin(position) pixel:vec4f)->@location(0) vec4f{
         let l=scene.lights[i];
         if l.rgb_glow.w>0. {c+=l.rgb_glow.rgb*l.rgb_glow.w*attenuation(p,l);}
     }
+    if scene.clouds.x>0. && surface!=2u && !unlit_sprite(p) {c=sky_bank(c,p);}
     c=weather(c,p,time);
     if (scene.fog.w>0. || scene.rain.w>0.) && !unlit_sprite(p) {
         if scene.fog.w>0. { c=ground_fog(c,p,time); }

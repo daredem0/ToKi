@@ -27,6 +27,7 @@ pub(super) struct Flow {
     history: VecDeque<Point>,
     current: Point,
     origin: f64,
+    clouds: super::clouds::Drift,
     fog_velocity: Vec2,
     fog: DVec2,
 }
@@ -39,6 +40,7 @@ impl Flow {
             history: VecDeque::new(),
             current: Point::default(),
             origin: 0.,
+            clouds: Default::default(),
             fog_velocity: Vec2::ZERO,
             fog: DVec2::ZERO,
         };
@@ -50,6 +52,7 @@ impl Flow {
             }
             flow.origin = flow.rain_x();
             flow.fog = DVec2::ZERO;
+            flow.clouds.travel = 0.;
         } else {
             // Start the same seeded schedule, without prewarming any motion.
             flow.wind.advance(0.);
@@ -85,6 +88,7 @@ impl Flow {
         }
         self.history.push_back(self.current);
         let prevailing = sign * (1.8 + fronts * self.wind.prevailing_x(time));
+        self.clouds.advance(prevailing * gain * PIXELS_PER_UNIT);
         self.advance_fog(prevailing, gain);
     }
 
@@ -95,6 +99,18 @@ impl Flow {
         self.fog += (self.fog_velocity * Vec2::new(0.32, 0.7) * gain / HZ as f32).as_dvec2();
     }
 
+    pub fn cloud_x(&self) -> f64 {
+        self.clouds.travel
+    }
+    pub fn history(&self) -> Vec<f32> {
+        self.history
+            .iter()
+            .rev()
+            .take(8 * HZ as usize)
+            .rev()
+            .map(|p| p.velocity.x * PIXELS_PER_UNIT)
+            .collect()
+    }
     pub fn fog_x(&self) -> Vec2 {
         self.fog.as_vec2()
     }

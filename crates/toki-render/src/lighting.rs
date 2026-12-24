@@ -21,6 +21,9 @@ struct Parameters {
     fog: [f32; 4],
     fog_region: [f32; 4],
     fog_motion: [f32; 4],
+    clouds: [f32; 4],
+    cloud_motion: [f32; 4],
+    sky: [f32; 4],
     lights: [[[f32; 4]; 4]; 64],
     regions: [[[f32; 4]; 2]; 128],
     palette: [[f32; 4]; 256],
@@ -63,6 +66,24 @@ impl Parameters {
             ..Self::zeroed()
         };
         data.set_atmosphere(&frame.atmosphere);
+        if let Some(cloud) = frame.atmosphere.clouds {
+            data.clouds = [cloud.cover, cloud.shadow, cloud.softness, 0.];
+            // All three horizontal noise bands wrap after this distance.
+            data.cloud_motion = [
+                cloud.travel.rem_euclid(204800.) as f32,
+                (cloud.seed % 8192) as f32,
+                0.,
+                0.,
+            ];
+            if let Some(sky) = cloud.sky {
+                let [x, y] = sky.position.map(|x| x as f32);
+                data.sky = [x, y, x + sky.size[0] as f32, y + sky.size[1] as f32];
+            }
+            if let Some(flash) = frame.atmosphere.flash {
+                data.cloud_motion[2] = flash.world_x;
+                data.cloud_motion[3] = flash.energy;
+            }
+        }
         let mut shadows = frame.quality.budget().1;
         for (out, l) in data.lights.iter_mut().zip(lights) {
             let shadow = l.shadows && shadows > 0;
@@ -83,7 +104,13 @@ impl Parameters {
         for (out, r) in data.regions.iter_mut().zip(&frame.paint) {
             let [x, y] = r.position.map(|x| x as f32);
             let material = match r.material {
-                Material::Emissive if !frame.surface_lighting => Material::Stone,
+                Material::Emissive
+                    if !frame.surface_lighting
+                        && frame.ambient == [1.; 3]
+                        && frame.atmosphere.clouds.is_none() =>
+                {
+                    Material::Stone
+                }
                 other => other,
             };
             *out = [
@@ -250,7 +277,12 @@ impl Resources {
                         body: String,
                         source_layout: &wgpu::BindGroupLayout,
                         buffers: &[wgpu::VertexBufferLayout<'_>]| {
-            let code = format!("{}\n{}", include_str!("../shaders/lighting.wgsl"), body);
+            let code = format!(
+                "{}\n{}\n{}",
+                include_str!("../shaders/lighting.wgsl"),
+                include_str!("../shaders/clouds.wgsl"),
+                body
+            );
             let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
                 label: Some(name),
                 source: wgpu::ShaderSource::Wgsl(code.into()),

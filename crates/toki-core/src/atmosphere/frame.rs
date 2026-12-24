@@ -24,6 +24,8 @@ pub struct FogFrame {
 
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct AtmosphereFrame {
+    pub clouds: Option<super::CloudFrame>,
+    pub flash: Option<super::Flash>,
     pub rain: Option<RainFrame>,
     pub fog: Option<FogFrame>,
     pub lightning: f32,
@@ -37,7 +39,11 @@ impl AtmosphereFrame {
 
     /// Lightning contributes light samples only during an actual strike.
     pub(crate) fn has_overlay(&self) -> bool {
-        self.rain.is_some() || self.fog.is_some() || !self.particles.is_empty()
+        self.flash.is_some()
+            || self.clouds.is_some()
+            || self.rain.is_some()
+            || self.fog.is_some()
+            || !self.particles.is_empty()
     }
 }
 
@@ -46,7 +52,12 @@ pub(super) fn percent(value: u8) -> f32 {
 }
 
 impl AtmosphereState {
-    pub(crate) fn frame(&self, prefs: &LightingPreferences, limits: Limits) -> AtmosphereFrame {
+    pub(crate) fn frame(
+        &self,
+        prefs: &LightingPreferences,
+        limits: Limits,
+        width: u32,
+    ) -> AtmosphereFrame {
         let level = |ch| {
             if prefs.suppressed[ch as usize] {
                 0.
@@ -65,7 +76,29 @@ impl AtmosphereState {
         let fog = &self.settings.fog;
         let density = level(Channel::Rain) * percent(prefs.particles.min(100));
         let wind = response(rain.wind_response);
+        let clouds = &self.settings.clouds;
+        let cover = level(Channel::Clouds);
+        let lightning = if limits.reduce_flashes {
+            0.
+        } else {
+            level(Channel::Lightning)
+        };
         AtmosphereFrame {
+            clouds: (cover > 0.).then(|| super::CloudFrame {
+                cover,
+                shadow: percent(clouds.shadow),
+                softness: percent(clouds.softness),
+                sky: clouds.sky,
+                seed: self.settings.seed,
+                travel: self.sampled_flow(prefs).map_or(0., |flow| {
+                    flow.cloud_x() * f64::from(percent(clouds.wind_response))
+                }),
+            }),
+            flash: if self.thunder_enabled() && !prefs.suppressed[Channel::Thunder as usize] {
+                self.storm.as_ref().and_then(|s| s.sample(lightning, width))
+            } else {
+                None
+            },
             rain: (density > 0.).then(|| RainFrame {
                 density,
                 tint: rain.tint,
@@ -87,11 +120,7 @@ impl AtmosphereState {
                 breakup: percent(fog.breakup),
             }),
             particles: Vec::new(),
-            lightning: if limits.reduce_flashes {
-                0.
-            } else {
-                level(Channel::Lightning)
-            },
+            lightning: if self.storm.is_none() { lightning } else { 0. },
         }
     }
 }

@@ -15213,7 +15213,7 @@ the following restrictions:
 </details>
 
 
-## Difficile Watchtower wind and embers
+## Difficile Watchtower wind, embers, clouds and lightning
 
 MIT License
 

@@ -192,7 +192,7 @@ Walk through the clearing with **WASD** and press **E** to stir the embers. Fine
 ### Author a look
 
 1. Enable world lighting under **Project → Display → Lighting**. Choose a default style and quality. **Palette** limits the world to the style's four colours or a custom palette of 4, 8, 16, 32, 64 or 256 colours. The existing whole-frame filter can still change colours after this step.
-2. Select the scene, then open **Lighting** in the scene viewport. **Environment** controls ambient colour, strength and weather. A day length of zero means steady illumination. Positive lengths cycle daylight over the specified simulation ticks.
+2. Select the scene, then open **Lighting** in the scene viewport. **Environment** controls ambient colour and strength. Follow **Weather & Daylight** to set time and weather.
 3. In **Lamps**, click empty space to place a lamp. Drag the centre to move the lamp and the handle on the right to resize it. Adjust softness to shape the edge. **Duplicate lamp** copies its settings and nudges the copy eight pixels along each axis. For a line, X and Y are endpoint offsets. For a rectangle they are half extents. A ring uses Width for the band. **Reset colour** follows the preset again.
 4. To carry a lamp, select an entity before opening the tool, then attach the lamp. X and Y now give offsets from the entity centre. For a player created on entry, use an **OnStart** rule with **Lighting → Set entity light → Player**.
 5. In **Paint**, choose terrain, sprites or both. Drag a rectangle across as many tiles as needed. Paint applies to that world location, including objects moving through it. Later rectangles take precedence. Erase removes the top rectangle at the click. A scene holds up to 128 regions. Use the **Materials** and **LightMap** preview views to check the result.
@@ -202,31 +202,44 @@ Stone receives light normally. Unlit terrain protects a label from light and wea
 
 ### Add atmosphere to a scene
 
-Open **Scene Viewport → Atmosphere**. Each checkbox changes this scene. Select a layer name to edit its settings. Atmosphere works in daylight even if project lighting is disabled. Choose a scene seed for a repeatable pattern.
+Open **Scene Viewport → Weather & Daylight**, or select a scene and follow the link in its inspector. The panel works even if project lighting is disabled. Choose a time, enable weather and select a layer name to edit its settings. **Weather enabled** controls the whole group, including leaves and embers. Switching it off keeps the individual settings, time, lamps and spell effects.
+
+**Morning**, **Lunchtime**, **Afternoon** and **Night** hold a fixed time until a rule changes it. Choose **Use existing lighting** for interiors or the original scene lighting. An older day cycle continues unchanged until you explicitly apply a fixed time. The old cycle stays available when you switch back. **Rule fade** is the default duration for time changes during play.
 
 | Layer | What to adjust |
 | --- | --- |
-| Wind | Drag the arrow to point left or right. Set strength, gustiness and the frequency and strength of larger squalls. Draw windbreaks on trees or buildings. |
+| Wind | Drag the arrow to point left or right. Set typical speed from 0 to 100%. The graph shows signed velocity and the average absolute speed in world pixels per second. Open **Advanced wind** for gustiness, squall frequency, squall strength and the scene seed. Draw windbreaks on trees or buildings. |
 | Rain | Set density, drop tint and wind response. With Wind off the drops fall straight down. |
 | Fog | Position the band with its top and height. Adjust colour, density, ground mist, breakup, edge fade and response. The broad layer follows prevailing wind and ignores brief gusts. |
 | Leaves | Choose a green or autumn palette, amount, flutter, fall speed, wind response and depth. |
 | Embers | Adjust amount, heat, ambient share, cinders, depth and wind response. Enable glints to let nearby hot cinders catch water or metal paint. |
-| Lightning | Enable automatic strokes separately from rain and fog. Reduce flashes suppresses them. |
+| Clouds | Set cover, shadow strength, softness and wind response. Shadows move with the prevailing wind. Enable the cloud bank and set a world rectangle to show clouds over a sky or moon. |
+| Thunder | Choose strike frequency. At 0%, only **Trigger strike** and **Test strike** start a strike. Enable Lightning for sheet flashes and occasional forks, Rumble for delayed audio, or both. Rain and clouds are independent. |
 
 With **Leaves** or **Embers** selected, choose **Draw source** and drag a rectangle on the map. Drag a region to move it or its bottom right corner to resize it. **Esc** cancels a drag. Use up to 64 rectangles per layer in world pixels, each at least one pixel wide and tall. Without sources, leaves enter from above and embers rise from scattered ground points. Mixed depth assigns each flight a fixed position behind sprites, in front of sprites but behind foreground tiles, or in front of both.
 
 Scrub the one-minute preview, pause, advance one tick with **+1**, or enable Wind and press **Test gust**. **Solo**, **Mute**, playback and the test gust affect only the preview. Use **File → Save Project** to keep authored changes. Undo also works for a completed drag or a weather conversion.
 
+**Clear preview** hides weather while editing. **Clear tests** removes preview commands such as gusts and strikes. Scrubbing is silent. **Test strike** can audition the first selected project sound. To add sounds, place WAV, MP3 or OGG files under `assets/audio/sfx`, then press **Refresh**. Choose up to 16. The runtime varies the sound, delay and gain with each strike. Missing audio leaves the flash visible. Disabling Thunder, Rumble or weather cancels pending sounds, as does leaving the scene. **Reduce flashes** keeps sound available.
+
+**Weather presets** offers Clear, Breezy, Overcast, Rain and Thunderstorm. **Save current** writes a reusable JSON preset. **Load** selects a custom preset and **Apply weather preset** copies its settings into this scene in one undoable edit. This preserves time, seed, windbreaks, sky rectangle, leaves, embers and particle sources.
+
 #### Change one effect during play
 
-In the flat or graph rule editor, add an **Atmosphere** action. Choose **Set atmosphere** to switch a layer, adjust intensity, or both. Intensity is strength for wind and lightning, density for rain and fog, and amount for particles. **Keep switch** changes the stored level without enabling a disabled layer. **Reset channel** returns one layer to its scene settings. **Gust** adds a passing wind pulse when wind is enabled. No target entity is required.
+In the flat or graph rule editor, add an **Atmosphere** action. Choose **Set atmosphere** to switch a layer, adjust intensity, or both. Intensity controls typical wind speed, flash strength, rain or fog density, particle amount, cloud cover, thunder frequency or rumble volume. **Keep switch** changes the stored level without enabling a disabled layer. **Reset channel** returns one layer to its scene settings. **Gust** adds a passing wind pulse when wind is enabled. No target entity is required.
 
-Here is a scene fragment with rain, wind and a canopy source.
+**Set time of day** and **Reset time of day** use the scene fade unless overridden. **Weather switch** controls the weather group. **Trigger strike** requires Thunder. These actions share the same ordering as other rules. A direct ambient light command takes precedence until the next explicit time change. Reset time returns to the authored setting.
+
+This scene starts on a rainy afternoon with wind and a canopy source.
 
 ```json
 {
+  "daylight": { "time": "afternoon", "fade_ticks": 180 },
   "atmosphere": {
     "seed": 28,
+    "clouds": { "enabled": true, "cover": 55 },
+    "storm": { "enabled": true, "frequency": 50, "rumble": false },
+    "lightning": { "enabled": true },
     "wind": { "enabled": true, "direction": "left", "strength": 52 },
     "rain": { "enabled": true, "density": 100, "wind_response": 85 },
     "leaves": { "enabled": true, "amount": 36,
@@ -235,21 +248,25 @@ Here is a scene fragment with rain, wind and a canopy source.
 }
 ```
 
-These are individual actions for a bell, a shelter entrance and a shelter exit. Use each in its own rule.
+Use these actions individually or combine them in a rule. For example, a bell can summon a gust and a strike as the harbour fades to night.
 
 ```json
 [
   { "Atmosphere": { "Gust": { "strength": 65, "ticks": 84 } } },
+  { "Atmosphere": { "SetTime": { "time": "night" } } },
+  { "Atmosphere": "TriggerStrike" },
+  { "Atmosphere": { "SetWeather": { "enabled": false, "fade_ticks": 60 } } },
+  { "Atmosphere": { "ResetTime": {} } },
   { "Atmosphere": { "Set": { "channel": "rain", "enabled": false, "fade_ticks": 90 } } },
   { "Atmosphere": { "Reset": { "channel": "rain", "fade_ticks": 30 } } }
 ]
 ```
 
-Amounts and responses range from 0 to 100. At 60 fixed ticks per second the example gust lasts 1.4 seconds. A fade of zero applies immediately. Interrupting a fade starts from the current level. Turning a layer off preserves its intensity. Pausing freezes the effects. Scene entry restores authored defaults. Use an entry rule and a flag for weather that follows story progress. In **Inspect play**, expand **Atmosphere** to check levels and see why a layer is hidden.
+Amounts and responses range from 0 to 100. At 60 fixed ticks per second the example gust lasts 1.4 seconds. A fade of zero applies immediately. Interrupting a fade starts from the current level. Turning a layer off preserves its intensity. Pausing freezes the effects. Scene entry restores authored defaults. Use an entry rule and a flag for weather that follows story progress. In **Inspect play**, expand **Weather & Daylight** to check the ambient source and levels and see why a layer is hidden.
 
 #### Open an older scene
 
-Scenes without an atmosphere block keep their original weather until an atmosphere action runs or you convert them. **Preview conversion** shows the independent layers. **Apply conversion** clears the old weather and saves the new settings in one undoable edit. When both are present the atmosphere block takes precedence. The first atmosphere action in an unconverted scene starts from its current weather for that visit.
+Scenes without an atmosphere block keep their original weather until a weather action runs or you convert them. Setting the time alone leaves legacy weather intact. **Preview conversion** shows the independent layers. **Apply conversion** clears the old weather and saves the new settings in one undoable edit. When both are present the atmosphere block takes precedence. The first weather action in an unconverted scene starts from its current weather for that visit. Legacy lightning keeps its fixed cadence until conversion. Enabling Thunder in a scene with legacy lightning offers a preview and a choice to apply or cancel.
 
 After conversion, **Set environment** still changes style. Its weather choice affects rain, fog and automatic lightning. Clear turns all three off, Mist adds fog alone, Rain includes light haze, and Storm also adds lightning. Wind, leaves and embers keep their settings.
 

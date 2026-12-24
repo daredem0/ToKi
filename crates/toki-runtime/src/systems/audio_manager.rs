@@ -331,6 +331,7 @@ impl AudioPlaybackState {
 }
 
 pub struct AudioManager {
+    thunder: super::thunder::ThunderQueue,
     cache: AudioAssetCache,
     playback: AudioPlaybackState,
 }
@@ -365,10 +366,31 @@ impl AudioManager {
         cache.scan_and_preload_sfx(preload_names)?;
         cache.scan_music_files()?;
 
-        Ok(Self { cache, playback })
+        Ok(Self {
+            cache,
+            playback,
+            thunder: Default::default(),
+        })
     }
 
-    /// Create or configure an audio channel with a specific playback policy
+    /// Drop queued sounds on scene changes or when the player mutes thunder.
+    pub(crate) fn begin_weather(&mut self, visit: u64, tick: u32, enabled: bool) {
+        self.thunder.begin(visit, tick, enabled);
+    }
+
+    pub(crate) fn play_due_thunder(&mut self) {
+        while let Some(sound) = self.thunder.due() {
+            if let Err(e) = self.play_sound_in_channel_with_gain(
+                "thunder",
+                &sound.id,
+                f32::from(sound.gain) / 100.,
+            ) {
+                tracing::warn!("Failed to play thunder '{}': {}", sound.id, e);
+            }
+        }
+    }
+
+    /// Create or configure an audio channel with a specific playback policy.
     pub fn set_channel_policy(&mut self, channel: &str, policy: PlaybackPolicy) {
         self.playback.set_channel_policy(channel, policy);
     }
@@ -799,6 +821,7 @@ impl EventHandler<AudioEvent> for AudioManager {
                     );
                 }
             }
+            AudioEvent::Thunder(event) => self.thunder.handle(event),
             AudioEvent::BackgroundMusic(name) => {
                 // Background music uses Exclusive by default (only one track at a time)
                 if let Err(e) = self.play_background_music_in_channel("music", name, 0.3) {

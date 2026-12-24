@@ -8,16 +8,18 @@ pub(super) const GUST: AtmosphereCommand = AtmosphereCommand::Gust {
 const LOOP: u32 = 3600;
 const CHECKPOINT: u32 = 600;
 
-type Effect = (LightCommand, [i32; 2]);
+#[derive(Clone, PartialEq)]
+enum Action {
+    Effect(LightCommand, [i32; 2]),
+    Environment(AtmosphereCommand),
+}
 
-/// Only the editor owns checkpoints. Actual stepping and command semantics
-/// come from the same visual clock that drives the game.
 #[derive(Default)]
 pub(crate) struct Cache {
     data: Option<Atmosphere>,
-    effect: Option<Effect>,
+    daylight: Option<Daylight>,
     lighting: Option<SceneLighting>,
-    gust: Option<u32>,
+    commands: Vec<(u32, Action)>,
     state: VisualState,
     checkpoints: Vec<VisualState>,
 }
@@ -26,27 +28,74 @@ impl Cache {
     pub(crate) fn sample(
         &mut self,
         tick: u32,
-        data: Option<&Atmosphere>,
+        panel: &Panel,
+        scene: &Scene,
         lighting: Option<&SceneLighting>,
-        effect: Option<Effect>,
-        gust: Option<u32>,
+        effect: Option<(LightCommand, [i32; 2])>,
     ) -> &VisualState {
-        let lighting = lighting.filter(|_| effect.is_some());
+        let data = panel.preview_data(scene);
+        let mut daylight = scene.daylight;
+        let mut commands = vec![];
+        if let Some((cmd, origin)) = effect {
+            commands.push((0, Action::Effect(cmd, origin)));
+        }
+        if panel.previewing(scene) {
+            daylight = panel.preview_day.or(daylight);
+            commands.extend(
+                panel
+                    .commands
+                    .iter()
+                    .map(|&(at, c)| (at, Action::Environment(c))),
+            );
+        }
+        let lighting = lighting.filter(|_| !commands.is_empty());
+        if panel.previewing(scene) && tick >= self.state.tick {
+            self.adjust_wind(data);
+        }
         if self.data.as_ref() != data
-            || self.effect != effect
+            || self.commands != commands
+            || self.daylight != daylight
             || self.lighting.as_ref() != lighting
-            || self.gust != gust
         {
             self.data = data.cloned();
-            self.effect = effect;
+            self.daylight = daylight;
+            self.commands = commands;
             self.lighting = lighting.cloned();
-            self.gust = gust;
             self.checkpoints.clear();
             self.restart();
         }
-        if self.data.is_none() && self.effect.is_none() {
+        self.seek(tick);
+        &self.state
+    }
+
+    // Keep past travel while dragging. A backward seek starts a fresh
+    // simulation with the final authored speed.
+    fn adjust_wind(&mut self, data: Option<&Atmosphere>) {
+        let Some((before, after)) = self.data.as_mut().zip(data) else {
+            return;
+        };
+        if before.wind.strength == after.wind.strength && before.wind.enabled == after.wind.enabled
+        {
+            return;
+        }
+        before.wind.strength = after.wind.strength;
+        before.wind.enabled = after.wind.enabled;
+        self.state.apply_atmosphere(
+            AtmosphereCommand::Set {
+                channel: Channel::Wind,
+                intensity: Some(after.wind.strength),
+                enabled: Some(after.wind.enabled),
+                fade_ticks: 0,
+            },
+            Weather::Clear,
+        );
+        self.checkpoints.clear();
+    }
+
+    fn seek(&mut self, tick: u32) {
+        if self.data.is_none() && self.commands.is_empty() {
             self.state.tick = tick;
-            return &self.state;
+            return;
         }
         if tick < self.state.tick {
             let checkpoint = (tick / CHECKPOINT) as usize;
@@ -60,32 +109,30 @@ impl Cache {
             self.state.advance(|_| true);
             self.on_tick();
         }
-        &self.state
     }
 
     fn restart(&mut self) {
-        self.state = VisualState::default();
-        if let Some(data) = &self.data {
-            self.state.set_atmosphere(data.clone());
-        }
-        if let Some((cmd, origin)) = &self.effect {
-            self.state.apply(
-                cmd,
-                None,
-                *origin,
-                self.lighting.as_ref().unwrap_or(&SceneLighting::default()),
-            );
-        }
+        self.state = VisualState::from_environment(self.daylight, self.data.clone());
         self.on_tick();
     }
-
     fn on_tick(&mut self) {
-        if self.gust == Some(self.state.tick) {
-            self.state.apply_atmosphere(GUST, Weather::Clear);
+        let tick = self.state.tick;
+        for (_, cmd) in self.commands.iter().filter(|(at, _)| *at == tick) {
+            let fallback = SceneLighting::default();
+            let lighting = self.lighting.as_ref().unwrap_or(&fallback);
+            match cmd {
+                Action::Effect(cmd, pos) => self.state.apply(cmd, None, *pos, lighting),
+                Action::Environment(cmd) => self.state.apply_environment(*cmd, lighting),
+            }
         }
-        if self.state.tick == self.checkpoints.len() as u32 * CHECKPOINT && self.state.tick < LOOP {
+        // Never replay audio when scrubbing across a strike.
+        self.state.take_thunder();
+        if tick == self.checkpoints.len() as u32 * CHECKPOINT && tick < LOOP {
             self.checkpoints.push(self.state.clone());
         }
+    }
+    pub(super) fn wind_history(&self) -> Vec<f32> {
+        self.state.wind_history()
     }
 }
 
@@ -103,10 +150,6 @@ impl Panel {
         scene.atmosphere.as_ref()
     }
 
-    pub(crate) fn test_gust(&self, scene: &Scene) -> Option<u32> {
-        self.gust.filter(|_| self.previewing(scene))
-    }
-
     pub(crate) fn preview_tick(
         &self,
         scene: &Scene,
@@ -117,14 +160,31 @@ impl Panel {
             return other;
         }
         for ch in Channel::ALL {
-            let solo_hidden = self.solo.is_some_and(|s| ch != s && ch != Channel::Wind);
-            prefs.suppressed[ch as usize] = solo_hidden || self.muted[ch as usize];
+            let solo_hidden = self.solo.is_some_and(|s| {
+                ch != s
+                    && ch != Channel::Wind
+                    && !matches!(
+                        (s, ch),
+                        (Channel::Thunder, Channel::Lightning)
+                            | (Channel::Lightning, Channel::Thunder)
+                    )
+            });
+            prefs.suppressed[ch as usize] = self.clear || solo_hidden || self.muted[ch as usize];
         }
         self.tick
     }
 
+    pub(super) fn test_command(&mut self, cmd: AtmosphereCommand) {
+        if self.tick + 180 >= LOOP {
+            self.tick = 0;
+        }
+        self.commands.push((self.tick, cmd));
+        self.playing = true;
+        self.start = None;
+    }
+
     pub(super) fn playback(&mut self, ui: &mut egui::Ui, data: &Atmosphere) {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui.toggle_value(&mut self.playing, "Play").changed() {
                 self.start = None;
             }
@@ -133,23 +193,22 @@ impl Panel {
                 self.playing = false;
             }
             if ui
-                .add_enabled(data.wind.enabled, egui::Button::new("Test gust"))
-                .on_disabled_hover_text("Switch wind on first")
+                .add_enabled(
+                    data.wind.enabled && !data.disabled,
+                    egui::Button::new("Test gust"),
+                )
                 .clicked()
             {
-                if self.tick + 180 >= LOOP {
-                    self.tick = 0;
-                }
-                self.gust = Some(self.tick);
-                self.start = None;
-                self.playing = true;
+                self.test_command(GUST);
             }
-            if self.gust.is_some() && ui.button("Clear gust").clicked() {
-                self.gust = None;
+            ui.toggle_value(&mut self.clear, "Clear preview")
+                .on_hover_text("Hide weather in the preview only");
+            if !self.commands.is_empty() && ui.button("Clear tests").clicked() {
+                self.commands.clear();
             }
         });
         if ui
-            .add(egui::Slider::new(&mut self.tick, 0..=LOOP - 1).text("Tick"))
+            .add(egui::Slider::new(&mut self.tick, 0..=LOOP - 1).text("Preview tick"))
             .changed()
         {
             self.playing = false;

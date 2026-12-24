@@ -10,6 +10,11 @@
     "entities"
   ],
   "properties": {
+    "daylight": {
+      "type":"object", "additionalProperties":false,
+      "properties":{"time":{"$ref":"#/definitions/dayPart"},"fade_ticks":{"$ref":"#/definitions/fadeTicks"}},
+      "required":["time"]
+    },
     "atmosphere": {"$ref": "#/definitions/atmosphere"},
     "lighting": {"$ref": "#/definitions/sceneLighting"},
     "save_upgrade": {
@@ -146,7 +151,9 @@
         }
       }
     },
-    "atmosphereChannel": {"enum": ["wind", "rain", "fog", "leaves", "embers", "lightning"]},
+    "dayPart":{"enum":["morning","lunchtime","afternoon","night"]},
+    "fadeTicks":{"type":"integer","minimum":0,"maximum":65535},
+    "atmosphereChannel": {"enum": ["wind", "rain", "fog", "leaves", "embers", "lightning", "clouds", "thunder", "rumble"]},
     "atmospherePercent": {"type": "integer", "minimum": 0, "maximum": 100},
     "atmosphereRegions": {
       "type": "array",
@@ -243,6 +250,28 @@
             "sources": {"$ref": "#/definitions/atmosphereRegions"}
           }
         },
+        "disabled":{"type":"boolean"},
+        "clouds":{
+          "type":"object","additionalProperties":false,
+          "properties":{
+            "enabled":{"type":"boolean"},
+            "cover":{"$ref":"#/definitions/atmospherePercent"},
+            "shadow":{"$ref":"#/definitions/atmospherePercent"},
+            "softness":{"$ref":"#/definitions/atmospherePercent"},
+            "wind_response":{"$ref":"#/definitions/atmospherePercent"},
+            "sky":{"anyOf":[{"type":"null"},{"$ref":"#/definitions/atmosphereRegions/items"}]}
+          }
+        },
+        "storm":{
+          "type":"object","additionalProperties":false,
+          "properties":{
+            "enabled":{"type":"boolean"},
+            "frequency":{"$ref":"#/definitions/atmospherePercent"},
+            "rumble":{"type":"boolean"},
+            "gain":{"$ref":"#/definitions/atmospherePercent"},
+            "sounds":{"type":"array","maxItems":16,"items":{"type":"string","pattern":"\\S"}}
+          }
+        },
         "lightning": {
           "type": "object",
           "additionalProperties": false,
@@ -252,6 +281,34 @@
     },
     "atmosphereAction": {
       "oneOf": [
+        {"enum":["TriggerStrike"]},
+        {
+          "type":"object","additionalProperties":false,"required":["SetTime"],
+          "properties":{
+            "SetTime":{
+              "type":"object","additionalProperties":false,"required":["time"],
+              "properties":{"time":{"$ref":"#/definitions/dayPart"},"fade_ticks":{"$ref":"#/definitions/fadeTicks"}}
+            }
+          }
+        },
+        {
+          "type":"object","additionalProperties":false,"required":["ResetTime"],
+          "properties":{
+            "ResetTime":{
+              "type":"object","additionalProperties":false,
+              "properties":{"fade_ticks":{"$ref":"#/definitions/fadeTicks"}}
+            }
+          }
+        },
+        {
+          "type":"object","additionalProperties":false,"required":["SetWeather"],
+          "properties":{
+            "SetWeather":{
+              "type":"object","additionalProperties":false,"required":["enabled"],
+              "properties":{"enabled":{"type":"boolean"},"fade_ticks":{"$ref":"#/definitions/fadeTicks"}}
+            }
+          }
+        },
         {
           "type": "object",
           "additionalProperties": false,

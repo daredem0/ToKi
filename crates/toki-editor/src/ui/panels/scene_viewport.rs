@@ -66,7 +66,7 @@ impl PanelSystem {
                     ui_state.atmosphere.close();
                 }
                 if ui
-                    .toggle_value(&mut ui_state.atmosphere.open, "Atmosphere")
+                    .toggle_value(&mut ui_state.atmosphere.open, "Weather & Daylight")
                     .clicked()
                 {
                     ui_state.lighting.open = false;
@@ -195,8 +195,16 @@ impl PanelSystem {
             viewport.clear_suppressed_entity_rendering();
         }
 
-        if !crate::ui::atmosphere::interact(ui_state, ui, &response, &viewport_ctx)
-            && !crate::ui::lighting::interact(ui_state, ui, &response, &viewport_ctx)
+        if !crate::ui::atmosphere::interact(
+            ui_state,
+            ui,
+            &response,
+            &viewport_ctx,
+            config
+                .as_deref()
+                .and_then(|c| c.current_project_path())
+                .map(|p| p.as_path()),
+        ) && !crate::ui::lighting::interact(ui_state, ui, &response, &viewport_ctx)
         {
             let ctrl_pressed = ui.input(|i| i.modifiers.ctrl);
             if response.drag_started() {

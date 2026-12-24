@@ -29,6 +29,7 @@ default = ["editor"]
 editor = []
 
 [dependencies]
+kira = "0.10"
 anyhow = "1.0.99"
 toki-core = { path = "../toki-core", version = "0.2.5" }
 toki-render = { path = "../toki-render", version = "0.2.5", features = ["editor"] }

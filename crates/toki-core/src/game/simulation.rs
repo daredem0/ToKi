@@ -212,6 +212,14 @@ impl GameSimulation {
     ) -> GameUpdateResult<AudioEvent> {
         state.apply_rule_animations(std::mem::take(&mut phases.pending_rule_animations));
         state.flush_pending_despawns();
+        phases.result.add_events(
+            state
+                .runtime
+                .visuals
+                .take_thunder()
+                .into_iter()
+                .map(AudioEvent::Thunder),
+        );
         state.runtime.rules.entry = crate::rules::EntryReason::Later;
 
         let completed_animation_loops = state

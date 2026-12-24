@@ -158,7 +158,21 @@ fn exercise_atmosphere(edit: Editor) -> Vec<RuleAction> {
             ticks: 84
         })
     );
-    actions.push(action);
+    actions.push(action.clone());
+    for (from, to) in [
+        ("Gust", "Set time of day"),
+        ("Set time of day", "Reset time of day"),
+        ("Reset time of day", "Weather switch"),
+        ("Weather switch", "Trigger strike"),
+    ] {
+        frame.click(&mut action, from);
+        frame.click(&mut action, to);
+        actions.push(action.clone());
+    }
+    assert_eq!(
+        action,
+        RuleAction::Atmosphere(AtmosphereCommand::TriggerStrike)
+    );
     actions
 }
 

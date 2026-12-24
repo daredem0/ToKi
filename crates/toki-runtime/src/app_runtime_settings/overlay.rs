@@ -373,7 +373,8 @@ impl App {
 }
 
 fn has_atmosphere(scene: &toki_core::Scene) -> bool {
-    scene.atmosphere.is_some()
+    scene.daylight.is_some()
+        || scene.atmosphere.is_some()
         || scene
             .rules
             .rules

@@ -71,6 +71,10 @@ impl Pulse {
 pub struct AtmosphereState {
     pub(super) flow: Flow,
     pub(super) settings: Atmosphere,
+    pub(super) storm: Option<super::storm::Schedule>,
+    lightning_explicit: bool,
+    pub(crate) thunder: Vec<super::ThunderEvent>,
+    master: Level,
     levels: [Level; Channel::ALL.len()],
     pulse: Option<Pulse>,
     wind_muted: bool,
@@ -79,15 +83,35 @@ pub struct AtmosphereState {
 impl AtmosphereState {
     pub fn new(mut settings: Atmosphere) -> Self {
         let levels = Channel::ALL.map(|ch| {
+            if settings.storm.is_none() {
+                match ch {
+                    Channel::Thunder => {
+                        return Level::new(false, super::Storm::default().frequency)
+                    }
+                    Channel::Rumble => return Level::new(false, super::Storm::default().gain),
+                    _ => {}
+                }
+            }
             let (enabled, intensity) = settings.controls(ch);
             Level::new(*enabled, *intensity)
         });
         let flow = Flow::new(
             settings.seed,
             &settings.wind,
-            levels[Channel::Wind as usize].current(),
+            if settings.disabled {
+                0.
+            } else {
+                levels[Channel::Wind as usize].current()
+            },
         );
         Self {
+            storm: settings
+                .storm
+                .as_ref()
+                .map(|_| super::storm::Schedule::new(settings.seed)),
+            lightning_explicit: false,
+            thunder: vec![],
+            master: Level::new(!settings.disabled, 100),
             settings,
             levels,
             flow,
@@ -115,27 +139,34 @@ impl AtmosphereState {
 
     pub(super) fn overridden(&self, channel: Channel) -> bool {
         let level = self.levels[channel as usize];
-        level.authored != (level.enabled, level.intensity)
+        self.master.authored.0 != self.master.enabled
+            || level.authored != (level.enabled, level.intensity)
     }
 
     pub fn level(&self, channel: Channel) -> f32 {
-        self.levels[channel as usize].current()
+        self.levels[channel as usize].current() * self.master.current()
+    }
+
+    /// Frequency controls automatic strikes. A scripted strike needs only the switch.
+    pub(super) fn thunder_enabled(&self) -> bool {
+        self.master.enabled && self.levels[Channel::Thunder as usize].enabled
     }
 
     pub(super) fn track_alpha(&self, channel: Channel, index: usize, age: f32, count: f32) -> f32 {
         let level = self.levels[channel as usize];
         if level.enabled {
-            return (level.current() * count - index as f32).clamp(0., 1.);
+            return (level.current() * count - index as f32).clamp(0., 1.) * self.master.current();
         }
         // During a fade out no newly born flight may enter the layer.
         if age * 60. < f32::from(level.elapsed) || level.from == 0. {
             return 0.;
         }
-        (level.from * count - index as f32).clamp(0., 1.) * level.current() / level.from
+        (level.from * count - index as f32).clamp(0., 1.) * self.level(channel) / level.from
     }
 
     /// A legacy weather change owns just these three channels.
     pub(crate) fn preset(&mut self, weather: Weather) {
+        self.lightning_explicit = true;
         let mut preset = Atmosphere::from_weather(weather);
         for ch in [Channel::Rain, Channel::Fog, Channel::Lightning] {
             let (enabled, intensity) = preset.controls(ch);
@@ -147,53 +178,145 @@ impl AtmosphereState {
         if command.validate().is_err() {
             return false;
         }
-        let channel = command.channel();
-        let level = &mut self.levels[channel as usize];
+        use AtmosphereCommand::*;
         match command {
-            AtmosphereCommand::Set {
+            SetWeather {
+                enabled,
+                fade_ticks,
+            } => {
+                if !enabled && self.master.enabled {
+                    self.cancel_storm();
+                }
+                self.master.set(Some(enabled), None, fade_ticks);
+            }
+            Set {
+                channel,
                 enabled,
                 intensity,
                 fade_ticks,
-                ..
-            } => level.set(enabled, intensity, fade_ticks),
-            AtmosphereCommand::Reset { fade_ticks, .. } => {
-                let (enabled, intensity) = level.authored;
-                level.set(Some(enabled), Some(intensity), fade_ticks);
-            }
-            AtmosphereCommand::Gust { strength, ticks } => {
-                if !level.enabled || level.intensity == 0 {
-                    return false;
+            } => {
+                if channel == Channel::Thunder && enabled == Some(true) && self.storm.is_none() {
+                    self.storm = Some(super::storm::Schedule::new(self.settings.seed));
+                    if !self.lightning_explicit {
+                        self.levels[Channel::Lightning as usize].set(Some(true), None, 0);
+                    }
                 }
-                if let Some(p) = self
-                    .pulse
-                    .as_mut()
-                    .filter(|p| (p.strength, p.ticks) == (strength, ticks))
-                {
-                    // The speed curve is symmetric. Refresh a fading pulse on
-                    // its rising side at exactly the same speed.
-                    p.elapsed = p.elapsed.min(p.ticks - p.elapsed);
-                } else {
-                    self.pulse = Some(Pulse {
-                        elapsed: 0,
-                        ticks,
-                        strength,
-                    });
+                if channel == Channel::Lightning && enabled.is_some() {
+                    self.lightning_explicit = true;
+                }
+                self.change(channel, enabled, intensity, fade_ticks);
+            }
+            Reset {
+                channel,
+                fade_ticks,
+            } => {
+                let (on, amount) = self.levels[channel as usize].authored;
+                self.change(channel, Some(on), Some(amount), fade_ticks);
+                if channel == Channel::Lightning {
+                    self.lightning_explicit = false;
+                }
+                if channel == Channel::Thunder && self.settings.storm.is_none() {
+                    self.storm = None;
+                    if !self.lightning_explicit {
+                        self.levels[Channel::Lightning as usize].set(
+                            Some(self.settings.lightning.enabled),
+                            None,
+                            0,
+                        );
+                    }
                 }
             }
-        }
-        if channel == Channel::Wind && (!level.enabled || level.intensity == 0) {
-            self.pulse = None;
+            Gust { strength, ticks } => return self.gust(strength, ticks),
+            TriggerStrike => return self.trigger_strike(),
+            SetTime { .. } | ResetTime { .. } => return false,
         }
         true
     }
 
+    fn change(
+        &mut self,
+        channel: Channel,
+        enabled: Option<bool>,
+        intensity: Option<u8>,
+        duration: u16,
+    ) {
+        let level = &mut self.levels[channel as usize];
+        let active =
+            |level: &Level| level.enabled && (channel == Channel::Thunder || level.intensity > 0);
+        let was_enabled = active(level);
+        level.set(enabled, intensity, duration);
+        if was_enabled && !active(level) {
+            match channel {
+                Channel::Wind => self.pulse = None,
+                Channel::Thunder => self.cancel_storm(),
+                Channel::Rumble => self.thunder.push(super::ThunderEvent::Cancel),
+                _ => {}
+            }
+        }
+    }
+
+    fn gust(&mut self, strength: u8, ticks: u16) -> bool {
+        let level = self.levels[Channel::Wind as usize];
+        if !self.master.enabled || !level.enabled || level.intensity == 0 {
+            return false;
+        }
+        if let Some(p) = self
+            .pulse
+            .as_mut()
+            .filter(|p| (p.strength, p.ticks) == (strength, ticks))
+        {
+            // Move a fading pulse to the same speed on its rising side.
+            p.elapsed = p.elapsed.min(p.ticks - p.elapsed);
+        } else {
+            self.pulse = Some(Pulse {
+                elapsed: 0,
+                ticks,
+                strength,
+            });
+        }
+        true
+    }
+
+    fn cancel_storm(&mut self) {
+        if let Some(schedule) = &mut self.storm {
+            schedule.reset();
+            self.thunder.push(super::ThunderEvent::Cancel);
+        }
+    }
+
+    fn trigger_strike(&mut self) -> bool {
+        if !self.thunder_enabled() {
+            return false;
+        }
+        let gain = if self.levels[Channel::Rumble as usize].enabled {
+            self.level(Channel::Rumble)
+        } else {
+            0.
+        };
+        let Some(schedule) = self.storm.as_mut() else {
+            return false;
+        };
+        let sounds = self
+            .settings
+            .storm
+            .as_ref()
+            .map_or(&[][..], |s| s.sounds.as_slice());
+        if let Some(cue) = schedule.strike(sounds, gain) {
+            self.thunder.push(cue);
+        }
+        true
+    }
+
+    pub(crate) fn wind_history(&self) -> Vec<f32> {
+        self.flow.history()
+    }
     #[cfg(test)]
     fn pulse_speed(&self) -> f32 {
         self.pulse.map_or(0., |p| p.sample().1)
     }
 
     pub fn advance(&mut self) {
-        for level in &mut self.levels {
+        for level in self.levels.iter_mut().chain([&mut self.master]) {
             level.elapsed = level.elapsed.saturating_add(1);
         }
         let mut push = 0.;
@@ -211,6 +334,10 @@ impl AtmosphereState {
             self.level(Channel::Wind)
         };
         self.flow.advance(&self.settings.wind, strength, push);
+        let frequency = self.level(Channel::Thunder);
+        if self.master.enabled && self.storm.as_mut().is_some_and(|s| s.advance(frequency)) {
+            self.trigger_strike();
+        }
     }
 }
 
@@ -235,12 +362,18 @@ mod tests {
 
     #[test]
     fn channels_are_independent_for_every_combination_and_reset() {
-        for mask in 0..32 {
-            let mut state = AtmosphereState::new(Atmosphere::default());
-            for ch in [Wind, Rain, Fog, Leaves, Embers] {
+        for mask in 0..(1 << Channel::ALL.len()) {
+            let mut state = AtmosphereState::new(Atmosphere {
+                storm: Some(crate::atmosphere::Storm {
+                    rumble: false,
+                    ..Default::default()
+                }),
+                ..Default::default()
+            });
+            for ch in Channel::ALL {
                 state.apply(set(ch, Some(mask & (1 << ch as u8) != 0), Some(80), 0));
             }
-            for ch in [Wind, Rain, Fog, Leaves, Embers] {
+            for ch in Channel::ALL {
                 assert_eq!(state.level(ch) > 0., mask & (1 << ch as u8) != 0);
                 state.apply(AtmosphereCommand::Reset {
                     channel: ch,

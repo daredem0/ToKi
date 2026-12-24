@@ -418,3 +418,100 @@ fn daylight_fog_does_not_turn_on_emissive_or_reflective_lighting() {
     assert_eq!(&pixels[160..164], first);
     assert_ne!(&pixels[48 * 256..48 * 256 + 4], first);
 }
+
+#[test]
+fn cloud_bank_is_world_anchored_and_respects_the_sky_and_unlit_regions() {
+    use toki_core::{atmosphere::*, lighting::*};
+    let Some((device, queue)) = create_device_and_queue() else {
+        assert!(std::env::var_os("TOKI_REQUIRE_GPU").is_none(), "no adapter");
+        return;
+    };
+    let format = wgpu::TextureFormat::Rgba8UnormSrgb;
+    let mut renderer =
+        SceneRenderer::new(device.clone(), queue.clone(), format, None, None).unwrap();
+    let mut target = OffscreenTarget::new(&device, (64, 64), format).unwrap();
+    let mut draw = |frame: LightingFrame, x: f32| {
+        renderer.set_lighting(Some(frame));
+        renderer
+            .render_scene_with_projection(
+                &mut target,
+                &SceneData::default(),
+                Mat4::orthographic_rh(x, x + 64., 64., 0., -1., 1.),
+            )
+            .unwrap();
+        read_pixels(&device, &queue, &target)
+    };
+    let mut settings = Atmosphere::default();
+    settings.clouds.enabled = true;
+    settings.clouds.cover = 90;
+    settings.clouds.sky = Some(Region {
+        position: [0, 0],
+        size: [88, 32],
+    });
+    let v = VisualState::from_environment(None, Some(settings));
+    let frame = v
+        .frame(&Default::default(), &Default::default(), None, |_| None)
+        .unwrap();
+    let visible = draw(frame.clone(), 0.);
+    let moved = draw(frame.clone(), 8.);
+    let mut clear = frame.clone();
+    clear.atmosphere.clouds = None;
+    let dry = draw(clear, 0.);
+    assert!(dry != visible, "a sky bank must be visible");
+    assert_eq!(&dry[64 * 32 * 4..], &visible[64 * 32 * 4..]);
+    for y in 0..32 {
+        let start = 64 * y * 4;
+        assert_eq!(
+            &visible[start + 32..start + 256],
+            &moved[start..start + 224]
+        );
+    }
+    let mut protected = frame;
+    protected.paint.push(Paint {
+        position: [0, 0],
+        size: [64, 64],
+        material: Material::Unlit,
+        layer: Layer::Both,
+    });
+    assert_eq!(dry, draw(protected, 0.));
+}
+
+#[test]
+fn cloud_bank_keeps_a_dark_sky_and_has_distinct_folds() {
+    use toki_core::{atmosphere::*, lighting::*};
+    let Some((device, queue)) = create_device_and_queue() else {
+        assert!(std::env::var_os("TOKI_REQUIRE_GPU").is_none(), "no adapter");
+        return;
+    };
+    let format = wgpu::TextureFormat::Rgba8UnormSrgb;
+    let mut renderer =
+        SceneRenderer::new(device.clone(), queue.clone(), format, None, None).unwrap();
+    let mut target = OffscreenTarget::new(&device, (64, 64), format).unwrap();
+    let mut settings = Atmosphere {
+        seed: 114,
+        ..Default::default()
+    };
+    settings.clouds.enabled = true;
+    settings.clouds.cover = 70;
+    settings.clouds.sky = Some(Region {
+        position: [0, 0],
+        size: [320, 64],
+    });
+    let v = VisualState::from_environment(None, Some(settings));
+    renderer.set_lighting(v.frame(&Default::default(), &Default::default(), None, |_| None));
+    renderer
+        .render_scene_with_projection(
+            &mut target,
+            &SceneData::default(),
+            Mat4::orthographic_rh(0., 320., 64., 0., -1., 1.),
+        )
+        .unwrap();
+    let pixels = read_pixels(&device, &queue, &target);
+    let blue = pixels
+        .chunks_exact(4)
+        .map(|p| p[2])
+        .collect::<std::collections::BTreeSet<_>>();
+    let peak = *blue.last().unwrap();
+    assert!(peak < 112, "dark sky overexposed at {peak}");
+    assert!(blue.len() >= 8, "expected distinct tonal bands");
+}

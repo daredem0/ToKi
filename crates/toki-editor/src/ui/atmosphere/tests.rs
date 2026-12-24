@@ -46,7 +46,7 @@ fn scrub_and_test_gust_match_runtime_without_modifying_scene() {
     let mut runtime = VisualState::default();
     runtime.set_atmosphere(data);
     let at = |ui: &EditorUI| crate::ui::lighting::frame(ui, &settings).unwrap();
-    ui.atmosphere.gust = Some(700);
+    ui.atmosphere.commands.push((700, preview::GUST));
     let mut expected = Vec::new();
     for tick in 0..=1700 {
         if tick == 700 {
@@ -166,4 +166,117 @@ fn legacy_preview_lets_creators_draw_a_source_before_applying() {
     assert_eq!(draft.leaves.sources[0].size, [64, 28]);
     assert!(scene.atmosphere.is_none());
     assert_eq!(scene.lighting.as_ref().unwrap().weather, Weather::Rain);
+}
+
+#[test]
+fn daylight_preview_with_ordered_commands_replays_silently_without_saving() {
+    use toki_core::environment::{DayPart::*, Daylight};
+    let mut ui = editor();
+    let mut weather = Atmosphere {
+        storm: Some(Storm {
+            enabled: true,
+            sounds: vec!["test".into()],
+            ..Default::default()
+        }),
+        ..Default::default()
+    };
+    weather.lightning.enabled = true;
+    weather.rain.enabled = true;
+    ui.scenes[0].atmosphere = Some(weather.clone());
+    let saved = serde_json::to_value(&ui.scenes[0]).unwrap();
+    let day = Daylight {
+        time: Morning,
+        fade_ticks: 90,
+    };
+    ui.atmosphere.preview_day = Some(day);
+    ui.atmosphere.commands = vec![
+        (
+            600,
+            AtmosphereCommand::SetTime {
+                time: Night,
+                fade_ticks: None,
+            },
+        ),
+        (612, AtmosphereCommand::TriggerStrike),
+    ];
+    let mut runtime = VisualState::from_environment(Some(day), Some(weather));
+    for tick in 1..=615 {
+        runtime.advance(|_| true);
+        for &(at, cmd) in &ui.atmosphere.commands {
+            if at == tick {
+                runtime.apply_atmosphere(cmd, Weather::Clear);
+            }
+        }
+    }
+    let settings = LightingSettings::default();
+    let expected = runtime
+        .frame(&settings, &Default::default(), None, |_| None)
+        .unwrap();
+    for tick in [900, 615, 2, 615] {
+        ui.atmosphere.tick = tick;
+        let result = crate::ui::lighting::frame(&ui, &settings).unwrap();
+        if tick == 615 {
+            assert_eq!(result, expected);
+        }
+    }
+    ui.atmosphere.close();
+    assert_eq!(saved, serde_json::to_value(&ui.scenes[0]).unwrap());
+    commit_daylight(&mut ui, Some(day));
+    assert_eq!(ui.scenes[0].daylight, Some(day));
+    assert!(commands::undo(&mut ui, None));
+    assert_eq!(saved, serde_json::to_value(&ui.scenes[0]).unwrap());
+}
+
+#[test]
+fn weather_preset_copies_tuning_but_keeps_scene_geometry_and_decorations() {
+    let rect = Region {
+        position: [23, 44],
+        size: [16, 32],
+    };
+    let mut local = Atmosphere {
+        seed: 55,
+        ..Default::default()
+    };
+    local.wind.windbreaks.push(rect);
+    local.clouds.sky = Some(rect);
+    local.leaves.enabled = true;
+    local.embers.sources.push(rect);
+    let mut source = Atmosphere::default();
+    source.rain.enabled = true;
+    source.wind.strength = 77;
+    let preset = presets::Preset::capture(&source);
+    let copy: presets::Preset =
+        serde_json::from_str(&serde_json::to_string(&preset).unwrap()).unwrap();
+    copy.apply(&mut local);
+    assert!(local.rain.enabled && local.leaves.enabled);
+    assert_eq!(local.wind.strength, 77);
+    assert_eq!(local.wind.windbreaks, [rect]);
+    assert_eq!(local.clouds.sky, Some(rect));
+    assert_eq!(local.embers.sources, [rect]);
+    assert_eq!(local.seed, 55);
+}
+
+#[test]
+fn previewing_a_speed_edit_keeps_rain_in_place_and_changes_future_travel() {
+    let mut ui = editor();
+    let mut data = Atmosphere {
+        seed: 28,
+        ..Default::default()
+    };
+    data.wind.enabled = true;
+    data.rain.enabled = true;
+    ui.scenes[0].atmosphere = Some(data);
+    let rain = |ui: &EditorUI| {
+        crate::ui::lighting::frame(ui, &Default::default())
+            .unwrap()
+            .atmosphere
+            .rain
+            .unwrap()
+    };
+    ui.atmosphere.tick = 182;
+    let before = rain(&ui);
+    ui.scenes[0].atmosphere.as_mut().unwrap().wind.strength = 95;
+    assert_eq!(rain(&ui).travel, before.travel);
+    ui.atmosphere.tick += 4;
+    assert_ne!(rain(&ui).speed, before.speed);
 }

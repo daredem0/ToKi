@@ -19,6 +19,11 @@ fn choice<T: Copy + PartialEq + std::fmt::Debug>(
 mod tests;
 
 mod controls;
+mod daylight;
+mod presets;
+mod sound;
+use daylight::commit_daylight;
+use toki_core::environment::Daylight;
 mod drag;
 mod preview;
 
@@ -40,7 +45,12 @@ pub(crate) struct Panel {
     playing: bool,
     start: Option<f64>,
     tick: u32,
-    gust: Option<u32>,
+    commands: Vec<(u32, AtmosphereCommand)>,
+    clear: bool,
+    preview_day: Option<Daylight>,
+    preview_storm: bool,
+    audition: sound::Audition,
+    presets: presets::Picker,
     muted: [bool; Channel::ALL.len()],
     solo: Option<Channel>,
 }
@@ -60,7 +70,12 @@ impl Default for Panel {
             playing: true,
             start: None,
             tick: 0,
-            gust: None,
+            commands: vec![],
+            clear: false,
+            preview_day: None,
+            preview_storm: false,
+            audition: Default::default(),
+            presets: Default::default(),
             muted: [false; Channel::ALL.len()],
             solo: None,
         }
@@ -97,6 +112,7 @@ pub(crate) fn interact(
     ui: &mut egui::Ui,
     response: &egui::Response,
     ctx: &EditorViewportContext,
+    project: Option<&std::path::Path>,
 ) -> bool {
     if !editor.atmosphere.open {
         return false;
@@ -110,10 +126,22 @@ pub(crate) fn interact(
                 ..Default::default()
             };
         }
+        p.audition.bind(project);
         let edit = p.window(ui, response, ctx, scene);
         match edit {
             Edit::Save(data, convert) => commit(editor, Some(data), convert),
             Edit::Remove => commit(editor, None, false),
+            Edit::Daylight(day) => commit_daylight(editor, day),
+            Edit::Legacy(day_ticks, weather) => {
+                let mut after = scene.clone();
+                let light = after.lighting.get_or_insert_with(Default::default);
+                light.day_ticks = day_ticks;
+                light.weather = weather;
+                commands::execute(
+                    editor,
+                    EditorCommand::update_scene(&scene.name, scene.clone(), after),
+                );
+            }
             Edit::None => {}
         }
     }
@@ -124,6 +152,8 @@ pub(crate) fn interact(
 enum Edit {
     None,
     Save(Atmosphere, bool),
+    Daylight(Option<Daylight>),
+    Legacy(u32, Weather),
     Remove,
 }
 
@@ -161,30 +191,14 @@ impl Panel {
             .unwrap_or_default();
         let mut result = Edit::None;
         let legacy = scene.atmosphere.is_none() && weather != Weather::Clear;
-        egui::Window::new("Atmosphere")
+        egui::Window::new("Weather & Daylight")
             .default_pos(egui::pos2(ui.ctx().screen_rect().right() - 350., 56.))
             .default_width(318.)
             .default_height((ui.ctx().screen_rect().height() - 134.).clamp(240., 692.))
             .vscroll(true)
             .open(&mut open)
             .show(ui.ctx(), |ui| {
-                if legacy {
-                    result = self.conversion(ui, weather, &mut data);
-                } else {
-                    if weather != Weather::Clear {
-                        ui.colored_label(
-                            egui::Color32::YELLOW,
-                            format!("Atmosphere overrides legacy {weather:?}."),
-                        );
-                        if ui.button("Clear legacy weather").clicked() {
-                            result = Edit::Save(data.clone(), true);
-                        }
-                    }
-                    self.controls(ui, &mut data);
-                    if scene.atmosphere.is_some() && ui.button("Remove atmosphere").clicked() {
-                        result = Edit::Remove;
-                    }
-                }
+                result = self.contents(ui, scene, &mut data, weather, legacy);
             });
         if !open || matches!(result, Edit::Remove) {
             self.close();
@@ -198,7 +212,7 @@ impl Panel {
         } else {
             self.pointer(response, ctx, &mut data);
         }
-        if legacy {
+        if legacy || self.preview_storm {
             self.draft = Some(data);
             return result;
         }
@@ -215,6 +229,69 @@ impl Panel {
             }
         }
         result
+    }
+
+    fn contents(
+        &mut self,
+        ui: &mut egui::Ui,
+        scene: &Scene,
+        data: &mut Atmosphere,
+        weather: Weather,
+        legacy: bool,
+    ) -> Edit {
+        let mut result = self.time_controls(ui, scene);
+        ui.separator();
+        ui.heading("Weather");
+        if let Some(l) = scene
+            .lighting
+            .as_ref()
+            .filter(|_| scene.atmosphere.is_none())
+        {
+            ui.collapsing("Legacy weather", |ui| {
+                let mut preset = l.weather;
+                choice(ui, "Preset", &mut preset, Weather::ALL);
+                if preset != l.weather {
+                    result = Edit::Legacy(l.day_ticks, preset);
+                }
+            });
+        }
+        if legacy {
+            let edit = self.conversion(ui, weather, data);
+            return if matches!(edit, Edit::None) {
+                result
+            } else {
+                edit
+            };
+        }
+        if weather != Weather::Clear {
+            ui.colored_label(
+                egui::Color32::YELLOW,
+                format!("Atmosphere overrides legacy {weather:?}."),
+            );
+            if ui.button("Clear legacy weather").clicked() {
+                result = Edit::Save(data.clone(), true);
+            }
+        }
+        if self.preview_storm {
+            self.storm_conversion(ui, scene, data);
+        }
+        self.controls(ui, data);
+        if scene.atmosphere.is_some() && ui.button("Remove atmosphere").clicked() {
+            return Edit::Remove;
+        }
+        result
+    }
+
+    fn storm_conversion(&mut self, ui: &mut egui::Ui, scene: &Scene, data: &mut Atmosphere) {
+        ui.label("Previewing variable storm timing instead of the legacy lightning cycle.");
+        if ui.button("Apply storm").clicked() {
+            self.preview_storm = false;
+        }
+        if ui.button("Cancel storm preview").clicked() {
+            self.preview_storm = false;
+            self.commands.clear();
+            *data = scene.atmosphere.clone().unwrap_or_default();
+        }
     }
 
     fn conversion(&mut self, ui: &mut egui::Ui, weather: Weather, data: &mut Atmosphere) -> Edit {
@@ -234,7 +311,7 @@ impl Panel {
             self.converting = false;
             self.drawing = false;
             self.drag = None;
-            self.gust = None;
+            self.commands.clear();
             return Edit::None;
         }
         self.controls(ui, data);
@@ -249,5 +326,40 @@ pub(crate) fn gizmos(editor: &EditorUI, ui: &egui::Ui, ctx: &EditorViewportConte
     }
     if let Some(data) = active(editor).and_then(|s| p.preview_data(s)) {
         p.paint_regions(ui, ctx, data);
+    }
+}
+
+pub(crate) fn summary_row(ui: &mut egui::Ui, editor: &mut EditorUI, scene: &Scene) {
+    let day = scene
+        .daylight
+        .map_or_else(|| "Scene lighting".to_owned(), |d| format!("{:?}", d.time));
+    let weather = match &scene.atmosphere {
+        None => format!(
+            "{:?}",
+            scene
+                .lighting
+                .as_ref()
+                .map_or(Weather::Clear, |l| l.weather)
+        ),
+        Some(a) if a.disabled => "Weather off".into(),
+        Some(a) => {
+            let mut data = a.clone();
+            let names = Channel::ALL
+                .into_iter()
+                .filter(|ch| !matches!(ch, Channel::Rumble) && *data.controls(*ch).0)
+                .map(|ch| format!("{ch:?}"))
+                .collect::<Vec<_>>();
+            if names.is_empty() {
+                "Clear".into()
+            } else {
+                names.join(", ")
+            }
+        }
+    };
+    ui.label(format!("{day} · {weather}"));
+    if ui.link("Weather & Daylight").clicked() {
+        editor.active_scene = Some(scene.name.clone());
+        editor.lighting.open = false;
+        editor.atmosphere.open = true;
     }
 }

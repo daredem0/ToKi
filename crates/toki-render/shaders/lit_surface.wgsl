@@ -24,7 +24,7 @@ fn fs_main(in:Vertex)->@location(0) vec4f{
         return vec4f(colors[surface],base.a);
     }
     if surface==1u {return base;}
-    var light=scene.ambient.rgb;
+    var light=scene.ambient.rgb*cloud_shadow(p);
     for(var i=0u;i<scene.counts.x;i++){
         let lamp=scene.lights[i];
         if lamp.params.z!=2. && lamp.params.z!=LAYER {continue;}

@@ -11,6 +11,17 @@ pub(crate) fn default_command() -> Command {
 
 pub(crate) fn summary(command: Command) -> String {
     match command {
+        Command::SetTime { time, fade_ticks } => format!("Set {time:?}{}", transition(fade_ticks)),
+        Command::ResetTime { fade_ticks } => format!("Reset time{}", transition(fade_ticks)),
+        Command::SetWeather {
+            enabled,
+            fade_ticks,
+        } => format!(
+            "Weather {}{}",
+            if enabled { "on" } else { "off" },
+            transition(Some(fade_ticks))
+        ),
+        Command::TriggerStrike => "Trigger strike".into(),
         Command::Set {
             channel,
             enabled,
@@ -47,9 +58,21 @@ pub(crate) fn action(ui: &mut egui::Ui, cmd: &mut Command) -> bool {
         Command::Set { .. } => 0,
         Command::Reset { .. } => 1,
         Command::Gust { .. } => 2,
+        Command::SetTime { .. } => 3,
+        Command::ResetTime { .. } => 4,
+        Command::SetWeather { .. } => 5,
+        Command::TriggerStrike => 6,
     };
     let mut choice = mode;
-    let labels = ["Set atmosphere", "Reset channel", "Gust"];
+    let labels = [
+        "Set atmosphere",
+        "Reset channel",
+        "Gust",
+        "Set time of day",
+        "Reset time of day",
+        "Weather switch",
+        "Trigger strike",
+    ];
     egui::ComboBox::from_label("Action")
         .selected_text(labels[mode])
         .show_ui(ui, |ui| {
@@ -60,15 +83,25 @@ pub(crate) fn action(ui: &mut egui::Ui, cmd: &mut Command) -> bool {
     if choice != mode {
         *cmd = match choice {
             1 => Command::Reset {
-                channel: cmd.channel(),
+                channel: cmd.channel().unwrap_or(Channel::Rain),
                 fade_ticks: 0,
             },
             2 => Command::Gust {
                 strength: 65,
                 ticks: 84,
             },
+            3 => Command::SetTime {
+                time: toki_core::environment::DayPart::Morning,
+                fade_ticks: None,
+            },
+            4 => Command::ResetTime { fade_ticks: None },
+            5 => Command::SetWeather {
+                enabled: true,
+                fade_ticks: 0,
+            },
+            6 => Command::TriggerStrike,
             _ => Command::Set {
-                channel: cmd.channel(),
+                channel: cmd.channel().unwrap_or(Channel::Rain),
                 enabled: Some(true),
                 intensity: None,
                 fade_ticks: 0,
@@ -76,6 +109,26 @@ pub(crate) fn action(ui: &mut egui::Ui, cmd: &mut Command) -> bool {
         };
     }
     match cmd {
+        Command::SetTime { time, fade_ticks } => {
+            super::choice(
+                ui,
+                "Time of day",
+                time,
+                &toki_core::environment::DayPart::ALL,
+            );
+            time_fade(ui, fade_ticks);
+        }
+        Command::ResetTime { fade_ticks } => time_fade(ui, fade_ticks),
+        Command::SetWeather {
+            enabled,
+            fade_ticks,
+        } => {
+            ui.checkbox(enabled, "Weather enabled");
+            fade(ui, fade_ticks);
+        }
+        Command::TriggerStrike => {
+            ui.small("Requires Thunder to be on when this runs.");
+        }
         Command::Set {
             channel,
             enabled,
@@ -126,4 +179,21 @@ pub(crate) fn action(ui: &mut egui::Ui, cmd: &mut Command) -> bool {
 
 fn fade(ui: &mut egui::Ui, ticks: &mut u16) {
     ui.add(egui::DragValue::new(ticks).prefix("Fade ").suffix(" ticks"));
+}
+
+fn transition(ticks: Option<u16>) -> String {
+    match ticks {
+        None => " with scene fade".into(),
+        Some(0) => String::new(),
+        Some(t) => format!(" over {t} ticks"),
+    }
+}
+fn time_fade(ui: &mut egui::Ui, ticks: &mut Option<u16>) {
+    let mut custom = ticks.is_some();
+    ui.checkbox(&mut custom, "Override scene fade");
+    if custom {
+        fade(ui, ticks.get_or_insert(120));
+    } else {
+        *ticks = None;
+    }
 }

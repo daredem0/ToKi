@@ -116,12 +116,10 @@ enum VisualEvent {
 #[derive(Debug, Default, Clone)]
 pub struct VisualState {
     pub tick: u32,
-    atmosphere: Option<Box<AtmosphereState>>,
-    ambient: Option<[Fade; Style::ALL.len()]>,
     last: Option<VisualEvent>,
     groups: BTreeMap<String, Fade>,
     entities: BTreeMap<u32, Option<Preset>>,
-    environment: Option<(Style, Weather)>,
+    environment: crate::environment::EnvironmentState,
     active: Vec<Instance>,
     sequence: u32,
     missing_timelines: BTreeSet<String>,
@@ -141,7 +139,7 @@ impl VisualState {
     /// Apply a live wind preference before advancing visuals. Rendering
     /// itself remains read-only, including when seeking in the editor.
     pub fn sync_wind_limit(&mut self, prefs: &LightingPreferences) {
-        if let Some(state) = &mut self.atmosphere {
+        if let Some(state) = &mut self.environment.atmosphere {
             state.mute_wind(
                 prefs.suppressed[crate::atmosphere::Channel::Wind as usize],
                 self.tick == 0,
@@ -154,27 +152,57 @@ impl VisualState {
         settings: &LightingSettings,
         prefs: &LightingPreferences,
     ) -> Vec<crate::atmosphere::ChannelStatus> {
-        self.atmosphere
+        self.environment
+            .atmosphere
             .as_ref()
             .map(|a| a.inspect(prefs, settings.visual_limits(prefs)))
             .unwrap_or_default()
     }
 
     pub fn set_atmosphere(&mut self, data: Atmosphere) {
-        self.atmosphere = Some(Box::new(AtmosphereState::new(data)));
+        self.environment.atmosphere = Some(Box::new(AtmosphereState::new(data)));
     }
     pub fn apply_atmosphere(&mut self, command: AtmosphereCommand, weather: Weather) {
-        let weather = self.environment.map(|(_, w)| w).unwrap_or(weather);
-        let state = self.atmosphere.get_or_insert_with(|| {
-            Box::new(AtmosphereState::new(Atmosphere::from_weather(weather)))
-        });
-        self.last = (!state.apply(command)).then_some(VisualEvent::Suppressed("wind is off"));
+        self.apply_environment(
+            command,
+            &SceneLighting {
+                weather,
+                ..Default::default()
+            },
+        );
+    }
+
+    pub fn from_environment(
+        daylight: Option<crate::environment::Daylight>,
+        weather: Option<Atmosphere>,
+    ) -> Self {
+        Self {
+            environment: crate::environment::EnvironmentState::new(daylight, weather),
+            ..Default::default()
+        }
+    }
+    pub fn wind_history(&self) -> Vec<f32> {
+        self.environment
+            .atmosphere
+            .as_ref()
+            .map_or_else(Vec::new, |a| a.wind_history())
+    }
+    pub fn take_thunder(&mut self) -> Vec<crate::atmosphere::ThunderEvent> {
+        self.environment
+            .atmosphere
+            .as_mut()
+            .map_or_else(Vec::new, |a| std::mem::take(&mut a.thunder))
+    }
+    pub fn daylight_source(&self) -> String {
+        self.environment.ambient.source()
+    }
+    pub fn apply_environment(&mut self, command: AtmosphereCommand, scene: &SceneLighting) {
+        self.last = (!self.environment.apply(command, scene, self.tick))
+            .then_some(VisualEvent::Suppressed("weather channel is off"));
     }
     pub fn advance(&mut self, exists: impl Fn(u32) -> bool) {
         self.tick = self.tick.wrapping_add(1);
-        if let Some(state) = &mut self.atmosphere {
-            state.advance();
-        }
+        self.environment.advance();
         self.active.retain(|b| {
             self.tick.wrapping_sub(b.start) < b.duration
                 && (!b.follow || b.owner.is_none_or(&exists))
@@ -200,14 +228,9 @@ impl VisualState {
                 let to = color
                     .linear()
                     .map(|v| v * f32::from((*percent).min(800)) / 100.);
-                // The project style is a presentation input. Capture the starting
-                // daylight for each style without pulling settings into gameplay.
-                self.ambient = Some(std::array::from_fn(|i| Fade {
-                    start,
-                    duration: *ticks,
-                    from: self.ambient(scene, Style::ALL[i]),
-                    to,
-                }));
+                self.environment
+                    .ambient
+                    .set_direct(scene, start, *ticks, to);
             }
             SetLightGroup {
                 group,
@@ -231,11 +254,7 @@ impl VisualState {
                 }
             }
             SetEnvironment { style, weather } => {
-                self.environment = Some((*style, *weather));
-                if let Some(state) = &mut self.atmosphere {
-                    state.preset(*weather);
-                }
-                self.ambient = None;
+                self.environment.set_preset(*style, *weather);
             }
             StopEffect { channel } => self.stop(owner, channel),
             PlayEffect {
@@ -304,23 +323,6 @@ impl VisualState {
             .retain(|b| b.channel != channel || b.owner != owner);
         self.last = Some(VisualEvent::Stopped(before - self.active.len()));
     }
-    fn ambient(&self, scene: &SceneLighting, style: Style) -> [f32; 3] {
-        if let Some(f) = &self.ambient {
-            return f[style as usize].at(self.tick);
-        }
-        let daylight = if scene.day_ticks > 0 {
-            let phase = (self.tick % scene.day_ticks) as f32 / scene.day_ticks as f32;
-            0.62 + 0.38 * (phase * std::f32::consts::TAU).cos()
-        } else {
-            1.
-        };
-        let base = if self.environment.is_some() {
-            style.ambient()
-        } else {
-            scene.ambient.unwrap_or_else(|| style.ambient())
-        };
-        base.linear().map(|v| v * daylight)
-    }
     pub fn frame(
         &self,
         settings: &LightingSettings,
@@ -342,20 +344,29 @@ impl VisualState {
         let default = SceneLighting::default();
         let scene = scene.unwrap_or(&default);
         let lit = settings.enabled && !scene.disabled;
-        if !lit && self.atmosphere.is_none() {
+        let daylight = self.environment.ambient.daylight_active(self.tick);
+        if !lit && !daylight && self.environment.atmosphere.is_none() {
             return None;
         }
         let limits = settings.visual_limits(prefs)?;
-        let mut frame = self.base_frame(settings, scene, limits, lit);
+        let environment = self
+            .environment
+            .sample(crate::environment::EnvironmentView {
+                scene,
+                project_style: settings.style,
+                tick: self.tick,
+                lit,
+                prefs,
+                limits,
+                width: bounds.x,
+            });
+        let mut frame = self.base_frame(settings, scene, limits, lit, environment);
         if lit {
             self.add_lamps(&mut frame, scene, limits, &lookup);
         }
         if limits.effects > 0. {
-            if let Some(state) = &self.atmosphere {
-                frame.atmosphere = state.frame(prefs, limits);
-            }
             let steady = frame.lights.len();
-            frame.storm(limits);
+            frame.storm(limits, bounds);
             if lit {
                 let start = frame.lights.len();
                 for b in &self.active {
@@ -365,12 +376,13 @@ impl VisualState {
                     frame.limit_flashes(start);
                 }
             }
-            if let Some(state) = &self.atmosphere {
+            if let Some(state) = &self.environment.atmosphere {
                 let reserved = frame.lights.len().saturating_sub(steady);
                 state.particles(&mut frame, prefs, bounds, reserved);
             }
         }
-        (lit || !frame.lights.is_empty() || frame.atmosphere.has_overlay()).then_some(frame)
+        (lit || daylight || !frame.lights.is_empty() || frame.atmosphere.has_overlay())
+            .then_some(frame)
     }
 
     fn base_frame(
@@ -379,10 +391,14 @@ impl VisualState {
         scene: &SceneLighting,
         limits: Limits,
         lit: bool,
+        environment: crate::environment::EnvironmentFrame,
     ) -> LightingFrame {
-        let (style, weather) = self
-            .environment
-            .unwrap_or((scene.style.unwrap_or(settings.style), scene.weather));
+        let crate::environment::EnvironmentFrame {
+            ambient,
+            atmosphere,
+            style,
+            weather,
+        } = environment;
         let palette = match settings.color_mode {
             _ if !lit => vec![],
             ColorMode::Truecolor => vec![],
@@ -392,23 +408,15 @@ impl VisualState {
             ColorMode::Palette => style.palette(),
         };
         LightingFrame {
-            atmosphere: Default::default(),
+            atmosphere,
             surface_lighting: lit,
-            ambient: if lit {
-                self.ambient(scene, style)
-            } else {
-                [1.; 3]
-            },
+            ambient,
             lights: vec![],
             paint: scene.paint.clone(),
             palette,
             ramps: settings.ramps.clone(),
             dither: settings.dither,
-            weather: if limits.effects == 0. || self.atmosphere.is_some() {
-                Weather::Clear
-            } else {
-                weather
-            },
+            weather,
             tick: self.tick,
             quality: limits.quality,
             debug: DebugView::Final,

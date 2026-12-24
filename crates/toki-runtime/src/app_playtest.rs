@@ -164,6 +164,7 @@ impl Playtest {
             Default::default()
         };
         let mut report = Report {
+            daylight_source: state.daylight_source(),
             atmosphere: state.inspect_atmosphere(&self.lighting, &self.preferences),
             difference: self.session.difference().cloned(),
             scene: state

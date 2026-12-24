@@ -5693,3 +5693,65 @@ fn atmosphere_rule_runs_in_daylight_and_resets_on_reentry() {
     SceneSystem::load(&mut state, "port").unwrap();
     assert_eq!(frame(&state), Some(first));
 }
+
+#[test]
+fn weather_commands_deliver_one_thunder_cue_then_reset_on_reentry() {
+    use toki_core::{atmosphere::*, environment::*, game::AudioEvent};
+    let mut state = GameState::new_empty();
+    let mut scene = scene_with_player("quay", IVec2::ZERO);
+    scene.daylight = Some(Daylight {
+        time: DayPart::Morning,
+        fade_ticks: 2,
+    });
+    scene.atmosphere = Some(
+        serde_json::from_str(
+            r#"{
+        "storm":{"sounds":["roll"]},"lightning":{"enabled":true},"rain":{"enabled":true}
+    }"#,
+        )
+        .unwrap(),
+    );
+    scene.rules.rules.push(base_rule(
+        "storm",
+        RuleTrigger::OnStart,
+        0,
+        vec![
+            RuleAction::Atmosphere(AtmosphereCommand::Set {
+                channel: Channel::Thunder,
+                enabled: Some(true),
+                intensity: None,
+                fade_ticks: 0,
+            }),
+            RuleAction::Atmosphere(AtmosphereCommand::SetTime {
+                time: DayPart::Night,
+                fade_ticks: None,
+            }),
+            RuleAction::Atmosphere(AtmosphereCommand::TriggerStrike),
+        ],
+    ));
+    SceneSystem::add_scene(&mut state, scene);
+    SceneSystem::load(&mut state, "quay").unwrap();
+    let visit = state.scene_visit();
+    let frame = |s: &GameState| {
+        s.lighting_frame(&Default::default(), &Default::default())
+            .unwrap()
+    };
+    let first = frame(&state);
+    let mut sounds = 0;
+    for _ in 0..10 {
+        let r = GameSimulation::tick_fixed(
+            &mut state,
+            UVec2::splat(160),
+            &test_tilemap(),
+            &test_atlas(),
+        );
+        sounds+=r.events.iter().filter(|e|matches!(e,AudioEvent::Thunder(ThunderEvent::Rumble{sound_id,..}) if sound_id=="roll")).count();
+        assert_eq!(frame(&state), frame(&state));
+    }
+    assert_eq!(sounds, 1);
+    assert_eq!(frame(&state).ambient, daylight_at(1320));
+    assert!(frame(&state).atmosphere.rain.is_some());
+    SceneSystem::load(&mut state, "quay").unwrap();
+    assert_ne!(state.scene_visit(), visit);
+    assert_eq!(frame(&state), first);
+}

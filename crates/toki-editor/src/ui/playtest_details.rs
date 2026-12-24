@@ -19,6 +19,8 @@ fn atmosphere_reason(reason: toki_core::atmosphere::HiddenBy) -> &'static str {
         HiddenBy::Effects => "Effects are Off",
         HiddenBy::Particles => "Particle budget is zero",
         HiddenBy::ReducedFlashes => "Reduce flashes is on",
+        HiddenBy::NoSound => "No rumble sound assigned",
+        HiddenBy::ThunderOff => "Thunder is off",
         HiddenBy::ColdEmbers => "Ember heat is zero",
     }
 }
@@ -133,8 +135,9 @@ impl PlaytestPanel {
             };
             ui.colored_label(color, &report.message);
         }
-        if !report.atmosphere.is_empty() {
-            ui.collapsing("Atmosphere", |ui| {
+        if !report.atmosphere.is_empty() || !report.daylight_source.is_empty() {
+            ui.collapsing("Weather & Daylight", |ui| {
+                ui.label(format!("Time of day  {}", report.daylight_source));
                 for status in &report.atmosphere {
                     ui.horizontal(|ui| {
                         ui.label(format!("{:?}", status.channel));

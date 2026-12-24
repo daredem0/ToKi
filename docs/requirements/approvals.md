@@ -1,10 +1,14 @@
 # Proposed changes for owner review
 
-Every proposal here is **open**. The [requirements](README.md) describe the current implementation. Each decision below is independent. Record approval, deferral or rejection by proposal ID, with a date and any change to the proposed wording. Verification is separate from the decision to change behavior.
+All numbered proposals below remain **open**. The [requirements](README.md) describe the current implementation. Each decision below is independent. Record approval, deferral or rejection by proposal ID, with a date and any change to the proposed wording. Verification is separate from the decision to change behavior.
+
+## Feature decision outside the numbered proposals
+
+On 24 December 2026 the owner approved the [weather and daylight design](../SDD_SAD.md#scene-atmosphere) and its implementation. It covers scene-local settings and rules, fixed times, independent weather effects, player preferences and shared preview semantics. A continuous clock and spatial wind field remain future work. This decision leaves the numbered proposals and frozen baseline unchanged.
 
 ## Working draft evidence
 
-These observations reflect work on 23 and 24 December 2026. **No owner decisions have been recorded.** The original cases below retain the rationale for each proposal. See the [editor and game checks](verification.md#editor-refactoring-and-workflow-checks) for the scope of the runs.
+These observations reflect work on 23 and 24 December 2026. **No decisions on the numbered proposals have been recorded.** The original cases below retain the rationale for each proposal. See the [editor and game checks](verification.md#editor-refactoring-and-workflow-checks) for the scope of the runs.
 
 | Proposals | Current implementation and limits |
 | --- | --- |

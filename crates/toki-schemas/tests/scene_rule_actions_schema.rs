@@ -444,3 +444,37 @@ fn atmosphere_rejects_bad_sources_ranges_and_commands_in_schema_and_reader() {
         reject(scene_with_actions(vec![json!({"Atmosphere":action})]));
     }
 }
+
+#[test]
+fn weather_daylight_and_rules_round_trip_without_implicit_conversion() {
+    let schema = compile_scene_schema();
+    let mut scene = scene_with_actions(vec![
+        json!({"Atmosphere":{"SetTime":{"time":"afternoon","fade_ticks":30}}}),
+        json!({"Atmosphere":{"ResetTime":{}}}),
+        json!({"Atmosphere":{"SetWeather":{"enabled":false,"fade_ticks":90}}}),
+        json!({"Atmosphere":{"Set":{"channel":"clouds","intensity":42}}}),
+        json!({"Atmosphere":{"Set":{"channel":"thunder","enabled":true}}}),
+        json!({"Atmosphere":{"Set":{"channel":"rumble","enabled":false}}}),
+        json!({"Atmosphere":"TriggerStrike"}),
+    ]);
+    scene["daylight"] = json!({"time":"night","fade_ticks":120});
+    scene["atmosphere"] = json!({
+        "clouds":{"enabled":true,"cover":55,"sky":{"position":[4,0],"size":[320,46]}},
+        "storm":{"enabled":true,"sounds":["distant"],"rumble":true}
+    });
+    check_reader_and_writer(&schema, scene.clone());
+    for (field, bad) in [
+        ("daylight", json!({"time":"midnight"})),
+        ("atmosphere", json!({"clouds":{"cover":101}})),
+        (
+            "atmosphere",
+            json!({"clouds":{"sky":{"position":[0,0],"size":[0,1]}}}),
+        ),
+        ("atmosphere", json!({"storm":{"sounds":[""]}})),
+    ] {
+        let mut doc = scene.clone();
+        doc[field] = bad;
+        assert_invalid(&schema, &doc);
+        assert!(serde_json::from_value::<toki_core::Scene>(doc).is_err());
+    }
+}

@@ -345,6 +345,8 @@ pub enum Control {
 }
 #[derive(Debug, Default, Serialize, Deserialize)]
 pub struct Report {
+    #[serde(default)]
+    pub daylight_source: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub atmosphere: Vec<crate::atmosphere::ChannelStatus>,
     #[serde(default)]

@@ -89,6 +89,7 @@ pub struct EntityHealthBar {
 /// Audio events that can be triggered by game logic
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AudioEvent {
+    Thunder(crate::atmosphere::ThunderEvent),
     /// Play a one-shot sound effect on a logical channel.
     PlaySound {
         channel: AudioChannel,
@@ -224,6 +225,8 @@ pub struct EffectRuntimeState {
 pub struct RuntimeState {
     #[serde(skip)]
     visuals: crate::lighting::VisualState,
+    #[serde(skip)]
+    scene_visit: u64,
     #[serde(default)]
     input: InputRuntimeState,
     #[serde(default)]
@@ -273,6 +276,15 @@ impl GameState {
         self.runtime.visuals.sync_wind_limit(prefs);
     }
 
+    pub fn scene_visit(&self) -> u64 {
+        self.runtime.scene_visit
+    }
+    pub fn visual_tick(&self) -> u32 {
+        self.runtime.visuals.tick
+    }
+    pub fn daylight_source(&self) -> String {
+        self.runtime.visuals.daylight_source()
+    }
     pub fn inspect_atmosphere(
         &self,
         settings: &crate::lighting::LightingSettings,

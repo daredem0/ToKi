@@ -179,13 +179,7 @@ pub(crate) fn frame_for_world(
     let atmosphere = &editor.atmosphere;
     let tick = atmosphere.preview_tick(scene, if preview { p.tick } else { 0 }, &mut prefs);
     let mut cache = atmosphere.cache.borrow_mut();
-    let state = cache.sample(
-        tick,
-        atmosphere.preview_data(scene),
-        data,
-        effect,
-        atmosphere.test_gust(scene),
-    );
+    let state = cache.sample(tick, atmosphere, scene, data, effect);
     let mut f = state.frame_for_world(settings, &prefs, data, bounds, |id| {
         scene
             .get_entity(id)
@@ -221,6 +215,7 @@ pub(crate) fn interact(
         let old = scene.lighting.as_ref();
         let selected = editor.selected_entity_ids().first().copied();
         let mut open = true;
+        let mut open_weather = false;
         egui::Window::new("Lighting")
             .default_pos(egui::pos2(ui.ctx().screen_rect().right() - 300., 50.))
             .default_width(260.)
@@ -230,8 +225,14 @@ pub(crate) fn interact(
                 if let Some(reason) = &p.error {
                     ui.colored_label(egui::Color32::LIGHT_RED, reason);
                 }
+                if ui.link("Weather & Daylight").clicked() {
+                    open_weather = true;
+                }
                 p.controls(ui, &mut data, selected, scene);
             });
+        if open_weather {
+            open = false;
+        }
         p.open = open;
         p.pointer(response, ctx, &mut data, scene);
         if old.map_or_else(|| data != SceneLighting::default(), |o| *o != data) {
@@ -240,6 +241,9 @@ pub(crate) fn interact(
                 commit(editor, data);
             }
             ui.ctx().request_repaint();
+        }
+        if open_weather {
+            editor.atmosphere.open = true;
         }
         if !open {
             p.drag = None;
@@ -295,16 +299,6 @@ impl Panel {
             if let Some(s) = &mut data.style {
                 choice(ui, "Style", s, Style::ALL);
             }
-            if scene.atmosphere.is_some() {
-                ui.small("Weather is managed in Atmosphere.");
-            } else {
-                choice(ui, "Weather", &mut data.weather, Weather::ALL);
-            }
-            ui.add(
-                egui::DragValue::new(&mut data.day_ticks)
-                    .prefix("Day length ")
-                    .suffix(" ticks"),
-            );
             ui.horizontal(|ui| {
                 if ui.button("Override ambient").clicked() {
                     data.ambient = Some(data.style.unwrap_or_default().ambient());

@@ -137,7 +137,11 @@ impl Burst {
 
 impl LightingFrame {
     /// Storms are local strokes, without full-screen exposure changes.
-    pub(super) fn storm(&mut self, limits: Limits) {
+    pub(super) fn storm(&mut self, limits: Limits, bounds: glam::UVec2) {
+        if let Some(flash) = self.atmosphere.flash {
+            self.illuminate_storm(flash, bounds, limits);
+            return;
+        }
         let age = self.tick % 300;
         let intensity = if self.weather == Weather::Storm {
             1.

@@ -1,7 +1,12 @@
 //! Scene-local, deterministic wind and atmospheric effects.
 //! Watchtower motion ported from Difficile ff5f6e6, src/tui/watchtower/
-//! embers.rs and embers/airflow.rs. See LICENSE-DIFFICILE for the MIT notice.
+//! embers.rs, embers/airflow.rs, lightning.rs and clouds.rs.
+//! See LICENSE-DIFFICILE for the MIT notice.
 
+mod clouds;
+mod storm;
+pub use clouds::CloudFrame;
+pub use storm::{Flash, ThunderEvent};
 mod embers;
 mod flow;
 mod frame;

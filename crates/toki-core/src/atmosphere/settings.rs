@@ -10,16 +10,22 @@ pub enum Channel {
     Fog,
     Leaves,
     Embers,
+    Clouds,
+    Thunder,
+    Rumble,
     Lightning,
 }
 
 impl Channel {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 9] = [
         Self::Wind,
         Self::Rain,
         Self::Fog,
         Self::Leaves,
         Self::Embers,
+        Self::Clouds,
+        Self::Thunder,
+        Self::Rumble,
         Self::Lightning,
     ];
 }
@@ -115,11 +121,29 @@ channel!(Embers {
     depth: Depth = Depth::Mixed, sources: Vec<Region> = vec![],
 });
 channel!(Lightning { strength: u8 = 100 });
+channel!(Clouds {
+    cover: u8 = 45, shadow: u8 = 32, softness: u8 = 55, wind_response: u8 = 70,
+    sky: Option<Region> = None,
+});
+channel!(Storm {
+    frequency: u8 = 50, rumble: bool = true, gain: u8 = 80, sounds: Vec<String> = vec![],
+});
+
+fn is_default<T: Default + PartialEq>(value: &T) -> bool {
+    *value == T::default()
+}
 
 #[derive(Debug, Default, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Atmosphere {
     pub seed: u32,
+    #[serde(skip_serializing_if = "is_default")]
+    pub disabled: bool,
+    #[serde(skip_serializing_if = "is_default")]
+    pub clouds: Clouds,
+    /// Absence retains the fixed cadence for old scenes.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub storm: Option<Storm>,
     pub wind: WindSettings,
     pub rain: Rain,
     pub fog: Fog,
@@ -148,6 +172,15 @@ impl Atmosphere {
 
     pub fn controls(&mut self, channel: Channel) -> (&mut bool, &mut u8) {
         match channel {
+            Channel::Clouds => (&mut self.clouds.enabled, &mut self.clouds.cover),
+            Channel::Thunder => {
+                let s = self.storm.get_or_insert_with(Default::default);
+                (&mut s.enabled, &mut s.frequency)
+            }
+            Channel::Rumble => {
+                let s = self.storm.get_or_insert_with(Default::default);
+                (&mut s.rumble, &mut s.gain)
+            }
             Channel::Wind => (&mut self.wind.enabled, &mut self.wind.strength),
             Channel::Rain => (&mut self.rain.enabled, &mut self.rain.density),
             Channel::Fog => (&mut self.fog.enabled, &mut self.fog.density),
@@ -159,6 +192,10 @@ impl Atmosphere {
 
     pub fn validate(&self) -> Result<(), InvalidAtmosphere> {
         let percentages = [
+            self.clouds.cover,
+            self.clouds.shadow,
+            self.clouds.softness,
+            self.clouds.wind_response,
             self.wind.strength,
             self.wind.gustiness,
             self.wind.squall_frequency,
@@ -184,6 +221,20 @@ impl Atmosphere {
         if percentages.iter().any(|&p| p > 100) {
             return Err(InvalidAtmosphere("percentages must be between 0 and 100"));
         }
+        if self.clouds.sky.is_some_and(|sky| sky.size.contains(&0)) {
+            return Err(InvalidAtmosphere("sky size must be positive"));
+        }
+        if let Some(s) = &self.storm {
+            if s.frequency > 100
+                || s.gain > 100
+                || s.sounds.len() > 16
+                || s.sounds.iter().any(|id| id.trim().is_empty())
+            {
+                return Err(InvalidAtmosphere(
+                    "use 0–100 for thunder and up to 16 non-empty sound IDs",
+                ));
+            }
+        }
         if self.fog.height == 0 {
             return Err(InvalidAtmosphere("fog height must be positive"));
         }
@@ -205,6 +256,21 @@ impl Atmosphere {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, remote = "Self")]
 pub enum AtmosphereCommand {
+    SetTime {
+        time: crate::environment::DayPart,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        fade_ticks: Option<u16>,
+    },
+    ResetTime {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        fade_ticks: Option<u16>,
+    },
+    SetWeather {
+        enabled: bool,
+        #[serde(default)]
+        fade_ticks: u16,
+    },
+    TriggerStrike,
     Set {
         channel: Channel,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -245,10 +311,12 @@ impl AtmosphereCommand {
         }
     }
 
-    pub fn channel(self) -> Channel {
+    pub fn channel(self) -> Option<Channel> {
         match self {
-            Self::Set { channel, .. } | Self::Reset { channel, .. } => channel,
-            Self::Gust { .. } => Channel::Wind,
+            Self::Set { channel, .. } | Self::Reset { channel, .. } => Some(channel),
+            Self::Gust { .. } => Some(Channel::Wind),
+            Self::TriggerStrike => Some(Channel::Thunder),
+            _ => None,
         }
     }
 }

@@ -2,7 +2,7 @@
 use super::*;
 use std::time::Instant;
 use toki_core::{
-    atmosphere::{Atmosphere, AtmosphereCommand, Depth},
+    atmosphere::{Atmosphere, AtmosphereCommand, Depth, Region, Storm},
     graphics::{image::DecodedImage, vertex::QuadVertex},
     lighting::*,
 };
@@ -48,6 +48,18 @@ fn start(case: Case) -> VisualState {
         settings.leaves.enabled = true;
         settings.embers.amount = 100;
         settings.leaves.amount = 100;
+        if case == Case::Spells {
+            settings.clouds.enabled = true;
+            settings.clouds.sky = Some(Region {
+                position: [0; 2],
+                size: [320, 64],
+            });
+            settings.storm = Some(Storm {
+                enabled: true,
+                ..Default::default()
+            });
+            settings.lightning.enabled = true;
+        }
         state.set_atmosphere(settings);
         state.apply_atmosphere(
             AtmosphereCommand::Gust {
@@ -117,6 +129,9 @@ fn profile_atmosphere() {
                 if case == Case::Spells && tick % 12 == 0 {
                     spells(&mut state, &room);
                 }
+                if case == Case::Spells && tick % 60 == 0 {
+                    state.apply_atmosphere(AtmosphereCommand::TriggerStrike, Weather::Clear);
+                }
                 let frame = state.frame(&settings, &Default::default(), Some(&room), |_| None);
                 if let Some(f) = &frame {
                     max_instances = max_instances.max(f.atmosphere.particles.len());
@@ -136,4 +151,62 @@ fn profile_atmosphere() {
             println!("{quality:?} {case:?}  median {}us  p95 {}us  max draws {max_draws}  max instances {max_instances}",times[60],times[113]);
         }
     }
+}
+
+#[test]
+fn cloud_shadow_dims_the_ambient_but_leaves_the_lamp_energy_alone() {
+    let Some((device, queue)) = create_device_and_queue() else {
+        assert!(std::env::var_os("TOKI_REQUIRE_GPU").is_none(), "no adapter");
+        return;
+    };
+    let format = wgpu::TextureFormat::Rgba8UnormSrgb;
+    let mut renderer =
+        SceneRenderer::new(device.clone(), queue.clone(), format, None, None).unwrap();
+    let mut target = OffscreenTarget::new(&device, (64, 64), format).unwrap();
+    let mut world = fixture();
+    world.sprites.clear();
+    let mut data = Atmosphere::default();
+    data.clouds.enabled = true;
+    data.clouds.cover = 100;
+    data.clouds.shadow = 65;
+    let state = VisualState::from_environment(None, Some(data));
+    let room = SceneLighting {
+        lights: vec![Light {
+            position: [32, 32],
+            radius: 48.,
+            intensity: 1.,
+            ..Default::default()
+        }],
+        ..Default::default()
+    };
+    let light = LightingSettings {
+        enabled: true,
+        style: Style::Original,
+        ..Default::default()
+    };
+    let mut frame = state
+        .frame(&light, &Default::default(), Some(&room), |_| None)
+        .unwrap();
+    let mut draw = |frame: &LightingFrame| {
+        renderer.set_lighting(Some(frame.clone()));
+        renderer
+            .render_scene_with_projection(
+                &mut target,
+                &world,
+                Mat4::orthographic_rh(0., 64., 64., 0., -1., 1.),
+            )
+            .unwrap();
+        let pixels = read_pixels(&device, &queue, &target);
+        let red = f32::from(pixels[(32 * 64 + 32) * 4]) / 255.;
+        ((red + 0.055) / 1.055).powf(2.4)
+    };
+    let lit = draw(&frame);
+    let lamp = std::mem::take(&mut frame.lights);
+    let shaded = draw(&frame);
+    frame.atmosphere.clouds = None;
+    let clear = draw(&frame);
+    frame.lights = lamp;
+    let bright = draw(&frame);
+    assert!(shaded < clear && lit > shaded);
+    assert!(((lit - shaded) - (bright - clear)).abs() < 0.002);
 }
