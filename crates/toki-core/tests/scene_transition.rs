@@ -54,6 +54,7 @@ fn player_definition(name: &str) -> EntityDefinition {
             trigger: false,
         },
         audio: AudioDef {
+            cues: None,
             footstep_trigger_distance: 16.0,
             hearing_radius: 100,
             movement_sound_trigger: MovementSoundTrigger::AnimationLoop,

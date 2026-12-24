@@ -404,6 +404,7 @@ fn viewport_resolves_shared_sprite_render_requests_for_static_entities() {
             trigger: true,
         },
         audio: toki_core::entity::AudioDef {
+            cues: None,
             footstep_trigger_distance: 16.0,
             hearing_radius: 64,
             movement_sound_trigger: toki_core::entity::MovementSoundTrigger::Distance,

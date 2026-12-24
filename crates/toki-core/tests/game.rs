@@ -1087,3 +1087,6 @@ fn render_queries_use_directional_clip_tiles_and_flip_left_states() {
         (left_frame.u0, left_frame.u1, left_frame.v0, left_frame.v1)
     );
 }
+
+#[path = "game/combat_audio.rs"]
+mod combat_audio;

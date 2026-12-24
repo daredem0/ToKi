@@ -49,7 +49,27 @@ pub fn refresh_targets(ctx: &egui::Context, editor: &EditorUI, viewport: Option<
     ctx.data_mut(|d| d.insert_temp(egui::Id::new("range-targets"), Arc::new(choices)));
 }
 
-fn choose(ui: &mut egui::Ui, name: &str, value: &mut RuleTarget, choices: &[Choice]) {
+pub(super) fn sound_source(ui: &mut egui::Ui, target: &mut RuleTarget) {
+    let choices = ui
+        .ctx()
+        .data(|d| d.get_temp::<Choices>(egui::Id::new("range-targets")))
+        .unwrap_or_default();
+    choose(ui, TargetPicker::SoundSource, target, &choices);
+    if let RuleTarget::Entity(id) = target {
+        ui.add(egui::DragValue::new(id).prefix("Entity #"));
+    }
+}
+
+enum TargetPicker {
+    SoundSource,
+    Spatial(&'static str),
+}
+
+fn choose(ui: &mut egui::Ui, picker: TargetPicker, value: &mut RuleTarget, choices: &[Choice]) {
+    let name = match picker {
+        TargetPicker::SoundSource => "Source",
+        TargetPicker::Spatial(label) => label,
+    };
     let text = choices
         .iter()
         .find(|c| c.target == *value)
@@ -66,6 +86,10 @@ fn choose(ui: &mut egui::Ui, name: &str, value: &mut RuleTarget, choices: &[Choi
                     (RuleTarget::TriggerOther, "Other participant"),
                 ] {
                     ui.selectable_value(value, key, label);
+                }
+                if matches!(picker, TargetPicker::SoundSource) {
+                    ui.selectable_value(value, RuleTarget::RuleOwner, "Rule owner");
+                    ui.selectable_value(value, RuleTarget::Entity(1), "Entity by ID");
                 }
                 for c in choices.iter().filter(|c| c.target != RuleTarget::Player) {
                     ui.selectable_value(value, c.target, &c.name);
@@ -93,8 +117,8 @@ pub fn edit_check(ui: &mut egui::Ui, condition: &mut RuleCondition) -> bool {
             area,
             inside,
         } => {
-            choose(ui, "From", origin, &choices);
-            choose(ui, "To", target, &choices);
+            choose(ui, TargetPicker::Spatial("From"), origin, &choices);
+            choose(ui, TargetPicker::Spatial("To"), target, &choices);
             ui.horizontal(|ui| {
                 if ui
                     .selectable_label(matches!(area, RangeArea::Circle { .. }), "Circle")
@@ -136,7 +160,7 @@ pub fn edit_check(ui: &mut egui::Ui, condition: &mut RuleCondition) -> bool {
             mode,
             focused,
         } => {
-            choose(ui, "Character", target, &choices);
+            choose(ui, TargetPicker::Spatial("Character"), target, &choices);
             pixels(ui, "Maximum distance", radius);
             ui.horizontal_wrapped(|ui| {
                 for (value, label) in [

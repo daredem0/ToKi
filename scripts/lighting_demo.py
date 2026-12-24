@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import shutil
 
+import demo_audio
 from ashfall import create_forest
 from weather_loop import add_weather_loop
 
@@ -115,11 +116,14 @@ def create(destination, *, weather_loop=False):
             add_weather_loop(bellwake, scene, rules)
 
         copy_project(root / "Bellwake", bellwake, {"01_Hushport": tour})
+        demo_audio.bellwake(bellwake)
         return
 
     copy_project(root / "Bellwake", bellwake, {"01_Hushport": port, "05_Glassworks": glassworks})
     copy_project(root / "StarfallFerry", destination / "StarfallFerry", {"03_TwoBells": stars})
     create_forest(destination / "Ashfall", root / "Bellwake", GUST)
+    demo_audio.bellwake(bellwake)
+    demo_audio.ashfall(destination / "Ashfall")
 
 
 def weather_variant(destination):
@@ -139,7 +143,7 @@ def weather_variant(destination):
     ash["atmosphere"].update({
         "clouds": {"enabled": True, "cover": 54, "shadow": 20,
                    "sky": {"position": [0, 0], "size": [320, 68]}},
-        "storm": {"enabled": True, "frequency": 50, "rumble": False},
+        "storm": {"enabled": True, "frequency": 50, "rumble": True},
         "lightning": {"enabled": True, "strength": 85},
     })
     ash["rules"]["rules"][0]["actions"].append({"Atmosphere": "TriggerStrike"})

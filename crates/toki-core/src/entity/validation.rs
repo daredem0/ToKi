@@ -177,6 +177,7 @@ mod tests {
                 trigger: true,
             },
             audio: AudioDef {
+                cues: None,
                 footstep_trigger_distance: 0.0,
                 hearing_radius: 0,
                 movement_sound_trigger: Default::default(),

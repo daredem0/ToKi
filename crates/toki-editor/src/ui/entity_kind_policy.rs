@@ -41,6 +41,7 @@ pub fn default_grounding_for_kind(kind: EntityKind, size: [u32; 2]) -> EntityGro
 pub fn default_audio_for_kind(kind: EntityKind) -> AudioDef {
     if kind_supports_audio(kind) {
         AudioDef {
+            cues: None,
             footstep_trigger_distance: 32.0,
             hearing_radius: 192,
             movement_sound_trigger: MovementSoundTrigger::Distance,
@@ -49,6 +50,7 @@ pub fn default_audio_for_kind(kind: EntityKind) -> AudioDef {
         }
     } else {
         AudioDef {
+            cues: None,
             footstep_trigger_distance: 0.0,
             hearing_radius: 0,
             movement_sound_trigger: MovementSoundTrigger::Distance,

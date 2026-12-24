@@ -38,7 +38,7 @@ impl ComponentToggles {
 
     /// Check if audio has any meaningful configuration
     fn has_audio_config(audio: &AudioDef) -> bool {
-        !audio.movement_sound.is_empty() || audio.collision_sound.is_some()
+        audio.cues.is_some() || !audio.movement_sound.is_empty() || audio.collision_sound.is_some()
     }
 
     #[cfg_attr(not(test), allow(dead_code))]

@@ -86,10 +86,14 @@ pub fn render_background_music_editor(
             });
     });
 
-    if selected_background_music_track_id != scene.background_music_track_id {
+    let audio = crate::ui::audio::edit_emitters(ui, scene);
+    if audio.is_some() || selected_background_music_track_id != scene.background_music_track_id {
         let before_scene = scene.clone();
         let mut after_scene = before_scene.clone();
         after_scene.background_music_track_id = selected_background_music_track_id;
+        if let Some(audio) = audio {
+            after_scene.audio = audio;
+        }
         return editor_commands::execute(
             ctx.ui_state,
             crate::ui::undo_redo::EditorCommand::update_scene(

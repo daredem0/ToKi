@@ -5755,3 +5755,67 @@ fn weather_commands_deliver_one_thunder_cue_then_reset_on_reentry() {
     assert_ne!(state.scene_visit(), visit);
     assert_eq!(frame(&state), first);
 }
+
+#[test]
+fn play_cue_captures_position_and_skips_unresolved_targets() {
+    let mut state = GameState::new_empty();
+    SceneSystem::spawn_player_at(&mut state, IVec2::new(10, 10));
+    let actions = [
+        r#"{"PlayCue":{"cue":"swing","target":"Player","delay_ticks":3,"gain":63}}"#,
+        r#"{"PlayCue":{"cue":"missing","target":{"Entity":999999}}}"#,
+        r#"{"PlayCue":{"cue":"bell"}}"#,
+    ]
+    .map(|wire| serde_json::from_str::<RuleAction>(wire).unwrap());
+    RuleSystem::set_rules(
+        &mut state,
+        RuleSet {
+            rules: vec![base_rule("audio", RuleTrigger::OnUpdate, 0, actions.into())],
+        },
+    );
+    let result = GameSimulation::tick_fixed(
+        &mut state,
+        UVec2::splat(256),
+        &create_test_tilemap(),
+        &create_test_atlas(),
+    );
+    let [AudioEvent::PlayCue(local), AudioEvent::PlayCue(global)] = &result.events[..] else {
+        panic!("{:?}", result.events)
+    };
+    assert_eq!(local.source, state.world().player_id());
+    assert!(local.position.is_some());
+    assert_eq!((local.gain, local.delay_ticks), (63, 3));
+    assert_eq!(*global, toki_core::audio::CueRequest::global("bell"));
+}
+
+#[test]
+fn cancel_pending_group_is_an_ordered_audio_event() {
+    let mut state = GameState::new_empty();
+    let actions = [
+        r#"{"PlayCue":{"cue":"attack","delay_ticks":15,"cancel_group":"charge"}}"#,
+        r#"{"CancelCueGroup":{"group":"charge"}}"#,
+    ]
+    .map(|wire| serde_json::from_str::<RuleAction>(wire).unwrap());
+    RuleSystem::set_rules(
+        &mut state,
+        RuleSet {
+            rules: vec![base_rule(
+                "charge",
+                RuleTrigger::OnUpdate,
+                0,
+                actions.into(),
+            )],
+        },
+    );
+    let result = GameSimulation::tick_fixed(
+        &mut state,
+        UVec2::splat(256),
+        &create_test_tilemap(),
+        &create_test_atlas(),
+    );
+    let [AudioEvent::PlayCue(q), AudioEvent::CancelCueGroup(group)] = result.events.as_slice()
+    else {
+        panic!("{:?}", result.events)
+    };
+    assert_eq!(q.cancel_group.as_ref(), Some(group));
+    assert_eq!(group.as_str(), "charge");
+}

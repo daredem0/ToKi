@@ -64,6 +64,47 @@
     }
   },
   "definitions": {
+    "cueId": {"type":"string","pattern":"^[a-zA-Z0-9_-]{1,96}$"},
+    "animationState": {
+      "type": "string",
+      "enum": [
+        "Idle", "Walk", "Attack",
+        "IdleDown", "IdleUp", "IdleLeft", "IdleRight",
+        "WalkDown", "WalkUp", "WalkLeft", "WalkRight",
+        "AttackDown", "AttackUp", "AttackLeft", "AttackRight"
+      ]
+    },
+    "actorCues": {
+      "type":"object","additionalProperties":false,
+      "properties":{
+        "swing":{"$ref":"#/definitions/cueId"},
+        "impact":{"$ref":"#/definitions/cueId"},
+        "hurt":{"$ref":"#/definitions/cueId"},
+        "death":{"$ref":"#/definitions/cueId"},
+        "footstep":{"$ref":"#/definitions/cueId"},
+        "collision":{"$ref":"#/definitions/cueId"},
+        "markers":{
+          "type":"array","items":{
+            "type":"object","additionalProperties":false,"required":["state","frame","cue"],
+            "properties":{
+              "state":{"$ref":"#/definitions/animationState"},
+              "frame":{"type":"integer","minimum":0,"maximum":65535},
+              "cue":{"$ref":"#/definitions/cueId"}
+            }
+          }
+        },
+        "weapons":{
+          "type":"array","items":{
+            "type":"object","additionalProperties":false,"required":["item"],
+            "properties":{
+              "item":{"type":"string","pattern":"\\S"},
+              "swing":{"$ref":"#/definitions/cueId"},
+              "impact":{"$ref":"#/definitions/cueId"}
+            }
+          }
+        }
+      }
+    },
     "rendering": {
       "type": "object",
       "required": [
@@ -153,10 +194,12 @@
     },
     "audio": {
       "type": "object",
-      "required": [
-        "footstep_trigger_distance"
+      "anyOf": [
+        {"required":["footstep_trigger_distance"]},
+        {"required":["cues"],"properties":{"cues":{"minProperties":1}}}
       ],
       "properties": {
+        "cues":{"$ref":"#/definitions/actorCues"},
         "footstep_trigger_distance": {
           "type": "number",
           "minimum": 0,

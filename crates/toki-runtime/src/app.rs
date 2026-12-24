@@ -82,24 +82,7 @@ impl Default for RuntimeSplashOptions {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct RuntimeAudioMixOptions {
-    pub master_percent: u8,
-    pub music_percent: u8,
-    pub movement_percent: u8,
-    pub collision_percent: u8,
-}
-
-impl Default for RuntimeAudioMixOptions {
-    fn default() -> Self {
-        Self {
-            master_percent: 100,
-            music_percent: 100,
-            movement_percent: 100,
-            collision_percent: 100,
-        }
-    }
-}
+pub use toki_core::project_runtime::RuntimeAudioMixSettings as RuntimeAudioMixOptions;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RuntimeDisplayOptions {
@@ -486,14 +469,7 @@ impl App {
             &asset_load_plan.preloaded_sfx_names,
         )
         .expect("Failed to initialize audio system");
-        audio_system.set_master_volume_percent(launch_options.audio_mix.master_percent);
-        audio_system.set_channel_volume_percent("music", launch_options.audio_mix.music_percent);
-        audio_system.set_channel_volume_percent("music_a", launch_options.audio_mix.music_percent);
-        audio_system.set_channel_volume_percent("music_b", launch_options.audio_mix.music_percent);
-        audio_system
-            .set_channel_volume_percent("movement", launch_options.audio_mix.movement_percent);
-        audio_system
-            .set_channel_volume_percent("collision", launch_options.audio_mix.collision_percent);
+        audio_system.apply_mix(&launch_options.audio_mix);
         audio_system
     }
 

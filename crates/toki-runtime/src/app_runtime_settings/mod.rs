@@ -1,4 +1,5 @@
 mod adjustments;
+mod audio;
 mod input;
 mod overlay;
 mod presentation;

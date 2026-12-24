@@ -156,6 +156,28 @@ impl ActionChoices<'_> {
                     _ => {}
                 }
             }
+            CancelCueGroup { group } => {
+                if !toki_core::audio::valid_id(group) {
+                    out.push("Choose a valid cancel group".into());
+                }
+            }
+            PlayCue(c) => {
+                if c.cancel_group
+                    .as_ref()
+                    .is_some_and(|id| !toki_core::audio::valid_id(id))
+                {
+                    out.push("Choose a valid cancel group".into());
+                }
+                if !toki_core::audio::valid_id(&c.cue) {
+                    out.push("Choose a sound cue".into());
+                }
+                if c.gain > 100 {
+                    out.push("Gain cannot exceed 100%".into());
+                }
+                if let Some(t) = &c.target {
+                    check_target(out, "PlayCue", t);
+                }
+            }
             PlaySound { sound_id, .. } => {
                 require_text(out, sound_id, "PlaySound requires a non-empty sound id")
             }

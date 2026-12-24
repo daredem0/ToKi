@@ -372,6 +372,16 @@ impl InspectorSystem {
         }
 
         match action {
+            RuleAction::PlayCue(c) => {
+                changed |= ui
+                    .push_id(&id_salt, |ui| crate::ui::audio::action(ui, c))
+                    .inner
+            }
+            RuleAction::CancelCueGroup { group } => {
+                changed |= ui
+                    .push_id(&id_salt, |ui| crate::ui::audio::group(ui, group))
+                    .inner
+            }
             RuleAction::PlaySound { channel, sound_id } => {
                 changed |= Self::render_play_sound_action_editor(
                     ui,

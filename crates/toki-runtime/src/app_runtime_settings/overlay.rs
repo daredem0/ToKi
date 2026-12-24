@@ -71,41 +71,6 @@ pub(crate) enum GraphicsSettingKey {
 }
 
 impl App {
-    pub(super) fn audio_overlay_entries(&self, selected_index: usize) -> Vec<RuntimeOverlayEntry> {
-        vec![
-            RuntimeOverlayEntry {
-                label: "Master".to_string(),
-                value_text: format!("{}%", self.launch_options.audio_mix.master_percent),
-                slider_percent: Some(self.launch_options.audio_mix.master_percent),
-                selected: selected_index == 0,
-            },
-            RuntimeOverlayEntry {
-                label: "Music".to_string(),
-                value_text: format!("{}%", self.launch_options.audio_mix.music_percent),
-                slider_percent: Some(self.launch_options.audio_mix.music_percent),
-                selected: selected_index == 1,
-            },
-            RuntimeOverlayEntry {
-                label: "Movement".to_string(),
-                value_text: format!("{}%", self.launch_options.audio_mix.movement_percent),
-                slider_percent: Some(self.launch_options.audio_mix.movement_percent),
-                selected: selected_index == 2,
-            },
-            RuntimeOverlayEntry {
-                label: "Collision".to_string(),
-                value_text: format!("{}%", self.launch_options.audio_mix.collision_percent),
-                slider_percent: Some(self.launch_options.audio_mix.collision_percent),
-                selected: selected_index == 3,
-            },
-            RuntimeOverlayEntry {
-                label: "Back".to_string(),
-                value_text: "Close".to_string(),
-                slider_percent: None,
-                selected: selected_index == 4,
-            },
-        ]
-    }
-
     pub(super) fn graphics_overlay_entries(
         &self,
         selected_index: usize,

@@ -772,6 +772,7 @@ pub struct EditorUI {
     pub menu_preview_font_families: Vec<String>,
 
     // Collision box visual editor state
+    pub(crate) audio: super::audio::Workspace,
     pub(crate) atmosphere: super::atmosphere::Panel,
     pub(crate) lighting: super::lighting::Panel,
     pub(crate) show_reach: bool,
@@ -1036,6 +1037,7 @@ impl EditorUI {
                 "Serif".to_string(),
                 "Mono".to_string(),
             ],
+            audio: Default::default(),
             atmosphere: Default::default(),
             lighting: Default::default(),
             show_reach: false,
@@ -1233,6 +1235,7 @@ impl EditorUI {
             busy_logo_texture,
         );
 
+        self.audio.show(ctx, context_host.project.as_deref());
         super::playtest::show(
             ctx,
             self,

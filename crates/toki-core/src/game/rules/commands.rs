@@ -151,8 +151,7 @@ impl RuleEvaluationService<'_> {
         StatEffectService::new(
             &mut self.world.entity_manager,
             &mut self.runtime.rules,
-            &mut self.runtime.effects.pending_stat_changes,
-            &mut self.runtime.effects.pending_despawns,
+            &mut self.runtime.effects,
         )
     }
 
@@ -162,6 +161,12 @@ impl RuleEvaluationService<'_> {
         result: &mut GameUpdateResult<AudioEvent>,
     ) {
         match command {
+            AudioCommand::CancelCueGroup(group) => {
+                result.add_event(AudioEvent::CancelCueGroup(group.clone()))
+            }
+            AudioCommand::PlayCue(request) => {
+                result.add_event(AudioEvent::PlayCue(request.clone()))
+            }
             AudioCommand::PlaySound { channel, sound_id } => {
                 result.add_event(AudioEvent::PlaySound {
                     channel: *channel,

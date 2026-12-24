@@ -4146,7 +4146,7 @@ TITLE: Project sound and runtime mixing
 
 [TEXT]
 STATEMENT: >>>
-A cue uses the file stem as its ID. Sound effects and music have separate discovery directories. Scene music and music requested by a rule also have separate playback channels. These requirements describe dispatch and mixing under a working audio backend. Device initialization has its own failure path.
+Raw effects and music use filename stems in separate directories. A cue has its own ID and one or more effect recordings. Scene music and rule music have separate playback channels. A missing output device selects silent playback.
 <<<
 
 [REQUIREMENT]
@@ -4243,7 +4243,7 @@ RELATIONS:
 UID: SYS-219
 STATUS: Draft
 TITLE: Prepare audio for play
-STATEMENT: ToKi shall initialize audio for the selected content root during app construction and preload a common set of effects while retaining the other discovered paths for first use.
+STATEMENT: ToKi shall prepare audio for the selected content root, preload common raw effects and cue alternatives, and continue with silent output and a warning when the device is unavailable.
 COMMENT: >>>
 **Check**  Prepare one common effect and one custom effect. Inspect the resident assets before and after each request and repeat with an unavailable output device.
 
@@ -4317,9 +4317,9 @@ RELATIONS:
 UID: SYS-223
 STATUS: Draft
 TITLE: Set sound levels
-STATEMENT: ToKi shall provide independent master, music, movement and collision percentages in project and player controls.
+STATEMENT: ToKi shall provide independent master, music, movement, collision, effects, combat, environment and UI percentages in project and player controls.
 COMMENT: >>>
-**Check**  Set four different project levels. Adjust each during playback and inspect the resulting channel gains and local settings after restart.
+**Check**  Adjust all eight levels during playback. Inspect channel gains and local settings after restart.
 
 **Source**  `crates/toki-editor/src/ui/inspector/project/runtime.rs`, `crates/toki-core/src/project_runtime.rs#RuntimeAudioMixSettings`, `crates/toki-runtime/src/app_runtime_settings/adjustments.rs`, `crates/toki-runtime/src/app_runtime_persistence.rs`
 
@@ -4366,6 +4366,24 @@ RELATIONS:
   VALUE: NEED-006
 - TYPE: Parent
   VALUE: NEED-040
+
+[REQUIREMENT]
+UID: SYS-298
+STATUS: Draft
+TITLE: Reuse sound cues across a project
+STATEMENT: ToKi shall let creators author, audition and bind reusable one-shots and loops for actors, rules, weather and scene emitters, with the same playback settings in a relocated export.
+COMMENT: >>>
+**Check**  Listen to the two generated projects, move their exported bundles, then compare the resolved clips and settings with the originals.
+
+**Source**  `crates/toki-core/src/audio/mod.rs`, `crates/toki-audio/src/lib.rs`, `crates/toki-editor/src/ui/audio/window.rs`
+
+**Related tests**  `crates/toki-editor/src/project/export_tests.rs#the_atmosphere_showcases_match_after_export_and_relocation`, `crates/toki-runtime/tests/atmosphere_demo.rs#sound_tour_keeps_continuous_layers_and_times_two_rumbles_per_minute`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: NEED-023
+- TYPE: Parent
+  VALUE: NEED-037
 
 [[/SECTION]]
 

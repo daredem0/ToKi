@@ -703,6 +703,7 @@ mod tests {
             .set_projectile(
                 projectile_id,
                 Some(ProjectileState {
+                    impact_cue: None,
                     sheet: "objects".to_string(),
                     object_name: "bullet".to_string(),
                     size: [8, 8],

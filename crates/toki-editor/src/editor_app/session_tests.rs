@@ -308,6 +308,14 @@ fn dirty_tool(app: &mut EditorApp, tool: &str) {
     match tool {
         "sprite" => context::sprite_state_mut(ui).new_canvas(12, 14),
         "animation" => context::animation_state_mut(ui).authoring.dirty = true,
+        "sound cue" => {
+            use toki_core::audio::{Cue, CueKind};
+            ui.audio.edit_draft(Cue::new(
+                "foot".into(),
+                CueKind::OneShot,
+                vec!["step".into()],
+            ));
+        }
         "entity definition" => {
             let def = entity_editor::create_default_definition("pear", "Pear", "item");
             let path = app
@@ -332,7 +340,7 @@ fn specialized_tools_stay_with_their_owner_until_cancel_or_discard() {
         let a = project("A");
         let b = project("B");
         let before = (files_in(a.path()), files_in(b.path()));
-        for tool in ["sprite", "animation", "entity definition"] {
+        for tool in ["sprite", "animation", "entity definition", "sound cue"] {
             let mut app = opened(a.path());
             let owner = app.tabs.ui.project.session;
             dirty_tool(&mut app, tool);

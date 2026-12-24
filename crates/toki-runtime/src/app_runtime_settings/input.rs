@@ -11,7 +11,7 @@ impl App {
 
         let next_selected = match input {
             MenuInput::Up => Some(selected_index.saturating_sub(1)),
-            MenuInput::Down => Some((selected_index + 1).min(4)),
+            MenuInput::Down => Some((selected_index + 1).min(super::audio::BACK)),
             _ => None,
         };
         if let Some(next_selected) = next_selected {
@@ -27,7 +27,7 @@ impl App {
                 self.adjust_audio_setting(selected_index, super::SETTING_STEP_PERCENT as i16)
             }
             MenuInput::Confirm => {
-                if selected_index == 4 {
+                if selected_index == super::audio::BACK {
                     return true;
                 }
             }

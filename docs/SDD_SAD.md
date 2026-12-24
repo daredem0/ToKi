@@ -85,6 +85,7 @@ Supporting crates provide the shared substrate:
 - `toki-schemas`: canonical JSON schema payloads
 - `toki-core`: domain models, asset models, simulation, collision, scene/rule logic, serialization
 - `toki-render`: reusable WGPU rendering infrastructure and text rendering
+- `toki-audio` shares cue scheduling, mixing and playback across both applications
 - `toki-test-fixtures`: shared test utilities and fixtures for unit/integration testing across crates
 
 High-level context:
@@ -99,6 +100,7 @@ flowchart LR
     SCHEMAS[toki-schemas]
     CORE[toki-core]
     RENDER[toki-render]
+    AUDIO[toki-audio]
 
     USER --> EDITOR
     USER --> RUNTIME
@@ -106,6 +108,9 @@ flowchart LR
     EDITOR --> SCHEMAS
     EDITOR --> CORE
     EDITOR --> RENDER
+    EDITOR --> AUDIO
+    RUNTIME --> AUDIO
+    AUDIO --> CORE
     PROJECT --> RUNTIME
     PACK --> RUNTIME
     RUNTIME --> CORE
@@ -122,7 +127,7 @@ Main persisted surfaces:
 - `assets/tilemaps/*.json`: tilemap assets with tile grid plus map-owned object instances
 - `assets/sprites/*.json`: sprite atlases and object sheets
 - `assets/palettes/*.json`: 4-color palette definitions for sprite recoloring
-- `assets/audio/**/*`: music and sound effects (sfx/, music/ subdirectories)
+- `assets/audio/` contains cue recipes in `cues/`, effect recordings in `sfx/` and tracks in `music/`.
 - The per-user ToKi configuration directory holds `toki_editor_config.json` and `views/`. The editor imports the former working-directory configuration once when user preferences are missing.
 - `runtime_config.json`: runtime-local persisted settings (audio mix, display) saved per project
 
@@ -143,7 +148,7 @@ flowchart TD
     L1[Schema Layer<br>toki-schemas]
     L2[Project and Persistence Layer<br>project.toml, scenes, entities, tilemaps, atlases, object sheets]
     L3[Core Domain Layer<br>toki-core]
-    L4[Render Infrastructure Layer<br>toki-render]
+    L4[Presentation Infrastructure<br>toki-render, toki-audio]
     L5[Runtime Shell<br>toki-runtime]
     L6[Editor Shell<br>toki-editor]
 
@@ -164,6 +169,7 @@ flowchart TD
 | Project and persistence | `project.toml`, scene/entity/map/atlas/object-sheet JSON | Authored game content and settings | GPU logic, platform lifecycle |
 | Core domain | `toki-core` | Asset models, runtime state, rules, collision, animation, serialization | egui, winit, WGPU orchestration |
 | Render infrastructure | `toki-render` | Render targets, pipelines, scene snapshots, text layout | gameplay rules, project scanning |
+| Audio infrastructure | `toki-audio` | index clips and cues, schedule requests, mix voices, drive Kira | gameplay and project editing |
 | Runtime shell | `toki-runtime` | startup, resource loading, pack extraction, per-frame execution, audio dispatch | authoring workflows |
 | Editor shell | `toki-editor` | project IO, asset scanning, inspector, scene viewport, map editor, validation | authoritative gameplay semantics |
 
@@ -208,6 +214,7 @@ flowchart TD
     SCHEMAS[crates/toki-schemas]
     CORE[crates/toki-core]
     RENDER[crates/toki-render]
+    AUDIO[crates/toki-audio]
     RUNTIME[crates/toki-runtime]
     EDITOR[crates/toki-editor]
     FIXTURES[crates/toki-test-fixtures]
@@ -215,6 +222,9 @@ flowchart TD
     EDITOR --> SCHEMAS
     EDITOR --> CORE
     EDITOR --> RENDER
+    EDITOR --> AUDIO
+    RUNTIME --> AUDIO
+    AUDIO --> CORE
     RUNTIME --> CORE
     RUNTIME --> RENDER
     FIXTURES --> CORE
@@ -222,8 +232,8 @@ flowchart TD
 
 Practical note:
 
-- the editor depends conceptually on `toki-core`, `toki-render`, and `toki-schemas`
-- the runtime depends on `toki-core` and `toki-render`
+- the editor depends on `toki-core`, `toki-render`, `toki-audio` and `toki-schemas`
+- the runtime depends on `toki-core`, `toki-render` and `toki-audio`
 - `toki-test-fixtures` depends on `toki-core` and provides shared test builders and helpers
 - project files and schema payloads are the shared contract between both applications
 
@@ -237,6 +247,7 @@ Responsibilities:
 - expose `SCHEMA_FILES` for editor validation
 - define the valid serialized shapes for:
   - `scene`
+  - `cue`
   - `entity`
   - `atlas`
   - `map`
@@ -421,7 +432,7 @@ Key areas:
 | `src/systems/game_manager.rs` | key translation and bridge into `GameState` |
 | `src/systems/camera_manager.rs` | follow camera and visible-chunk updates |
 | `src/systems/rendering.rs` | render submission and projection updates |
-| `src/systems/audio_manager.rs` | Kira mixer, preload policy, channel routing, spatial attenuation |
+| `src/systems/audio_manager.rs` | single output device, cue session, legacy SFX channels and scene music |
 | `src/systems/asset_loading.rs` | preload planning and decoded-project caching |
 | `src/systems/frame_limiter.rs` | frame limiting when vsync is disabled |
 | `src/systems/platform.rs` | platform/window hooks |
@@ -438,7 +449,7 @@ Key areas:
 | `scene_name` / `map_name` | starting scene and map |
 | `scene_persistence` | whether to persist scene state |
 | `splash` | splash screen duration, branding, custom logo |
-| `audio_mix` | master, music, movement, collision volume percentages |
+| `audio_mix` | master, music, movement, collision and four cue bus percentages |
 | `display` | resolution, zoom, viewport mode, vsync, target FPS, timing mode, health bars, shadows, palette override, post-process |
 | `transition` | default scene transition effect and duration |
 | `flags` | initial game flag settings |
@@ -675,7 +686,7 @@ Entity definition structure:
 | `RenderingDef` | size, render layer, visibility, shadow, palette override, static object rendering |
 | `AttributesDef` | health, stats, speed, solidity, interactability, AI config, movement profile, projectile, pickup, inventory |
 | `CollisionDef` | collision shape configuration |
-| `AudioDef` | movement sound, collision sound, hearing radius, trigger mode |
+| `AudioDef` | movement and collision files, radius, trigger mode and optional actor cues |
 | `AnimationsDef` | animation clip definitions per state (via `AnimationClipDef`) |
 
 ### 5.3 Map model
@@ -709,37 +720,24 @@ This means map objects are persisted as part of the map asset, not as scene enti
 
 ### 5.4 Audio model
 
-Audio has three layers of control:
+A project can use raw sound IDs and [cue recipes](../crates/toki-schemas/schemas/cue.json) together. The [authoring guide](game-authoring.md#add-sound-cues) covers the editor workflow. Recordings use a filename stem. The separate cue namespace uses the authored ID inside the JSON file.
 
-| Layer | Examples |
-|---|---|
-| project-wide mix | master, music, movement, collision |
-| entity defaults | movement sound, collision sound, hearing radius, trigger mode |
-| scene/map runtime events | actual `AudioEvent::PlaySound` or `BackgroundMusic` dispatch |
+| Boundary | Responsibility |
+| --- | --- |
+| [Core](../crates/toki-core/src/audio/mod.rs) | Portable cue data, validation and typed requests. The simulation owns the order and location of events. |
+| [Catalog](../crates/toki-audio/src/catalog.rs) and [clip bank](../crates/toki-audio/src/output.rs) | Resolve files under the selected content root. Prepare playable alternatives, retaining a stream path for long loop recordings. A missing, ambiguous or undecodable clip produces a diagnostic. |
+| [Planner](../crates/toki-audio/src/planner.rs) | Use the visit and visual tick for delays. Apply ordered cancellations before draining due events. Track cooldown and variation state per cue and source independently of gameplay randomness. |
+| [Mixer](../crates/toki-audio/src/mixer.rs) | Reconcile desired loop slots, allocate up to 64 voices, pan by horizontal displacement and combine distance, trim, event strength, master and bus volume. |
+| [Output](../crates/toki-audio/src/output.rs) | Own handles and report individual completions and failures. Runtime music and legacy channels use the same Kira manager. An unavailable device selects silent output. Tests can record commands or render samples through a capture backend. |
+| [Editor](../crates/toki-editor/src/ui/audio/window.rs) | Keep a project-scoped library and independent audition session. Check the original file before committing edits or replaying undo. |
 
-Movement audio can be emitted from multiple sources:
+**One-shots.** The combat service emits one swing per accepted attack and snapshots the selected impact for each projectile. Stat resolution emits impacts only for weapon damage that actually lowered health. The victim contributes hurt or death before despawn. Movement, AI and rules use the same distance and completed-loop triggers. A footstep or collision cue takes precedence over its corresponding raw file. Frame markers follow every frame entered, including multiple crossings in a tick. Loading a pose does not count as a fresh play.
 
-- direct input-driven movement
-- AI wander movement
-- rule-driven velocity movement
-- animation-loop-triggered locomotion events
+**Continuous layers.** Each advancing update supplies the current weather mix and enabled scene emitters. Weather samples the simulation's rain level and recent wind velocities. A loop's stable slot identifies it across volume, position and listener changes. Short ramps smooth changes. A disappearing slot fades out and a returning slot can resume the same voice during its fade. Failed starts free their reservations. A failed layer waits until reactivation before retrying.
 
-Per-entity audio configuration:
+**Lifetime.** A visit change, clock rewind or explicit restore clears pending audio and stops outgoing voices. A gameplay pause freezes world voices and allows immediate UI cues. Inspect reports recent playback decisions outside the gameplay snapshot. Output completion, failure and mute do not modify game state.
 
-| Setting | Purpose |
-|---|---|
-| `movement_sound` | sound ID to play during movement |
-| `movement_sound_trigger` | `Distance` (every N pixels) or `AnimationLoop` (on animation frame completion) |
-| `footstep_trigger_distance` | distance threshold for distance-based triggers (default: 32.0) |
-| `collision_sound` | sound ID for collision events |
-| `hearing_radius` | spatial attenuation radius in pixels (default: 192) |
-
-Spatial attenuation is listener-relative and currently uses the current player position as the listener.
-
-`AudioEvent` carries channel routing and spatial data:
-
-- `PlaySound { channel: AudioChannel, sound_id, source_position, hearing_radius }` - one-shot sound on `Movement` or `Collision` channel
-- `BackgroundMusic(track_id)` - switch background music track
+**Compatibility.** Raw `PlaySound` movement still overlaps and collision still replaces the previous sound on its channel. Raw attenuation uses sprite origins and the existing hearing radius. Cues use entity centres and an optional pixel radius. `BackgroundMusic` and the existing scene transition code retain ownership of their music channels. The four additional percentages under `runtime.audio.cues` each default to 100.
 
 ### 5.5 Rules model
 
@@ -808,6 +806,8 @@ Supported actions:
 | Action | Purpose |
 |---|---|
 | `PlaySound { channel, sound_id }` | play sound on Movement or Collision channel |
+| `PlayCue` | request a one-shot, optionally at a target, with gain, delay and cancellation group |
+| `CancelCueGroup` | cancel earlier requests still waiting in the named group |
 | `PlayMusic { track_id }` | switch background music |
 | `PlayAnimation { target, state }` | change entity animation |
 | `SetVelocity { target, velocity }` | apply movement velocity |
@@ -1152,7 +1152,7 @@ Behavioral notes:
 
 The [environment module](../crates/toki-core/src/environment/mod.rs) coordinates daylight and weather inside each scene visit’s `VisualState`. The optional scene `daylight` chooses Morning, Lunchtime, Afternoon or Night, mapped to 08:00, 12:00, 16:00 and 22:00 on a cyclic linear RGB curve. A fixed selection holds its time. No world clock advances. The legacy `day_ticks` cycle applies only without a fixed time. Time commands start at the current visible ambient colour. World-space cloud shadows affect ambient illumination before local lights and palette mapping.
 
-A seeded [storm schedule](../crates/toki-core/src/atmosphere/storm.rs) owns the active strike. Presence of `atmosphere.storm` replaces legacy fixed lightning timing. The visual tick advances before ordered rule commands. Sampling frames leaves the simulation unchanged. `GameUpdateResult<AudioEvent>` delivers rumble and cancellation events to a [runtime queue](../crates/toki-runtime/src/systems/thunder.rs) scoped to the visit and visual tick. The editor replays tick-stamped preview commands from checkpoints and discards audio during seeks. Only a deliberate audition opens the editor audio device. Suppressed channels are stored by name and the original six flags are read in their historical order.
+A seeded [storm schedule](../crates/toki-core/src/atmosphere/storm.rs) owns the active strike. Presence of `atmosphere.storm` replaces legacy fixed lightning timing. The visual tick advances before ordered rule commands. Sampling frames leaves the simulation unchanged. `GameUpdateResult<AudioEvent>` delivers rumble and cancellation events to a [shared audio planner](../crates/toki-audio/src/planner.rs) scoped to the visit and visual tick. The editor replays tick-stamped preview commands from checkpoints and discards audio during seeks. Only a deliberate audition opens the editor audio device. Suppressed channels are stored by name and the original six flags are read in their historical order.
 
 The optional scene `atmosphere` block and typed `Atmosphere` rule actions are defined in `toki-core/src/atmosphere/`. Scene entry initializes `VisualState` from the scene seed. The visual tick advances analytic wind fronts, an interpolated history of travel, level transitions and a gust. Rain samples the current air, individual flights use travel since birth with a mass-dependent delay, and fog follows an average of ordinary fronts. The generator never consumes gameplay randomness. Inspect diagnostics travel in the playtest report outside gameplay snapshots.
 
@@ -1831,7 +1831,7 @@ The architecture consists of six layers:
 1. **Schema layer** (`toki-schemas`) - canonical JSON schema definitions
 2. **Persistence layer** - `project.toml`, scene/entity/map/atlas JSON files
 3. **Core domain layer** (`toki-core`) - simulation, collision, rules, entity management, flags, dialogs
-4. **Render infrastructure layer** (`toki-render`) - WGPU pipelines, text layout, render targets, multi-texture sprite batching
+4. **Presentation infrastructure** includes WGPU rendering and text in `toki-render` and sound cue playback in `toki-audio`.
 5. **Runtime shell** (`toki-runtime`) - game execution, audio playback, input handling, settings persistence
 6. **Editor shell** (`toki-editor`) - project management, scene/map editing, asset inspection, entity/animation/sprite/dialog/rule authoring
 

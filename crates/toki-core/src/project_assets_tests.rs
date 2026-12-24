@@ -508,6 +508,7 @@ fn load_entity_definition_from_path_reads_definition_json() {
             trigger: false,
         },
         audio: crate::entity::AudioDef {
+            cues: None,
             footstep_trigger_distance: 0.0,
             hearing_radius: 192,
             movement_sound_trigger: crate::entity::MovementSoundTrigger::Distance,

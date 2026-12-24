@@ -89,6 +89,8 @@ pub struct EntityHealthBar {
 /// Audio events that can be triggered by game logic
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AudioEvent {
+    PlayCue(crate::audio::CueRequest),
+    CancelCueGroup(crate::audio::CueGroupId),
     Thunder(crate::atmosphere::ThunderEvent),
     /// Play a one-shot sound effect on a logical channel.
     PlaySound {
@@ -217,6 +219,7 @@ impl Default for AiRuntimeState {
 
 #[derive(Debug, Default)]
 pub struct EffectRuntimeState {
+    pending_cues: Vec<crate::audio::CueRequest>,
     pending_stat_changes: Vec<StatChangeRequest>,
     pending_despawns: Vec<EntityId>,
 }
@@ -285,6 +288,32 @@ impl GameState {
     pub fn daylight_source(&self) -> String {
         self.runtime.visuals.daylight_source()
     }
+    /// Authored cue positions use the visual centre, including the player's own sounds.
+    pub fn audio_listener(&self) -> Option<glam::IVec2> {
+        self.world.entity_manager.get_player().map(spatial::center)
+    }
+
+    pub fn audio_layers(
+        &self,
+        listener: Option<glam::IVec2>,
+        prefs: &crate::lighting::LightingPreferences,
+    ) -> Vec<crate::audio::LoopLayer> {
+        let mut layers = self.runtime.visuals.weather_layers(listener, prefs);
+        if let Some(scene) = self.scene.scene_manager.active_scene() {
+            layers.extend(scene.audio.layers(
+                |id| {
+                    self.world
+                        .entity_manager
+                        .get_entity(id)
+                        .filter(|e| e.active)
+                        .map(spatial::center)
+                },
+                |name| matches!(self.flag(name), Some(FlagValue::Bool(true))),
+            ));
+        }
+        layers
+    }
+
     pub fn inspect_atmosphere(
         &self,
         settings: &crate::lighting::LightingSettings,

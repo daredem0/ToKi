@@ -113,6 +113,23 @@ pub(super) fn exercise(edit: Editor) {
     let flag = exercise_set_flag(edit);
     let (transition, dialog) = exercise_transition_and_dialog(edit);
     let mut actions = exercise_atmosphere(edit);
+    let mut cue = RuleAction::PlayCue(toki_core::audio::PlayCue {
+        cue: "reed".into(),
+        ..Default::default()
+    });
+    let mut frame = Frame::new(edit);
+    frame.draw(&mut cue);
+    frame.click(&mut cue, "At entity");
+    assert!(
+        matches!(&cue,RuleAction::PlayCue(c) if c.target==Some(toki_core::rules::RuleTarget::Player))
+    );
+    actions.push(cue);
+    let mut cancel = RuleAction::CancelCueGroup {
+        group: "strike".into(),
+    };
+    frame.draw(&mut cancel);
+    assert!(frame.labels.contains_key("Cancel group"));
+    actions.push(cancel);
     actions.extend([flag, dialog, transition]);
     check_round_trip(actions);
 }
@@ -322,4 +339,60 @@ fn exercise_action_history(
         );
     }
     read(ui)
+}
+
+#[test]
+fn sound_library_saves_reversible_recipes_and_refuses_to_overwrite_outside_edits() {
+    use crate::ui::audio::Library;
+    use toki_core::audio::{Cue, CueKind};
+    let project = tempfile::tempdir().unwrap();
+    let path = project.path();
+    let mut lib = Library::open(path);
+    let cue = Cue::new("swish".into(), CueKind::OneShot, vec!["blade".into()]);
+    let file = path.join("assets/audio/cues/swish.json");
+    lib.save(&cue).unwrap();
+    assert_eq!(toki_audio::read_cue(&file).unwrap(), cue);
+    lib.undo().unwrap();
+    assert!(!file.exists());
+    lib.redo().unwrap();
+    let mut change = cue.clone();
+    change.gain_db = -3;
+    lib.save(&change).unwrap();
+    lib.undo().unwrap();
+    assert_eq!(toki_audio::read_cue(&file).unwrap(), cue);
+    let mut external = cue.clone();
+    external.gain_db = -9;
+    std::fs::write(&file, serde_json::to_string(&external).unwrap()).unwrap();
+    // Clip discovery must not rebase an open draft onto a newer document.
+    let source = path.join("more.ogg");
+    std::fs::write(&source, b"recording").unwrap();
+    lib.import(&source).unwrap();
+    assert!(lib.save(&change).is_err());
+    assert_eq!(toki_audio::read_cue(&file).unwrap(), external);
+}
+
+#[test]
+fn sound_library_import_preserves_existing_files_and_rejects_stale_stem_conflicts() {
+    use crate::ui::audio::Library;
+    use std::fs;
+    let project = tempfile::tempdir().unwrap();
+    let files = tempfile::tempdir().unwrap();
+    let mut lib = Library::open(project.path());
+    let sfx = project.path().join("assets/audio/sfx");
+    let source = files.path().join("bell.ogg");
+    fs::write(&source, b"original").unwrap();
+    lib.import(&source).unwrap();
+    assert_eq!(lib.clips, ["bell"]);
+    assert_eq!(fs::read(sfx.join("bell.ogg")).unwrap(), b"original");
+    fs::write(&source, b"replacement").unwrap();
+    assert!(lib.import(&source).is_err());
+    assert_eq!(fs::read(sfx.join("bell.ogg")).unwrap(), b"original");
+
+    // A collaborator adds a different format after the last refresh.
+    fs::write(sfx.join("crackle.wav"), b"keep").unwrap();
+    let incoming = files.path().join("crackle.ogg");
+    fs::write(&incoming, b"duplicate stem").unwrap();
+    assert!(lib.import(&incoming).is_err());
+    assert!(!sfx.join("crackle.ogg").exists());
+    assert_eq!(fs::read(sfx.join("crackle.wav")).unwrap(), b"keep");
 }

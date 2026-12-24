@@ -54,7 +54,11 @@ impl AtmosphereState {
                 return Some(HiddenBy::Player);
             }
         }
-        if ch == Channel::Rumble && self.storm.is_some() && self.settings.storm.is_none() {
+        if ch == Channel::Rumble
+            && self.storm.is_some()
+            && self.settings.storm.is_none()
+            && self.settings.audio.thunder.is_none()
+        {
             return Some(HiddenBy::NoSound);
         }
         if self.level(ch) <= 0. && !(ch == Channel::Thunder && self.thunder_enabled()) {
@@ -67,6 +71,9 @@ impl AtmosphereState {
         if ch == Channel::Rumble {
             if prefs.suppressed[ch as usize] {
                 return Some(HiddenBy::Player);
+            }
+            if self.settings.audio.thunder.is_some() {
+                return None;
             }
             return self
                 .settings

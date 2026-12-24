@@ -45,6 +45,7 @@ pub use ui_layout::{
 };
 
 pub mod animation;
+pub mod audio;
 pub mod value_path;
 pub mod assets {
     pub mod animated_tile;

@@ -32,6 +32,38 @@ pub(super) struct MovementStepContext<'a> {
     pub time_scale: f32,
 }
 
+/// A cue replaces the corresponding legacy slot without affecting the other slot.
+fn emit_contact(
+    entity: &crate::entity::Entity,
+    audio: &crate::entity::EntityAudioComponent,
+    channel: AudioChannel,
+    result: &mut GameUpdateResult<AudioEvent>,
+) {
+    let cues = entity.audio.cues.as_deref();
+    let (cue, sound) = match channel {
+        AudioChannel::Movement => (
+            cues.and_then(|c| c.footstep.as_ref()),
+            &audio.movement_sound,
+        ),
+        AudioChannel::Collision => (
+            cues.and_then(|c| c.collision.as_ref()),
+            &audio.collision_sound,
+        ),
+    };
+    if let Some(cue) = cue {
+        let request = crate::audio::CueRequest::global(cue.clone())
+            .at(entity.id, super::spatial::center(entity));
+        result.add_event(AudioEvent::PlayCue(request));
+    } else if let Some(id) = sound.as_deref().filter(|id| !id.is_empty()) {
+        result.add_event(AudioEvent::PlaySound {
+            channel,
+            sound_id: id.to_owned(),
+            source_position: Some(entity.position),
+            hearing_radius: Some(audio.hearing_radius),
+        });
+    }
+}
+
 impl MovementSystem {
     pub(crate) fn process_input_scaled(
         state: &mut GameState,
@@ -308,46 +340,21 @@ impl<'a> MovementService<'a> {
         collided_with: Option<EntityId>,
         result: &mut GameUpdateResult<AudioEvent>,
     ) {
-        let source_position = self
+        if let Some((entity, audio)) = self
             .world
             .entity_manager
-            .get_entity(entity_id)
-            .map(|entity| entity.position);
-        let Some(entity_audio) = self
-            .world
-            .entity_manager
-            .storage_mut()
-            .audio_component_mut(entity_id)
-        else {
-            // Record collision event even without audio component
-            self.runtime.rules.frame_collisions.push(CollisionEvent {
-                entity_a: entity_id,
-                entity_b: collided_with,
-            });
-            return;
-        };
-
-        let collision_started = !entity_audio.last_collision_state;
-        if collision_started {
-            if let Some(collision_sound) = entity_audio
-                .collision_sound
-                .as_deref()
-                .filter(|sound_id| !sound_id.is_empty())
-            {
-                result.add_event(AudioEvent::PlaySound {
-                    channel: AudioChannel::Collision,
-                    sound_id: collision_sound.to_string(),
-                    source_position,
-                    hearing_radius: Some(entity_audio.hearing_radius),
-                });
+            .get_entity_with_audio_mut(entity_id)
+        {
+            if std::mem::replace(&mut audio.last_collision_state, true) {
+                return;
             }
-            // Record collision event (with or without entity context)
-            self.runtime.rules.frame_collisions.push(CollisionEvent {
-                entity_a: entity_id,
-                entity_b: collided_with,
-            });
+            emit_contact(entity, audio, AudioChannel::Collision, result);
         }
-        entity_audio.last_collision_state = true;
+        // Collision rules also apply to actors with no assigned sound.
+        self.runtime.rules.frame_collisions.push(CollisionEvent {
+            entity_a: entity_id,
+            entity_b: collided_with,
+        });
     }
 
     pub(super) fn movement_distance(from: glam::IVec2, to: glam::IVec2) -> f32 {
@@ -365,59 +372,28 @@ impl<'a> MovementService<'a> {
             return;
         }
 
-        let source_position = self
+        let Some((entity, audio)) = self
             .world
             .entity_manager
-            .get_entity(entity_id)
-            .map(|entity| entity.position);
-        let Some(entity_audio) = self
-            .world
-            .entity_manager
-            .storage_mut()
-            .audio_component_mut(entity_id)
+            .get_entity_with_audio_mut(entity_id)
         else {
             return;
         };
-
-        entity_audio.footstep_distance_accumulator += distance_moved;
-
-        if matches!(
-            entity_audio.movement_sound_trigger,
-            MovementSoundTrigger::Distance
-        ) {
-            if entity_audio.footstep_trigger_distance <= 0.0 {
-                if let Some(movement_sound) = entity_audio
-                    .movement_sound
-                    .as_deref()
-                    .filter(|sound_id| !sound_id.is_empty())
-                {
-                    result.add_event(AudioEvent::PlaySound {
-                        channel: AudioChannel::Movement,
-                        sound_id: movement_sound.to_string(),
-                        source_position,
-                        hearing_radius: Some(entity_audio.hearing_radius),
-                    });
-                }
-                return;
-            }
-
-            while entity_audio.footstep_distance_accumulator
-                >= entity_audio.footstep_trigger_distance
-            {
-                if let Some(movement_sound) = entity_audio
-                    .movement_sound
-                    .as_deref()
-                    .filter(|sound_id| !sound_id.is_empty())
-                {
-                    result.add_event(AudioEvent::PlaySound {
-                        channel: AudioChannel::Movement,
-                        sound_id: movement_sound.to_string(),
-                        source_position,
-                        hearing_radius: Some(entity_audio.hearing_radius),
-                    });
-                }
-                entity_audio.footstep_distance_accumulator -=
-                    entity_audio.footstep_trigger_distance;
+        audio.footstep_distance_accumulator += distance_moved;
+        if audio.movement_sound_trigger != MovementSoundTrigger::Distance {
+            return;
+        }
+        let distance = audio.footstep_trigger_distance;
+        if distance <= 0. {
+            emit_contact(entity, audio, AudioChannel::Movement, result);
+            return;
+        }
+        while audio.footstep_distance_accumulator >= distance {
+            let previous = audio.footstep_distance_accumulator;
+            audio.footstep_distance_accumulator -= distance;
+            emit_contact(entity, audio, AudioChannel::Movement, result);
+            if audio.footstep_distance_accumulator == previous {
+                break;
             }
         }
     }
@@ -432,46 +408,22 @@ impl<'a> MovementService<'a> {
             return;
         }
 
-        let source_position = self
+        let Some((entity, audio)) = self
             .world
             .entity_manager
-            .get_entity(entity_id)
-            .map(|entity| entity.position);
-        let Some(entity_audio) = self
-            .world
-            .entity_manager
-            .storage_mut()
-            .audio_component_mut(entity_id)
+            .get_entity_with_audio_mut(entity_id)
         else {
             return;
         };
-
-        if !matches!(
-            entity_audio.movement_sound_trigger,
-            MovementSoundTrigger::AnimationLoop
-        ) || entity_audio.footstep_distance_accumulator <= 0.0
+        if audio.movement_sound_trigger != MovementSoundTrigger::AnimationLoop
+            || audio.footstep_distance_accumulator <= 0.
         {
             return;
         }
-
-        let Some(movement_sound) = entity_audio
-            .movement_sound
-            .as_deref()
-            .filter(|sound_id| !sound_id.is_empty())
-        else {
-            entity_audio.footstep_distance_accumulator = 0.0;
-            return;
-        };
-
         for _ in 0..completed_loops {
-            result.add_event(AudioEvent::PlaySound {
-                channel: AudioChannel::Movement,
-                sound_id: movement_sound.to_string(),
-                source_position,
-                hearing_radius: Some(entity_audio.hearing_radius),
-            });
+            emit_contact(entity, audio, AudioChannel::Movement, result);
         }
-        entity_audio.footstep_distance_accumulator = 0.0;
+        audio.footstep_distance_accumulator = 0.;
     }
 
     /// Process input and update player position

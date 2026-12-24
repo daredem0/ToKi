@@ -6,6 +6,8 @@ All numbered proposals below remain **open**. The [requirements](README.md) desc
 
 On 24 December 2026 the owner approved the [weather and daylight design](../SDD_SAD.md#scene-atmosphere) and its implementation. It covers scene-local settings and rules, fixed times, independent weather effects, player preferences and shared preview semantics. A continuous clock and spatial wind field remain future work. This decision leaves the numbered proposals and frozen baseline unchanged.
 
+On 24 December 2026 the owner requested implementation of the [sound cue design](../SDD_SAD.md#54-audio-model) for combat, weather and reusable effects. SYS-298, CORE-276–277, EDIT-526–527, RUN-189–190 and DATA-151 record the draft behavior. DATA-096 and DATA-126 describe cue-only actor definitions. The legacy movement sound question in A12 remains open. Silent device fallback implements the behavior proposed in A49 without recording separate approval of that numbered proposal. Existing raw channels and scene music remain available.
+
 ## Working draft evidence
 
 These observations reflect work on 23 and 24 December 2026. **No decisions on the numbered proposals have been recorded.** The original cases below retain the rationale for each proposal. See the [editor and game checks](verification.md#editor-refactoring-and-workflow-checks) for the scope of the runs.

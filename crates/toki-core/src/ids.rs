@@ -90,3 +90,6 @@ string_id!(DialogId);
 string_id!(EntityDefName);
 string_id!(UiLayoutId);
 string_id!(UiWidgetId);
+string_id!(CueId);
+string_id!(CueGroupId);
+string_id!(ClipId);

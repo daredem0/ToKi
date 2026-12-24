@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ToKi sound cue",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "id", "kind", "clips"],
+  "properties": {
+    "version": {"const": 1},
+    "id": {"$ref": "#/definitions/id"},
+    "kind": {"enum": ["one_shot", "loop"]},
+    "clips": {
+      "type": "array", "uniqueItems": true, "minItems": 1, "maxItems": 64,
+      "items": {"type": "string", "pattern": "^[^/\\\\]*[^/\\\\\\s][^/\\\\]*$"}
+    },
+    "bus": {"enum": ["effects", "combat", "environment", "ui"]},
+    "selection": {"enum": ["shuffle_bag", "random", "sequential"]},
+    "gain_db": {"type": "integer", "minimum": -60, "maximum": 12},
+    "gain_variation_db": {"type": "integer", "minimum": 0, "maximum": 12},
+    "pitch_cents": {
+      "type": "array", "minItems": 2, "maxItems": 2,
+      "items": {"type": "integer", "minimum": -1200, "maximum": 1200}
+    },
+    "radius_px": {"type": "integer", "minimum": 1, "maximum": 4294967295},
+    "cooldown_ticks": {"type": "integer", "minimum": 0, "maximum": 65535},
+    "fade_ms": {"type": "integer", "minimum": 0, "maximum": 65535},
+    "priority": {"type": "integer", "minimum": 0, "maximum": 100},
+    "limit": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "scope": {"enum": ["source", "cue"]},
+        "voices": {"type": "integer", "minimum": 1, "maximum": 64},
+        "overflow": {"enum": ["replace_oldest", "ignore"]},
+        "group": {"$ref": "#/definitions/id"}
+      }
+    }
+  },
+  "definitions": {
+    "id": {"type": "string", "pattern": "^[a-zA-Z0-9_-]{1,96}$"}
+  }
+}

@@ -4307,7 +4307,7 @@ RELATIONS:
 UID: CORE-213
 STATUS: Draft
 TITLE: Return audio in update order
-STATEMENT: The simulation shall include queued play-sound and background music events in the game update result for dispatch in insertion order.
+STATEMENT: The simulation shall return ordered events for raw sounds, background music, cue requests, cancellations and thunder in the game update result.
 COMMENT: >>>
 **Check**  Combine rule music, movement and collision requests. Compare the returned event list and dispatch order with the order in which the requests were queued.
 
@@ -4322,6 +4322,40 @@ RELATIONS:
   VALUE: SYS-222
 - TYPE: Parent
   VALUE: SYS-193
+
+[REQUIREMENT]
+UID: CORE-276
+STATUS: Draft
+TITLE: Emit actor sounds at the action
+STATEMENT: The simulation shall emit a swing for an accepted attack, preserve the impact selection in flight and emit impacts and hurt or death at the damaged actor before despawn.
+COMMENT: >>>
+**Check**  Miss, cleave two targets and swap weapons while a projectile travels. Compare the number of swings with the reactions and verify that lethal hits replace hurt with death.
+
+**Source**  `crates/toki-core/src/game/combat.rs#begin_attack`, `crates/toki-core/src/game/stat_effects.rs#emit_reaction`
+
+**Related tests**  `crates/toki-core/tests/game/combat_audio.rs#miss_swings_once_and_a_rejected_attack_is_silent`, `crates/toki-core/tests/game/combat_audio.rs#cleave_emits_one_swing_and_each_impact_at_its_victim_before_despawn`, `crates/toki-core/tests/game/combat_audio.rs#projectile_keeps_its_impact_after_inventory_changes`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-298
+
+[REQUIREMENT]
+UID: CORE-277
+STATUS: Draft
+TITLE: Follow authored sound triggers
+STATEMENT: The simulation shall prefer a matching footstep or collision cue to the corresponding raw file, request markers on each entered animation frame and capture a targeted rule sound at its source position.
+COMMENT: >>>
+**Check**  Cross three animation frames in one update. Restore the pose and move the actor after a delayed rule request. Compare captured positions and check for doubled events.
+
+**Source**  `crates/toki-core/src/game/movement.rs#emit_contact`, `crates/toki-core/src/game/simulation.rs#advance_animations`, `crates/toki-core/src/game/rules/actions.rs`
+
+**Related tests**  `crates/toki-core/tests/game/combat_audio.rs#animation_cues_follow_crossed_frames_exactly_once_and_do_not_replay_after_load`, `crates/toki-core/tests/game/combat_audio.rs#step_and_collision_cues_replace_only_the_corresponding_raw_slot`, `crates/toki-core/tests/rules.rs#play_cue_captures_position_and_skips_unresolved_targets`, `crates/toki-core/tests/game/combat_audio.rs#looping_animation_reports_each_frame_entry_across_multiple_crossings`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-298
+- TYPE: Parent
+  VALUE: SYS-215
 
 [[/SECTION]]
 

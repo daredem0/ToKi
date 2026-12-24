@@ -6,6 +6,7 @@ use super::GameState;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct StatChangeRequest {
+    pub(super) impact: Option<crate::audio::CueId>,
     pub(super) target_entity_id: EntityId,
     pub(super) stat_id: String,
     pub(super) delta: i32,
@@ -16,22 +17,19 @@ pub(super) struct StatChangeRequest {
 pub(super) struct StatEffectService<'a> {
     entity_manager: &'a mut EntityManager,
     rule_runtime: &'a mut RuleRuntimeState,
-    pending_stat_changes: &'a mut Vec<StatChangeRequest>,
-    pending_despawns: &'a mut Vec<EntityId>,
+    effects: &'a mut super::EffectRuntimeState,
 }
 
 impl<'a> StatEffectService<'a> {
     pub(super) fn new(
         entity_manager: &'a mut EntityManager,
         rule_runtime: &'a mut RuleRuntimeState,
-        pending_stat_changes: &'a mut Vec<StatChangeRequest>,
-        pending_despawns: &'a mut Vec<EntityId>,
+        effects: &'a mut super::EffectRuntimeState,
     ) -> Self {
         Self {
             entity_manager,
             rule_runtime,
-            pending_stat_changes,
-            pending_despawns,
+            effects,
         }
     }
 
@@ -41,10 +39,21 @@ impl<'a> StatEffectService<'a> {
         amount: i32,
         source_entity_id: Option<EntityId>,
     ) {
-        self.pending_stat_changes.push(StatChangeRequest {
+        self.queue_hit(entity_id, amount, source_entity_id, None);
+    }
+
+    pub(super) fn queue_hit(
+        &mut self,
+        entity_id: EntityId,
+        amount: i32,
+        source_entity_id: Option<EntityId>,
+        impact: Option<crate::audio::CueId>,
+    ) {
+        self.effects.pending_stat_changes.push(StatChangeRequest {
             target_entity_id: entity_id,
             stat_id: HEALTH_STAT_ID.to_string(),
             delta: -amount,
+            impact,
             origin: None,
             source_entity_id,
         });
@@ -58,10 +67,11 @@ impl<'a> StatEffectService<'a> {
         let max = combat.base_stat(HEALTH_STAT_ID).unwrap_or(0);
         let capped_heal = amount.min(max - current);
         if capped_heal > 0 {
-            self.pending_stat_changes.push(StatChangeRequest {
+            self.effects.pending_stat_changes.push(StatChangeRequest {
                 target_entity_id: entity_id,
                 stat_id: HEALTH_STAT_ID.to_string(),
                 delta: capped_heal,
+                impact: None,
                 origin: None,
                 source_entity_id: None,
             });
@@ -135,7 +145,7 @@ impl<'a> StatEffectService<'a> {
     }
 
     pub(super) fn resolve_pending_stat_changes(&mut self) {
-        let pending_stat_changes = std::mem::take(self.pending_stat_changes);
+        let pending_stat_changes = std::mem::take(&mut self.effects.pending_stat_changes);
         if pending_stat_changes.is_empty() {
             return;
         }
@@ -186,6 +196,12 @@ impl<'a> StatEffectService<'a> {
                 new_value
             );
 
+            if change.stat_id == HEALTH_STAT_ID
+                && previous_value.is_some_and(|hp| hp > 0 && new_value < hp)
+            {
+                self.emit_reaction(change.target_entity_id, change.impact, new_value <= 0);
+            }
+
             if change.stat_id == HEALTH_STAT_ID && change.delta < 0 {
                 self.rule_runtime.frame_damage_events.push(DamageEvent {
                     victim: change.target_entity_id,
@@ -209,11 +225,29 @@ impl<'a> StatEffectService<'a> {
 
         despawn_ids.sort_unstable();
         despawn_ids.dedup();
-        self.pending_despawns.extend(despawn_ids);
+        self.effects.pending_despawns.extend(despawn_ids);
+    }
+
+    fn emit_reaction(&mut self, id: EntityId, impact: Option<crate::audio::CueId>, lethal: bool) {
+        let Some(target) = self.entity_manager.get_entity(id) else {
+            return;
+        };
+        let reaction = target.audio.cues.as_ref().and_then(|c| {
+            if lethal {
+                c.death.clone()
+            } else {
+                c.hurt.clone()
+            }
+        });
+        for cue in [impact, reaction].into_iter().flatten() {
+            self.effects
+                .pending_cues
+                .push(crate::audio::CueRequest::global(cue).at(id, super::spatial::center(target)));
+        }
     }
 
     pub(super) fn flush_pending_despawns(&mut self) {
-        let pending_despawns = std::mem::take(self.pending_despawns);
+        let pending_despawns = std::mem::take(&mut self.effects.pending_despawns);
         for entity_id in pending_despawns {
             self.entity_manager.despawn_entity(entity_id);
         }
@@ -225,8 +259,7 @@ impl GameState {
         StatEffectService::new(
             &mut self.world.entity_manager,
             &mut self.runtime.rules,
-            &mut self.runtime.effects.pending_stat_changes,
-            &mut self.runtime.effects.pending_despawns,
+            &mut self.runtime.effects,
         )
     }
 
@@ -271,19 +304,14 @@ mod tests {
             .apply_stat_delta(crate::entity::HEALTH_STAT_ID, -40);
 
         let mut rule_runtime = RuleRuntimeState::default();
-        let mut pending_stat_changes = Vec::new();
-        let mut pending_despawns = Vec::new();
-        let mut service = StatEffectService::new(
-            &mut entity_manager,
-            &mut rule_runtime,
-            &mut pending_stat_changes,
-            &mut pending_despawns,
-        );
+        let mut effects = crate::game::EffectRuntimeState::default();
+        let mut service =
+            StatEffectService::new(&mut entity_manager, &mut rule_runtime, &mut effects);
 
         service.queue_capped_heal(entity_id, 100);
 
-        assert_eq!(pending_stat_changes.len(), 1);
-        assert_eq!(pending_stat_changes[0].delta, 40);
+        assert_eq!(effects.pending_stat_changes.len(), 1);
+        assert_eq!(effects.pending_stat_changes[0].delta, 40);
     }
 
     #[test]
@@ -305,25 +333,24 @@ mod tests {
             },
         );
         let mut rule_runtime = RuleRuntimeState::default();
-        let mut pending_stat_changes = vec![super::StatChangeRequest {
-            origin: None,
-            target_entity_id: entity_id,
-            stat_id: crate::entity::HEALTH_STAT_ID.to_string(),
-            delta: -10,
-            source_entity_id: Some(99),
-        }];
-        let mut pending_despawns = Vec::new();
-        let mut service = StatEffectService::new(
-            &mut entity_manager,
-            &mut rule_runtime,
-            &mut pending_stat_changes,
-            &mut pending_despawns,
-        );
+        let mut effects = crate::game::EffectRuntimeState {
+            pending_stat_changes: vec![super::StatChangeRequest {
+                impact: None,
+                origin: None,
+                target_entity_id: entity_id,
+                stat_id: crate::entity::HEALTH_STAT_ID.to_string(),
+                delta: -10,
+                source_entity_id: Some(99),
+            }],
+            ..Default::default()
+        };
+        let mut service =
+            StatEffectService::new(&mut entity_manager, &mut rule_runtime, &mut effects);
 
         service.resolve_pending_stat_changes();
 
         assert_eq!(rule_runtime.frame_damage_events.len(), 1);
         assert_eq!(rule_runtime.frame_death_events.len(), 1);
-        assert_eq!(pending_despawns, vec![entity_id]);
+        assert_eq!(effects.pending_despawns, vec![entity_id]);
     }
 }

@@ -20,6 +20,7 @@ use toki_core::{
     Scene,
 };
 
+mod audio;
 #[path = "validation/icons.rs"]
 mod icons;
 pub(crate) mod layout;
@@ -105,17 +106,35 @@ impl AssetValidator {
 
     pub(crate) fn validate_project_assets(&self, assets: &ProjectAssets) -> ValidationReport {
         let mut report = ValidationReport::default();
+        let catalog = audio::scan(&assets.project_path, self, &mut report);
         for asset in assets.scenes.values() {
-            self.validate_and_log_file(&mut report, &asset.path, "scene", |scene: Scene, _| {
-                log_scene_warnings(&asset.path, &scene);
-            });
+            self.validate_and_log_file(
+                &mut report,
+                &asset.path,
+                "scene",
+                |scene: Scene, issues| {
+                    audio::Bindings {
+                        catalog: &catalog,
+                        issues,
+                    }
+                    .scene(&scene);
+                    log_scene_warnings(&asset.path, &scene);
+                },
+            );
         }
         for asset in assets.entities.values() {
             self.validate_and_log_file(
                 &mut report,
                 &asset.path,
                 "entity",
-                |def: EntityDefinition, _| {
+                |def: EntityDefinition, issues| {
+                    audio::Bindings {
+                        catalog: &catalog,
+                        issues,
+                    }
+                    .actor("", def.audio.cues.as_deref(), || {
+                        def.animations.frame_counts()
+                    });
                     for warning in validate_entity_definition_warnings(&def) {
                         tracing::warn!("{} — {warning}", asset.path.display());
                     }

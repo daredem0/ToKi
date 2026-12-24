@@ -67,6 +67,7 @@ ToKi is under active development. Try the [lighting and atmosphere demos](#light
 - **Sprite Editor**: full pixel-level editor with brush, eraser, fill, line, rectangle, ellipse, magic erase, color picker, outline tool, selection (drag, float, paste preview), symmetry, dithered painting, undo/redo, dual-canvas, canvas resize/crop, import/merge, palette conversion
 - **Animation Editor**: atlas preview, clip management, frame duration editing, live playback preview
 - **Entity Editor**: entity browsing, category filtering, property editing, sprite/audio dropdown selection
+- **Sound cues** let you audition recordings, vary attacks and reactions, and mix positional effects with continuous weather.
 - **Dialog Editor**: standalone dialog asset authoring with node graph, branching conditions, and styling controls
 - **UI Layout Editor**: visual canvas for authoring runtime HUD layouts with drag/resize, widget inspection, and shared editor/runtime scaling
 - **Rule Graph Editor**: visual node-based rule authoring with expression validation and flag condition editing
@@ -96,6 +97,7 @@ toki/
 │   ├── toki-core       # Shared game logic, asset/runtime models, UI composition, rules
 │   ├── toki-schemas    # Canonical JSON schemas for asset validation
 │   ├── toki-render     # WGPU rendering backend and low-level GPU integration
+│   ├── toki-audio      # Shared cue playback, mixing and editor audition
 │   ├── toki-runtime    # Runtime app shell, input loop, audio, loading, pack startup
 │   └── toki-editor     # GUI editor, viewport tools, inspectors, project workflow
 ├── example_project/    # Playable games and sample projects for testing
@@ -157,7 +159,7 @@ target/debug/toki-runtime --project "$PWD/target/weather-demo/Bellwake" --scene 
 target/debug/toki-runtime --project "$PWD/target/weather-demo/Ashfall" --scene Ashfall --window-scale 2 --hide-stats
 ```
 
-In Hushport, finish the conversation and ring the bell with **E**. Afternoon fades into night over three seconds as the rain continues. In Ashfall, watch cloud banks drift across the moon. A storm can flash without rain. Press **E** to trigger a strike and stir the embers. The demo has no thunder recording. To hear rumble, open **Weather & Daylight → Thunder**, enable **Rumble** and select a project sound effect.
+In Hushport, finish the conversation and ring the bell with **E**. Afternoon fades into night over three seconds as the rain continues. In Ashfall, watch cloud banks drift across the moon. Press **E** to stir the embers and trigger a dry lightning strike. The rumble follows after a distance-dependent delay.
 
 #### Watch one minute in Hushport
 
@@ -171,6 +173,23 @@ target/debug/toki-runtime --project "$PWD/target/weather-loop/Bellwake" --scene 
 Morning mist lifts into a clear day. A lunchtime breeze carries leaves and clouds across the square. Afternoon showers turn into a thunderstorm. By the 50-second mark the sky is clear and the lanterns light the harbor. The last four seconds fade back to morning.
 
 The strip along the bottom shows the current conditions and elapsed time. Each cycle takes 60 seconds of play. The scene stays loaded, so wind and particles keep moving across the minute boundary. **F2 → Atmosphere** can hide individual effects. Use **Reduce flashes** to skip the lightning. The [authoring guide](docs/game-authoring.md#watch-one-minute-in-hushport) shows how to edit the sequence using scene rules.
+
+#### Hear the sound cues
+
+The generator includes [recordings for the demos](scripts/demo_audio/README.md). If you have an earlier copy, generate a fresh one. Use the forecast clock in Hushport to follow the mix. The breeze picks up at 11 seconds, rain begins at 28 seconds and the downpour starts at 34 seconds. Thunder follows the flashes at 38 and 44 seconds.
+
+```bash
+python3 -B scripts/lighting_demo.py --weather-loop target/sound-loop
+target/debug/toki-runtime --project "$PWD/target/sound-loop/Bellwake" --scene 01_Hushport --hide-stats --window-scale 2
+
+python3 -B scripts/lighting_demo.py --weather target/sound-demo
+target/debug/toki-runtime --project "$PWD/target/sound-demo/Bellwake" --scene 05_Glassworks --hide-stats --window-scale 2
+target/debug/toki-runtime --project "$PWD/target/sound-demo/Ashfall" --scene Ashfall --hide-stats --window-scale 2
+```
+
+In Glassworks, tap **Space** at the entrance for a miss. Approach the guardian with **WASD** and attack again. Listen for the warning, impact, creature response and loot. In Ashfall, press **E** to hear the thunder without rain.
+
+In Bellwake, **Esc → Audio** adjusts Combat and Environment independently. Open the generated project in the editor and choose **View → Audio · Sound cues** to [edit or audition a cue](docs/game-authoring.md#add-sound-cues).
 
 ### Using `just` (recommended)
 ```bash
@@ -313,7 +332,7 @@ Work is organized into phases. Phases 1 (Playable Narrative Game), 3.1 (In-Game 
 - Advanced AI: patrol waypoints, guard behavior, line of sight, A* pathfinding
 - Advanced animation: frame events, transition durations, animation layers, tween system
 - Camera: smooth follow with dead zone, camera shake, bounds, scripted sequences
-- Audio: spatial falloff, music layers/crossfades, sound variations, audio buses
+- Audio: adaptive music and acoustic zones
 
 **Phase 4 — Reliable Shipping**
 - Asset packing into `.toki.pak`
@@ -343,6 +362,7 @@ These crates are licensed under the [Mozilla Public License 2.0](https://www.moz
 
 ### Application layer — ToKi License
 
+- `toki-audio`
 - `toki-runtime`
 - `toki-editor`
 

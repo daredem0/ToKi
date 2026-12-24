@@ -111,6 +111,7 @@ fn export_hybrid_bundle_writes_runtime_and_pak_manifest() {
     project.metadata.runtime.audio.music_percent = 65;
     project.metadata.runtime.audio.movement_percent = 40;
     project.metadata.runtime.audio.collision_percent = 25;
+    project.metadata.runtime.audio.cues.combat = 62;
     project.metadata.runtime.display.show_entity_health_bars = true;
     project.metadata.runtime.display.show_ground_shadows = false;
     let export_root = parent.join("exports");
@@ -184,6 +185,10 @@ fn export_hybrid_bundle_writes_runtime_and_pak_manifest() {
         serde_json::from_str(&fs::read_to_string(config_path).expect("read config"))
             .expect("parse config");
     assert_eq!(runtime_config.version, 1);
+    assert_eq!(
+        runtime_config.audio.as_ref().unwrap().cues.unwrap().combat,
+        62
+    );
     assert_eq!(
         runtime_config.pack.as_ref().map(|pack| pack.path.as_str()),
         Some("game.toki.pak")
@@ -591,6 +596,15 @@ fn the_atmosphere_showcases_match_after_export_and_relocation() {
         fs::rename(bundle, &moved).unwrap();
         let mount = temp.path().join(game);
         unpack_for_test(&moved.join("game.toki.pak"), &mount);
+        let mut catalog = toki_audio::CueCatalog::load(&mount).unwrap();
+        assert!(
+            catalog.diagnostics().is_empty(),
+            "{:?}",
+            catalog.diagnostics()
+        );
+        assert_eq!(catalog.get("thunder").unwrap().clips.len(), 2);
+        let bank = toki_audio::ClipBank::prepare(&mut catalog);
+        assert!(bank.errors().is_empty(), "{:?}", bank.errors());
         let original = sample_gust(&root, scene);
         let exported = sample_gust(&mount, scene);
         assert!(exported.atmosphere.clouds.is_some());

@@ -121,13 +121,30 @@ impl EntityManager {
     }
 
     pub fn update_animations(&mut self, delta_time_ms: f32) -> HashMap<EntityId, u32> {
+        self.update_animations_observed(delta_time_ms, |_| false, |_, _, _| {})
+    }
+
+    pub(crate) fn update_animations_observed(
+        &mut self,
+        delta_time_ms: f32,
+        observe: impl Fn(&Entity) -> bool,
+        mut entered: impl FnMut(EntityId, crate::animation::AnimationState, usize),
+    ) -> HashMap<EntityId, u32> {
         let mut completed_loops = HashMap::new();
         for (entity_id, entity) in self.storage.entities_mut() {
-            if let Some(animation_controller) = &mut entity.rendering.animation_controller {
-                let loop_count = animation_controller.update(delta_time_ms);
-                if loop_count > 0 {
-                    completed_loops.insert(entity_id, loop_count);
-                }
+            let report = entity.active && observe(entity);
+            let Some(controller) = &mut entity.rendering.animation_controller else {
+                continue;
+            };
+            let loop_count = if report {
+                let state = controller.current_clip_state;
+                controller
+                    .update_with_frames(delta_time_ms, |index| entered(entity_id, state, index))
+            } else {
+                controller.update(delta_time_ms)
+            };
+            if loop_count > 0 {
+                completed_loops.insert(entity_id, loop_count);
             }
         }
         completed_loops

@@ -252,6 +252,8 @@ pub(super) enum RuleCommand {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) enum AudioCommand {
+    PlayCue(crate::audio::CueRequest),
+    CancelCueGroup(crate::audio::CueGroupId),
     PlaySound {
         channel: AudioChannel,
         sound_id: String,

@@ -48,6 +48,7 @@ pub struct SceneSaveUpgrade {
 /// Unlike GameState which is for runtime execution, Scene is for data persistence and editing.
 #[derive(Debug, Clone)]
 pub struct Scene {
+    pub audio: crate::audio::SceneAudio,
     pub daylight: Option<crate::environment::Daylight>,
     pub atmosphere: Option<crate::atmosphere::Atmosphere>,
     pub lighting: Option<crate::lighting::SceneLighting>,
@@ -88,6 +89,8 @@ pub struct Scene {
 
 #[derive(Serialize, Deserialize)]
 struct SceneWire {
+    #[serde(default, skip_serializing_if = "crate::audio::SceneAudio::is_empty")]
+    audio: crate::audio::SceneAudio,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     daylight: Option<crate::environment::Daylight>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -127,6 +130,7 @@ impl Serialize for Scene {
             })
             .collect::<Vec<_>>();
         SceneWire {
+            audio: self.audio.clone(),
             daylight: self.daylight,
             atmosphere: self.atmosphere.clone(),
             lighting: self.lighting.clone(),
@@ -163,6 +167,8 @@ impl<'de> Deserialize<'de> for Scene {
         if let Some(atmosphere) = &wire.atmosphere {
             atmosphere.validate().map_err(serde::de::Error::custom)?;
         }
+        wire.audio.validate().map_err(serde::de::Error::custom)?;
+        scene.audio = wire.audio;
         scene.daylight = wire.daylight;
         scene.atmosphere = wire.atmosphere;
         scene.save_upgrade = wire.save_upgrade;
@@ -188,6 +194,7 @@ impl Scene {
             entities: Vec::new(),
             components: OptionalComponentRegistry::default(),
             rules: RuleSet::default(),
+            audio: Default::default(),
             daylight: None,
             atmosphere: None,
             lighting: None,
@@ -209,6 +216,7 @@ impl Scene {
             entities: Vec::new(),
             components: OptionalComponentRegistry::default(),
             rules: RuleSet::default(),
+            audio: Default::default(),
             daylight: None,
             atmosphere: None,
             lighting: None,

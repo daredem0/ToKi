@@ -51,6 +51,8 @@ pub fn animation_state_options() -> [AnimationState; 15] {
 pub enum RuleActionEditorKind {
     Lighting,
     Atmosphere,
+    PlayCue,
+    CancelCueGroup,
     PlaySound,
     PlayMusic,
     PlayAnimation,
@@ -116,6 +118,8 @@ pub enum RuleTriggerEditorKind {
 
 pub fn rule_action_kind(action: &RuleAction) -> RuleActionEditorKind {
     match action {
+        RuleAction::CancelCueGroup { .. } => RuleActionEditorKind::CancelCueGroup,
+        RuleAction::PlayCue(_) => RuleActionEditorKind::PlayCue,
         RuleAction::PlaySound { .. } => RuleActionEditorKind::PlaySound,
         RuleAction::Atmosphere(_) => RuleActionEditorKind::Atmosphere,
         RuleAction::Lighting { .. } => RuleActionEditorKind::Lighting,
@@ -145,6 +149,8 @@ pub fn rule_action_kind(action: &RuleAction) -> RuleActionEditorKind {
 
 pub fn rule_action_kind_label(kind: RuleActionEditorKind) -> &'static str {
     match kind {
+        RuleActionEditorKind::CancelCueGroup => "CancelCueGroup",
+        RuleActionEditorKind::PlayCue => "PlayCue",
         RuleActionEditorKind::PlaySound => "PlaySound",
         RuleActionEditorKind::Atmosphere => "Atmosphere",
         RuleActionEditorKind::Lighting => "Lighting",
@@ -174,6 +180,10 @@ pub fn rule_action_kind_label(kind: RuleActionEditorKind) -> &'static str {
 
 pub fn default_rule_action(kind: RuleActionEditorKind) -> RuleAction {
     match kind {
+        RuleActionEditorKind::CancelCueGroup => RuleAction::CancelCueGroup {
+            group: Default::default(),
+        },
+        RuleActionEditorKind::PlayCue => RuleAction::PlayCue(Default::default()),
         RuleActionEditorKind::PlaySound => RuleAction::PlaySound {
             channel: RuleSoundChannel::Movement,
             sound_id: "sfx_placeholder".to_string(),

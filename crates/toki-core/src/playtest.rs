@@ -345,6 +345,9 @@ pub enum Control {
 }
 #[derive(Debug, Default, Serialize, Deserialize)]
 pub struct Report {
+    /// Diagnostics belong to the inspector only. Physical voice lifetimes can vary by device.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub sound_cues: Vec<String>,
     #[serde(default)]
     pub daylight_source: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]

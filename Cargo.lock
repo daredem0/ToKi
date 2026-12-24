@@ -4500,6 +4500,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1f3ccbac311fea05f86f61904b462b55fb3df8837a366dfc601a0161d0532f20"
 
 [[package]]
+name = "toki-audio"
+version = "0.2.5"
+dependencies = [
+ "glam",
+ "kira",
+ "serde_json",
+ "tempfile",
+ "toki-core",
+ "tracing",
+]
+
+[[package]]
 name = "toki-core"
 version = "0.2.5"
 dependencies = [
@@ -4532,7 +4544,6 @@ dependencies = [
  "egui-winit",
  "glam",
  "jsonschema",
- "kira",
  "pollster",
  "rfd",
  "serde",
@@ -4540,6 +4551,7 @@ dependencies = [
  "serde_path_to_error",
  "strum",
  "tempfile",
+ "toki-audio",
  "toki-core",
  "toki-render",
  "toki-schemas",
@@ -4580,6 +4592,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
+ "toki-audio",
  "toki-core",
  "toki-render",
  "toml",

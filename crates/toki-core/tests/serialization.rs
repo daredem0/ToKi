@@ -55,6 +55,7 @@ fn create_test_entity_manager() -> EntityManager {
     manager.storage_mut().components_mut().set_projectile(
         npc_id,
         Some(ProjectileState {
+            impact_cue: None,
             sheet: "effects".to_string(),
             object_name: "spark".to_string(),
             size: [4, 4],

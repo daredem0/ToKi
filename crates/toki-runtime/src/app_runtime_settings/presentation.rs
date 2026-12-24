@@ -28,10 +28,14 @@ impl App {
     ) -> Option<RuntimeOverlayPresentation> {
         let overlay = self.menu_coordinator.runtime_overlay.clone()?;
         let (title, entries): (String, Vec<RuntimeOverlayEntry>) = match overlay {
-            RuntimeMenuOverlay::Audio { selected_index } => (
-                "Audio Settings".to_string(),
-                self.audio_overlay_entries(selected_index),
-            ),
+            RuntimeMenuOverlay::Audio { selected_index } => {
+                return Some(super::audio::presentation(
+                    &self.launch_options.audio_mix,
+                    selected_index,
+                    appearance,
+                    viewport,
+                ));
+            }
             RuntimeMenuOverlay::Display { selected_index } => (
                 "Display Settings".to_string(),
                 self.display_overlay_entries(selected_index),
@@ -49,6 +53,19 @@ impl App {
             ),
         };
 
+        Some(RuntimeOverlayPresentation::new(
+            title, entries, appearance, viewport,
+        ))
+    }
+}
+
+impl RuntimeOverlayPresentation {
+    pub(super) fn new(
+        title: String,
+        entries: Vec<RuntimeOverlayEntry>,
+        appearance: &MenuAppearance,
+        viewport: glam::Vec2,
+    ) -> Self {
         let view = toki_core::menu::MenuView {
             screen_id: "__runtime_settings__".to_string(),
             title,
@@ -64,10 +81,10 @@ impl App {
                 .collect(),
         };
 
-        Some(RuntimeOverlayPresentation {
+        Self {
             layout: toki_core::menu::build_menu_layout(&view, appearance, viewport),
             entries,
-        })
+        }
     }
 }
 
@@ -158,11 +175,13 @@ pub(super) fn runtime_overlay_slider_rect(
     overlay_entry: &RuntimeOverlayEntry,
 ) -> Option<UiRect> {
     overlay_entry.slider_percent?;
+    let row = layout_entry.rect;
+    let height = (row.height - 8.0).max(8.0).min(row.height);
     Some(UiRect {
-        x: layout_entry.rect.x + layout_entry.rect.width * 0.48,
-        y: layout_entry.rect.y + 4.0,
-        width: layout_entry.rect.width * 0.34,
-        height: (layout_entry.rect.height - 8.0).max(8.0),
+        x: row.x + row.width * 0.48,
+        y: row.y + (row.height - height) * 0.5,
+        width: row.width * 0.34,
+        height,
     })
 }
 

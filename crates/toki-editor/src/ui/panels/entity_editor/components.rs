@@ -466,6 +466,11 @@ fn render_audio_settings(
     edit: &mut crate::ui::editor_ui::EntityEditState,
     available_sfx: &[String],
 ) {
+    edit.dirty |= crate::ui::audio::edit_actor(
+        ui,
+        &mut edit.definition.audio.cues,
+        &edit.definition.animations.frame_counts(),
+    );
     // Movement sound - dropdown from discovered SFX
     ui.horizontal(|ui| {
         ui.label("Movement Sound:");

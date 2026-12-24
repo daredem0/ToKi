@@ -68,6 +68,8 @@ pub(super) struct EntityPropertyDraft {
     pub(super) palette_override: String,
     pub(super) active: bool,
     pub(super) solid: bool,
+    pub(super) cues: Option<Box<toki_core::audio::ActorCues>>,
+    pub(super) frames: toki_core::animation::FrameCounts,
     pub(super) movement_sound_trigger: MovementSoundTrigger,
     pub(super) footstep_trigger_distance: f32,
     pub(super) hearing_radius: u32,

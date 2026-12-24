@@ -151,21 +151,21 @@ pub enum MovementSoundTrigger {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(try_from = "super::wire::ActorAudio")]
 pub struct EntityAudioSettings {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cues: Option<Box<crate::audio::ActorCues>>,
     pub footstep_trigger_distance: f32,
-    #[serde(default = "default_hearing_radius")]
     pub hearing_radius: u32,
-    #[serde(default)]
     pub movement_sound_trigger: MovementSoundTrigger,
-    #[serde(default)]
     pub movement_sound: Option<String>,
-    #[serde(default)]
     pub collision_sound: Option<String>,
 }
 
 impl Default for EntityAudioSettings {
     fn default() -> Self {
         Self {
+            cues: None,
             footstep_trigger_distance: 32.0,
             hearing_radius: default_hearing_radius(),
             movement_sound_trigger: MovementSoundTrigger::default(),
@@ -193,7 +193,7 @@ impl EntityAudioSettings {
     }
 }
 
-fn default_hearing_radius() -> u32 {
+pub(super) fn default_hearing_radius() -> u32 {
     192
 }
 
@@ -347,6 +347,16 @@ pub struct EntityRendering {
     pub static_object_render: Option<StaticObjectRenderDef>,
     #[serde(default, skip_serializing_if = "EntityGrounding::is_empty")]
     pub grounding: EntityGrounding,
+}
+
+impl EntityRendering {
+    pub fn frame_counts(&self) -> crate::animation::FrameCounts {
+        self.animation_controller
+            .iter()
+            .flat_map(|c| &c.clips)
+            .map(|(&state, clip)| (state, clip.frame_count()))
+            .collect()
+    }
 }
 
 impl Default for EntityRendering {

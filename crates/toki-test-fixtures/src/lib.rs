@@ -95,6 +95,7 @@ pub fn test_entity_definition(name: &str, category: &str) -> EntityDefinition {
             trigger: false,
         },
         audio: AudioDef {
+            cues: None,
             footstep_trigger_distance: 32.0,
             hearing_radius: 192,
             movement_sound_trigger: MovementSoundTrigger::Distance,
@@ -192,6 +193,7 @@ pub fn test_entity_with_kind(
         persistent_across_saves: false,
         control_role,
         audio: EntityAudioSettings {
+            cues: None,
             footstep_trigger_distance: 32.0,
             hearing_radius: 192,
             movement_sound_trigger: MovementSoundTrigger::Distance,

@@ -2,8 +2,8 @@ use std::time::Instant;
 
 use toki_core::camera::RuntimeState;
 use toki_core::{
-    game::{AudioEvent, GameSimulation, RenderQueryService},
-    EventHandler, GameUpdateResult, DEFAULT_TIMESTEP_MS,
+    game::{AudioEvent, GameSimulation},
+    GameUpdateResult, DEFAULT_TIMESTEP_MS,
 };
 
 use super::app_presenter::{render_scene_transition_overlay, WorldFramePresenter};
@@ -108,18 +108,15 @@ impl App {
         &mut self,
         game_result: &mut GameUpdateResult<AudioEvent>,
     ) {
-        let listener_position = self.game_system.player_id().map(|_| {
-            RenderQueryService::new(
-                self.game_system.game_state.world().entity_manager(),
-                self.game_system.game_state.world().player_id(),
-                self.game_system
-                    .game_state
-                    .runtime()
-                    .debug_collision_rendering(),
-            )
-            .player_position()
-        });
-        self.audio_system.set_listener_position(listener_position);
+        let game = &self.game_system.game_state;
+        // Raw movement and collision sounds historically measure from sprite origins.
+        self.audio_system.set_listener_position(
+            game.world()
+                .entity_manager()
+                .get_player()
+                .map(|p| p.position),
+        );
+        let listener_position = game.audio_listener();
 
         use toki_core::atmosphere::Channel;
         let hidden = self.launch_options.lighting_preferences.suppressed;
@@ -131,13 +128,18 @@ impl App {
                 game_result.persistence_request,
                 Some(toki_core::PersistenceRequest::LoadSlot { .. })
             );
-        let game = &self.game_system.game_state;
-        self.audio_system
-            .begin_weather(game.scene_visit(), game.visual_tick(), allow_thunder);
-        for event in &game_result.events {
-            self.audio_system.handle(event);
-        }
-        self.audio_system.play_due_thunder();
+        let paused = self.should_gate_gameplay_for_menu() || self.scene_transition.is_active();
+        let layers =
+            game.audio_layers(listener_position, &self.launch_options.lighting_preferences);
+        self.audio_system.update(toki_audio::AudioUpdate {
+            visit: game.scene_visit(),
+            tick: game.visual_tick(),
+            listener: listener_position,
+            events: &game_result.events,
+            layers: Some(&layers),
+            thunder: allow_thunder,
+            paused,
+        });
 
         if let Some(request) = game_result.dialog_start_request.take() {
             self.apply_dialog_start_request(request);
@@ -249,6 +251,7 @@ impl App {
             .game_state
             .sync_wind_limit(&self.launch_options.lighting_preferences);
         if self.playtest.is_some() && !self.prepare_playtest_frame() {
+            self.audio_system.pause_cues();
             self.render_frame_if_ready(false, 0.0);
             return;
         }
@@ -274,6 +277,7 @@ impl App {
             .is_some_and(|p| !p.session.replaying())
             && self.is_menu_open();
         if let Some(play) = &mut self.playtest {
+            play.inspect_cues(self.audio_system.cue_trace());
             play.finish(
                 &self.game_system.game_state,
                 self.dialog_system.playtest_cursor(),

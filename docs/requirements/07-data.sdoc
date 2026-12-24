@@ -263,9 +263,9 @@ RELATIONS:
 UID: DATA-012
 STATUS: Draft
 TITLE: Supply the canonical schemas
-STATEMENT: The schema registry shall expose named JSON schemas for scenes, entities, atlases, maps, tilesets, object sheets, palettes and UI layouts.
+STATEMENT: The schema registry shall expose named JSON schemas for scenes, entities, atlases, maps, tilesets, object sheets, palettes, UI layouts and sound cues.
 COMMENT: >>>
-**Check**  Compile the eight embedded documents and run a representative accepted and rejected document for each type. Verify that dialog documents have no registry entry.
+**Check**  Compile the nine embedded documents and run a representative accepted and rejected document for each type. Verify that dialog documents have no registry entry.
 
 **Source**  `crates/toki-schemas/src/lib.rs#SCHEMA_FILES`, `crates/toki-editor/src/validation.rs#new`
 
@@ -2051,13 +2051,13 @@ TITLE: Sound settings
 UID: DATA-096
 STATUS: Draft
 TITLE: Read definition audio
-STATEMENT: An audio definition shall carry a floating-point footstep_trigger_distance and movement_sound string, with optional collision_sound, hearing_radius defaulting to 192 and movement_sound_trigger defaulting to distance.
+STATEMENT: With cues assigned, an audio definition shall default an omitted footstep_trigger_distance to 32 and movement_sound to an empty string. Without cues, both fields shall remain required. In either case collision_sound is optional, hearing_radius defaults to 192 and movement_sound_trigger defaults to distance.
 COMMENT: >>>
-**Check**  Decode a definition with optional fields omitted and another with animation_loop, an explicit radius and a collision cue. Inspect the resulting audio settings.
+**Check**  Decode a definition with optional fields omitted and another with animation_loop, an explicit radius and a collision cue. Try a cue-only actor with the same settings omitted and compare a placed instance with its definition.
 
-**Source**  `crates/toki-core/src/entity/definition.rs#AudioDef`, `crates/toki-core/src/entity/definition.rs#default_hearing_radius`, `crates/toki-core/src/entity/model.rs#MovementSoundTrigger`
+**Source**  `crates/toki-core/src/entity/definition.rs#AudioDef`, `crates/toki-core/src/entity/wire.rs#ActorAudio`, `crates/toki-core/src/entity/model.rs#default_hearing_radius`, `crates/toki-core/src/entity/model.rs#MovementSoundTrigger`
 
-**Related tests**  `crates/toki-core/tests/entity_definition.rs#entity_definition_create_audio_component_trims_blank_audio_fields`, `crates/toki-core/tests/entity_definition.rs#entity_definition_create_audio_component_preserves_configured_values`
+**Related tests**  `crates/toki-core/tests/entity_definition.rs#entity_definition_create_audio_component_trims_blank_audio_fields`, `crates/toki-core/tests/entity_definition.rs#entity_definition_create_audio_component_preserves_configured_values`, `crates/toki-schemas/tests/entity_schema.rs#cue_only_actor_audio_inherits_defaults_without_relaxing_legacy_readers`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2091,7 +2091,7 @@ RELATIONS:
 UID: DATA-098
 STATUS: Draft
 TITLE: Decode project audio levels
-STATEMENT: The project audio section shall supply unsigned byte percentages for master, music, movement and collision with 100 as the default for each omitted field.
+STATEMENT: The project audio section shall supply unsigned byte percentages for master, music, movement, collision and optional effects, combat, environment and UI cue levels, defaulting each omitted field to 100.
 COMMENT: >>>
 **Check**  Load an omitted audio section, an empty table and a partial table. Try a value over 100 within the byte range and a value outside that range. Compare decoding with gain clamping.
 
@@ -2104,6 +2104,26 @@ RELATIONS:
   VALUE: SYS-223
 - TYPE: Parent
   VALUE: SYS-174
+
+[REQUIREMENT]
+UID: DATA-151
+STATUS: Draft
+TITLE: Resolve sound cues by authored ID
+STATEMENT: A version 1 cue shall identify a one-shot or loop and distinct recording stems, with optional variation, gain, distance and voice settings. Playback shall omit ambiguous or unplayable recordings and retain valid alternatives.
+COMMENT: >>>
+**Check**  Test two files with the same cue ID, two recordings with the same stem, an incomplete recipe and an unreadable variant alongside a playable one.
+
+**Source**  `crates/toki-schemas/schemas/cue.json`, `crates/toki-core/src/audio/mod.rs#Cue`, `crates/toki-audio/src/catalog.rs#CueCatalog`, `crates/toki-audio/src/output.rs#prepare`
+
+**Related tests**  `crates/toki-schemas/tests/scene_rule_actions_schema.rs#audio_recipes_and_bindings_reject_invalid_values_and_roundtrip`, `crates/toki-audio/tests/catalog.rs#decoding_keeps_a_working_alternative_and_removes_unplayable_cues`, `crates/toki-audio/tests/catalog.rs#partial_libraries_diagnose_broken_references_and_keep_usable_variations`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-298
+- TYPE: Parent
+  VALUE: SYS-214
+- TYPE: Parent
+  VALUE: SYS-225
 
 [[/SECTION]]
 
@@ -2509,11 +2529,13 @@ RELATIONS:
 UID: DATA-126
 STATUS: Draft
 TITLE: Validate definition sound fields
-STATEMENT: The entity schema shall require a nonnegative footstep trigger distance, allow omission or null for either sound name and restrict explicit movement triggers to distance and animation_loop.
+STATEMENT: The entity schema shall allow an omitted footstep trigger distance with cues, require nonnegative distances when present, allow omission or null for either raw sound name and restrict explicit movement triggers to distance and animation_loop.
 COMMENT: >>>
 **Check**  Omit movement_sound or set it to null and compare with DATA-096. Try a negative distance, unknown movement trigger and null collision sound separately.
 
 **Source**  `crates/toki-schemas/schemas/entity.json`, `crates/toki-core/src/entity/definition.rs#AudioDef`
+
+**Related tests**  `crates/toki-schemas/tests/entity_schema.rs#cue_only_actor_audio_inherits_defaults_without_relaxing_legacy_readers`
 <<<
 RELATIONS:
 - TYPE: Parent

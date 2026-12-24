@@ -19,10 +19,6 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use thiserror::Error;
 
-fn default_hearing_radius() -> u32 {
-    192
-}
-
 fn default_has_shadow() -> bool {
     true
 }
@@ -105,15 +101,33 @@ pub struct CollisionDef {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(try_from = "EntityAudioSettings")]
 pub struct AudioDef {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cues: Option<Box<crate::audio::ActorCues>>,
     pub footstep_trigger_distance: f32,
-    #[serde(default = "default_hearing_radius")]
     pub hearing_radius: u32,
-    #[serde(default)]
     pub movement_sound_trigger: MovementSoundTrigger,
     pub movement_sound: String,
-    #[serde(default)]
     pub collision_sound: Option<String>,
+}
+
+impl TryFrom<EntityAudioSettings> for AudioDef {
+    type Error = &'static str;
+
+    fn try_from(settings: EntityAudioSettings) -> Result<Self, Self::Error> {
+        if settings.cues.is_none() && settings.movement_sound.is_none() {
+            return Err("missing field `movement_sound`");
+        }
+        Ok(Self {
+            cues: settings.cues,
+            footstep_trigger_distance: settings.footstep_trigger_distance,
+            hearing_radius: settings.hearing_radius,
+            movement_sound_trigger: settings.movement_sound_trigger,
+            movement_sound: settings.movement_sound.unwrap_or_default(),
+            collision_sound: settings.collision_sound,
+        })
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -146,6 +160,22 @@ pub enum EntityDefinitionError {
     UnknownAnimationState { state: String },
     #[error("unknown loop mode: {mode}")]
     UnknownLoopMode { mode: String },
+}
+
+impl AnimationsDef {
+    pub fn frame_counts(&self) -> crate::animation::FrameCounts {
+        self.clips
+            .iter()
+            .filter_map(|clip| {
+                let state = EntityDefinition::parse_animation_state(&clip.state).ok()?;
+                let count = clip
+                    .frame_positions
+                    .as_ref()
+                    .map_or(clip.frame_tiles.len(), Vec::len);
+                Some((state, count))
+            })
+            .collect()
+    }
 }
 
 // Conversion implementations
@@ -335,6 +365,7 @@ impl EntityDefinition {
 
     fn normalized_audio_settings(&self) -> EntityAudioSettings {
         EntityAudioSettings {
+            cues: self.audio.cues.clone(),
             footstep_trigger_distance: self.audio.footstep_trigger_distance,
             hearing_radius: self.audio.hearing_radius,
             movement_sound_trigger: self.audio.movement_sound_trigger,

@@ -10,6 +10,27 @@
     "entities"
   ],
   "properties": {
+    "audio": {
+      "type":"object","additionalProperties":false,
+      "properties":{
+        "emitters":{
+          "type":"array",
+          "items":{
+            "type":"object", "additionalProperties":false,
+            "required":["id","cue"],
+            "not":{"required":["entity","position"]},
+            "properties":{
+              "id":{"$ref":"#/definitions/cueId"},
+              "cue":{"$ref":"#/definitions/cueId"},
+              "position":{"$ref":"#/definitions/atmosphereRegions/items/properties/position"},
+              "entity":{"type":"integer","minimum":0,"maximum":4294967295},
+              "gain":{"$ref":"#/definitions/atmospherePercent"},
+              "while_flag":{"type":"string","pattern":"\\S"}
+            }
+          }
+        }
+      }
+    },
     "daylight": {
       "type":"object", "additionalProperties":false,
       "properties":{"time":{"$ref":"#/definitions/dayPart"},"fade_ticks":{"$ref":"#/definitions/fadeTicks"}},
@@ -109,6 +130,46 @@
     }
   },
   "definitions": {
+    "animationState": {
+      "type": "string",
+      "enum": [
+        "Idle", "Walk", "Attack",
+        "IdleDown", "IdleUp", "IdleLeft", "IdleRight",
+        "WalkDown", "WalkUp", "WalkLeft", "WalkRight",
+        "AttackDown", "AttackUp", "AttackLeft", "AttackRight"
+      ]
+    },
+    "actorCues": {
+      "type":"object","additionalProperties":false,
+      "properties":{
+        "swing":{"$ref":"#/definitions/cueId"},
+        "impact":{"$ref":"#/definitions/cueId"},
+        "hurt":{"$ref":"#/definitions/cueId"},
+        "death":{"$ref":"#/definitions/cueId"},
+        "footstep":{"$ref":"#/definitions/cueId"},
+        "collision":{"$ref":"#/definitions/cueId"},
+        "markers":{
+          "type":"array","items":{
+            "type":"object","additionalProperties":false,"required":["state","frame","cue"],
+            "properties":{
+              "state":{"$ref":"#/definitions/animationState"},
+              "frame":{"type":"integer","minimum":0,"maximum":65535},
+              "cue":{"$ref":"#/definitions/cueId"}
+            }
+          }
+        },
+        "weapons":{
+          "type":"array","items":{
+            "type":"object","additionalProperties":false,"required":["item"],
+            "properties":{
+              "item":{"type":"string","pattern":"\\S"},
+              "swing":{"$ref":"#/definitions/cueId"},
+              "impact":{"$ref":"#/definitions/cueId"}
+            }
+          }
+        }
+      }
+    },
     "timeline": {
       "type": "object",
       "additionalProperties": false,
@@ -182,6 +243,16 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "audio": {
+          "type":"object", "additionalProperties":false,
+          "properties":{
+            "wind":{"$ref":"#/definitions/cueId"},
+            "gust":{"$ref":"#/definitions/cueId"},
+            "rain":{"$ref":"#/definitions/cueId"},
+            "heavy_rain":{"$ref":"#/definitions/cueId"},
+            "thunder":{"$ref":"#/definitions/cueId"}
+          }
+        },
         "seed": {"type": "integer", "minimum": 0, "maximum": 4294967295},
         "wind": {
           "type": "object",
@@ -1340,8 +1411,31 @@
         "slot": {"type": "integer", "minimum": 0, "maximum": 255}
       }
     },
+    "cueId": {"type":"string","pattern":"^[a-zA-Z0-9_-]{1,96}$"},
     "ruleAction": {
       "oneOf": [
+        {
+          "type":"object","additionalProperties":false,"required":["CancelCueGroup"],
+          "properties":{"CancelCueGroup":{
+            "type":"object","additionalProperties":false,"required":["group"],
+            "properties":{"group":{"$ref":"#/definitions/cueId"}}
+          }}
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["PlayCue"],
+          "properties": {
+            "PlayCue": {
+              "type": "object", "additionalProperties": false, "required": ["cue"],
+              "properties": {
+                "cue": {"$ref": "#/definitions/cueId"},
+                "cancel_group":{"$ref":"#/definitions/cueId"},
+                "target": {"$ref": "#/definitions/ruleTarget"},
+                "gain": {"type": "integer", "minimum": 0, "maximum": 100},
+                "delay_ticks": {"type": "integer", "minimum": 0, "maximum": 65535}
+              }
+            }
+          }
+        },
         {
           "type": "object",
           "additionalProperties": false,
@@ -1425,11 +1519,7 @@
                   "$ref": "#/definitions/ruleTarget"
                 },
                 "state": {
-                  "type": "string",
-                  "enum": [
-                    "Idle",
-                    "Walk"
-                  ]
+                  "$ref": "#/definitions/animationState"
                 }
               }
             }
@@ -1939,6 +2029,21 @@
         "active"
       ],
       "properties": {
+        "audio":{
+          "type":"object",
+          "anyOf": [
+            {"required":["footstep_trigger_distance"]},
+            {"required":["cues"],"properties":{"cues":{"minProperties":1}}}
+          ],
+          "properties":{
+            "cues":{"$ref":"#/definitions/actorCues"},
+            "footstep_trigger_distance":{"type":"number","minimum":0},
+            "hearing_radius":{"type":"integer","minimum":0},
+            "movement_sound_trigger":{"enum":["distance","animation_loop"]},
+            "movement_sound":{"type":["string","null"]},
+            "collision_sound":{"type":["string","null"]}
+          }
+        },
         "id": {
           "type": "integer",
           "minimum": 0,
@@ -2466,6 +2571,7 @@
         "damage"
       ],
       "properties": {
+        "impact_cue":{"$ref":"#/definitions/cueId"},
         "sheet": {
           "type": "string",
           "minLength": 1

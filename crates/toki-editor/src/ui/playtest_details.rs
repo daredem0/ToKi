@@ -135,6 +135,14 @@ impl PlaytestPanel {
             };
             ui.colored_label(color, &report.message);
         }
+        if !report.sound_cues.is_empty() {
+            ui.collapsing("Sound cues", |ui| {
+                ui.small("Recent playback decisions, latest first. Times are scene ticks.");
+                for line in report.sound_cues.iter().rev() {
+                    ui.monospace(line);
+                }
+            });
+        }
         if !report.atmosphere.is_empty() || !report.daylight_source.is_empty() {
             ui.collapsing("Weather & Daylight", |ui| {
                 ui.label(format!("Time of day  {}", report.daylight_source));

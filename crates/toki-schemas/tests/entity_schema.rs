@@ -428,3 +428,81 @@ fn entity_schema_accepts_static_object_render_without_animation_clips() {
 
     assert_valid(&schema, &doc);
 }
+
+#[test]
+fn actor_cues_validate_in_definitions_and_instances() {
+    for (schema, key) in [
+        (toki_schemas::ENTITY_SCHEMA, "audio"),
+        (toki_schemas::SCENE_SCHEMA, "sceneEntity"),
+    ] {
+        let mut schema: serde_json::Value = serde_json::from_str(schema).unwrap();
+        schema["$ref"] = json!(if key == "audio" {
+            "#/definitions/audio/properties/cues"
+        } else {
+            "#/definitions/sceneEntity/properties/audio/properties/cues"
+        });
+        let schema = compile_schema(&schema.to_string(), "actor cues");
+        assert_valid(
+            &schema,
+            &json!({"swing":"swing","death":"glass","collision":"bump","footstep":"walk","markers":[{"state":"WalkRight","frame":1,"cue":"step"}],"weapons":[{"item":"blade","impact":"cut"}]}),
+        );
+        for bad in [
+            json!({"markers":[{"state":"WalkRight","frame":-1,"cue":"foot"}]}),
+            json!({"markers":[{"state":"Step","frame":1,"cue":"foot"}]}),
+            json!({"weapons":[{"item":"a","impact":""}]}),
+            json!({"swing":"../path"}),
+            json!({"hurt":"a","spell":"b"}),
+        ] {
+            assert_invalid(&schema, &bad);
+        }
+    }
+}
+
+#[test]
+fn cue_only_actor_audio_inherits_defaults_without_relaxing_legacy_readers() {
+    use toki_core::entity::{AudioDef, EntityAudioSettings};
+    let short = json!({"cues":{"swing":"blade"}});
+    for (schema, reference) in [
+        (toki_schemas::ENTITY_SCHEMA, "#/definitions/audio"),
+        (
+            toki_schemas::SCENE_SCHEMA,
+            "#/definitions/sceneEntity/properties/audio",
+        ),
+    ] {
+        let mut schema: serde_json::Value = serde_json::from_str(schema).unwrap();
+        schema["$ref"] = json!(reference);
+        let schema = compile_schema(&schema.to_string(), "actor audio");
+        assert_valid(&schema, &short);
+        for bad in [
+            json!({}),
+            json!({"movement_sound":"step"}),
+            json!({"cues":{"footstep":""}}),
+            json!({"cues":{"hurt":"ouch"},"footstep_trigger_distance":null}),
+        ] {
+            assert_invalid(&schema, &bad);
+        }
+    }
+    let def: AudioDef = serde_json::from_value(short.clone()).unwrap();
+    let instance: EntityAudioSettings = serde_json::from_value(short).unwrap();
+    assert_eq!(def.footstep_trigger_distance, 32.);
+    assert_eq!(def.hearing_radius, 192);
+    assert_eq!(def.movement_sound, "");
+    assert_eq!(instance.cues, def.cues);
+    assert_eq!(instance.footstep_trigger_distance, 32.);
+    assert_eq!(
+        serde_json::from_value::<EntityAudioSettings>(serde_json::to_value(&instance).unwrap())
+            .unwrap(),
+        instance
+    );
+    for legacy in [
+        json!({"movement_sound":"step"}),
+        json!({"footstep_trigger_distance":16.}),
+        json!({"footstep_trigger_distance":16.,"movement_sound":null}),
+    ] {
+        assert!(serde_json::from_value::<AudioDef>(legacy).is_err());
+    }
+    assert!(serde_json::from_value::<EntityAudioSettings>(
+        json!({"cues":{"hurt":"ouch"},"footstep_trigger_distance":null})
+    )
+    .is_err());
+}

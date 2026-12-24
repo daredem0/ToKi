@@ -143,13 +143,11 @@ pub(super) fn cycle_quantize_strategy(
 
 impl App {
     pub(super) fn adjust_audio_setting(&mut self, selected_index: usize, delta: i16) {
-        match selected_index {
-            0 => adjust_percent(&mut self.launch_options.audio_mix.master_percent, delta),
-            1 => adjust_percent(&mut self.launch_options.audio_mix.music_percent, delta),
-            2 => adjust_percent(&mut self.launch_options.audio_mix.movement_percent, delta),
-            3 => adjust_percent(&mut self.launch_options.audio_mix.collision_percent, delta),
-            _ => return,
-        }
+        let Some(level) = super::audio::level(&mut self.launch_options.audio_mix, selected_index)
+        else {
+            return;
+        };
+        adjust_percent(level, delta);
         self.apply_live_audio_mix_settings();
         self.persist_runtime_settings_if_possible();
     }
@@ -299,13 +297,11 @@ impl App {
     }
 
     fn set_audio_slider_percent(&mut self, entry_index: usize, percent: u8) {
-        match entry_index {
-            0 => self.launch_options.audio_mix.master_percent = percent.min(100),
-            1 => self.launch_options.audio_mix.music_percent = percent.min(100),
-            2 => self.launch_options.audio_mix.movement_percent = percent.min(100),
-            3 => self.launch_options.audio_mix.collision_percent = percent.min(100),
-            _ => return,
-        }
+        let Some(level) = super::audio::level(&mut self.launch_options.audio_mix, entry_index)
+        else {
+            return;
+        };
+        *level = percent.min(100);
         self.adjust_audio_setting(entry_index, 0);
     }
 

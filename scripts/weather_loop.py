@@ -150,7 +150,7 @@ def add_weather_loop(project, scene, rules):
         "fog": {"enabled": True, "density": MIST, "top": 62, "height": 178,
                 "edge_fade": 38, "color": "#A0B1C9"},
         "clouds": {"shadow": 58, "softness": 54},
-        "storm": {"frequency": 0, "rumble": False},
+        "storm": {"frequency": 0, "rumble": True},
         "lightning": {"enabled": True, "strength": 85},
     })
     # Keep inventory, conversations, the bell and all exits available during play.

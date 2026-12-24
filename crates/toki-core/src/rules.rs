@@ -601,6 +601,11 @@ pub enum RuleSpawnEntityType {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum RuleAction {
+    PlayCue(crate::audio::PlayCue),
+    /// Cancel earlier requests still waiting to play in this visit.
+    CancelCueGroup {
+        group: crate::audio::CueGroupId,
+    },
     Atmosphere(crate::atmosphere::AtmosphereCommand),
     Lighting {
         #[serde(default)]

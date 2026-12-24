@@ -13,6 +13,7 @@ pub(super) struct Playtest {
     commands: Controls,
     pub(super) session: Session,
     random: RandomCapture,
+    sound_cues: Vec<String>,
     lighting: toki_core::lighting::LightingSettings,
     preferences: toki_core::lighting::LightingPreferences,
     paused: bool,
@@ -31,6 +32,7 @@ impl Playtest {
             dir: dir.into(),
             commands: Controls::new(dir),
             random,
+            sound_cues: Vec::new(),
             lighting: Default::default(),
             preferences: Default::default(),
             paused,
@@ -39,6 +41,11 @@ impl Playtest {
             title: "",
             exit: false,
         })
+    }
+
+    pub(super) fn inspect_cues<'a>(&mut self, trace: impl Iterator<Item = &'a str>) {
+        self.sound_cues.clear();
+        self.sound_cues.extend(trace.map(str::to_owned));
     }
 
     pub(super) fn set_graphics(&mut self, options: &super::RuntimeLaunchOptions) {
@@ -164,6 +171,7 @@ impl Playtest {
             Default::default()
         };
         let mut report = Report {
+            sound_cues: self.sound_cues.clone(),
             daylight_source: state.daylight_source(),
             atmosphere: state.inspect_atmosphere(&self.lighting, &self.preferences),
             difference: self.session.difference().cloned(),

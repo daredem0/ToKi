@@ -122,6 +122,7 @@ impl InspectorSystem {
         changed |= update(&mut definition.active, draft.active);
         changed |= update(&mut definition.solid, draft.solid);
         let audio = &mut definition.audio;
+        changed |= update(&mut audio.cues, draft.cues.clone());
         changed |= update(
             &mut audio.movement_sound_trigger,
             draft.movement_sound_trigger,
@@ -176,6 +177,7 @@ impl InspectorSystem {
         );
         changed |= update(&mut render.render_layer, draft.render_layer);
         let audio = &mut entity.audio;
+        changed |= update(&mut audio.cues, draft.cues.clone());
         changed |= update(
             &mut audio.movement_sound_trigger,
             draft.movement_sound_trigger,

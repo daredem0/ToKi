@@ -187,6 +187,17 @@ impl VisualState {
             .as_ref()
             .map_or_else(Vec::new, |a| a.wind_history())
     }
+    pub fn weather_layers(
+        &self,
+        listener: Option<glam::IVec2>,
+        prefs: &crate::lighting::LightingPreferences,
+    ) -> Vec<crate::audio::LoopLayer> {
+        self.environment
+            .atmosphere
+            .as_ref()
+            .map_or_else(Vec::new, |a| a.audio_layers(listener, prefs))
+    }
+
     pub fn take_thunder(&mut self) -> Vec<crate::atmosphere::ThunderEvent> {
         self.environment
             .atmosphere

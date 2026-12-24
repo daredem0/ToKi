@@ -258,6 +258,8 @@ pub fn rule_graph_condition_summary(
 
 pub fn rule_graph_action_summary(action: &RuleAction, style: RuleGraphSummaryStyle) -> String {
     match action {
+        RuleAction::CancelCueGroup { group } => format!("CancelCueGroup({group})"),
+        RuleAction::PlayCue(action) => format!("PlayCue({}, {:?})", action.cue, action.target),
         RuleAction::PlaySound { channel, sound_id } => match style {
             RuleGraphSummaryStyle::Compact => format!(
                 "PlaySound({}, {})",

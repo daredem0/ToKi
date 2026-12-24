@@ -157,13 +157,22 @@ impl GameSimulation {
         state: &mut GameState,
         world: WorldContext<'_>,
         time_scale: f32,
-        _phases: &mut TickPhaseState,
+        phases: &mut TickPhaseState,
     ) {
         CombatSystem::process_profile_actions(state);
         CombatSystem::update_projectiles(state, world, time_scale);
         InteractionSystem::collect_overlapping_pickups(state);
         InteractionSystem::collect_interaction_events(state);
         state.resolve_pending_stat_changes();
+        // Publish the strike before reactive damage and death rules add their sounds.
+        phases.result.add_events(
+            state
+                .runtime
+                .effects
+                .pending_cues
+                .drain(..)
+                .map(AudioEvent::PlayCue),
+        );
     }
 
     fn tick_ai_and_tile_transitions(
@@ -206,6 +215,45 @@ impl GameSimulation {
             .append(&mut command_result.pending_ui_requests);
     }
 
+    fn advance_animations(state: &mut GameState, phases: &mut TickPhaseState) {
+        let mut frames = Vec::new();
+        let loops = state.world.entity_manager.update_animations_observed(
+            phases.animation_delta_ms,
+            |actor| {
+                actor
+                    .audio
+                    .cues
+                    .as_ref()
+                    .is_some_and(|c| !c.markers.is_empty())
+            },
+            |id, clip, index| frames.push((id, clip, index)),
+        );
+        // Storage iteration order is unspecified. Keep each actor's frames in playback order.
+        frames.sort_by_key(|frame| frame.0);
+        for (id, clip, index) in frames {
+            let Some(actor) = state.world.entity_manager.get_entity(id) else {
+                continue;
+            };
+            let Some(cues) = actor.audio.cues.as_ref() else {
+                continue;
+            };
+            for marker in cues
+                .markers
+                .iter()
+                .filter(|m| m.state == clip && usize::from(m.frame) == index)
+            {
+                let request = crate::audio::CueRequest::global(marker.cue.clone())
+                    .at(id, super::spatial::center(actor));
+                phases.result.add_event(AudioEvent::PlayCue(request));
+            }
+        }
+        let mut ordered: Vec<_> = loops.into_iter().collect();
+        ordered.sort_unstable_by_key(|(id, _)| *id);
+        for (id, count) in ordered {
+            MovementSystem::emit_animation_loop_audio(state, id, count, &mut phases.result);
+        }
+    }
+
     fn finalize_tick(
         state: &mut GameState,
         phases: &mut TickPhaseState,
@@ -222,18 +270,7 @@ impl GameSimulation {
         );
         state.runtime.rules.entry = crate::rules::EntryReason::Later;
 
-        let completed_animation_loops = state
-            .world
-            .entity_manager
-            .update_animations(phases.animation_delta_ms);
-        for (entity_id, completed_loops) in completed_animation_loops {
-            MovementSystem::emit_animation_loop_audio(
-                state,
-                entity_id,
-                completed_loops,
-                &mut phases.result,
-            );
-        }
+        Self::advance_animations(state, phases);
 
         if let Some(request) = phases.pending_scene_switch.take() {
             phases.result.request_scene_switch(

@@ -136,6 +136,8 @@ fn is_default<T: Default + PartialEq>(value: &T) -> bool {
 #[derive(Debug, Default, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Atmosphere {
+    #[serde(skip_serializing_if = "is_default")]
+    pub audio: crate::audio::WeatherAudio,
     pub seed: u32,
     #[serde(skip_serializing_if = "is_default")]
     pub disabled: bool,
@@ -191,6 +193,13 @@ impl Atmosphere {
     }
 
     pub fn validate(&self) -> Result<(), InvalidAtmosphere> {
+        if self
+            .audio
+            .bindings()
+            .any(|(_, cue, _)| !crate::audio::valid_id(cue))
+        {
+            return Err(InvalidAtmosphere("invalid sound cue ID"));
+        }
         let percentages = [
             self.clouds.cover,
             self.clouds.shadow,

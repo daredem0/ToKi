@@ -289,6 +289,8 @@ pub struct RuntimeAudioMixSettings {
     pub movement_percent: u8,
     #[serde(default = "default_runtime_audio_mix_percent")]
     pub collision_percent: u8,
+    #[serde(default, skip_serializing_if = "crate::audio::BusLevels::is_default")]
+    pub cues: crate::audio::BusLevels,
 }
 
 impl Default for RuntimeAudioMixSettings {
@@ -298,6 +300,7 @@ impl Default for RuntimeAudioMixSettings {
             music_percent: default_runtime_audio_mix_percent(),
             movement_percent: default_runtime_audio_mix_percent(),
             collision_percent: default_runtime_audio_mix_percent(),
+            cues: Default::default(),
         }
     }
 }
@@ -420,6 +423,8 @@ pub struct RuntimeConfigAudio {
     pub movement_percent: Option<u8>,
     #[serde(default)]
     pub collision_percent: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cues: Option<crate::audio::BusLevels>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]

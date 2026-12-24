@@ -7,7 +7,6 @@ pub mod performance;
 pub mod platform;
 pub mod rendering;
 pub mod resources;
-mod thunder;
 
 pub use asset_loading::{DecodedProjectCache, RuntimeAssetLoadPlan};
 pub use audio_manager::AudioManager;

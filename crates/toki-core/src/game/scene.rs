@@ -284,6 +284,7 @@ impl GameState {
                 source,
             })?;
         super::InputSystem::clear(&mut self.runtime);
+        self.runtime.effects.pending_cues.clear();
         self.runtime.effects.pending_stat_changes.clear();
         self.runtime.scene_visit = self.runtime.scene_visit.wrapping_add(1);
         self.runtime.visuals = self

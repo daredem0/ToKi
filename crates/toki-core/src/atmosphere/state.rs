@@ -301,7 +301,7 @@ impl AtmosphereState {
             .storm
             .as_ref()
             .map_or(&[][..], |s| s.sounds.as_slice());
-        if let Some(cue) = schedule.strike(sounds, gain) {
+        if let Some(cue) = schedule.strike(sounds, self.settings.audio.thunder.as_ref(), gain) {
             self.thunder.push(cue);
         }
         true

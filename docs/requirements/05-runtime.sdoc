@@ -2276,9 +2276,9 @@ TITLE: Loading and playing audio
 UID: RUN-117
 STATUS: Draft
 TITLE: Initialize the mixer
-STATEMENT: The runtime shall select the mounted package, project directory or current directory in that order as audio root and require successful audio manager construction before the window resumes.
+STATEMENT: The runtime shall select a mounted package, project directory or current directory in that order as audio root and continue with silent output when opening the device fails.
 COMMENT: >>>
-**Check**  Compare identical sound IDs in different roots. Inspect which cache is populated, then supply an unavailable audio backend and verify construction fails before resume.
+**Check**  Compare identical sound IDs in different roots. Launch with an unavailable output device, check for a warning and open the audio menu during gameplay.
 
 **Source**  `crates/toki-runtime/src/app.rs#build`, `crates/toki-runtime/src/app.rs#resolve_audio_root`, `crates/toki-runtime/src/app.rs#build_audio_system`, `crates/toki-runtime/src/systems/audio_manager.rs#new_with_assets_root_and_preload_names`
 <<<
@@ -2515,13 +2515,13 @@ TITLE: Live mix
 UID: RUN-131
 STATUS: Draft
 TITLE: Change mixer levels
-STATEMENT: The runtime shall offer Master, Music, Movement and Collision in that order, adjusting by five percentage points on horizontal navigation and accepting slider percentages within 0 through 100.
+STATEMENT: The runtime shall offer Master, Music, Movement, Collision, Effects, Combat, Environment and UI in that order, stepping by five percentage points with horizontal navigation and accepting slider percentages within 0 through 100.
 COMMENT: >>>
-**Check**  Adjust each value from both endpoints and use the slider midpoint. Check the four resulting percentages and that the Back row leaves them unchanged.
+**Check**  Adjust each value from both endpoints and use the slider midpoint. Check all eight percentages and that Back leaves them unchanged. At 160 by 144 and 320 by 192, click every slider and Back without leaving the viewport.
 
-**Source**  `crates/toki-runtime/src/app_runtime_settings/overlay.rs#audio_overlay_entries`, `crates/toki-runtime/src/app_runtime_settings/input.rs#handle_audio_overlay_input`, `crates/toki-runtime/src/app_runtime_settings/adjustments.rs#adjust_audio_setting`, `crates/toki-runtime/src/app_runtime_settings/adjustments.rs#set_audio_slider_percent`
+**Source**  `crates/toki-runtime/src/app_runtime_settings/audio.rs#entries`, `crates/toki-runtime/src/app_runtime_settings/audio.rs#fit_panel`, `crates/toki-runtime/src/app_runtime_settings/input.rs#handle_audio_overlay_input`, `crates/toki-runtime/src/app_runtime_settings/adjustments.rs#adjust_audio_setting`, `crates/toki-runtime/src/app_runtime_settings/adjustments.rs#set_audio_slider_percent`
 
-**Related tests**  `crates/toki-runtime/src/app_runtime_settings/mod.rs#percent_adjustment_clamps_to_zero_and_hundred`, `crates/toki-runtime/src/app_runtime_settings/mod.rs#overlay_constructors_start_on_first_entry`, `crates/toki-runtime/src/app_runtime_settings/mod.rs#slider_percent_from_position_clamps_to_bounds`
+**Related tests**  `crates/toki-runtime/src/app_runtime_settings/mod.rs#percent_adjustment_clamps_to_zero_and_hundred`, `crates/toki-runtime/src/app_runtime_settings/mod.rs#overlay_constructors_start_on_first_entry`, `crates/toki-runtime/src/app_runtime_settings/mod.rs#slider_percent_from_position_clamps_to_bounds`, `crates/toki-runtime/src/app_runtime_settings/audio.rs#sound_mix_sliders_share_the_same_order_and_keep_back_separate`, `crates/toki-runtime/src/app_runtime_settings/audio.rs#sound_mix_keeps_all_sliders_and_back_clickable_at_native_resolution`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2533,7 +2533,7 @@ RELATIONS:
 UID: RUN-132
 STATUS: Draft
 TITLE: Apply and save a changed mix
-STATEMENT: The runtime shall apply the master level followed by the music, music_a, music_b, movement and collision channel levels and attempt to persist the updated settings after an audio adjustment.
+STATEMENT: The runtime shall apply master, music, music_a, music_b, movement, collision and cue bus levels and attempt to persist updated settings after an audio adjustment.
 COMMENT: >>>
 **Check**  Play a scene track and a rule track with an effect. Change master and then music and compare gains and saved values before and after restart.
 
@@ -2582,6 +2582,44 @@ RELATIONS:
   VALUE: SYS-224
 - TYPE: Parent
   VALUE: SYS-220
+
+[REQUIREMENT]
+UID: RUN-189
+STATUS: Draft
+TITLE: Schedule one-shots in scene time
+STATEMENT: The runtime shall order pending cues and cancellations by scene visit and tick, enforce cooldowns and select independent variations per source without advancing gameplay randomness.
+COMMENT: >>>
+**Check**  Repeat a shuffle cycle, trigger two actors, cancel a delayed request on its due tick and enter a new scene before a rumble.
+
+**Source**  `crates/toki-audio/src/planner.rs#plan`, `crates/toki-audio/src/variation.rs#draw`, `crates/toki-audio/src/lib.rs#update`
+
+**Related tests**  `crates/toki-audio/tests/session.rs#shuffle_bag_and_cooldowns_are_local_and_device_independent`, `crates/toki-audio/tests/session.rs#cancel_pending_group_is_ordered_on_due_tick_and_ignores_other_groups`, `crates/toki-audio/tests/session.rs#thunder_cancellation_wins_on_due_tick_even_after_wrap`, `crates/toki-audio/tests/session.rs#sequential_playback_follows_the_authored_order_and_wraps`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-298
+
+[REQUIREMENT]
+UID: RUN-190
+STATUS: Draft
+TITLE: Maintain independent sound layers
+STATEMENT: The runtime shall mix one-shots and continuous layers by source, distance, priority and bus, reusing active loops across gain changes and releasing expired voices.
+COMMENT: >>>
+**Check**  Run two weather cycles, mute one bus, walk between two sources competing for a slot and render a fight including death and loot.
+
+**Source**  `crates/toki-audio/src/mixer.rs`, `crates/toki-runtime/src/app_tick.rs#apply_game_update_side_effects`, `crates/toki-core/src/atmosphere/audio.rs`
+
+**Related tests**  `crates/toki-runtime/tests/atmosphere_demo/audio.rs#sound_mix_renders_real_rain_thunder_and_clear_skies_with_no_device`, `crates/toki-runtime/tests/atmosphere_demo/audio.rs#sound_mix_overlaps_blades_reactions_and_the_glassworks_drop`, `crates/toki-audio/tests/session.rs#out_of_range_loops_do_not_occupy_the_only_voice_when_the_listener_moves`, `crates/toki-audio/tests/session.rs#at_capacity_the_oldest_lowest_priority_effect_yields_to_a_warning`, `crates/toki-audio/tests/session.rs#a_shared_voice_group_can_limit_each_creature_independently`, `crates/toki-audio/tests/session.rs#inspect_identifies_the_actor_and_bus_when_a_voice_is_out_of_range`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-298
+- TYPE: Parent
+  VALUE: SYS-220
+- TYPE: Parent
+  VALUE: SYS-224
+- TYPE: Parent
+  VALUE: SYS-297
 
 [[/SECTION]]
 

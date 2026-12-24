@@ -35,6 +35,7 @@ pub fn should_show_audio_section(draft: &EntityPropertyDraft) -> bool {
     let kind = effective_kind_for_category(&draft.category);
     draft.components.movement_component_present
         || draft.components.ai_component_present
+        || draft.cues.is_some()
         || !draft.movement_sound.trim().is_empty()
         || kind_supports_audio(kind)
 }
@@ -611,6 +612,7 @@ fn render_audio_section(
 ) -> bool {
     let mut changed = false;
     ui.label("Audio");
+    changed |= crate::ui::audio::edit_actor(ui, &mut draft.cues, &draft.frames);
 
     ui.horizontal(|ui| {
         ui.label("Movement Trigger:");

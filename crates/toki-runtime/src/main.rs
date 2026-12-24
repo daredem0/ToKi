@@ -272,6 +272,7 @@ fn apply_audio_config(
     let Some(audio) = audio else {
         return;
     };
+    apply_option(&mut launch_options.audio_mix.cues, audio.cues);
     apply_option(
         &mut launch_options.audio_mix.master_percent,
         audio.master_percent.map(|value| value.min(100)),

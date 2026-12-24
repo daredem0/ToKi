@@ -36,6 +36,7 @@ These crates are licensed under **MPL-2.0**:
 ### ToKi application layer
 These crates are governed by **LICENSE-TOKI.md**:
 
+- `toki-audio`
 - `toki-runtime`
 - `toki-editor`
 
@@ -111,7 +112,7 @@ Those licenses still apply.
 - Learning is fine
 - Non-commercial jams are fine
 - Open crates use **MPL-2.0**
-- `toki-runtime` and `toki-editor` are governed by **LICENSE-TOKI.md**
+- `toki-audio`, `toki-runtime` and `toki-editor` are governed by **LICENSE-TOKI.md**
 - If you make money with a ToKi-powered product, check **LICENSE-TOKI.md**
 
 ---

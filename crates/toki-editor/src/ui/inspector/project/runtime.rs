@@ -56,6 +56,10 @@ pub(super) fn render_runtime_section(
         changed |= render_mix_slider(ui, "Music:", &mut draft.music_mix_percent);
         changed |= render_mix_slider(ui, "Movement:", &mut draft.movement_mix_percent);
         changed |= render_mix_slider(ui, "Collision:", &mut draft.collision_mix_percent);
+        ui.label("Sound cues");
+        for bus in toki_core::audio::Bus::ALL {
+            changed |= render_mix_slider(ui, bus.label(), draft.cue_mix.level_mut(bus));
+        }
     });
 
     ui.collapsing("Asset Paths", |ui| {

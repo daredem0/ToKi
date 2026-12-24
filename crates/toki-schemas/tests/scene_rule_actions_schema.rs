@@ -478,3 +478,62 @@ fn weather_daylight_and_rules_round_trip_without_implicit_conversion() {
         assert!(serde_json::from_value::<toki_core::Scene>(doc).is_err());
     }
 }
+
+#[test]
+fn animation_rules_can_enter_every_state_that_can_hold_a_frame_cue() {
+    let schema = compile_scene_schema();
+    let scene: Value = serde_json::from_str(toki_schemas::SCENE_SCHEMA).unwrap();
+    let entity: Value = serde_json::from_str(toki_schemas::ENTITY_SCHEMA).unwrap();
+    let states = &scene["definitions"]["animationState"]["enum"];
+    assert_eq!(*states, entity["definitions"]["animationState"]["enum"]);
+    assert_eq!(states.as_array().unwrap().len(), 15);
+    for state in states.as_array().unwrap() {
+        let marker = json!({"state":state,"frame":0,"cue":"step"});
+        let _: toki_core::audio::FrameCue = serde_json::from_value(marker).unwrap();
+        let action = json!({"PlayAnimation":{"target":{"Entity":12},"state":state}});
+        check_reader_and_writer(&schema, scene_with_actions(vec![action]));
+    }
+}
+
+#[test]
+fn audio_recipes_and_bindings_reject_invalid_values_and_roundtrip() {
+    let recipe = compile_schema(toki_schemas::CUE_SCHEMA, "cue");
+    let source = json!({"version":1,"id":"swing","kind":"one_shot","clips":["a","b"]});
+    assert_valid(&recipe, &source);
+    let mut invalid = source.clone();
+    invalid["clips"] = json!(["a", "a"]);
+    assert_invalid(&recipe, &invalid);
+    let cue: toki_core::audio::Cue = serde_json::from_value(source).unwrap();
+    assert_valid(&recipe, &serde_json::to_value(cue).unwrap());
+    let scene = compile_scene_schema();
+    check_reader_and_writer(
+        &scene,
+        scene_with_actions(vec![
+            json!({"PlayCue":{"cue":"swing","target":"Player","gain":88,"delay_ticks":8}}),
+            json!({"PlayCue":{"cue":"bell","cancel_group":"wave"}}),
+            json!({"CancelCueGroup":{"group":"wave"}}),
+        ]),
+    );
+    for action in [
+        json!({"cue":""}),
+        json!({"cue":"swing","gain":201}),
+        json!({"cue":"swing","target":"unknown"}),
+    ] {
+        assert_invalid(&scene, &scene_with_actions(vec![json!({"PlayCue":action})]));
+    }
+}
+
+#[test]
+fn sound_emitters_and_weather_bindings_survive_scene_roundtrip() {
+    let scene = compile_scene_schema();
+    let mut doc = scene_with_actions(vec![]);
+    doc["audio"] =
+        json!({"emitters":[{"id":"ferry","cue":"wood","position":[8,18],"while_flag":"active"}]});
+    doc["atmosphere"] = json!({"audio":{"rain":"light","heavy_rain":"storm","wind":"wind","gust":"wind_heavy","thunder":"roll"}});
+    check_reader_and_writer(&scene, doc.clone());
+    doc["audio"]["emitters"][0]["entity"] = json!(4);
+    assert_invalid(&scene, &doc);
+    doc["audio"] = json!({"emitters":[]});
+    doc["atmosphere"]["audio"]["wind"] = json!("../path");
+    assert_invalid(&scene, &doc);
+}

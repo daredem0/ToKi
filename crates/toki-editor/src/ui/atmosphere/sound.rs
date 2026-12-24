@@ -1,5 +1,4 @@
 //! An editor-only audition of project SFX. Seeking never calls the audio device.
-use kira::{sound::static_sound::StaticSoundData, AudioManager, AudioManagerSettings};
 use std::path::{Path, PathBuf};
 use toki_core::project_assets::{discover_audio_files, DiscoveredAudioAsset};
 
@@ -7,8 +6,6 @@ use toki_core::project_assets::{discover_audio_files, DiscoveredAudioAsset};
 pub(super) struct Audition {
     root: Option<PathBuf>,
     choices: Vec<DiscoveredAudioAsset>,
-    audio: Option<AudioManager>,
-    error: Option<String>,
 }
 
 impl Audition {
@@ -25,7 +22,6 @@ impl Audition {
             .as_ref()
             .and_then(|root| discover_audio_files(&root.join("assets/audio/sfx")).ok())
             .unwrap_or_default();
-        self.error = None;
     }
 
     pub fn picker(&mut self, ui: &mut egui::Ui, ids: &mut Vec<String>) {
@@ -64,30 +60,5 @@ impl Audition {
             })
             .inner
         });
-        if let Some(error) = &self.error {
-            ui.colored_label(ui.visuals().warn_fg_color, error);
-        }
-    }
-
-    pub fn play(&mut self, id: &str, gain: u8) {
-        self.error = self.try_play(id, gain).err().map(|e| e.to_string());
-    }
-
-    fn try_play(&mut self, id: &str, gain: u8) -> anyhow::Result<()> {
-        let file = self
-            .choices
-            .iter()
-            .find(|a| a.name == id)
-            .ok_or_else(|| anyhow::anyhow!("Missing SFX {id}"))?;
-        if self.audio.is_none() {
-            self.audio = Some(AudioManager::new(AudioManagerSettings::default())?);
-        }
-        let data = StaticSoundData::from_file(&file.path)?.volume(kira::Decibels(
-            20. * (f32::from(gain) / 100.).max(0.001).log10(),
-        ));
-        if let Some(audio) = self.audio.as_mut() {
-            audio.play(data)?;
-        }
-        Ok(())
     }
 }

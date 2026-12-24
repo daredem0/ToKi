@@ -1,4 +1,6 @@
 use super::*;
+use crate::ui::audio::optional;
+use toki_core::audio::CueKind;
 
 fn percent(ui: &mut egui::Ui, label: &str, value: &mut u8) {
     ui.add(egui::Slider::new(value, 0..=100).text(label).suffix("%"));
@@ -106,6 +108,8 @@ impl Panel {
         match self.selected {
             Wind => {
                 direction(ui, &mut data.wind.direction);
+                optional(ui, "Breeze", &mut data.audio.wind, CueKind::Loop);
+                optional(ui, "Gust", &mut data.audio.gust, CueKind::Loop);
                 wind_graph(ui, &self.cache.borrow().wind_history());
                 ui.small("Speed scales the breeze and gusts. Direction can change during a front.");
                 ui.collapsing("Advanced wind", |ui| {
@@ -118,6 +122,8 @@ impl Panel {
             Rain => {
                 percent(ui, "Wind response", &mut data.rain.wind_response);
                 color(ui, "Drop tint", &mut data.rain.tint.0);
+                optional(ui, "Rain loop", &mut data.audio.rain, CueKind::Loop);
+                optional(ui, "Heavy rain", &mut data.audio.heavy_rain, CueKind::Loop);
             }
             Clouds => clouds(ui, &mut data.clouds),
             Thunder | Rumble => self.thunder_controls(ui, data),
@@ -273,7 +279,12 @@ impl Panel {
         ui.checkbox(&mut storm.rumble, "Rumble");
         if storm.rumble {
             percent(ui, "Volume", &mut storm.gain);
-            self.audition.picker(ui, &mut storm.sounds);
+            optional(ui, "Thunder cue", &mut data.audio.thunder, CueKind::OneShot);
+            if data.audio.thunder.is_none() {
+                self.audition.picker(ui, &mut storm.sounds);
+            } else if !storm.sounds.is_empty() {
+                ui.small("Clear the cue to use the original SFX list.");
+            }
         }
         if ui
             .add_enabled(
@@ -289,13 +300,15 @@ impl Panel {
                 && !self.muted[Channel::Thunder as usize]
                 && self.solo.is_none_or(|channel| channel == Channel::Thunder)
             {
-                if let Some(id) = storm.sounds.first() {
-                    self.audition.play(id, storm.gain);
+                if let Some(cue) = &data.audio.thunder {
+                    crate::ui::audio::audition(ui.ctx(), cue.clone(), storm.gain);
+                } else if let Some(id) = storm.sounds.first() {
+                    crate::ui::audio::audition_clip(ui.ctx(), id.clone().into(), storm.gain);
                 }
             }
         }
         ui.small(
-            "Set frequency to 0% for scripted strikes only. Only Test strike auditions sound.",
+            "Set frequency to 0% for scripted strikes only. Use Listen or Test strike to hear the sound.",
         );
     }
 }

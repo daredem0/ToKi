@@ -178,6 +178,17 @@ impl InspectorSystem {
                                 } else {
                                     ui.separator();
                                     ui.label("Audio Settings:");
+                                    if crate::ui::audio::edit_actor(
+                                        ui,
+                                        &mut definition.audio.cues,
+                                        &definition.animations.frame_counts(),
+                                    ) {
+                                        if let Err(err) =
+                                            Self::save_entity_definition(&definition, &entity_file)
+                                        {
+                                            ui.colored_label(egui::Color32::RED, err);
+                                        }
+                                    }
 
                                     ui.horizontal(|ui| {
                                         ui.label("Movement Trigger:");

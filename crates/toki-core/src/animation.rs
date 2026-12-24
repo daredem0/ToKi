@@ -7,6 +7,20 @@ use std::collections::HashMap;
 // Shared Playback Types
 // ============================================================================
 
+/// Consume one elapsed frame only when subtraction makes forward progress.
+/// A zero duration or an extreme delta must not stall either animation player.
+fn consume_frame(timer: &mut f32, duration: f32) -> bool {
+    if !timer.is_finite() || !duration.is_finite() || duration <= 0. || *timer < duration {
+        return false;
+    }
+    let remaining = *timer - duration;
+    if remaining == *timer {
+        return false;
+    }
+    *timer = remaining;
+    true
+}
+
 /// Direction of playback (for ping-pong mode)
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum PlayDirection {
@@ -158,10 +172,9 @@ impl ClipPlayback {
         // Process frame advances (may advance multiple frames if delta is large)
         while !self.is_finished {
             let frame_duration = frame_duration_at(self.current_frame);
-            if self.frame_timer < frame_duration {
+            if !consume_frame(&mut self.frame_timer, frame_duration) {
                 break;
             }
-            self.frame_timer -= frame_duration;
             let old_frame = self.current_frame;
 
             event = self.advance_frame(frame_count, loop_mode);
@@ -268,6 +281,9 @@ pub enum AnimationState {
     AttackRight,
 }
 
+/// Available clips and lengths as seen by the animator, for tools and validation.
+pub type FrameCounts = HashMap<AnimationState, usize>;
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum LoopMode {
     Loop,     // Repeart forever
@@ -319,6 +335,9 @@ pub struct AnimationController {
     pub current_frame_index: usize, // Where are we at the current frame
     pub frame_timer: f32,           // Counter of the current frame
     pub is_finished: bool,
+    /// An actual play request enters frame zero. Loading a pose does not.
+    #[serde(skip)]
+    pending_start: bool,
 }
 
 impl Default for AnimationController {
@@ -335,6 +354,7 @@ impl AnimationController {
             current_frame_index: 0,
             frame_timer: 0.0,
             is_finished: false,
+            pending_start: false,
         }
     }
     /// Add an animation clip to this controller
@@ -353,6 +373,7 @@ impl AnimationController {
             self.current_frame_index = 0;
             self.frame_timer = 0.0;
             self.is_finished = false;
+            self.pending_start = true;
             true // Success
         } else {
             let available: Vec<_> = self.clips.keys().collect();
@@ -367,6 +388,15 @@ impl AnimationController {
 
     /// Update animation timing (call this every frame)
     pub fn update(&mut self, delta_time_ms: f32) -> u32 {
+        self.update_with_frames(delta_time_ms, |_| {})
+    }
+
+    /// Report all entered frames, including short ones crossed within the same tick.
+    pub(crate) fn update_with_frames(
+        &mut self,
+        delta_time_ms: f32,
+        mut entered: impl FnMut(usize),
+    ) -> u32 {
         let current_clip = match self.clips.get(&self.current_clip_state) {
             Some(clip) => clip,
             None => return 0,
@@ -377,15 +407,17 @@ impl AnimationController {
             return 0;
         }
 
+        if std::mem::take(&mut self.pending_start) {
+            entered(0);
+        }
         let mut completed_loops = 0;
         self.frame_timer += delta_time_ms;
 
         while !self.is_finished {
             let frame_duration = current_clip.frame_duration_at(self.current_frame_index);
-            if self.frame_timer < frame_duration {
+            if !consume_frame(&mut self.frame_timer, frame_duration) {
                 break;
             }
-            self.frame_timer -= frame_duration;
             self.current_frame_index += 1;
 
             if self.current_frame_index >= frame_count {
@@ -400,6 +432,9 @@ impl AnimationController {
                         completed_loops += 1;
                     }
                 }
+            }
+            if !self.is_finished {
+                entered(self.current_frame_index);
             }
         }
         completed_loops

@@ -99,6 +99,18 @@ impl Flow {
         self.fog += (self.fog_velocity * Vec2::new(0.32, 0.7) * gain / HZ as f32).as_dvec2();
     }
 
+    /// Integrate twelve ticks (200 ms) of the same velocities that move the rain.
+    pub(super) fn mean_speed(&self) -> f32 {
+        let count = self.history.len().min(12);
+        self.history
+            .iter()
+            .rev()
+            .take(count)
+            .map(|p| p.velocity.length())
+            .sum::<f32>()
+            / count.max(1) as f32
+    }
+
     pub fn cloud_x(&self) -> f64 {
         self.clouds.travel
     }

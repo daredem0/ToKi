@@ -96,6 +96,9 @@ impl EditorApp {
         if context::entity_editor_state(ui).is_dirty() {
             return Some("entity definition");
         }
+        if ui.audio.is_dirty() {
+            return Some("sound cue");
+        }
         None
     }
 

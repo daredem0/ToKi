@@ -4568,6 +4568,40 @@ RELATIONS:
   VALUE: SYS-217
 
 [REQUIREMENT]
+UID: EDIT-526
+STATUS: Draft
+TITLE: Manage cue recipes and drafts
+STATEMENT: The editor shall support clip import, isolated audition, checked cue file saves, undo and redo, and protect an unfinished cue when changing projects.
+COMMENT: >>>
+**Check**  Create a cue, audition it, save, undo and redo. Change the draft and attempt a project switch. Modify the file externally and check for a conflict before a second save.
+
+**Source**  `crates/toki-editor/src/ui/audio/library.rs`, `crates/toki-editor/src/ui/audio/window.rs`, `crates/toki-editor/src/ui/audio/preview.rs`, `crates/toki-editor/src/editor_app/project_switch.rs#unsaved_tool`
+
+**Related tests**  `crates/toki-editor/src/ui/action_tests.rs#sound_library_saves_reversible_recipes_and_refuses_to_overwrite_outside_edits`, `crates/toki-editor/src/ui/audio/window.rs#redo_of_new_cue_reopens_its_restored_recipe`, `crates/toki-editor/src/editor_app/session_tests.rs#specialized_tools_stay_with_their_owner_until_cancel_or_discard`, `crates/toki-editor/src/ui/action_tests.rs#sound_library_import_preserves_existing_files_and_rejects_stale_stem_conflicts`, `crates/toki-editor/src/ui/audio/preview.rs#audition_keeps_playable_alternatives_and_reports_the_bad_recording`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-298
+
+[REQUIREMENT]
+UID: EDIT-527
+STATUS: Draft
+TITLE: Locate broken sound bindings
+STATEMENT: The editor shall filter cue choices by kind and report the referring file and field for unresolved bindings, missing emitter targets and invalid frame markers.
+COMMENT: >>>
+**Check**  Assign a loop to a thunder slot in JSON, delete a referenced recording and shorten an animation. Check each reported location.
+
+**Source**  `crates/toki-editor/src/validation/audio.rs`, `crates/toki-editor/src/ui/audio/mod.rs#picker`
+
+**Related tests**  `crates/toki-editor/src/project/validation_tests.rs#sound_validation_points_to_the_referring_field_and_kind`, `crates/toki-editor/src/project/validation_tests.rs#sound_validation_finds_frame_outside_clip_and_reports_exact_paths`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-298
+- TYPE: Parent
+  VALUE: SYS-225
+
+[REQUIREMENT]
 UID: EDIT-230
 STATUS: Draft
 TITLE: Retain a missing movement choice
@@ -6572,7 +6606,7 @@ RELATIONS:
 UID: EDIT-342
 STATUS: Draft
 TITLE: Toggle definition audio
-STATEMENT: The editor shall clear the movement sound and remove the collision cue on disabling Audio, retaining the timing and hearing settings.
+STATEMENT: The editor shall clear movement and collision files and actor cue bindings on disabling Audio, retaining timing and hearing settings.
 COMMENT: >>>
 **Check**  Set both cues and an explicit trigger distance and radius. Disable and re-enable Audio, inspect the blank choices and compare retained values. Try radius values outside 0 through 1,024 in the component controls.
 
@@ -8879,7 +8913,7 @@ COMMENT: >>>
 
 **Source**  `crates/toki-editor/src/ui/editor_domain.rs#animation_state_options`, `crates/toki-editor/src/ui/inspector/rules_flat.rs`, `crates/toki-editor/src/ui/inspector/rules_graph/action_editor.rs`, `crates/toki-editor/src/ui/panels/scene_graph_editors.rs#edit_graph_action_payload`
 
-**Related tests**  `crates/toki-editor/src/ui/inspector_tests.rs#animation_state_options_include_attack_states`
+**Related tests**  `crates/toki-editor/src/ui/inspector_tests.rs#animation_state_options_include_attack_states`, `crates/toki-schemas/tests/scene_rule_actions_schema.rs#animation_rules_can_enter_every_state_that_can_hold_a_frame_cue`
 <<<
 RELATIONS:
 - TYPE: Parent

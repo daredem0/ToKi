@@ -8,6 +8,46 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 pub type EntityComponentsWire = OptionalEntityComponents;
 
+/// Shared by archetypes and instances. Legacy documents still require a distance.
+/// A cue-only actor can omit raw-file settings and use the standard defaults.
+#[derive(Deserialize)]
+pub(super) struct ActorAudio {
+    #[serde(default, deserialize_with = "crate::audio::ActorCues::read")]
+    cues: Option<Box<crate::audio::ActorCues>>,
+    #[serde(default, deserialize_with = "read_distance")]
+    footstep_trigger_distance: Option<f32>,
+    #[serde(default = "super::model::default_hearing_radius")]
+    hearing_radius: u32,
+    #[serde(default)]
+    movement_sound_trigger: super::model::MovementSoundTrigger,
+    movement_sound: Option<String>,
+    collision_sound: Option<String>,
+}
+
+fn read_distance<'de, D: Deserializer<'de>>(d: D) -> Result<Option<f32>, D::Error> {
+    f32::deserialize(d).map(Some)
+}
+
+impl TryFrom<ActorAudio> for EntityAudioSettings {
+    type Error = &'static str;
+
+    fn try_from(audio: ActorAudio) -> Result<Self, Self::Error> {
+        let distance = match audio.footstep_trigger_distance {
+            Some(value) => value,
+            None if audio.cues.is_some() => Self::default().footstep_trigger_distance,
+            None => return Err("missing field `footstep_trigger_distance`"),
+        };
+        Ok(Self {
+            cues: audio.cues,
+            footstep_trigger_distance: distance,
+            hearing_radius: audio.hearing_radius,
+            movement_sound_trigger: audio.movement_sound_trigger,
+            movement_sound: audio.movement_sound,
+            collision_sound: audio.collision_sound,
+        })
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct StoredEntity {
     pub entity: Entity,

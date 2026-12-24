@@ -159,6 +159,7 @@ fn apply_runtime_config_if_present_populates_pack_and_startup_scene() {
                 duration_ms: Some(3200),
             }),
             audio: Some(RuntimeConfigAudio {
+                cues: None,
                 master_percent: Some(85),
                 music_percent: Some(65),
                 movement_percent: Some(45),
@@ -244,6 +245,7 @@ fn apply_runtime_config_keeps_existing_paths_and_scene_but_updates_splash_durati
                 duration_ms: Some(3200),
             }),
             audio: Some(RuntimeConfigAudio {
+                cues: None,
                 master_percent: Some(95),
                 music_percent: Some(80),
                 movement_percent: Some(60),
@@ -357,6 +359,7 @@ fn load_runtime_config_skips_invalid_candidate_and_uses_next() {
     assert_eq!(
         loaded.0.audio,
         Some(RuntimeConfigAudio {
+            cues: None,
             master_percent: Some(88),
             music_percent: Some(70),
             movement_percent: Some(55),
@@ -433,6 +436,10 @@ music_percent = 72
 movement_percent = 58
 collision_percent = 31
 
+[runtime.audio.cues]
+combat = 49
+environment = 24
+
 [runtime]
 scene_persistence = true
 
@@ -468,6 +475,8 @@ kind = "close_menu"
     assert_eq!(updated.audio_mix.music_percent, 72);
     assert_eq!(updated.audio_mix.movement_percent, 58);
     assert_eq!(updated.audio_mix.collision_percent, 31);
+    assert_eq!(updated.audio_mix.cues.combat, 49);
+    assert_eq!(updated.audio_mix.cues.environment, 24);
     assert!(updated.scene_persistence);
     assert!(updated.display.show_entity_health_bars);
     assert!(!updated.display.show_ground_shadows);
@@ -488,6 +497,7 @@ fn apply_project_runtime_settings_do_not_override_existing_launch_audio_mix() {
     let options = RuntimeLaunchOptions {
         project_path: Some(dir.path().to_path_buf()),
         audio_mix: RuntimeAudioMixOptions {
+            cues: Default::default(),
             master_percent: 95,
             music_percent: 90,
             movement_percent: 80,

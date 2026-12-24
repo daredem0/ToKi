@@ -3,6 +3,7 @@
 //! embers.rs, embers/airflow.rs, lightning.rs and clouds.rs.
 //! See LICENSE-DIFFICILE for the MIT notice.
 
+mod audio;
 mod clouds;
 mod storm;
 pub use clouds::CloudFrame;

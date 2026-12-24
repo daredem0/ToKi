@@ -1,4 +1,5 @@
 mod action_editor;
+pub(crate) mod audio;
 pub(crate) mod dialog_graph;
 pub(crate) mod editor_context;
 pub mod editor_domain;

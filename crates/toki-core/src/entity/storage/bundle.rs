@@ -51,6 +51,9 @@ pub struct PrimaryProjectileDef {
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ProjectileState {
+    /// Snapshot the attack at launch, even if a different weapon comes into use.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub impact_cue: Option<crate::audio::CueId>,
     pub sheet: String,
     pub object_name: String,
     pub size: [u32; 2],

@@ -65,6 +65,14 @@ impl InspectorSystem {
         choices: crate::ui::editor_domain::ActionChoices<'_>,
     ) -> bool {
         match action {
+            RuleAction::PlayCue(c) => {
+                ui.push_id(node_key, |ui| crate::ui::audio::action(ui, c))
+                    .inner
+            }
+            RuleAction::CancelCueGroup { group } => {
+                ui.push_id(node_key, |ui| crate::ui::audio::group(ui, group))
+                    .inner
+            }
             RuleAction::PlaySound { channel, sound_id } => Self::render_play_sound_params(
                 ui,
                 scene_name,

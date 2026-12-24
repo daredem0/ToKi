@@ -235,6 +235,7 @@ fn sprite_render_request_wrapper_exposes_object_sheet_backed_entities() {
             trigger: true,
         },
         audio: toki_core::entity::AudioDef {
+            cues: None,
             footstep_trigger_distance: 16.0,
             hearing_radius: 64,
             movement_sound_trigger: toki_core::entity::MovementSoundTrigger::Distance,

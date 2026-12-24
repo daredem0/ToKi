@@ -147,6 +147,10 @@ impl MenuSystem {
                         "Show runtime entities",
                     );
                     ui.checkbox(&mut ui_state.visibility.show_console, "Console");
+                    ui.add_enabled(
+                        project.is_some(),
+                        egui::Checkbox::new(&mut ui_state.audio.open, "Audio · Sound cues"),
+                    );
                 });
 
                 ui.separator();

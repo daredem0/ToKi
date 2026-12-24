@@ -170,3 +170,81 @@ fn flag_and_slot_rules_pass_editor_validation_and_keep_their_types_on_reload() {
     let reloaded: Scene = serde_json::from_value(serialized).unwrap();
     assert_eq!(typed.rules, reloaded.rules);
 }
+
+#[test]
+fn sound_validation_points_to_the_referring_field_and_kind() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    for folder in ["scenes", "assets/audio/cues", "assets/audio/sfx"] {
+        fs::create_dir_all(root.join(folder)).unwrap();
+    }
+    let mut scene = pond();
+    scene["atmosphere"] = json!({"audio":{"thunder":"hiss","rain":"missing"}});
+    scene["audio"] = json!({"emitters":[{"id":"mill","cue":"hiss","entity":123}]});
+    scene["rules"]["rules"][0]["actions"] = json!([{"PlayCue":{"cue":"absent"}}]);
+    fs::write(root.join("scenes/pond.json"), scene.to_string()).unwrap();
+    fs::write(root.join("assets/audio/sfx/steam.ogg"), []).unwrap();
+    for (id, clips) in [("hiss", json!(["steam"])), ("roll", json!(["rumble"]))] {
+        let doc = json!({"version":1,"id":id,"kind":"loop","clips":clips});
+        fs::write(
+            root.join(format!("assets/audio/cues/{id}.json")),
+            doc.to_string(),
+        )
+        .unwrap();
+    }
+    let mut assets = ProjectAssets::new(root.to_owned());
+    assets.scan_assets().unwrap();
+    let validator = AssetValidator::new().unwrap();
+    let report = validator
+        .validate_project_assets(&assets)
+        .diagnostics()
+        .join("\n");
+    for expected in [
+        "pond.json",
+        "/atmosphere/audio/thunder",
+        "expected OneShot",
+        "missing cue missing",
+        "/audio/emitters/0/entity",
+        "/rules/rules/0/actions/0/PlayCue/cue",
+        "absent",
+        "roll.json",
+        "rumble",
+    ] {
+        assert!(report.contains(expected), "missing {expected} in {report}");
+    }
+}
+
+#[test]
+fn sound_validation_finds_frame_outside_clip_and_reports_exact_paths() {
+    let dir = crate::test_support::example("Bellwake");
+    let def = dir.path().join("entities/kip.json");
+    let mut kip: Value = serde_json::from_slice(&fs::read(&def).unwrap()).unwrap();
+    kip["audio"]["cues"] = json!({
+        "markers":[
+            {"state":"AttackRight","frame":0,"cue":"whoosh"},
+            {"state":"AttackRight","frame":999,"cue":"whoosh"},
+            {"state":"Walk","frame":1,"cue":"whoosh"}
+        ],
+        "weapons":[{"item":"blade","swing":"lost"}]
+    });
+    fs::write(&def, kip.to_string()).unwrap();
+    let mut assets = ProjectAssets::new(dir.path().to_owned());
+    assets.scan_assets().unwrap();
+    let diagnostics = AssetValidator::new()
+        .unwrap()
+        .validate_project_assets(&assets)
+        .diagnostics()
+        .join("\n");
+    for expected in [
+        "/audio/cues/markers/0/cue",
+        "/audio/cues/markers/1/frame",
+        "/audio/cues/markers/2/state",
+        "/audio/cues/weapons/0/swing",
+    ] {
+        assert!(
+            diagnostics.contains(expected),
+            "missing {expected} in {diagnostics}"
+        );
+    }
+    assert!(!diagnostics.contains("/audio/cues/markers/0/frame"));
+}

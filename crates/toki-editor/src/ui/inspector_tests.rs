@@ -240,6 +240,7 @@ fn apply_entity_property_draft_to_definition_updates_has_shadow() {
             trigger: false,
         },
         audio: toki_core::entity::AudioDef {
+            cues: None,
             footstep_trigger_distance: 0.0,
             hearing_radius: 192,
             movement_sound_trigger: MovementSoundTrigger::Distance,
@@ -290,6 +291,7 @@ fn apply_entity_property_draft_to_definition_updates_static_object_render() {
             trigger: false,
         },
         audio: toki_core::entity::AudioDef {
+            cues: None,
             footstep_trigger_distance: 0.0,
             hearing_radius: 0,
             movement_sound_trigger: MovementSoundTrigger::Distance,
@@ -546,6 +548,7 @@ fn apply_project_settings_draft_updates_metadata_and_marks_project_dirty() {
         music_mix_percent: 70,
         movement_mix_percent: 55,
         collision_mix_percent: 35,
+        cue_mix: Default::default(),
         indexed_palette_override: None,
         palette_mismatch_strategy: toki_core::palette::PaletteMismatchStrategy::Lenient,
         lighting: Default::default(),
@@ -1534,6 +1537,7 @@ fn save_entity_definition_persists_audio_updates() {
             trigger: false,
         },
         audio: toki_core::entity::AudioDef {
+            cues: None,
             footstep_trigger_distance: 42.0,
             hearing_radius: 144,
             movement_sound_trigger: MovementSoundTrigger::AnimationLoop,
@@ -1652,3 +1656,17 @@ fn rule_diagnostics_keep_the_rule_and_action_locations_for_all_three_editors() {
 
 #[path = "inspector/entity_property_tests.rs"]
 mod entity_properties;
+
+#[test]
+fn actor_cues_survive_draft_apply_and_instance_reload() {
+    let mut source = sample_entity_with_id(10);
+    source.entity.audio.cues=Some(Box::new(serde_json::from_value(serde_json::json!({
+        "hurt":"cry","death":"fall","markers":[{"state":"AttackDown","frame":0,"cue":"draw"}],"footstep":"walk","collision":"bump","weapons":[{"item":"blade","swing":"swing"}]
+    })).unwrap()));
+    let draft = EntityPropertyDraft::from_entity(&source);
+    let mut target = sample_entity_with_id(11);
+    InspectorSystem::apply_entity_property_draft(&mut target, &draft);
+    let loaded: StoredEntity =
+        serde_json::from_value(serde_json::to_value(target).unwrap()).unwrap();
+    assert_eq!(loaded.entity.audio.cues, source.entity.audio.cues);
+}

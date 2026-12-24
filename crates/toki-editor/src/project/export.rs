@@ -88,6 +88,7 @@ pub fn export_hybrid_bundle(
                 duration_ms: Some(splash_duration_ms),
             }),
             audio: Some(RuntimeConfigAudio {
+                cues: Some(project.audio_config().cues),
                 master_percent: Some(project.audio_config().master_percent),
                 music_percent: Some(project.audio_config().music_percent),
                 movement_percent: Some(project.audio_config().movement_percent),

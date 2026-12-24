@@ -66,8 +66,7 @@ impl<'a> CombatService<'a> {
         StatEffectService::new(
             &mut self.world.entity_manager,
             &mut self.runtime.rules,
-            &mut self.runtime.effects.pending_stat_changes,
-            &mut self.runtime.effects.pending_despawns,
+            &mut self.runtime.effects,
         )
     }
 
@@ -111,6 +110,7 @@ impl<'a> CombatService<'a> {
         &self,
         attacker_id: EntityId,
         facing: FacingDirection,
+        impact: Option<&crate::audio::CueId>,
     ) -> Vec<StatChangeRequest> {
         let Some(attacker) = self.world.entity_manager.get_entity(attacker_id) else {
             return Vec::new();
@@ -146,6 +146,7 @@ impl<'a> CombatService<'a> {
                     return None;
                 }
                 Some(StatChangeRequest {
+                    impact: impact.cloned(),
                     origin: None,
                     target_entity_id: target_id,
                     stat_id: HEALTH_STAT_ID.to_string(),
@@ -176,7 +177,12 @@ impl<'a> CombatService<'a> {
         changes
     }
 
-    fn spawn_primary_projectile(&mut self, attacker_id: EntityId, facing: FacingDirection) {
+    fn spawn_primary_projectile(
+        &mut self,
+        attacker_id: EntityId,
+        facing: FacingDirection,
+        impact: Option<&crate::audio::CueId>,
+    ) {
         let Some(attacker) = self.world.entity_manager.get_entity(attacker_id) else {
             return;
         };
@@ -237,6 +243,7 @@ impl<'a> CombatService<'a> {
             .set_projectile(
                 projectile_id,
                 Some(crate::entity::ProjectileState {
+                    impact_cue: impact.cloned(),
                     sheet: spec.sheet,
                     object_name: spec.object_name,
                     size: spec.size,
@@ -426,8 +433,15 @@ impl<'a> CombatService<'a> {
                     damage,
                     HEALTH_STAT_ID
                 );
+                let impact = self
+                    .world
+                    .entity_manager
+                    .storage()
+                    .components()
+                    .projectile(projectile_id)
+                    .and_then(|p| p.impact_cue.clone());
                 self.stat_effect_service()
-                    .queue_damage(target_id, damage, owner_id);
+                    .queue_hit(target_id, damage, owner_id, impact);
                 despawn_ids.push(projectile_id);
                 continue;
             }
@@ -459,6 +473,24 @@ impl<'a> CombatService<'a> {
         for entity_id in despawn_ids {
             self.world.entity_manager.despawn_entity(entity_id);
         }
+    }
+
+    fn begin_attack(&mut self, id: EntityId) -> Option<crate::audio::CueId> {
+        let attacker = self.world.entity_manager.get_entity(id)?;
+        let profile = attacker.audio.cues.as_deref()?;
+        let attack = profile.attack(
+            self.world
+                .entity_manager
+                .storage()
+                .components()
+                .inventory(id),
+        );
+        if let Some(swing) = attack.swing {
+            let request =
+                crate::audio::CueRequest::global(swing).at(id, super::spatial::center(attacker));
+            self.runtime.effects.pending_cues.push(request);
+        }
+        attack.impact
     }
 
     fn trigger_entity_primary_action(&mut self, entity_id: EntityId) -> bool {
@@ -500,11 +532,12 @@ impl<'a> CombatService<'a> {
             facing
         );
 
-        self.spawn_primary_projectile(entity_id, facing);
+        let impact = self.begin_attack(entity_id);
+        self.spawn_primary_projectile(entity_id, facing, impact.as_ref());
         self.runtime
             .effects
             .pending_stat_changes
-            .extend(self.collect_primary_action_stat_changes(entity_id, facing));
+            .extend(self.collect_primary_action_stat_changes(entity_id, facing, impact.as_ref()));
         true
     }
 

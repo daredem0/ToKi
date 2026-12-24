@@ -766,6 +766,7 @@ fn load_preview_sprite_frame_static_supports_object_sheet_backed_entities() {
             trigger: true,
         },
         audio: AudioDef {
+            cues: None,
             footstep_trigger_distance: 16.0,
             hearing_radius: 192,
             movement_sound_trigger: MovementSoundTrigger::Distance,
@@ -861,6 +862,7 @@ fn load_preview_sprite_frame_static_prefers_animation_for_decorations_with_both_
             trigger: false,
         },
         audio: AudioDef {
+            cues: None,
             footstep_trigger_distance: 0.0,
             hearing_radius: 0,
             movement_sound_trigger: MovementSoundTrigger::Distance,
@@ -950,6 +952,7 @@ fn load_preview_sprite_frame_static_supports_object_sheet_backed_decoration_anim
             trigger: false,
         },
         audio: AudioDef {
+            cues: None,
             footstep_trigger_distance: 0.0,
             hearing_radius: 0,
             movement_sound_trigger: MovementSoundTrigger::Distance,
@@ -1042,6 +1045,7 @@ fn build_scene_player_overlay_sprites_uses_scene_player_entry_spawn_point() {
             trigger: false,
         },
         audio: AudioDef {
+            cues: None,
             footstep_trigger_distance: 16.0,
             hearing_radius: 192,
             movement_sound_trigger: MovementSoundTrigger::Distance,
@@ -1133,6 +1137,7 @@ fn build_scene_preview_game_state_keeps_scene_entities_when_scene_has_player_ent
                 trigger: false,
             },
             audio: AudioDef {
+                cues: None,
                 footstep_trigger_distance: 16.0,
                 hearing_radius: 192,
                 movement_sound_trigger: MovementSoundTrigger::Distance,
@@ -1182,6 +1187,7 @@ fn build_scene_preview_game_state_keeps_scene_entities_when_scene_has_player_ent
                 trigger: false,
             },
             audio: AudioDef {
+                cues: None,
                 footstep_trigger_distance: 16.0,
                 hearing_radius: 192,
                 movement_sound_trigger: MovementSoundTrigger::Distance,
@@ -1285,6 +1291,7 @@ fn build_scene_preview_game_state_loads_scene_entity_definitions_for_legacy_grou
             trigger: false,
         },
         audio: AudioDef {
+            cues: None,
             footstep_trigger_distance: 16.0,
             hearing_radius: 192,
             movement_sound_trigger: MovementSoundTrigger::Distance,
@@ -1414,6 +1421,7 @@ fn build_scene_player_overlay_sprites_skips_when_scene_already_contains_authored
                 trigger: false,
             },
             audio: AudioDef {
+                cues: None,
                 footstep_trigger_distance: 16.0,
                 hearing_radius: 192,
                 movement_sound_trigger: MovementSoundTrigger::Distance,
@@ -1515,6 +1523,7 @@ fn cached_preview_sprite_frame_reuses_loaded_visual_without_reloading_from_disk(
                 trigger: false,
             },
             audio: AudioDef {
+                cues: None,
                 footstep_trigger_distance: 16.0,
                 hearing_radius: 192,
                 movement_sound_trigger: MovementSoundTrigger::Distance,

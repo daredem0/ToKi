@@ -331,3 +331,130 @@ fn check_weather(second: i32, frame: &LightingFrame) {
         _ => unreachable!(),
     }
 }
+
+fn demo_audio(root: &Path) -> toki_audio::AudioSession {
+    let mut catalog = toki_audio::CueCatalog::load(root).unwrap();
+    assert!(
+        catalog.diagnostics().is_empty(),
+        "{:?}",
+        catalog.diagnostics()
+    );
+    assert!(catalog.get("breeze").is_some());
+    let bank = toki_audio::ClipBank::prepare(&mut catalog);
+    assert!(bank.errors().is_empty(), "{:?}", bank.errors());
+    toki_audio::AudioSession::new(catalog)
+}
+
+#[test]
+fn sound_tour_keeps_continuous_layers_and_times_two_rumbles_per_minute() {
+    use toki_audio::{AudioUpdate, RecordingOutput, VoiceCommand};
+    let temp = tempfile::tempdir().unwrap();
+    let dest = temp.path().join("forecast");
+    generate(&dest, &["--weather-loop"]);
+    let root = dest.join("Bellwake");
+    let mut session = demo_audio(&root);
+    let mut output = RecordingOutput::default();
+    let mut tour = Hushport::new(&root);
+    let state = &mut tour.game.game_state;
+    let prefs = LightingPreferences {
+        reduce_flashes: true,
+        ..Default::default()
+    };
+    let map = tour.resources.get_tilemap();
+    let resolver = tour.resources.tileset_resolver();
+    let mut starts = Vec::new();
+    let mut stops = std::collections::BTreeSet::new();
+    for frame in 1..=7200 {
+        let result = GameSimulation::tick_fixed(state, map.size * map.tile_size, map, &resolver);
+        let layers = state.audio_layers(None, &prefs);
+        session.update(
+            AudioUpdate {
+                visit: state.scene_visit(),
+                tick: state.visual_tick(),
+                events: &result.events,
+                listener: None,
+                layers: Some(&layers),
+                thunder: true,
+                paused: false,
+            },
+            &mut output,
+        );
+        for cmd in output.commands.drain(..) {
+            match cmd {
+                VoiceCommand::Start(v) => starts.push((frame, v)),
+                VoiceCommand::Stop(id, _) => {
+                    stops.insert(id);
+                }
+                _ => {}
+            }
+        }
+        if frame % 3600 == 54 * 60 {
+            assert!(starts.iter().all(|(_, v)| !matches!(
+                v.clip.as_str(),
+                "bw_rain" | "bw_downpour"
+            ) || stops.contains(&v.id)));
+        }
+    }
+    let times = |name: &str| {
+        starts
+            .iter()
+            .filter(|(_, v)| v.clip.starts_with(name))
+            .map(|(frame, _)| *frame)
+            .collect::<Vec<_>>()
+    };
+    let thunder = times("bw_thunder");
+    assert_eq!(thunder.len(), 4, "{thunder:?}");
+    for (heard, strike) in thunder.iter().zip([38, 44, 98, 104]) {
+        assert!((12..=144).contains(&(heard - 60 * strike)));
+    }
+    assert_eq!(times("bw_downpour").len(), 2);
+    assert_eq!(times("bw_rain").len(), 4);
+    assert!(times("bw_gust").len() >= 2);
+    assert!(times("bw_breeze").len() < 8);
+}
+
+#[test]
+fn sound_demos_bind_a_dry_storm_and_opt_into_combat_without_duplicate_swings() {
+    use toki_core::{
+        atmosphere::ThunderEvent,
+        lighting::{VisualState, Weather},
+    };
+    let temp = tempfile::tempdir().unwrap();
+    let dest = temp.path().join("weather");
+    generate(&dest, &["--weather"]);
+    let root = dest.join("Ashfall");
+    demo_audio(&root);
+    let scene = load_scene_from_path(&root.join("scenes/Ashfall.json")).unwrap();
+    let mut visual = VisualState::from_environment(None, scene.atmosphere);
+    visual.apply_atmosphere(AtmosphereCommand::TriggerStrike, Weather::Clear);
+    assert!(matches!(
+        visual.take_thunder().as_slice(),
+        [ThunderEvent::Cue { .. }]
+    ));
+    assert!(visual
+        .weather_layers(None, &Default::default())
+        .iter()
+        .all(|l| !l.slot.contains("rain")));
+    let root = dest.join("Bellwake");
+    demo_audio(&root);
+    let actor = load_entity_definition_from_path(&root.join("entities/kip.json")).unwrap();
+    assert!(actor.audio.cues.unwrap().swing.is_some());
+    let room = load_scene_from_path(&root.join("scenes/05_Glassworks.json")).unwrap();
+    assert!(room
+        .entity(54)
+        .unwrap()
+        .audio
+        .cues
+        .as_ref()
+        .unwrap()
+        .death
+        .is_some());
+    for r in &room.rules.rules {
+        assert!(!r.actions.iter().any(
+            |a| matches!(a, RuleAction::PlaySound{sound_id,..} if sound_id.as_str()=="swing")
+        ));
+    }
+}
+
+#[path = "atmosphere_demo/audio.rs"]
+mod audio;

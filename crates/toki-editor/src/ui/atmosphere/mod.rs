@@ -129,7 +129,7 @@ pub(crate) fn interact(
         p.audition.bind(project);
         let edit = p.window(ui, response, ctx, scene);
         match edit {
-            Edit::Save(data, convert) => commit(editor, Some(data), convert),
+            Edit::Save(data, convert) => commit(editor, Some(*data), convert),
             Edit::Remove => commit(editor, None, false),
             Edit::Daylight(day) => commit_daylight(editor, day),
             Edit::Legacy(day_ticks, weather) => {
@@ -151,7 +151,7 @@ pub(crate) fn interact(
 
 enum Edit {
     None,
-    Save(Atmosphere, bool),
+    Save(Box<Atmosphere>, bool),
     Daylight(Option<Daylight>),
     Legacy(u32, Weather),
     Remove,
@@ -225,7 +225,7 @@ impl Panel {
             if self.drag.is_some() || ui.input(|i| i.pointer.primary_down()) {
                 self.draft = Some(data);
             } else {
-                result = Edit::Save(data, false);
+                result = Edit::Save(Box::new(data), false);
             }
         }
         result
@@ -269,7 +269,7 @@ impl Panel {
                 format!("Atmosphere overrides legacy {weather:?}."),
             );
             if ui.button("Clear legacy weather").clicked() {
-                result = Edit::Save(data.clone(), true);
+                result = Edit::Save(Box::new(data.clone()), true);
             }
         }
         if self.preview_storm {
@@ -305,7 +305,7 @@ impl Panel {
         }
         if ui.button("Apply conversion").clicked() {
             self.converting = false;
-            return Edit::Save(data.clone(), true);
+            return Edit::Save(Box::new(data.clone()), true);
         }
         if ui.button("Cancel preview").clicked() {
             self.converting = false;

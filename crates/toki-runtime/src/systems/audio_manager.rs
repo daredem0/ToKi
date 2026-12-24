@@ -3,11 +3,13 @@ use kira::{
     sound::static_sound::{StaticSoundData, StaticSoundHandle},
     sound::streaming::{StreamingSoundData, StreamingSoundHandle, StreamingSoundSettings},
     sound::FromFileError,
-    AudioManager as KiraAudioManager, AudioManagerSettings, Decibels, Tween,
+    Decibels, Tween,
 };
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
+use toki_audio::{AudioSession, AudioUpdate, ClipBank, CueCatalog, KiraOutput, SilentOutput};
+use toki_core::audio::Bus;
 use toki_core::{
     game::{AudioChannel as AudioEventChannel, AudioEvent},
     project_assets::{discover_audio_files, ProjectAssetError},
@@ -149,7 +151,7 @@ impl AudioAssetCache {
 
 /// Audio playback state: kira manager, channels, and volume settings.
 pub(crate) struct AudioPlaybackState {
-    manager: KiraAudioManager,
+    manager: Option<KiraOutput>,
     channels: HashMap<String, AudioChannel>,
     master_volume_percent: u8,
     channel_volume_percents: HashMap<String, u8>,
@@ -157,7 +159,7 @@ pub(crate) struct AudioPlaybackState {
 }
 
 impl AudioPlaybackState {
-    fn new(manager: KiraAudioManager) -> Self {
+    fn new(manager: Option<KiraOutput>) -> Self {
         Self {
             manager,
             channels: HashMap::new(),
@@ -319,19 +321,30 @@ impl AudioPlaybackState {
     }
 
     fn play_static_sound(&mut self, sound_data: StaticSoundData) -> Result<StaticSoundHandle> {
-        Ok(self.manager.play(sound_data)?)
+        Ok(self
+            .manager
+            .as_mut()
+            .ok_or_else(|| anyhow::anyhow!("no audio device"))?
+            .manager()
+            .play(sound_data)?)
     }
 
     fn play_streaming_sound(
         &mut self,
         sound_data: StreamingSoundData<FromFileError>,
     ) -> Result<StreamingSoundHandle<FromFileError>> {
-        Ok(self.manager.play(sound_data)?)
+        Ok(self
+            .manager
+            .as_mut()
+            .ok_or_else(|| anyhow::anyhow!("no audio device"))?
+            .manager()
+            .play(sound_data)?)
     }
 }
 
 pub struct AudioManager {
-    thunder: super::thunder::ThunderQueue,
+    session: AudioSession,
+    silent: SilentOutput,
     cache: AudioAssetCache,
     playback: AudioPlaybackState,
 }
@@ -357,9 +370,19 @@ impl AudioManager {
         assets_root: impl Into<PathBuf>,
         preload_names: &[String],
     ) -> Result<Self> {
-        let manager = KiraAudioManager::new(AudioManagerSettings::default())?;
         let assets_root = assets_root.into();
 
+        let mut catalog = CueCatalog::load(&assets_root).unwrap_or_else(|e| {
+            tracing::warn!("Failed to discover sound cues: {e}");
+            CueCatalog::default()
+        });
+        let bank = ClipBank::prepare(&mut catalog);
+        for warning in catalog.diagnostics().iter().chain(bank.errors()) {
+            tracing::warn!("Cue library: {warning}");
+        }
+        let manager = KiraOutput::open(bank)
+            .map_err(|e| tracing::warn!("Audio device unavailable, continuing silently: {e}"))
+            .ok();
         let mut cache = AudioAssetCache::new(assets_root);
         let playback = AudioPlaybackState::new(manager);
 
@@ -369,25 +392,48 @@ impl AudioManager {
         Ok(Self {
             cache,
             playback,
-            thunder: Default::default(),
+            session: AudioSession::new(catalog),
+            silent: SilentOutput::default(),
         })
     }
 
-    /// Drop queued sounds on scene changes or when the player mutes thunder.
-    pub(crate) fn begin_weather(&mut self, visit: u64, tick: u32, enabled: bool) {
-        self.thunder.begin(visit, tick, enabled);
-    }
-
-    pub(crate) fn play_due_thunder(&mut self) {
-        while let Some(sound) = self.thunder.due() {
-            if let Err(e) = self.play_sound_in_channel_with_gain(
-                "thunder",
-                &sound.id,
-                f32::from(sound.gain) / 100.,
-            ) {
-                tracing::warn!("Failed to play thunder '{}': {}", sound.id, e);
+    pub(crate) fn update(&mut self, input: AudioUpdate<'_>) {
+        for event in input.events {
+            self.handle(event);
+        }
+        if let Some(output) = self.playback.manager.as_mut() {
+            self.session.update(input, output);
+        } else {
+            self.session.update(input, &mut self.silent);
+        }
+        let due: Vec<_> = self.session.take_legacy_thunder().collect();
+        for (id, gain) in due {
+            if let Err(e) =
+                self.play_sound_in_channel_with_gain("thunder", &id, f32::from(gain) / 100.)
+            {
+                tracing::warn!("Failed to play thunder '{id}': {e}");
             }
         }
+    }
+
+    pub(crate) fn pause_cues(&mut self) {
+        if let Some(output) = self.playback.manager.as_mut() {
+            self.session.pause_world(output);
+        } else {
+            self.session.pause_world(&mut self.silent);
+        }
+    }
+
+    pub(crate) fn reset_cues(&mut self) {
+        if let Some(output) = self.playback.manager.as_mut() {
+            self.session.reset(output);
+        } else {
+            self.session.reset(&mut self.silent);
+        }
+    }
+
+    pub fn cue_trace(&self) -> impl Iterator<Item = &str> {
+        self.session.trace()
     }
 
     /// Create or configure an audio channel with a specific playback policy.
@@ -395,11 +441,27 @@ impl AudioManager {
         self.playback.set_channel_policy(channel, policy);
     }
 
+    pub fn apply_mix(&mut self, mix: &toki_core::project_runtime::RuntimeAudioMixSettings) {
+        self.set_master_volume_percent(mix.master_percent);
+        for channel in ["music", "music_a", "music_b"] {
+            self.set_channel_volume_percent(channel, mix.music_percent);
+        }
+        self.set_channel_volume_percent("movement", mix.movement_percent);
+        self.set_channel_volume_percent("collision", mix.collision_percent);
+        for bus in Bus::ALL {
+            self.session.set_bus(bus, mix.cues.get(bus));
+        }
+    }
+
     pub fn set_channel_volume_percent(&mut self, channel: &str, percent: u8) {
+        if let Some(bus) = Bus::ALL.into_iter().find(|b| b.name() == channel) {
+            self.session.set_bus(bus, percent);
+        }
         self.playback.set_channel_volume_percent(channel, percent);
     }
 
     pub fn set_master_volume_percent(&mut self, percent: u8) {
+        self.session.set_master(percent);
         self.playback.set_master_volume_percent(percent);
     }
 
@@ -428,7 +490,7 @@ impl AudioManager {
         name: &str,
         gain: f32,
     ) -> Result<()> {
-        if gain <= 0.0 {
+        if self.playback.manager.is_none() || gain <= 0.0 {
             return Ok(());
         }
         self.playback.cleanup_finished_sounds();
@@ -569,6 +631,9 @@ impl AudioManager {
         name: &str,
         volume: f32,
     ) -> Result<()> {
+        if self.playback.manager.is_none() {
+            return Ok(());
+        }
         self.playback.cleanup_finished_sounds();
 
         // Get or create channel with default Exclusive policy for music
@@ -781,6 +846,13 @@ impl std::fmt::Debug for AudioManager {
     }
 }
 
+fn legacy_channel(channel: AudioEventChannel) -> (&'static str, PlaybackPolicy) {
+    match channel {
+        AudioEventChannel::Movement => ("movement", PlaybackPolicy::Overlap),
+        AudioEventChannel::Collision => ("collision", PlaybackPolicy::Exclusive),
+    }
+}
+
 impl EventHandler<AudioEvent> for AudioManager {
     fn handle(&mut self, event: &AudioEvent) {
         match event {
@@ -790,10 +862,7 @@ impl EventHandler<AudioEvent> for AudioManager {
                 source_position,
                 hearing_radius,
             } => {
-                let (channel_name, policy) = match channel {
-                    AudioEventChannel::Movement => ("movement", PlaybackPolicy::Overlap),
-                    AudioEventChannel::Collision => ("collision", PlaybackPolicy::Exclusive),
-                };
+                let (channel_name, policy) = legacy_channel(*channel);
 
                 if !self.playback.has_channel(channel_name) {
                     self.playback.set_channel_policy(channel_name, policy);
@@ -821,7 +890,8 @@ impl EventHandler<AudioEvent> for AudioManager {
                     );
                 }
             }
-            AudioEvent::Thunder(event) => self.thunder.handle(event),
+            // The session processes these together, including same-tick cancellation.
+            AudioEvent::Thunder(_) | AudioEvent::PlayCue(_) | AudioEvent::CancelCueGroup(_) => {}
             AudioEvent::BackgroundMusic(name) => {
                 // Background music uses Exclusive by default (only one track at a time)
                 if let Err(e) = self.play_background_music_in_channel("music", name, 0.3) {

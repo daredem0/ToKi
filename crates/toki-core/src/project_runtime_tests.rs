@@ -441,3 +441,21 @@ fn runtime_config_file_roundtrips_optional_sections() {
 
     assert_eq!(decoded, config);
 }
+
+#[test]
+fn sound_mix_levels_roundtrip_without_rewriting_legacy_audio() {
+    use crate::audio::Bus;
+    let legacy: RuntimeSettings = toml::from_str("[audio]\nmovement_percent=67").unwrap();
+    let encoded = toml::to_string(&legacy.audio).unwrap();
+    assert!(!encoded.contains("cues"));
+    assert_eq!(legacy.audio.cues.get(Bus::Combat), 100);
+    let mix: RuntimeSettings =
+        toml::from_str("[audio.cues]\ncombat=80\nenvironment=0\nui=49").unwrap();
+    assert_eq!(mix.audio.cues.get(Bus::Environment), 0);
+    assert_eq!(mix.audio.cues.get(Bus::Combat), 80);
+    assert_eq!(mix.audio.cues.get(Bus::Ui), 49);
+    assert_eq!(mix.audio.cues.get(Bus::Effects), 100);
+    let saved = toml::to_string(&mix.audio).unwrap();
+    let parsed: crate::project_runtime::RuntimeAudioMixSettings = toml::from_str(&saved).unwrap();
+    assert_eq!(parsed, mix.audio);
+}

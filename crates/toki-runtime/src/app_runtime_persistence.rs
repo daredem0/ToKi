@@ -132,20 +132,7 @@ impl App {
     }
 
     pub(super) fn apply_live_audio_mix_settings(&mut self) {
-        self.audio_system
-            .set_master_volume_percent(self.launch_options.audio_mix.master_percent);
-        self.audio_system
-            .set_channel_volume_percent("music", self.launch_options.audio_mix.music_percent);
-        self.audio_system
-            .set_channel_volume_percent("music_a", self.launch_options.audio_mix.music_percent);
-        self.audio_system
-            .set_channel_volume_percent("music_b", self.launch_options.audio_mix.music_percent);
-        self.audio_system
-            .set_channel_volume_percent("movement", self.launch_options.audio_mix.movement_percent);
-        self.audio_system.set_channel_volume_percent(
-            "collision",
-            self.launch_options.audio_mix.collision_percent,
-        );
+        self.audio_system.apply_mix(&self.launch_options.audio_mix);
     }
 }
 
@@ -169,6 +156,8 @@ mod tests {
     fn runtime_settings_snapshot_round_trips_audio_and_display_overrides() {
         let temp = tempfile::tempdir().expect("temp dir");
         let mut options = RuntimeLaunchOptions::default();
+        options.audio_mix.cues.environment = 0;
+        options.audio_mix.cues.ui = 73;
         options.audio_mix.master_percent = 83;
         options.audio_mix.music_percent = 61;
         options.display.vsync = false;
@@ -202,6 +191,7 @@ mod tests {
             lighting_preferences: Default::default(),
             version: 1,
             audio_mix: crate::app::RuntimeAudioMixOptions {
+                cues: Default::default(),
                 master_percent: 70,
                 music_percent: 55,
                 movement_percent: 40,

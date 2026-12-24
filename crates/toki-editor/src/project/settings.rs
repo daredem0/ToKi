@@ -31,6 +31,7 @@ pub struct ProjectSettingsDraft {
     pub music_mix_percent: u8,
     pub movement_mix_percent: u8,
     pub collision_mix_percent: u8,
+    pub cue_mix: toki_core::audio::BusLevels,
     pub indexed_palette_override: Option<String>,
     pub palette_mismatch_strategy: PaletteMismatchStrategy,
     pub post_process_mode: PostProcessMode,
@@ -114,6 +115,7 @@ impl ProjectSettingsDraft {
             music_mix_percent: project.metadata.runtime.audio.music_percent,
             movement_mix_percent: project.metadata.runtime.audio.movement_percent,
             collision_mix_percent: project.metadata.runtime.audio.collision_percent,
+            cue_mix: project.metadata.runtime.audio.cues,
             indexed_palette_override: project
                 .metadata
                 .runtime
@@ -455,6 +457,10 @@ pub fn apply_project_settings_draft(project: &mut Project, draft: &ProjectSettin
         project.audio_config_mut().movement_percent = draft.movement_mix_percent;
         changed = true;
     }
+    if project.audio_config().cues != draft.cue_mix {
+        project.audio_config_mut().cues = draft.cue_mix;
+        changed = true;
+    }
     if project.audio_config().collision_percent != draft.collision_mix_percent {
         project.audio_config_mut().collision_percent = draft.collision_mix_percent;
         changed = true;
@@ -499,6 +505,10 @@ mod tests {
             music_mix_percent: 70,
             movement_mix_percent: 55,
             collision_mix_percent: 35,
+            cue_mix: toki_core::audio::BusLevels {
+                environment: 20,
+                ..Default::default()
+            },
             indexed_palette_override: Some("gb_swamp".to_string()),
             palette_mismatch_strategy: PaletteMismatchStrategy::Lenient,
             lighting: Default::default(),
@@ -540,6 +550,7 @@ mod tests {
         assert_eq!(project.metadata.runtime.audio.music_percent, 70);
         assert_eq!(project.metadata.runtime.audio.movement_percent, 55);
         assert_eq!(project.metadata.runtime.audio.collision_percent, 35);
+        assert_eq!(project.metadata.runtime.audio.cues.environment, 20);
         assert_eq!(
             project.metadata.runtime.display.post_process.mode,
             PostProcessMode::Tint

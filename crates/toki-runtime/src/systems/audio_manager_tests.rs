@@ -122,3 +122,16 @@ fn spatial_attenuation_falls_off_smoothly_inside_radius() {
     assert!(attenuation > 0.0);
     assert!(attenuation < 1.0);
 }
+
+#[test]
+fn legacy_sfx_keep_independent_overlap_and_replacement_policies() {
+    use super::{AudioEventChannel, PlaybackPolicy};
+    assert_eq!(
+        super::legacy_channel(AudioEventChannel::Movement),
+        ("movement", PlaybackPolicy::Overlap)
+    );
+    assert_eq!(
+        super::legacy_channel(AudioEventChannel::Collision),
+        ("collision", PlaybackPolicy::Exclusive)
+    );
+}

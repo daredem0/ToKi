@@ -48,6 +48,7 @@ fn test_definition(name: &str, category: &str) -> EntityDefinition {
             trigger: false,
         },
         audio: AudioDef {
+            cues: None,
             footstep_trigger_distance: 32.0,
             hearing_radius: 192,
             movement_sound_trigger: MovementSoundTrigger::Distance,

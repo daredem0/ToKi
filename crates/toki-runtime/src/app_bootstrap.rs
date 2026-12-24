@@ -118,6 +118,7 @@ impl RuntimeLaunchOptions {
             self.audio_mix.master_percent = settings.audio.master_percent.min(100);
             self.audio_mix.movement_percent = settings.audio.movement_percent.min(100);
             self.audio_mix.collision_percent = settings.audio.collision_percent.min(100);
+            self.audio_mix.cues = settings.audio.cues;
         }
         self.lighting = settings.lighting;
         self.scene_persistence = settings.scene_persistence;
@@ -613,6 +614,7 @@ mod tests {
                 trigger: false,
             },
             audio: AudioDef {
+                cues: None,
                 footstep_trigger_distance: 16.0,
                 hearing_radius: 0,
                 movement_sound_trigger: MovementSoundTrigger::Distance,

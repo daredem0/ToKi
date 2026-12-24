@@ -57,7 +57,9 @@ impl RuleEngine<'_> {
                 };
                 command_buffer.push(RuleCommand::Lighting(owner, *position, command.clone()));
             }
-            RuleAction::PlaySound { .. }
+            RuleAction::PlayCue(_)
+            | RuleAction::CancelCueGroup { .. }
+            | RuleAction::PlaySound { .. }
             | RuleAction::PlayMusic { .. }
             | RuleAction::PlayAnimation { .. }
             | RuleAction::SetVelocity { .. } => {
@@ -103,6 +105,38 @@ impl RuleEngine<'_> {
         reads: Option<&mut Vec<String>>,
     ) {
         match action {
+            RuleAction::CancelCueGroup { group } => {
+                if crate::audio::valid_id(group) {
+                    command_buffer.push(RuleCommand::Audio(AudioCommand::CancelCueGroup(
+                        group.clone(),
+                    )));
+                }
+            }
+            RuleAction::PlayCue(action) => {
+                if !crate::audio::valid_id(&action.cue)
+                    || action.gain > 100
+                    || action
+                        .cancel_group
+                        .as_ref()
+                        .is_some_and(|id| !crate::audio::valid_id(id))
+                {
+                    return;
+                }
+                let mut request = crate::audio::CueRequest::global(action.cue.clone());
+                request.cancel_group = action.cancel_group.clone();
+                request.delay_ticks = action.delay_ticks;
+                request.gain = action.gain;
+                if let Some(target) = action.target {
+                    let Some(id) = self.resolve_rule_target(target, context) else {
+                        return;
+                    };
+                    let Some(entity) = self.entity_manager.get_entity(id) else {
+                        return;
+                    };
+                    request = request.at(id, crate::game::spatial::center(entity));
+                }
+                command_buffer.push(RuleCommand::Audio(AudioCommand::PlayCue(request)));
+            }
             RuleAction::PlaySound { channel, sound_id } => {
                 self.buffer_play_sound(channel, sound_id, command_buffer);
             }

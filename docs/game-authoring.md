@@ -234,7 +234,7 @@ With **Leaves** or **Embers** selected, choose **Draw source** and drag a rectan
 
 Scrub the one-minute preview, pause, advance one tick with **+1**, or enable Wind and press **Test gust**. **Solo**, **Mute**, playback and the test gust affect only the preview. Use **File → Save Project** to keep authored changes. Undo also works for a completed drag or a weather conversion.
 
-**Clear preview** hides weather while editing. **Clear tests** removes preview commands such as gusts and strikes. Scrubbing is silent. **Test strike** can audition the first selected project sound. To add sounds, place WAV, MP3 or OGG files under `assets/audio/sfx`, then press **Refresh**. Choose up to 16. The runtime varies the sound, delay and gain with each strike. Missing audio leaves the flash visible. Disabling Thunder, Rumble or weather cancels pending sounds, as does leaving the scene. **Reduce flashes** keeps sound available.
+**Clear preview** hides weather while editing. **Clear tests** removes preview commands such as gusts and strikes. Scrubbing is silent. **Test strike** auditions the assigned thunder cue or the first selected project recording. The runtime varies delay and gain with distance. A cue controls its own variations. With no cue you can still choose up to 16 project recordings. Missing audio leaves the flash visible. Disabling Thunder, Rumble or weather cancels pending thunder, as does leaving the scene. **Reduce flashes** keeps sound available.
 
 **Weather presets** offers Clear, Breezy, Overcast, Rain and Thunderstorm. **Save current** writes a reusable JSON preset. **Load** selects a custom preset and **Apply weather preset** copies its settings into this scene in one undoable edit. This preserves time, seed, windbreaks, sky rectangle, leaves, embers and particle sources.
 
@@ -297,3 +297,78 @@ A timeline belongs to its scene. After a rename, update the timeline ID in each 
 ### Player settings
 
 F2 opens Graphics for projects that use lighting, atmosphere or atmosphere rules. In **Atmosphere**, choose **Scene** to follow the level and its rules or **Off** to hide an individual layer. Choose **Effects → Off** for all temporary effects. The player's quality, temporary effect strength, reduced flashes, particle density and shake are stored with the runtime preferences. **Reset lighting** clears those overrides, including the individual layer choices. Low, Standard and High allow up to 8, 32 and 64 visible light contributions, with 0, 4 and 8 shadow casters. A branching bolt uses several contributions. Low also skips reflections. Use `--lighting off`, `--lighting low`, `--lighting standard`, `--lighting high` or `--reduce-flashes` for one run. These switches leave stored choices unchanged.
+
+## Add sound cues
+
+A **clip** is a recording. A **cue** gives one or more clips a reusable name and playback settings. A rule, actor or weather layer can refer to that name. Try this in a [freshly generated Bellwake](../README.md#hear-the-sound-cues) to start with a working library.
+
+### Make and audition a cue
+
+1. Open a project and choose **View → Audio · Sound cues**. Choose `reed_swing` from the list and click **Audition** several times. **Listen** plays one individual clip. A loop audition runs for up to 12 seconds or until **Stop**.
+2. Click **New**. Give the cue a unique ID such as `short_swing`. Use letters, digits, underscores and hyphens. **Import clip…** copies an OGG, WAV or MP3 into `assets/audio/sfx/`. **Refresh** finds recordings added outside ToKi. Each filename without its extension must identify one recording.
+3. Use **Add clip** to choose alternatives. Select a one-shot for a single action or a loop for a continuous layer. Choose **Combat** as the bus for a weapon. A bus groups sounds under one volume control.
+4. Choose **Shuffle bag** to hear each take once before another cycle. **Sequential** follows the list in order. Change it with **Up** and **Down**. **Random** allows immediate repeats. Try a pitch range of −45 to 45 cents and a gain variation of 2 dB.
+5. **Save cue** writes the recipe immediately. **Undo cue save** and **Redo cue save** apply to these files. Save any rule, actor or scene changes separately. Finish or discard a cue draft before switching projects.
+
+If a recording is missing or damaged, **Audition** reports its name and plays any working alternatives. Replace the file and use **Refresh** to reload it. Missing or ambiguous names must be resolved before saving the cue.
+
+For example, save this recipe as `assets/audio/cues/short_swing.json` in the generated project. The ID inside the file is the reference that actors and rules use.
+
+```json
+{
+  "version": 1,
+  "id": "short_swing",
+  "kind": "one_shot",
+  "bus": "combat",
+  "clips": ["bw_swing_a", "bw_swing_b"],
+  "gain_db": -6,
+  "gain_variation_db": 2,
+  "pitch_cents": [-45, 45],
+  "radius_px": 220,
+  "cooldown_ticks": 2,
+  "limit": { "scope": "source", "voices": 3, "overflow": "replace_oldest" }
+}
+```
+
+### Put sound on an actor
+
+Open the actor's audio settings in the Entity Editor or the inspector. Under **Combat sounds**, give Kip a **Swing** and an **Impact**. On the enemy choose **Hurt** and **Death**. A miss plays the swing. A hit plays an impact at each victim. A lethal hit plays death in place of hurt. A damage rule can still add a flash or a loot sound. Remove an old **PlaySound** action if it duplicates a reaction.
+
+When editing JSON, a single binding is enough for an actor definition or a scene instance. For example, `{"audio":{"cues":{"swing":"short_swing"}}}` uses the default footstep distance of 32 pixels and hearing radius of 192 pixels. If the actor already has an `audio` block, add `cues` inside it to keep existing settings.
+
+Use **Weapon overrides** to add an inventory item such as `Sunblade`. The first item the attacker owns in the list wins. Empty slots inherit the actor defaults. A projectile keeps the impact chosen when fired, even if the inventory changes in flight.
+
+**Movement sounds** replaces a matching raw movement or collision file only while a cue is assigned. Footsteps follow the existing distance or animation-loop trigger. For exact timing choose **Animation sounds → Add frame sound**, select the animation and set the frame, counting from 0. A marker plays on every visit to that frame. Choose one footstep method per step to avoid doubling it.
+
+### Trigger an effect or place a loop
+
+Use **PlayCue** in a rule. Leave **At entity** off for a global sound. A targeted sound takes its position from the entity at the time of the request. Enable **Spatial** on the cue to pan and attenuate within its radius in world pixels. A listener at the edge hears silence.
+
+These are two separate rule actions. An attack rule can schedule a warning, and an interrupt rule can cancel pending warnings in that group. At 60 ticks per second the delay below lasts half a second. Cancellation leaves sounds already playing alone.
+
+```json
+[
+  { "PlayCue": { "cue": "enemy_warning", "target": "TriggerSelf", "delay_ticks": 30, "cancel_group": "charge" } },
+  { "CancelCueGroup": { "group": "charge" } }
+]
+```
+
+For persistent sound, use **Sound emitters** in the scene inspector. Choose a loop and **Everywhere**, **Point** or **Entity**. An entity source follows its active actor. An optional Boolean flag gates playback. For example, with a loop called `fire` that has a spatial radius, this scene field places a fire at a fixed point while the flag is true.
+
+```json
+{
+  "audio": {
+    "emitters": [
+      { "id": "forge", "cue": "fire", "position": [96, 80], "gain": 70, "while_flag": "lit" }
+    ]
+  }
+}
+```
+
+### Connect weather and tune the mix
+
+In **Weather & Daylight**, choose **Rain loop** and optionally **Heavy rain**. Set **Breeze** and **Gust** under Wind. The mix follows the simulated rain and air speed, including shelter from windbreaks. Under Thunder, enable **Rumble** and select a one-shot **Thunder cue**. In the generated Ashfall weather demo, press **E** to hear a strike without rain.
+
+**Project → Audio → Sound cues** sets defaults for Effects, Combat, Environment and UI. In Bellwake press **Esc → Audio** to change the player mix. Other games can expose the same panel with the `open_audio_settings` menu action. Set Environment to zero to mute the weather while keeping the rain visible. Old Movement, Collision and Music sliders still control their original channels.
+
+Use **Inspect play → Sound cues** to see recent decisions, including the tick, source, chosen recording, bus and reasons for skipped requests. If a rapid attack sounds crowded, increase the enemy hurt cue's cooldown before reducing the volume of every combat sound. Set the voice limit by source to let different creatures speak independently. A higher priority protects important warnings when the overall budget fills.

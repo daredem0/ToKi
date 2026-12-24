@@ -144,6 +144,7 @@ impl EntityEditState {
     pub fn toggle_audio(&mut self) {
         self.toggles.audio_enabled = !self.toggles.audio_enabled;
         if !self.toggles.audio_enabled {
+            self.definition.audio.cues = None;
             self.definition.audio.movement_sound.clear();
             self.definition.audio.collision_sound = None;
         }

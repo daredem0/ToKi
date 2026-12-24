@@ -189,6 +189,14 @@ impl PanelSystem {
         id_prefix: &str,
     ) -> bool {
         let changed = match action {
+            RuleAction::PlayCue(c) => {
+                ui.push_id(id_prefix, |ui| crate::ui::audio::action(ui, c))
+                    .inner
+            }
+            RuleAction::CancelCueGroup { group } => {
+                ui.push_id(id_prefix, |ui| crate::ui::audio::group(ui, group))
+                    .inner
+            }
             RuleAction::PlaySound { channel, sound_id } => {
                 let mut changed = false;
                 egui::ComboBox::from_id_salt((id_prefix, "channel"))

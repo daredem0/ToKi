@@ -4,6 +4,10 @@ use super::smooth;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ThunderEvent {
+    Cue {
+        strike_id: u32,
+        request: crate::audio::CueRequest,
+    },
     Rumble {
         strike_id: u32,
         sound_id: String,
@@ -67,7 +71,12 @@ impl Schedule {
         self.remaining -= frequency * 2.;
         self.remaining <= 0.
     }
-    pub fn strike(&mut self, sounds: &[String], gain: f32) -> Option<ThunderEvent> {
+    pub fn strike(
+        &mut self,
+        sounds: &[String],
+        cue: Option<&crate::audio::CueId>,
+        gain: f32,
+    ) -> Option<ThunderEvent> {
         let [_, side, place, kind, shape, depth, sound, _] = self.rolls();
         let spread = 0.16 + 0.18 * fraction(place);
         self.active = Some(Strike {
@@ -77,15 +86,28 @@ impl Schedule {
         });
         self.id = self.id.wrapping_add(1);
         self.remaining = (750. + 1020. * fraction(self.rolls()[0])).round();
-        if gain <= 0. || sounds.is_empty() {
+        if gain <= 0. || (sounds.is_empty() && cue.is_none()) {
             return None;
         }
         let distance = fraction(depth);
+        let delay_ticks = (12. + 132. * distance).round() as u16;
+        let gain = (gain * 100. * (1. - 0.68 * distance)).round() as u8;
+        if let Some(cue) = cue {
+            let request = crate::audio::CueRequest {
+                delay_ticks,
+                gain,
+                ..crate::audio::CueRequest::global(cue.clone())
+            };
+            return Some(ThunderEvent::Cue {
+                strike_id: self.id,
+                request,
+            });
+        }
         Some(ThunderEvent::Rumble {
             strike_id: self.id,
             sound_id: sounds[usize::from(sound) % sounds.len()].clone(),
-            delay_ticks: (12. + 132. * distance).round() as u16,
-            gain: (gain * 100. * (1. - 0.68 * distance)).round() as u8,
+            delay_ticks,
+            gain,
         })
     }
     pub fn sample(&self, strength: f32, width: u32) -> Option<Flash> {

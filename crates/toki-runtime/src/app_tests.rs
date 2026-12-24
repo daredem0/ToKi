@@ -94,6 +94,7 @@ fn write_player_definition(project_path: &std::path::Path, name: &str) {
             trigger: false,
         },
         audio: AudioDef {
+            cues: None,
             footstep_trigger_distance: 16.0,
             hearing_radius: 100,
             movement_sound_trigger: MovementSoundTrigger::AnimationLoop,
@@ -1196,9 +1197,11 @@ fn playtest_pauses_steps_and_preserves_a_private_replay_and_save_root() {
     assert!(!play.advance(&state));
     controls.send(Control::Step).unwrap();
     assert!(play.advance(&state));
+    play.inspect_cues(["1  swing #5 → sword (combat)"].into_iter());
     play.finish(&state, None, true);
     assert!(!play.advance(&state));
     let report: Report = read(&dir.join("status.json")).unwrap();
+    assert_eq!(report.sound_cues, ["1  swing #5 → sword (combat)"]);
     assert!(report.paused);
     assert_eq!(report.frame, 1);
     assert_eq!(

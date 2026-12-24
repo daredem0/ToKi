@@ -408,6 +408,8 @@ fn trigger_kind_label(trigger: &RuleTrigger) -> &'static str {
 
 fn action_kind_label(action: &RuleAction) -> &'static str {
     match action {
+        RuleAction::CancelCueGroup { .. } => "CancelCueGroup",
+        RuleAction::PlayCue(_) => "PlayCue",
         RuleAction::PlaySound { .. } => "PlaySound",
         RuleAction::Atmosphere(_) => "Atmosphere",
         RuleAction::Lighting { .. } => "Lighting",

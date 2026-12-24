@@ -295,6 +295,11 @@ impl Visitor<'_> {
     fn action(&mut self, action: &mut RuleAction) {
         use RuleAction::*;
         match action {
+            PlayCue(action) => {
+                if let Some(target) = &mut action.target {
+                    self.target(target, false);
+                }
+            }
             Lighting { target, .. } => {
                 if let Some(target) = target {
                     self.target(target, false)
@@ -358,6 +363,7 @@ impl Visitor<'_> {
             }
             Atmosphere(_)
             | PlayMusic { .. }
+            | CancelCueGroup { .. }
             | PlaySound { .. }
             | SaveGame { .. }
             | LoadGame { .. }
