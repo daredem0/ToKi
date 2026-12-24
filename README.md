@@ -145,7 +145,32 @@ target/debug/toki-runtime --project "$PWD/target/atmosphere-demo/Ashfall" --scen
 
 During play, open **F2 → Atmosphere**. Turn **Wind** off in Hushport to see the rain fall straight down, or turn **Embers** off in Ashfall to isolate the fog. Choose **Scene** to follow the scene's rules again.
 
-To experiment, open a generated project in the editor and select **Scene Viewport → Atmosphere → Test gust**. The [authoring guide](docs/game-authoring.md#add-atmosphere-to-a-scene) covers particle sources, windbreaks and rule actions. The generated projects also include [lighting demos in Glassworks and Two Bells](docs/game-authoring.md#try-it-in-hushport-and-ashfall).
+To experiment, open a generated project in the editor and select **Scene Viewport → Weather & Daylight → Test gust**. The [authoring guide](docs/game-authoring.md#add-atmosphere-to-a-scene) covers particle sources, windbreaks and rule actions. The generated projects also include [lighting demos in Glassworks and Two Bells](docs/game-authoring.md#try-it-in-hushport-and-ashfall).
+
+#### Try weather and daylight
+
+Generate a second set of projects to keep the scenes above available for comparison.
+
+```bash
+python3 -B scripts/lighting_demo.py --weather target/weather-demo
+target/debug/toki-runtime --project "$PWD/target/weather-demo/Bellwake" --scene 01_Hushport --window-scale 2 --hide-stats
+target/debug/toki-runtime --project "$PWD/target/weather-demo/Ashfall" --scene Ashfall --window-scale 2 --hide-stats
+```
+
+In Hushport, finish the conversation and ring the bell with **E**. Afternoon fades into night over three seconds as the rain continues. In Ashfall, watch cloud banks drift across the moon. A storm can flash without rain. Press **E** to trigger a strike and stir the embers. The demo has no thunder recording. To hear rumble, open **Weather & Daylight → Thunder**, enable **Rumble** and select a project sound effect.
+
+#### Watch one minute in Hushport
+
+This copy of Bellwake skips the opening conversation. Leave it running to watch the weather change, or walk around with **WASD**. Generate it once in a new directory.
+
+```bash
+python3 -B scripts/lighting_demo.py --weather-loop target/weather-loop
+target/debug/toki-runtime --project "$PWD/target/weather-loop/Bellwake" --scene 01_Hushport --hide-stats --window-scale 2
+```
+
+Morning mist lifts into a clear day. A lunchtime breeze carries leaves and clouds across the square. Afternoon showers turn into a thunderstorm, then the rain clears and lantern sparks rise into the night. The last four seconds fade back to morning.
+
+The strip along the bottom shows the current conditions and elapsed time. Each cycle takes 60 seconds of play. The scene stays loaded, so wind and particles keep moving across the minute boundary. **F2 → Atmosphere** can hide individual effects. Use **Reduce flashes** to skip the lightning. To change the sequence, open `01_Hushport` in the editor and search its rules for `weather_`.
 
 ### Using `just` (recommended)
 ```bash

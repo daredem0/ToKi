@@ -2,31 +2,40 @@
 use std::{path::Path, process::Command};
 use toki_core::{
     atmosphere::{AtmosphereCommand, ParticleKind},
-    game::GameSimulation,
+    environment::{daylight_at, DayPart},
+    game::{GameSimulation, SceneSystem},
     lighting::{Effects, LightingFrame, LightingPreferences, LightingSettings},
     playtest::{self, Snapshot},
     project_assets::{
         load_entity_definition_from_path, load_runtime_settings, load_scene_from_path,
+        load_ui_layout_from_path,
     },
     project_content::build_game_state_from_project_content,
     rules::RuleAction,
+    ui_layout::UiController,
+    FlagValue,
 };
 use toki_runtime::systems::{GameManager, ResourceManager};
 use winit::keyboard::KeyCode;
 
-#[test]
-fn atmosphere_demo_keeps_the_harbour_and_builds_a_walkable_forest() {
-    let dir = tempfile::tempdir().unwrap();
-    let dest = dir.path().join("demo");
+fn generate(dest: &Path, options: &[&str]) {
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scripts/lighting_demo.py");
     let python = if cfg!(windows) { "python" } else { "python3" };
     assert!(Command::new(python)
         .arg("-B")
         .arg(script)
-        .arg(&dest)
+        .args(options)
+        .arg(dest)
         .status()
         .unwrap()
         .success());
+}
+
+#[test]
+fn atmosphere_demo_keeps_the_harbour_and_builds_a_walkable_forest() {
+    let dir = tempfile::tempdir().unwrap();
+    let dest = dir.path().join("demo");
+    generate(&dest, &[]);
     let port = load_scene_from_path(&dest.join("Bellwake/scenes/01_Hushport.json")).unwrap();
     let atmosphere = port.atmosphere.unwrap();
     assert!(atmosphere.wind.enabled && atmosphere.leaves.enabled && atmosphere.rain.enabled);
@@ -126,4 +135,199 @@ fn walk(root: &Path, gust: bool, prefs: &LightingPreferences) -> (LightingFrame,
         game.game_state.lighting_frame(&settings, prefs).unwrap(),
         frames,
     )
+}
+
+#[test]
+fn weather_variant_previews_afternoon_and_a_dry_storm_without_changing_gameplay() {
+    let dir = tempfile::tempdir().unwrap();
+    let dest = dir.path().join("weather");
+    generate(&dest, &["--weather"]);
+    let port = load_scene_from_path(&dest.join("Bellwake/scenes/01_Hushport.json")).unwrap();
+    assert_eq!(
+        port.daylight.unwrap().time,
+        toki_core::environment::DayPart::Afternoon
+    );
+    let atmosphere = port.atmosphere.unwrap();
+    assert!(atmosphere.clouds.enabled && atmosphere.rain.enabled);
+    let forest = dest.join("Ashfall");
+    let (frame, route) = walk(&forest, true, &Default::default());
+    assert!(frame.atmosphere.clouds.unwrap().sky.is_some());
+    assert!(frame.atmosphere.rain.is_none());
+    let mut prefs = LightingPreferences::default();
+    prefs.suppressed[toki_core::atmosphere::Channel::Clouds as usize] = true;
+    let (clear, replay) = walk(&forest, true, &prefs);
+    assert!(clear.atmosphere.clouds.is_none());
+    assert_eq!(route, replay);
+}
+
+struct Hushport {
+    game: GameManager,
+    resources: ResourceManager,
+    hud: UiController,
+    lighting: LightingSettings,
+}
+
+impl Hushport {
+    fn new(root: &Path) -> Self {
+        let scenes = ["01_Hushport", "02_Mosswalk"]
+            .map(|name| load_scene_from_path(&root.join(format!("scenes/{name}.json"))).unwrap());
+        let kip = load_entity_definition_from_path(&root.join("entities/kip.json")).unwrap();
+        let settings = load_runtime_settings(root).unwrap().unwrap();
+        let mut state =
+            build_game_state_from_project_content(scenes, [kip], "01_Hushport").unwrap();
+        state.apply_flag_defaults(&settings.flags.declarations);
+        Self {
+            game: GameManager::new(state),
+            resources: ResourceManager::load_for_project(root, Some("01_Hushport")).unwrap(),
+            hud: UiController::new([
+                load_ui_layout_from_path(&root.join("ui/forecast.json")).unwrap()
+            ]),
+            lighting: settings.lighting,
+        }
+    }
+
+    fn frame(&self) -> LightingFrame {
+        self.game
+            .game_state
+            .lighting_frame(&self.lighting, &Default::default())
+            .unwrap()
+    }
+
+    fn tick(&mut self) -> Option<toki_core::events::SceneSwitchRequest> {
+        let map = self.resources.get_tilemap();
+        let update = GameSimulation::tick_fixed(
+            &mut self.game.game_state,
+            map.size * map.tile_size,
+            map,
+            &self.resources.tileset_resolver(),
+        );
+        assert!(update.dialog_start_request.is_none());
+        for request in update.ui_requests {
+            self.hud.apply_request(request);
+        }
+        update.scene_switch_request
+    }
+
+    fn forecast(&self) -> Vec<String> {
+        let state = &self.game.game_state;
+        let surfaces = self.hud.render_visible_surfaces(
+            &Default::default(),
+            glam::vec2(320., 240.),
+            toki_core::ui_layout::UiBindingContext {
+                value_paths: toki_core::value_path::ValuePathContext {
+                    entity_manager: state.world().entity_manager(),
+                    game_flags: state.game_flags(),
+                    player_id: state.world().player_id(),
+                    trigger_context: &Default::default(),
+                },
+                binding_overrides: &Default::default(),
+                declared_flags: &[],
+            },
+        );
+        surfaces
+            .into_iter()
+            .flat_map(|surface| surface.output.composition.blocks)
+            .filter_map(|block| block.text.map(|text| text.content))
+            .collect()
+    }
+}
+
+#[test]
+fn hushport_weather_loop_runs_unattended_and_repeats_every_3600_ticks() {
+    let dir = tempfile::tempdir().unwrap();
+    let dest = dir.path().join("loop");
+    generate(&dest, &["--weather-loop"]);
+    let mut tour = Hushport::new(&dest.join("Bellwake"));
+    let visit = tour.game.game_state.scene_visit();
+    let initial = tour.frame();
+    for tick in 1..=7200 {
+        assert!(tour.tick().is_none());
+        let phase = tick % 3600;
+        assert_eq!(
+            tour.game.game_state.flag("weather_tick"),
+            Some(&FlagValue::Int(phase))
+        );
+        if phase % 60 == 0 {
+            check_weather(phase / 60, &tour.frame());
+            let labels = tour.forecast();
+            assert_eq!(labels[1], format!("{} / 60 s", phase / 60));
+            assert!(labels[0].starts_with(&tour.game.game_state.daylight_source().to_uppercase()));
+        }
+        if phase == 38 * 60 + 4 || phase == 44 * 60 + 4 {
+            let frame = tour.frame();
+            assert!(frame.atmosphere.flash.is_some());
+            let reduced = LightingPreferences {
+                reduce_flashes: true,
+                ..Default::default()
+            };
+            let safe = tour
+                .game
+                .game_state
+                .lighting_frame(&tour.lighting, &reduced)
+                .unwrap();
+            assert!(safe.atmosphere.flash.is_none());
+            assert_eq!(safe.atmosphere.rain, frame.atmosphere.rain);
+        }
+    }
+    assert_eq!(tour.game.game_state.scene_visit(), visit);
+    assert_eq!(tour.frame().ambient, initial.ambient);
+}
+
+#[test]
+fn hushport_forecast_hides_on_exit_and_restarts_at_dawn_on_return() {
+    let dir = tempfile::tempdir().unwrap();
+    let dest = dir.path().join("loop");
+    generate(&dest, &["--weather-loop"]);
+    let mut tour = Hushport::new(&dest.join("Bellwake"));
+    assert!(tour.tick().is_none());
+    assert!(!tour.forecast().is_empty());
+    tour.game.handle_keyboard_input(KeyCode::KeyA, true);
+    let req = (0..100)
+        .find_map(|_| tour.tick())
+        .expect("walk west into the Grove");
+    tour.game.handle_keyboard_input(KeyCode::KeyA, false);
+    assert_eq!(req.scene_name.as_str(), "02_Mosswalk");
+    assert!(tour.forecast().is_empty());
+    let state = &mut tour.game.game_state;
+    SceneSystem::transition(state, &req.scene_name, &req.spawn_point_id).unwrap();
+    // Return just when the old clock would have fired a lightning cue.
+    state.set_flag("weather_tick", FlagValue::Int(38 * 60 - 1));
+    SceneSystem::transition(state, "01_Hushport", "west").unwrap();
+    assert!(tour.tick().is_none());
+    assert_eq!(
+        tour.game.game_state.flag("weather_tick"),
+        Some(&FlagValue::Int(1))
+    );
+    assert!(tour.forecast()[0].contains("Sea mist"));
+    check_weather(0, &tour.frame());
+}
+
+fn check_weather(second: i32, frame: &LightingFrame) {
+    let air = &frame.atmosphere;
+    let day = match second {
+        0 | 4 | 10 => DayPart::Morning,
+        18 | 25 => DayPart::Lunchtime,
+        32 | 37 => DayPart::Afternoon,
+        45 | 54 => DayPart::Night,
+        _ => return,
+    };
+    assert_eq!(frame.ambient, daylight_at(day.minute()), "second {second}");
+    match second {
+        0 | 4 => assert!(air.fog.is_some() && air.rain.is_none()),
+        10 => assert!(air.is_empty()),
+        18 => assert!(air
+            .particles
+            .iter()
+            .any(|p| matches!(p.kind, ParticleKind::Leaf { .. }))),
+        25 => assert!(air.clouds.is_some() && air.rain.is_none()),
+        32 | 37 | 45 => assert!(air.clouds.is_some() && air.rain.is_some()),
+        54 => {
+            assert!(air.clouds.is_none() && air.rain.is_none());
+            assert!(air
+                .particles
+                .iter()
+                .any(|p| matches!(p.kind, ParticleKind::Spark { .. })));
+        }
+        _ => unreachable!(),
+    }
 }

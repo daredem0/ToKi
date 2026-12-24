@@ -422,6 +422,10 @@ fn lighting_survives_relocated_pack_and_runtime_reader() {
         }],
         ..Default::default()
     });
+    scene.daylight = Some(toki_core::environment::Daylight {
+        time: toki_core::environment::DayPart::Night,
+        fade_ticks: 180,
+    });
     scene.atmosphere = Some(
         serde_json::from_str(
             r#"{
@@ -455,6 +459,7 @@ fn lighting_survives_relocated_pack_and_runtime_reader() {
     );
     let loaded = load_scene_from_path(&unpack.join("scenes/pier.json")).unwrap();
     assert_eq!(loaded.lighting, scene.lighting);
+    assert_eq!(loaded.daylight, scene.daylight);
     assert_eq!(loaded.atmosphere, scene.atmosphere);
     assert_eq!(loaded.rules, scene.rules);
 }
@@ -570,6 +575,7 @@ fn the_atmosphere_showcases_match_after_export_and_relocation() {
     assert!(std::process::Command::new(python)
         .arg("-B")
         .arg(script)
+        .arg("--weather")
         .arg(&demos)
         .status()
         .unwrap()
@@ -587,6 +593,7 @@ fn the_atmosphere_showcases_match_after_export_and_relocation() {
         unpack_for_test(&moved.join("game.toki.pak"), &mount);
         let original = sample_gust(&root, scene);
         let exported = sample_gust(&mount, scene);
+        assert!(exported.atmosphere.clouds.is_some());
         assert!(!exported.atmosphere.particles.is_empty());
         assert_eq!(original, exported, "{game}");
     }
