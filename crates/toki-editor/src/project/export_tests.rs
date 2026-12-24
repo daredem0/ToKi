@@ -365,16 +365,8 @@ fn moved_bundles_preserve_example_rules_visuals_and_route_revisions() {
         let relocated = temp.path().join("moved game");
         fs::rename(bundle, &relocated).unwrap();
         let path = relocated.join("game.toki.pak");
-        let mut pak = fs::File::open(&path).unwrap();
         let unpack = temp.path().join("mount");
-        for entry in read_pak_manifest(&path).entries {
-            let target = unpack.join(entry.path);
-            pak.seek(SeekFrom::Start(entry.offset)).unwrap();
-            let mut stored = vec![0; entry.stored_size as usize];
-            pak.read_exact(&mut stored).unwrap();
-            fs::create_dir_all(target.parent().unwrap()).unwrap();
-            fs::write(target, entry.compression.decompress(&stored).unwrap()).unwrap();
-        }
+        unpack_for_test(&path, &unpack);
         let revision = toki_core::playtest::project_revision;
         assert_eq!(revision(&root).unwrap(), revision(&unpack).unwrap());
         if name == "Bellwake" {
@@ -407,4 +399,60 @@ fn export_refuses_an_interrupted_save_before_touching_the_previous_bundle() {
     );
     assert!(result.unwrap_err().to_string().contains("incomplete save"));
     assert!(source.root().join(".toki/pending-save-v1.json").is_file());
+}
+
+#[test]
+fn lighting_survives_relocated_pack_and_runtime_reader() {
+    use toki_core::lighting::*;
+    use toki_core::project_assets::{load_runtime_settings, load_scene_from_path};
+    let temp = tempfile::tempdir().unwrap();
+    let source = TestProjectBuilder::new(temp.path(), "glow");
+    let mut project = Project::new("glow".into(), source.root().to_owned());
+    project.metadata.runtime.lighting.enabled = true;
+    source.write("project.toml", toml::to_string(&project.metadata).unwrap());
+    let mut scene = toki_core::Scene::new("pier".into());
+    scene.lighting = Some(SceneLighting {
+        lights: vec![Light {
+            id: "pier_lamp".into(),
+            ..Default::default()
+        }],
+        timelines: vec![Timeline {
+            id: "wave".into(),
+            tracks: vec![Track::default()],
+        }],
+        ..Default::default()
+    });
+    source.write("scenes/pier.json", serde_json::to_string(&scene).unwrap());
+    let binary = TestProjectBuilder::runtime_binary(temp.path());
+    let bundle = export_hybrid_bundle(&project, &binary, temp.path(), Some("pier"), 0).unwrap();
+    let moved = temp.path().join("moved");
+    fs::rename(bundle, &moved).unwrap();
+    let path = moved.join("game.toki.pak");
+    let unpack = temp.path().join("mount");
+    unpack_for_test(&path, &unpack);
+    assert!(
+        load_runtime_settings(&unpack)
+            .unwrap()
+            .unwrap()
+            .lighting
+            .enabled
+    );
+    assert_eq!(
+        load_scene_from_path(&unpack.join("scenes/pier.json"))
+            .unwrap()
+            .lighting,
+        scene.lighting
+    );
+}
+
+fn unpack_for_test(path: &std::path::Path, unpack: &std::path::Path) {
+    let mut pak = fs::File::open(path).unwrap();
+    for entry in read_pak_manifest(path).entries {
+        let target = unpack.join(entry.path);
+        pak.seek(SeekFrom::Start(entry.offset)).unwrap();
+        let mut stored = vec![0; entry.stored_size as usize];
+        pak.read_exact(&mut stored).unwrap();
+        fs::create_dir_all(target.parent().unwrap()).unwrap();
+        fs::write(target, entry.compression.decompress(&stored).unwrap()).unwrap();
+    }
 }

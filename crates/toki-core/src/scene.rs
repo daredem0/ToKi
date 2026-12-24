@@ -48,6 +48,7 @@ pub struct SceneSaveUpgrade {
 /// Unlike GameState which is for runtime execution, Scene is for data persistence and editing.
 #[derive(Debug, Clone)]
 pub struct Scene {
+    pub lighting: Option<crate::lighting::SceneLighting>,
     /// Scene metadata
     pub name: String,
     pub description: Option<String>,
@@ -86,6 +87,8 @@ pub struct Scene {
 #[derive(Serialize, Deserialize)]
 struct SceneWire {
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    lighting: Option<crate::lighting::SceneLighting>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     save_upgrade: Option<SceneSaveUpgrade>,
     pub name: String,
     pub description: Option<String>,
@@ -118,6 +121,7 @@ impl Serialize for Scene {
             })
             .collect::<Vec<_>>();
         SceneWire {
+            lighting: self.lighting.clone(),
             save_upgrade: self.save_upgrade.clone(),
             name: self.name.clone(),
             description: self.description.clone(),
@@ -144,6 +148,10 @@ impl<'de> Deserialize<'de> for Scene {
         scene.description = wire.description;
         scene.maps = wire.maps;
         scene.rules = wire.rules;
+        if let Some(lighting) = &wire.lighting {
+            lighting.validate().map_err(serde::de::Error::custom)?;
+        }
+        scene.lighting = wire.lighting;
         scene.save_upgrade = wire.save_upgrade;
         scene.camera_position = wire.camera_position;
         scene.camera_scale = wire.camera_scale;
@@ -167,6 +175,7 @@ impl Scene {
             entities: Vec::new(),
             components: OptionalComponentRegistry::default(),
             rules: RuleSet::default(),
+            lighting: None,
             save_upgrade: None,
             camera_position: None,
             camera_scale: None,
@@ -185,6 +194,7 @@ impl Scene {
             entities: Vec::new(),
             components: OptionalComponentRegistry::default(),
             rules: RuleSet::default(),
+            lighting: None,
             save_upgrade: None,
             camera_position: None,
             camera_scale: None,

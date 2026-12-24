@@ -88,6 +88,7 @@ pub use flags::{FlagValue, GameFlags};
 pub use timing::{TimestepIterator, TimingSystem};
 
 pub mod entity;
+pub mod lighting;
 pub mod rules;
 pub mod scene;
 pub use scene::Scene;

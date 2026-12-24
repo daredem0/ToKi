@@ -80,6 +80,18 @@ impl App {
 
     fn handle_keyboard_input_event(&mut self, event: winit::event::KeyEvent) {
         let pressed = event.state == ElementState::Pressed;
+        if pressed
+            && !event.repeat
+            && self.launch_options.lighting.enabled
+            && !self.is_dialog_open()
+            && Self::event_matches_key(&event, KeyCode::F2, NamedKey::F2)
+        {
+            if !self.is_menu_open() {
+                self.open_pause_menu();
+            }
+            self.menu_coordinator.runtime_overlay = Some(super::RuntimeMenuOverlay::graphics());
+            return;
+        }
         if pressed && Self::event_matches_key(&event, KeyCode::F3, NamedKey::F3) {
             self.performance.toggle_hud_display();
             return;

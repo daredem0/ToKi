@@ -220,7 +220,14 @@ pub fn choose_present_mode(present_modes: &[wgpu::PresentMode], vsync: bool) -> 
 pub fn create_shader_module(device: &wgpu::Device) -> wgpu::ShaderModule {
     device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("Sprite Shader"),
-        source: wgpu::ShaderSource::Wgsl(include_str!("../shaders/sprite.wgsl").into()),
+        source: wgpu::ShaderSource::Wgsl(
+            concat!(
+                include_str!("../shaders/sprite.wgsl"),
+                "\n",
+                include_str!("../shaders/shadow.wgsl")
+            )
+            .into(),
+        ),
     })
 }
 

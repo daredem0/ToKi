@@ -121,6 +121,7 @@ pub struct SceneRenderer {
     underlay_pipeline: DebugPipeline,
     debug_pipeline: DebugPipeline,
     post_process_pipeline: PostProcessPipeline,
+    lighting: crate::lighting::WorldLighting,
     post_process_target: Option<OffscreenTarget>,
     post_process_settings: ResolvedPostProcessSettings,
     current_sprite_texture_path: Option<std::path::PathBuf>,
@@ -283,6 +284,7 @@ impl SceneRenderer {
             underlay_pipeline,
             debug_pipeline,
             post_process_pipeline,
+            lighting: Default::default(),
             post_process_target: None,
             post_process_settings: ResolvedPostProcessSettings::default(),
             current_sprite_texture_path: sprite_texture_cache,
@@ -541,14 +543,23 @@ impl SceneRenderer {
         for batch in &self.sprite_draw_batches {
             match &batch.key {
                 SceneSpriteBatchKey::Default => {
-                    self.sprite_pipeline
-                        .render_range(render_pass, batch.start, batch.count);
+                    self.sprite_pipeline.render_world(
+                        render_pass,
+                        batch.start,
+                        batch.count,
+                        self.lighting.resources(),
+                    );
                 }
                 SceneSpriteBatchKey::Textured(ref texture_key) => {
                     if let Some(pipeline) =
                         self.sprite_pipelines_by_texture.get(texture_key.as_path())
                     {
-                        pipeline.render_range(render_pass, batch.start, batch.count);
+                        pipeline.render_world(
+                            render_pass,
+                            batch.start,
+                            batch.count,
+                            self.lighting.resources(),
+                        );
                     }
                 }
             }
@@ -562,7 +573,7 @@ impl SceneRenderer {
     ) {
         for texture_key in batch_keys {
             if let Some(pipeline) = self.tilemap_pipelines_by_texture.get(texture_key) {
-                pipeline.render(render_pass);
+                pipeline.render_world(render_pass, self.lighting.resources());
             }
         }
     }
@@ -583,11 +594,20 @@ impl SceneRenderer {
                 label: Some("Scene Render Encoder"),
             });
 
+        self.lighting.prepare(
+            &self.device,
+            &self.queue,
+            target.size(),
+            self.format,
+            self.current_projection,
+        )?;
+        let output = target.get_render_view()?;
+        let lighting = self.lighting.resources();
         {
             let mut render_pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                 label: Some("Scene Render Pass"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                    view: target.get_render_view()?,
+                    view: lighting.map_or(output, |lit| &lit.view),
                     resolve_target: None,
                     ops: wgpu::Operations {
                         load: wgpu::LoadOp::Clear(self.clear_color),
@@ -607,6 +627,10 @@ impl SceneRenderer {
             self.render_sprite_batches(&mut render_pass);
             tracing::trace!("Rendering overlay tilemap pipeline (above entities)");
             self.render_tilemap_batch_list(&mut render_pass, &self.tilemap_batches_above);
+            if let Some(lit) = lighting {
+                drop(render_pass);
+                render_pass = lit.compose(&mut encoder, output, None);
+            }
             tracing::trace!("Rendering debug pipeline");
             self.debug_pipeline.render(&mut render_pass);
         }
@@ -753,6 +777,10 @@ impl SceneRenderer {
         self.underlay_pipeline
             .update_camera(&self.queue, projection);
         self.debug_pipeline.update_camera(&self.queue, projection);
+    }
+
+    pub fn set_lighting(&mut self, frame: Option<toki_core::lighting::LightingFrame>) -> bool {
+        self.lighting.set(frame)
     }
 
     pub fn set_post_process_settings(&mut self, settings: ResolvedPostProcessSettings) {

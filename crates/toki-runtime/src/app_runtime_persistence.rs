@@ -11,6 +11,8 @@ const RUNTIME_SETTINGS_FILE_NAME: &str = "runtime_config.json";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 struct RuntimeSettingsSnapshot {
+    #[serde(default)]
+    lighting_preferences: toki_core::lighting::LightingPreferences,
     version: u32,
     audio_mix: RuntimeAudioMixOptions,
     display: RuntimeDisplayOptions,
@@ -19,6 +21,7 @@ struct RuntimeSettingsSnapshot {
 impl RuntimeSettingsSnapshot {
     fn capture(launch_options: &RuntimeLaunchOptions) -> Self {
         Self {
+            lighting_preferences: launch_options.lighting_preferences,
             version: RUNTIME_SETTINGS_VERSION,
             audio_mix: launch_options.audio_mix.clone(),
             display: launch_options.display.clone(),
@@ -76,6 +79,7 @@ fn apply_runtime_settings_snapshot(
     snapshot: RuntimeSettingsSnapshot,
 ) {
     launch_options.audio_mix = snapshot.audio_mix;
+    launch_options.lighting_preferences = snapshot.lighting_preferences;
     launch_options.display = snapshot.display;
 }
 
@@ -195,6 +199,7 @@ mod tests {
     fn applying_runtime_settings_snapshot_overwrites_audio_and_display_options() {
         let mut options = RuntimeLaunchOptions::default();
         let snapshot = RuntimeSettingsSnapshot {
+            lighting_preferences: Default::default(),
             version: 1,
             audio_mix: crate::app::RuntimeAudioMixOptions {
                 master_percent: 70,
@@ -240,4 +245,23 @@ mod tests {
         assert_eq!(loaded.audio_mix, original.audio_mix);
         assert_eq!(loaded.display, original.display);
     }
+}
+
+#[test]
+fn lighting_preferences_are_separate_from_project_and_session() {
+    use toki_core::lighting::*;
+    let mut options = RuntimeLaunchOptions::default();
+    options.lighting.enabled = true;
+    options.lighting_preferences.quality = Some(Quality::Low);
+    options.session_quality = Some(Quality::Off);
+    assert_eq!(options.effective_lighting().quality, Some(Quality::Off));
+    let snapshot = RuntimeSettingsSnapshot::capture(&options);
+    let mut loaded = RuntimeLaunchOptions::default();
+    apply_runtime_settings_snapshot(&mut loaded, snapshot);
+    assert!(!loaded.lighting.enabled);
+    assert_eq!(loaded.effective_lighting().quality, Some(Quality::Low));
+    let mut old = serde_json::to_value(RuntimeSettingsSnapshot::capture(&loaded)).unwrap();
+    old.as_object_mut().unwrap().remove("lighting_preferences");
+    apply_runtime_settings_snapshot(&mut loaded, serde_json::from_value(old).unwrap());
+    assert_eq!(loaded.effective_lighting(), LightingPreferences::default());
 }

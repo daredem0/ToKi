@@ -765,6 +765,7 @@ pub struct EditorUI {
     pub menu_preview_font_families: Vec<String>,
 
     // Collision box visual editor state
+    pub(crate) lighting: super::lighting::Panel,
     pub(crate) show_reach: bool,
     pub(crate) behavior: super::behavior::BehaviorPanel,
     pub(crate) playtest: super::playtest::PlaytestPanel,
@@ -1025,6 +1026,7 @@ impl EditorUI {
                 "Serif".to_string(),
                 "Mono".to_string(),
             ],
+            lighting: Default::default(),
             show_reach: false,
             behavior: Default::default(),
             playtest: Default::default(),

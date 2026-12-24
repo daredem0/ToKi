@@ -502,3 +502,62 @@ fn stale_placement_preserves_an_intervening_edit_without_creating_history() {
         .awaiting_scene_save
         .is_empty());
 }
+
+#[test]
+fn lighting_copies_attachments_with_their_owner_and_undo_restores_both() {
+    use toki_core::lighting::{Light, SceneLighting};
+    let mut before = scene("StarfallFerry/scenes/03_TwoBells.json");
+    before.lighting = Some(SceneLighting {
+        lights: vec![Light {
+            attachment: Some(16),
+            id: "firefly".into(),
+            position: [1, -4],
+            ..Default::default()
+        }],
+        ..Default::default()
+    });
+    let recipe = Blueprint::capture(&before, &[16], grid()).unwrap();
+    let copy = recipe
+        .preview(&before, grid(), &Placement::at(IVec2::new(3, 3)))
+        .unwrap();
+    let new_id = copy.ids[&16];
+    let mut ui = EditorUI::new();
+    ui.active_scene = Some(before.name.clone());
+    ui.scenes = vec![before.clone()];
+    commit(&mut ui, copy).unwrap();
+    let lights = &ui.scenes[0].lighting.as_ref().unwrap().lights;
+    assert_eq!(lights.len(), 2);
+    assert_eq!(lights[1].attachment, Some(new_id));
+    assert_ne!(lights[1].id, lights[0].id);
+    assert_eq!(lights[1].position, [1, -4]);
+    assert!(commands::undo(&mut ui, None));
+    assert_eq!(ui.scenes[0].lighting, before.lighting);
+    assert!(commands::redo(&mut ui, None));
+    assert_eq!(ui.scenes[0].lighting.as_ref().unwrap().lights.len(), 2);
+}
+
+#[test]
+fn lighting_removes_the_attached_lamp_with_an_entity_and_undo_restores_it() {
+    use crate::ui::undo_redo::{EditorCommand, IndexedEntity};
+    use toki_core::lighting::{Light, SceneLighting};
+    let mut before = scene("StarfallFerry/scenes/03_TwoBells.json");
+    before.lighting = Some(SceneLighting {
+        lights: vec![Light {
+            attachment: Some(16),
+            id: "firefly".into(),
+            ..Default::default()
+        }],
+        ..Default::default()
+    });
+    let entity = IndexedEntity {
+        entity: before.stored_entity(16).unwrap(),
+        index: before.entity_index(16).unwrap(),
+    };
+    let command = EditorCommand::remove_entities(before.name.clone(), vec![entity]);
+    let mut ui = EditorUI::new();
+    ui.scenes = vec![before.clone()];
+    commands::execute(&mut ui, command);
+    assert!(ui.scenes[0].lighting.as_ref().unwrap().lights.is_empty());
+    assert!(commands::undo(&mut ui, None));
+    assert_eq!(ui.scenes[0].lighting, before.lighting);
+}

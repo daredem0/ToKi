@@ -207,6 +207,11 @@ impl PanelSystem {
                 changed |= ui.text_edit_singleline(sound_id).changed();
                 changed
             }
+            RuleAction::Lighting {
+                target,
+                position,
+                command,
+            } => crate::ui::lighting::action(ui, target, position, command),
             RuleAction::PlayMusic { track_id } => ui.text_edit_singleline(track_id).changed(),
             RuleAction::PlayAnimation { target, state } => {
                 let mut changed =

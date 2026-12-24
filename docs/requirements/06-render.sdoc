@@ -797,7 +797,7 @@ STATEMENT: The renderer shall draw a runtime shadow in black at 35 percent of th
 COMMENT: >>>
 **Check**  Compare an opaque center, one transparent neighbor and an image corner with a hand-calculated alpha. Include a frame adjoining another sprite in a sheet.
 
-**Source**  `crates/toki-render/src/gpu/mod.rs#add_shadow_sprite_with_texture`, `crates/toki-render/shaders/sprite.wgsl#soft_shadow_alpha`
+**Source**  `crates/toki-render/src/gpu/mod.rs#add_shadow_sprite_with_texture`, `crates/toki-render/shaders/shadow.wgsl#soft_shadow_alpha`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1264,7 +1264,7 @@ The following shader rules operate on sampled color components. Reading an sRGB 
 UID: RENDER-069
 STATUS: Draft
 TITLE: Choose a game effect pass
-STATEMENT: The renderer shall render the full runtime composition directly when the effect is None, otherwise attempt to draw it to an intermediate surface-sized texture before processing the image and fall back to direct drawing if the target or view is unavailable.
+STATEMENT: The renderer shall render the runtime composition directly when world lighting is disabled and the frame effect is None, otherwise attempt to draw it to an intermediate surface-sized texture before processing the image and fall back to direct drawing if the target or view is unavailable.
 COMMENT: >>>
 **Check**  Record render passes with None, a tint and a forced intermediate-target failure. Verify that successful post-processing includes text and that a failed setup still yields direct drawing.
 
@@ -1293,6 +1293,40 @@ RELATIONS:
   VALUE: SYS-240
 - TYPE: Parent
   VALUE: SYS-237
+
+[REQUIREMENT]
+UID: RENDER-096
+STATUS: Draft
+TITLE: Light the world before drawing the interface
+STATEMENT: With lighting enabled, both scene entry points shall shade terrain and sprites at world coordinates, respect unlit paint and resolve the selected world palette before drawing debug shapes and the runtime interface. A subsequent frame effect retains its existing scope.
+COMMENT: >>>
+**Check**  Read back a lit sprite with a protected strip and a four-colour palette. Disable lighting and compare the result with the original frame.
+
+**Source**  `crates/toki-render/src/lighting.rs#WorldLighting`, `crates/toki-render/src/scene.rs#execute_scene_render_pass`, `crates/toki-render/src/gpu/frame.rs#render_scene_to_view`
+
+**Related tests**  `crates/toki-render/tests/gpu_rendering.rs#lighting_shades_world_preserves_unlit_paint_and_locks_palette`, `crates/toki-render/tests/gpu_rendering.rs#lighting_shadow_follows_the_lamp_and_respects_the_quality_budget`, `crates/toki-core/tests/lighting.rs#legacy_project_and_scene_do_not_opt_in_or_grow_on_save`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-233
+- TYPE: Parent
+  VALUE: SYS-240
+
+[REQUIREMENT]
+UID: RENDER-097
+STATUS: Draft
+TITLE: Keep visual effects separate from gameplay
+STATEMENT: Scene lights and effects shall use simulation ticks and a separate visual seed. Applying player limits or sampling the same tick again shall leave gameplay and effect age unchanged. A successful scene change shall clear temporary effects.
+COMMENT: >>>
+**Check**  Play an attached lantern and a delayed strike. Repeat a frame, stop the strike, switch scenes and compare the new scene with a clean start.
+
+**Source**  `crates/toki-core/src/lighting/visual.rs#VisualState`, `crates/toki-core/src/game/scene.rs#apply_prepared_scene_load`, `crates/toki-runtime/src/app_bootstrap.rs#effective_lighting`
+
+**Related tests**  `crates/toki-core/tests/lighting.rs#effect_sampling_is_pure_bounded_and_cancelable`, `crates/toki-core/tests/rules.rs#lighting_rule_follows_player_and_clears_on_scene_change`, `crates/toki-core/tests/lighting.rs#keyed_effect_plays_at_marker_scrubs_and_stops_delayed_tracks`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-240
 
 [REQUIREMENT]
 UID: RENDER-071

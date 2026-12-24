@@ -49,6 +49,7 @@ pub struct GpuState {
     ui_shape_pipeline: DebugPipeline,
     ui_debug_pipeline: DebugPipeline,
     post_process_pipeline: PostProcessPipeline,
+    lighting: crate::lighting::WorldLighting,
     post_process_target: Option<OffscreenTarget>,
     post_process_settings: ResolvedPostProcessSettings,
     text_renderer: GlyphonTextRenderer,
@@ -122,6 +123,7 @@ impl GpuState {
             ui_shape_pipeline,
             ui_debug_pipeline,
             post_process_pipeline,
+            lighting: Default::default(),
             post_process_target: None,
             post_process_settings: ResolvedPostProcessSettings::default(),
             text_renderer,
@@ -306,6 +308,10 @@ impl crate::RenderFrameControl for GpuState {
 
     fn update_projection(&mut self, mvp: glam::Mat4) {
         GpuState::update_projection(self, mvp);
+    }
+
+    fn set_lighting(&mut self, frame: Option<toki_core::lighting::LightingFrame>) {
+        self.lighting.set(frame);
     }
 
     fn set_post_process_settings(&mut self, settings: ResolvedPostProcessSettings) {

@@ -365,3 +365,17 @@ fn ambiguous_unknown_or_unreadable_entity_fields_are_rejected_by_both_readers() 
         assert!(!schema.is_valid(&scene), "{field}");
     }
 }
+
+#[test]
+fn lighting_accepts_a_lamp_and_an_effect_but_rejects_bad_geometry() {
+    let schema = compile_scene_schema();
+    let mut doc = scene_with_actions(vec![
+        json!({"Lighting":{"target":"Player","command":{"PlayEffect":{"effect":"lightning","channel":"attack","stack":false,"follow":false}}}}),
+    ]);
+    doc["lighting"] = json!({"lights":[{"id":"lamp","position":[12,30],"radius":48.0}],"paint":[{"position":[0,0],"size":[8,16],"material":"water"}]});
+    assert_valid(&schema, &doc);
+    let scene: toki_core::Scene = serde_json::from_value(doc.clone()).unwrap();
+    assert_valid(&schema, &serde_json::to_value(scene).unwrap());
+    doc["lighting"]["lights"][0]["radius"] = json!(-1);
+    assert_invalid(&schema, &doc);
+}

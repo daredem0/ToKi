@@ -38,6 +38,22 @@ impl RuleEngine<'_> {
         }
         tracing::debug!("Buffering rule action: {:?}", action);
         match action {
+            RuleAction::Lighting {
+                target,
+                position,
+                command,
+            } => {
+                let owner = match target {
+                    None => None,
+                    Some(target) => {
+                        let Some(id) = self.resolve_rule_target(*target, context) else {
+                            return;
+                        };
+                        Some(id)
+                    }
+                };
+                command_buffer.push(RuleCommand::Lighting(owner, *position, command.clone()));
+            }
             RuleAction::PlaySound { .. }
             | RuleAction::PlayMusic { .. }
             | RuleAction::PlayAnimation { .. }

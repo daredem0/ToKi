@@ -1,0 +1,289 @@
+//! Shared, lazy world lighting for the scene viewport and runtime.
+use crate::{
+    pipelines::build_standard_render_pipeline, vertex::VertexLayout, OffscreenTarget, RenderError,
+    RenderTarget, SceneClipRect,
+};
+use bytemuck::{Pod, Zeroable};
+use toki_core::{graphics::vertex::QuadVertex, lighting::*};
+use wgpu::{Device, Queue, TextureFormat};
+
+#[repr(C)]
+#[derive(Clone, Copy, Pod, Zeroable)]
+struct Parameters {
+    inverse: [[f32; 4]; 4],
+    ambient: [f32; 4],
+    counts: [u32; 4],
+    options: [f32; 4],
+    motion: [f32; 4],
+    lights: [[[f32; 4]; 4]; 64],
+    regions: [[[f32; 4]; 2]; 128],
+    palette: [[f32; 4]; 256],
+    ramps: [[u32; 4]; 6],
+}
+impl Parameters {
+    fn new(frame: &LightingFrame, mvp: glam::Mat4) -> Self {
+        let inverse = mvp.inverse();
+        let a = inverse.transform_point3(glam::vec3(-1., 1., 0.)).truncate();
+        let b = inverse.transform_point3(glam::vec3(1., -1., 0.)).truncate();
+        let lights = frame.visible(a.min(b), a.max(b));
+        let [r, g, b] = frame.ambient;
+        let mut data = Self {
+            inverse: inverse.to_cols_array_2d(),
+            ambient: [r, g, b, (frame.tick % 65536) as f32],
+            counts: [
+                lights.len() as u32,
+                frame.paint.len().min(128) as u32,
+                frame.palette.len().min(256) as u32,
+                frame.debug as u32,
+            ],
+            options: [
+                frame.dither as u8 as f32,
+                frame.weather as u8 as f32,
+                frame.particles as f32 / frame.quality.budget().2.max(1) as f32,
+                frame.effects,
+            ],
+            motion: [
+                frame.shake[0],
+                frame.shake[1],
+                (frame.quality != Quality::Low) as u8 as f32,
+                0.,
+            ],
+            ..Self::zeroed()
+        };
+        let mut shadows = frame.quality.budget().1;
+        for (out, l) in data.lights.iter_mut().zip(lights) {
+            let shadow = l.shadows && shadows > 0;
+            shadows -= usize::from(shadow);
+            let [r, g, b] = l.energy;
+            *out = [
+                [l.center[0], l.center[1], l.radius, l.shape as u8 as f32],
+                [r, g, b, l.glow],
+                [
+                    l.extent[0],
+                    l.extent[1],
+                    l.direction.to_radians(),
+                    (l.angle.to_radians() * 0.5).cos(),
+                ],
+                [l.softness, shadow as u8 as f32, l.layer as u8 as f32, 0.],
+            ];
+        }
+        for (out, r) in data.regions.iter_mut().zip(&frame.paint) {
+            let [x, y] = r.position.map(|x| x as f32);
+            *out = [
+                [x, y, x + r.size[0] as f32, y + r.size[1] as f32],
+                [r.material as u8 as f32, r.layer as u8 as f32, 0., 0.],
+            ];
+        }
+        // Zero denotes an inherited response. Palette slots are one-based here.
+        for ramp in &frame.ramps {
+            data.ramps[ramp.material as usize] = ramp.indices.map(|x| u32::from(x) + 1);
+        }
+        for (out, c) in data.palette.iter_mut().zip(&frame.palette) {
+            out[..3].copy_from_slice(&c.linear());
+        }
+        data
+    }
+}
+
+#[derive(Default)]
+pub(crate) struct WorldLighting {
+    frame: Option<LightingFrame>,
+    resources: Option<Box<Resources>>,
+}
+
+impl WorldLighting {
+    pub fn set(&mut self, frame: Option<LightingFrame>) -> bool {
+        if frame == self.frame {
+            return false;
+        }
+        self.frame = frame;
+        if self.frame.is_none() {
+            self.resources = None;
+        }
+        true
+    }
+    pub fn resources(&self) -> Option<&Resources> {
+        self.resources.as_deref()
+    }
+    pub fn prepare(
+        &mut self,
+        device: &Device,
+        queue: &Queue,
+        size: (u32, u32),
+        format: TextureFormat,
+        mvp: glam::Mat4,
+    ) -> Result<(), RenderError> {
+        let Some(frame) = &self.frame else {
+            return Ok(());
+        };
+        if self.resources.is_none() {
+            self.resources = Some(Box::new(Resources::new(device, size, format)?));
+        }
+        if let Some(res) = self.resources.as_mut() {
+            res.resize(device, size)?;
+            queue.write_buffer(
+                &res.buffer,
+                0,
+                bytemuck::bytes_of(&Parameters::new(frame, mvp)),
+            );
+        }
+        Ok(())
+    }
+}
+
+pub(crate) struct Resources {
+    pub terrain: wgpu::RenderPipeline,
+    pub sprites: wgpu::RenderPipeline,
+    pub group: wgpu::BindGroup,
+    buffer: wgpu::Buffer,
+    compose: wgpu::RenderPipeline,
+    source: wgpu::BindGroup,
+    layout: wgpu::BindGroupLayout,
+    target: OffscreenTarget,
+    pub view: wgpu::TextureView,
+}
+fn single_layout(device: &Device, ty: wgpu::BindingType) -> wgpu::BindGroupLayout {
+    device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+        label: Some("Lighting"),
+        entries: &[wgpu::BindGroupLayoutEntry {
+            binding: 0,
+            visibility: wgpu::ShaderStages::FRAGMENT,
+            ty,
+            count: None,
+        }],
+    })
+}
+fn bind(
+    device: &Device,
+    layout: &wgpu::BindGroupLayout,
+    resource: wgpu::BindingResource<'_>,
+) -> wgpu::BindGroup {
+    device.create_bind_group(&wgpu::BindGroupDescriptor {
+        label: Some("Lighting"),
+        layout,
+        entries: &[wgpu::BindGroupEntry {
+            binding: 0,
+            resource,
+        }],
+    })
+}
+impl Resources {
+    fn new(device: &Device, size: (u32, u32), format: TextureFormat) -> Result<Self, RenderError> {
+        let uniform = single_layout(
+            device,
+            wgpu::BindingType::Buffer {
+                ty: wgpu::BufferBindingType::Uniform,
+                has_dynamic_offset: false,
+                min_binding_size: None,
+            },
+        );
+        let buffer = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("Light parameters"),
+            size: std::mem::size_of::<Parameters>() as u64,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        let group = bind(device, &uniform, buffer.as_entire_binding());
+        let layout = single_layout(
+            device,
+            wgpu::BindingType::Texture {
+                sample_type: wgpu::TextureSampleType::Float { filterable: false },
+                view_dimension: wgpu::TextureViewDimension::D2,
+                multisampled: false,
+            },
+        );
+        let mut target = OffscreenTarget::new(device, size, format)?;
+        let view = target.get_render_view()?.clone();
+        let source = bind(device, &layout, wgpu::BindingResource::TextureView(&view));
+        let pipeline = |name: &str,
+                        body: String,
+                        source_layout: &wgpu::BindGroupLayout,
+                        buffers: &[wgpu::VertexBufferLayout<'_>]| {
+            let code = format!("{}\n{}", include_str!("../shaders/lighting.wgsl"), body);
+            let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+                label: Some(name),
+                source: wgpu::ShaderSource::Wgsl(code.into()),
+            });
+            build_standard_render_pipeline(
+                device,
+                format,
+                &shader,
+                name,
+                name,
+                &[source_layout, &uniform],
+                buffers,
+            )
+        };
+        let surface = |name: &str, layer: u8| {
+            let body = format!(
+                "const LAYER:f32={layer}.;\n{}\n{}",
+                include_str!("../shaders/lit_surface.wgsl"),
+                include_str!("../shaders/shadow.wgsl")
+            );
+            pipeline(
+                name,
+                body,
+                &crate::wgpu_utils::create_bind_group_layout(device),
+                &[QuadVertex::desc()],
+            )
+        };
+        let terrain = surface("Lit terrain", 0);
+        let sprites = surface("Lit sprites", 1);
+        let compose = pipeline(
+            "World composition",
+            include_str!("../shaders/compose.wgsl").to_owned(),
+            &layout,
+            &[],
+        );
+        Ok(Self {
+            terrain,
+            sprites,
+            group,
+            buffer,
+            compose,
+            source,
+            layout,
+            target,
+            view,
+        })
+    }
+    fn resize(&mut self, device: &Device, size: (u32, u32)) -> Result<(), RenderError> {
+        if self.target.size() != size {
+            self.target.resize(device, size)?;
+            self.view = self.target.get_render_view()?.clone();
+            self.source = bind(
+                device,
+                &self.layout,
+                wgpu::BindingResource::TextureView(&self.view),
+            );
+        }
+        Ok(())
+    }
+    pub fn compose<'a>(
+        &'a self,
+        encoder: &'a mut wgpu::CommandEncoder,
+        view: &wgpu::TextureView,
+        clip: Option<SceneClipRect>,
+    ) -> wgpu::RenderPass<'a> {
+        let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+            label: Some("World lighting and protected overlays"),
+            color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                view,
+                resolve_target: None,
+                ops: wgpu::Operations {
+                    load: wgpu::LoadOp::Clear(wgpu::Color::BLACK),
+                    store: wgpu::StoreOp::Store,
+                },
+            })],
+            ..Default::default()
+        });
+        if let Some(r) = clip {
+            pass.set_scissor_rect(r.x, r.y, r.width, r.height);
+        }
+        pass.set_pipeline(&self.compose);
+        pass.set_bind_group(0, &self.source, &[]);
+        pass.set_bind_group(1, &self.group, &[]);
+        pass.draw(0..3, 0..1);
+        pass
+    }
+}

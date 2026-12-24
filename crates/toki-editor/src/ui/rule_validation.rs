@@ -127,6 +127,30 @@ impl ActionChoices<'_> {
         let mut issues = Vec::new();
         let out = &mut issues;
         match action {
+            Lighting {
+                target, command, ..
+            } => {
+                use toki_core::lighting::LightCommand::*;
+                if let Some(t) = target {
+                    check_target(out, "Lighting", t);
+                }
+                match command {
+                    SetEntityLight { .. } if target.is_none() => {
+                        out.push("An entity light needs a target".into())
+                    }
+                    PlayTimeline {
+                        timeline, channel, ..
+                    } => {
+                        require_text(out, timeline, "Choose a timeline");
+                        require_text(out, channel, "Choose an effect channel");
+                    }
+                    SetLightGroup { group, .. } => require_text(out, group, "Choose a light group"),
+                    PlayEffect { channel, .. } | StopEffect { channel } => {
+                        require_text(out, channel, "Choose an effect channel")
+                    }
+                    _ => {}
+                }
+            }
             PlaySound { sound_id, .. } => {
                 require_text(out, sound_id, "PlaySound requires a non-empty sound id")
             }

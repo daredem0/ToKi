@@ -108,10 +108,13 @@ pub struct UndoRedoHistory {
 impl UndoRedoHistory {
     pub fn execute(
         &mut self,
-        command: EditorCommand,
+        mut command: EditorCommand,
         ui_state: &mut EditorUI,
         project: Option<&mut Project>,
     ) -> bool {
+        if let EditorCommand::RemoveEntity(remove) = &mut command {
+            remove.capture_lamps(ui_state);
+        }
         if command.apply(ui_state, project) {
             command.mark_post_apply(ui_state);
             self.history.push(command);
@@ -206,6 +209,7 @@ impl EditorCommand {
         removed_entities: Vec<IndexedEntity>,
     ) -> Self {
         Self::RemoveEntity(Box::new(RemoveEntityCommand {
+            lamps: Vec::new(),
             scene_name: scene_name.into(),
             removed_entities,
         }))
@@ -257,6 +261,7 @@ impl EditorCommand {
         after_layout: Option<SceneGraphLayout>,
     ) -> Self {
         Self::UpdateSceneRulesGraph(Box::new(UpdateSceneRulesGraphCommand {
+            lighting: None,
             entities: None,
             scene_name: scene_name.into(),
             before_rule_set,
@@ -463,16 +468,42 @@ impl AddStoredEntityCommand {
 
 #[derive(Debug, Clone)]
 pub struct RemoveEntityCommand {
+    lamps: Vec<(usize, toki_core::lighting::Light)>,
     scene_name: String,
     removed_entities: Vec<IndexedEntity>,
 }
 
 impl RemoveEntityCommand {
+    fn capture_lamps(&mut self, ui_state: &EditorUI) {
+        let Some(data) = ui_state
+            .get_scene(&self.scene_name)
+            .and_then(|s| s.lighting.as_ref())
+        else {
+            return;
+        };
+        self.lamps = data
+            .lights
+            .iter()
+            .enumerate()
+            .filter(|(_, l)| {
+                l.attachment.is_some_and(|id| {
+                    self.removed_entities
+                        .iter()
+                        .any(|e| e.entity.entity.id == id)
+                })
+            })
+            .map(|(i, l)| (i, l.clone()))
+            .collect();
+    }
     fn apply(&self, ui_state: &mut EditorUI) -> bool {
         let Some(scene) = scene_mut(ui_state, &self.scene_name) else {
             return false;
         };
 
+        if let Some(data) = &mut scene.lighting {
+            data.lights
+                .retain(|l| !self.lamps.iter().any(|(_, removed)| removed.id == l.id));
+        }
         let mut changed = false;
         for removed in &self.removed_entities {
             if let Some(index) = scene
@@ -491,6 +522,12 @@ impl RemoveEntityCommand {
             return false;
         };
 
+        if let Some(data) = &mut scene.lighting {
+            for (i, lamp) in &self.lamps {
+                data.lights
+                    .insert((*i).min(data.lights.len()), lamp.clone());
+            }
+        }
         let mut to_restore = self.removed_entities.clone();
         to_restore.sort_by_key(|entry| entry.index);
 
@@ -643,6 +680,10 @@ impl DeleteSceneCommand {
 
 #[derive(Debug, Clone)]
 pub struct UpdateSceneRulesGraphCommand {
+    lighting: Option<(
+        Option<toki_core::lighting::SceneLighting>,
+        Option<toki_core::lighting::SceneLighting>,
+    )>,
     entities: Option<(Vec<StoredEntity>, Vec<StoredEntity>)>,
     scene_name: String,
     before_rule_set: RuleSet,
@@ -677,6 +718,8 @@ impl EditorCommand {
             after_graph: Some(after_graph),
             before_layout,
             after_layout: Some(after_layout),
+            lighting: (before.lighting != after.lighting)
+                .then(|| (before.lighting.clone(), after.lighting.clone())),
             entities: Some((capture(before), capture(after))),
         }))
     }
@@ -686,6 +729,9 @@ impl UpdateSceneRulesGraphCommand {
     fn restore_objects(&self, ui_state: &mut EditorUI, forward: bool) {
         if let Some((before, after)) = &self.entities {
             if let Some(scene) = scene_mut(ui_state, &self.scene_name) {
+                if let Some((old, new)) = &self.lighting {
+                    scene.lighting = if forward { new } else { old }.clone();
+                }
                 scene.clear_entities();
                 for stored in if forward { after } else { before } {
                     scene.add_stored_entity(stored.clone());

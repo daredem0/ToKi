@@ -5548,3 +5548,99 @@ fn teleport_entity_works_with_trigger_self() {
     // tile_x=6, tile_y=6 with 16x16 tiles -> pixel position (96, 96)
     assert_eq!(player_pos, IVec2::new(96, 96));
 }
+
+#[test]
+fn lighting_rule_follows_player_and_clears_on_scene_change() {
+    use toki_core::lighting::*;
+    let mut state = GameState::new_empty();
+    let mut port = scene_with_player("port", IVec2::ZERO);
+    port.rules.rules.push(base_rule(
+        "lantern",
+        RuleTrigger::OnStart,
+        0,
+        vec![RuleAction::Lighting {
+            target: Some(RuleTarget::Player),
+            position: [0; 2],
+            command: LightCommand::SetEntityLight {
+                preset: Preset::Jade,
+                enabled: true,
+            },
+        }],
+    ));
+    SceneSystem::add_scene(&mut state, port);
+    SceneSystem::add_scene(&mut state, scene_with_player("inside", IVec2::ZERO));
+    SceneSystem::load(&mut state, "port").unwrap();
+    GameSimulation::tick_fixed(
+        &mut state,
+        UVec2::splat(160),
+        &test_tilemap(),
+        &test_atlas(),
+    );
+    let settings = LightingSettings {
+        enabled: true,
+        ..Default::default()
+    };
+    let sample = |s: &GameState| {
+        s.lighting_frame(&settings, &Default::default())
+            .unwrap()
+            .lights
+    };
+    assert_eq!(sample(&state).len(), 1);
+    let id = state.world().player_id().unwrap();
+    state
+        .world_mut()
+        .entity_manager_mut()
+        .get_entity_mut(id)
+        .unwrap()
+        .position
+        .x += 8;
+    assert_eq!(
+        sample(&state)[0].center,
+        entity_center(player_entity(&state).unwrap()).map(|x| x as f32)
+    );
+    SceneSystem::load(&mut state, "inside").unwrap();
+    assert!(sample(&state).is_empty());
+}
+
+#[test]
+fn lighting_inspection_records_origin_seed_and_cancel_count() {
+    use toki_core::lighting::*;
+    let mut state = GameState::new_empty();
+    let action = |command| RuleAction::Lighting {
+        target: None,
+        position: [42, 13],
+        command,
+    };
+    let play = LightCommand::PlayEffect {
+        effect: Effect::Lightning,
+        channel: "spell".into(),
+        stack: false,
+        follow: false,
+    };
+    let stop = LightCommand::StopEffect {
+        channel: "spell".into(),
+    };
+    RuleSystem::set_rules(
+        &mut state,
+        RuleSet {
+            rules: vec![base_rule(
+                "spark",
+                RuleTrigger::OnStart,
+                0,
+                vec![action(play), action(stop)],
+            )],
+        },
+    );
+    RuleSystem::start_trace(&mut state, 1);
+    GameSimulation::tick_fixed(
+        &mut state,
+        UVec2::splat(160),
+        &test_tilemap(),
+        &test_atlas(),
+    );
+    let tick = RuleSystem::trace(&state).unwrap().back().unwrap();
+    let actions = &tick.rules.iter().find(|r| r.id == "spark").unwrap().actions;
+    assert!(actions[0].result.contains("42, 13") && actions[0].result.contains("seed"));
+    assert!(actions[1].result.contains("Stopped 1"));
+    assert!(actions.iter().all(|a| a.write.is_none()));
+}

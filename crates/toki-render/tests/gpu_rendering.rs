@@ -410,3 +410,170 @@ fn scene_renderer_texture_reload_returns_error_for_missing_file() {
     let result = renderer.load_sprite_texture(missing_texture);
     assert!(result.is_err(), "missing reload texture should return Err");
 }
+
+fn read_pixels(device: &wgpu::Device, queue: &wgpu::Queue, target: &OffscreenTarget) -> Vec<u8> {
+    let size = target.texture().size();
+    let buffer = device.create_buffer(&wgpu::BufferDescriptor {
+        label: None,
+        size: u64::from(size.height) * 256,
+        usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+        mapped_at_creation: false,
+    });
+    let mut encoder = device.create_command_encoder(&Default::default());
+    encoder.copy_texture_to_buffer(
+        target.texture().as_image_copy(),
+        wgpu::TexelCopyBufferInfo {
+            buffer: &buffer,
+            layout: wgpu::TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(256),
+                rows_per_image: None,
+            },
+        },
+        size,
+    );
+    queue.submit([encoder.finish()]);
+    buffer
+        .slice(..)
+        .map_async(wgpu::MapMode::Read, |r| r.unwrap());
+    device.poll(wgpu::PollType::Wait).unwrap();
+    let bytes = buffer.slice(..).get_mapped_range().to_vec();
+    bytes
+}
+
+#[test]
+fn lighting_shades_world_preserves_unlit_paint_and_locks_palette() {
+    use toki_core::lighting::*;
+    let Some((device, queue)) = create_device_and_queue() else {
+        assert!(std::env::var_os("TOKI_REQUIRE_GPU").is_none(), "no adapter");
+        eprintln!("no adapter");
+        return;
+    };
+    let format = wgpu::TextureFormat::Rgba8UnormSrgb;
+    let mut renderer =
+        SceneRenderer::new(device.clone(), queue.clone(), format, None, None).unwrap();
+    let mut target = OffscreenTarget::new(&device, (64, 64), format).unwrap();
+    let mut scene = build_scene_data(vec![]);
+    scene.debug_shapes.clear();
+    scene.tilemap = None;
+    let mut draw = |frame: Option<LightingFrame>| {
+        renderer.set_lighting(frame);
+        renderer
+            .render_scene_with_projection(
+                &mut target,
+                &scene,
+                Mat4::orthographic_rh(0., 64., 64., 0., -1., 1.),
+            )
+            .unwrap();
+        read_pixels(&device, &queue, &target)
+    };
+    let original = draw(None);
+    let pixel = |image: &[u8], x: usize| image[16 * 256 + x * 4];
+    assert_eq!(pixel(&original, 10), 255);
+    let settings = LightingSettings {
+        enabled: true,
+        ..Default::default()
+    };
+    let lighting = SceneLighting {
+        ambient: Some(Ambient {
+            intensity: 0.,
+            ..Default::default()
+        }),
+        lights: vec![Light {
+            radius: 4.,
+            position: [10, 16],
+            id: "lamp".into(),
+            ..Default::default()
+        }],
+        paint: vec![Paint {
+            position: [17, 8],
+            size: [2, 16],
+            material: Material::Unlit,
+            layer: Layer::Sprites,
+        }],
+        ..Default::default()
+    };
+    let mut frame = VisualState::default()
+        .frame(&settings, &Default::default(), Some(&lighting), |_| None)
+        .unwrap();
+    let lit = draw(Some(frame.clone()));
+    assert!(pixel(&lit, 10) > 225);
+    assert_eq!(pixel(&lit, 15), 0);
+    assert_eq!(pixel(&lit, 17), 255);
+    frame.palette = Style::Woodblock.palette();
+    let locked = draw(Some(frame.clone()));
+    assert!(locked
+        .chunks_exact(4)
+        .all(|p| frame.palette.iter().any(|c| c.0 == p[..3])));
+    frame.ramps = vec![Ramp {
+        id: "ink".into(),
+        material: Material::Stone,
+        indices: [2, 2, 2, 2],
+    }];
+    let painted = draw(Some(frame.clone()));
+    assert_eq!(pixel(&painted, 15), frame.palette[2].0[0]);
+    assert_eq!(pixel(&painted, 17), frame.palette[3].0[0]);
+    assert_eq!(original, draw(None));
+}
+
+#[test]
+fn lighting_shadow_follows_the_lamp_and_respects_the_quality_budget() {
+    use toki_core::lighting::*;
+    let Some((device, queue)) = create_device_and_queue() else {
+        assert!(std::env::var_os("TOKI_REQUIRE_GPU").is_none(), "no adapter");
+        return;
+    };
+    let format = wgpu::TextureFormat::Rgba8UnormSrgb;
+    let mut renderer =
+        SceneRenderer::new(device.clone(), queue.clone(), format, None, None).unwrap();
+    let mut target = OffscreenTarget::new(&device, (64, 64), format).unwrap();
+    let mut scene = build_scene_data(vec![]);
+    scene.debug_shapes.clear();
+    scene.tilemap = None;
+    let mut draw = |x, quality| {
+        let settings = LightingSettings {
+            enabled: true,
+            quality,
+            ..Default::default()
+        };
+        let lighting = SceneLighting {
+            ambient: Some(Ambient {
+                intensity: 0.,
+                ..Default::default()
+            }),
+            lights: vec![Light {
+                id: "torch".into(),
+                shadows: true,
+                position: [x, 16],
+                ..Default::default()
+            }],
+            paint: vec![Paint {
+                position: [11, 8],
+                size: [2, 16],
+                material: Material::Blocker,
+                layer: Layer::Both,
+            }],
+            ..Default::default()
+        };
+        renderer.set_lighting(VisualState::default().frame(
+            &settings,
+            &Default::default(),
+            Some(&lighting),
+            |_| None,
+        ));
+        renderer
+            .render_scene_with_projection(
+                &mut target,
+                &scene,
+                Mat4::orthographic_rh(0., 64., 64., 0., -1., 1.),
+            )
+            .unwrap();
+        let pixels = read_pixels(&device, &queue, &target);
+        [8, 16].map(|x| pixels[16 * 256 + x * 4])
+    };
+    let [left, right] = draw(8, Quality::Standard);
+    assert!(left > 225 && right == 0);
+    let [left, right] = draw(16, Quality::High);
+    assert!(right > 225 && left == 0);
+    assert!(draw(16, Quality::Low).iter().all(|&x| x > 200));
+}

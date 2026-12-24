@@ -18,6 +18,31 @@ use super::{
 };
 
 impl RuleEvaluationService<'_> {
+    fn apply_lighting(
+        &mut self,
+        owner: Option<EntityId>,
+        point: [i32; 2],
+        action: &crate::lighting::LightCommand,
+    ) {
+        use crate::lighting::{entity_center, LightCommand, SceneLighting};
+        let pos = match owner {
+            None => point,
+            Some(id) => match self.world.entity_manager.get_entity(id) {
+                Some(e) => entity_center(e),
+                None if matches!(action, LightCommand::StopEffect { .. }) => point,
+                None => return,
+            },
+        };
+        let default = SceneLighting::default();
+        let lighting = self
+            .scene
+            .scene_manager
+            .active_scene()
+            .and_then(|s| s.lighting.as_ref())
+            .unwrap_or(&default);
+        self.runtime.visuals.apply(action, owner, pos, lighting);
+    }
+
     pub(in crate::game) fn apply_rule_commands(
         &mut self,
         commands: Vec<RuleCommand>,
@@ -58,6 +83,9 @@ impl RuleEvaluationService<'_> {
                     _ => false,
                 };
             match command {
+                RuleCommand::Lighting(owner, point, action) => {
+                    self.apply_lighting(*owner, *point, action);
+                }
                 RuleCommand::Audio(command) => self.apply_audio_command(command, result),
                 RuleCommand::Animation(command) => {
                     self.apply_animation_command(command, &mut buffered_animations)

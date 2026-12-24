@@ -335,6 +335,12 @@ impl RenderingSystem {
         }
     }
 
+    pub fn set_lighting(&mut self, frame: Option<toki_core::lighting::LightingFrame>) {
+        if let Some(backend) = &mut self.backend {
+            backend.as_mut().set_lighting(frame);
+        }
+    }
+
     pub fn set_post_process_settings(&mut self, settings: ResolvedPostProcessSettings) {
         if let Some(backend) = &mut self.backend {
             backend.as_mut().set_post_process_settings(settings);

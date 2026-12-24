@@ -111,6 +111,43 @@ pub(crate) fn asset_path(folder: &str, id: &str) -> Result<PathBuf> {
     Ok(Path::new(folder).join(format!("{id}.json")))
 }
 
+fn validate_lighting_links(scene: &Scene) -> Result<()> {
+    use toki_core::{lighting::LightCommand, rules::RuleAction};
+    if let Some(data) = &scene.lighting {
+        for lamp in &data.lights {
+            if let Some(id) = lamp.attachment {
+                ensure!(
+                    scene.get_entity(id).is_some(),
+                    "Scene '{}' lamp '{}' refers to missing entity #{id}",
+                    scene.name,
+                    lamp.id
+                );
+            }
+        }
+    }
+    for rule in &scene.rules.rules {
+        for action in &rule.actions {
+            let RuleAction::Lighting {
+                command: LightCommand::PlayTimeline { timeline, .. },
+                ..
+            } = action
+            else {
+                continue;
+            };
+            ensure!(
+                scene
+                    .lighting
+                    .as_ref()
+                    .is_some_and(|s| s.timelines.iter().any(|t| t.id == *timeline)),
+                "Scene '{}' rule '{}' refers to missing timeline '{timeline}'",
+                scene.name,
+                rule.id
+            );
+        }
+    }
+    Ok(())
+}
+
 impl ProjectAssets {
     pub(super) fn scene_path(&self, name: &str) -> PathBuf {
         self.scenes
@@ -247,6 +284,7 @@ impl ProjectAssets {
         let mut names = std::collections::BTreeSet::new();
         for scene in docs.scenes {
             asset_path("scenes", &scene.name)?;
+            validate_lighting_links(scene)?;
             ensure!(
                 names.insert(&scene.name),
                 "Duplicate scene ID '{}'",

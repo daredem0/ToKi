@@ -883,6 +883,16 @@ impl EditorApp {
                 if let (Some(scene_viewport), Some(overlay_data)) =
                     (&mut self.viewport_manager.scene, overlay_data)
                 {
+                    let settings = self
+                        .core
+                        .project_manager
+                        .current_project
+                        .as_ref()
+                        .map(|p| &p.metadata.runtime.lighting);
+                    self.tabs.ui.lighting.enabled = settings.is_some_and(|s| s.enabled);
+                    scene_viewport.set_lighting(
+                        settings.and_then(|s| crate::ui::lighting::frame(&self.tabs.ui, s)),
+                    );
                     Self::pre_render_scene_viewport(
                         scene_viewport,
                         project_path,

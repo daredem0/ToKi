@@ -73,6 +73,11 @@ impl InspectorSystem {
                 sound_id,
                 audio_choices,
             ),
+            RuleAction::Lighting {
+                target,
+                position,
+                command,
+            } => crate::ui::lighting::action(ui, target, position, command),
             RuleAction::PlayMusic { track_id } => {
                 Self::render_play_music_params(ui, scene_name, node_key, track_id, audio_choices)
             }

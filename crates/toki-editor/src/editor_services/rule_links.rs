@@ -268,6 +268,11 @@ impl Visitor<'_> {
     fn action(&mut self, action: &mut RuleAction) {
         use RuleAction::*;
         match action {
+            Lighting { target, .. } => {
+                if let Some(target) = target {
+                    self.target(target, false)
+                }
+            }
             PlayAnimation { target, .. }
             | DestroySelf { target }
             | SetEntityActive { target, .. } => self.target(target, true),

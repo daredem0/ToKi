@@ -876,3 +876,11 @@ High priority means a plausible loss of work, broken gameplay or incorrect deliv
 **Recommendation.** Keep the fallback confined to that case so it leaves configured fonts alone. Additional script coverage and named-scene font registration require their own checks.
 
 **Acceptance check.** Shape plain ASCII and a line with a typographic apostrophe in an empty profile. Check visible glyphs, wrapping and dialogue fit. Repeat with a named font and confirm the registered face still wins.
+
+## A104 · Opt into world lighting and tick-based effects
+
+**Owner direction.** Implement the lighting and effects plan with test-first development. The working requirements add RENDER-096 and RENDER-097 and clarify the direct path in RENDER-069. Release review remains open.
+
+**Recommendation.** Keep lighting opt-in and protect the gameplay interface from world effects. Allow an independent player preference for graphics quality and visual comfort.
+
+**Acceptance check.** Place a lamp and paint an unlit region. Undo and redo, save, reopen and move an export. Compare original and lit output. Check that the player can suppress temporary flashes while the combat warning, damage timing and HUD stay intact.

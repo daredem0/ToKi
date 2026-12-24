@@ -10,6 +10,7 @@
     "entities"
   ],
   "properties": {
+    "lighting": {"$ref": "#/definitions/sceneLighting"},
     "save_upgrade": {
       "type": "object",
       "description": "On loading an older save, use current rules and remove only the listed obsolete entities.",
@@ -102,6 +103,264 @@
     }
   },
   "definitions": {
+    "timeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "\\S"},
+        "tracks": {"type": "array", "items": {"$ref": "#/definitions/effectTrack"}, "minItems": 1, "maxItems": 32}
+      },
+      "required": ["id", "tracks"]
+    },
+    "effectTrack": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "start": {"type": "integer", "minimum": 0, "maximum": 3599},
+        "muted": {"type": "boolean"},
+        "offset": {
+          "type": "array",
+          "items": {"type": "integer", "minimum": -2147483648, "maximum": 2147483647},
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "preset": {"enum": ["warm_lantern", "moonlight", "fire", "jade", "arcane"]},
+        "shape": {"enum": ["point", "cone", "ring", "line", "rectangle", "sun"]},
+        "smooth": {"type": "boolean"},
+        "glow": {"type": "integer", "minimum": 0, "maximum": 100},
+        "effect": {"anyOf": [{"enum": ["lightning", "charge", "bell", "sparkle", "beam", "explosion"]}, {"type": "null"}]},
+        "keys": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "tick": {"type": "integer", "minimum": 0, "maximum": 3599},
+              "radius": {"type": "number", "minimum": 0.1, "maximum": 8192},
+              "percent": {"type": "integer", "minimum": 0, "maximum": 800}
+            },
+            "required": ["tick", "radius", "percent"]
+          },
+          "maxItems": 64
+        }
+      }
+    },
+    "sceneLighting": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timelines": {"type": "array", "items": {"$ref": "#/definitions/timeline"}},
+        "ambient": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "color": {"type": "string", "pattern": "^#[a-fA-F0-9]{6}$"},
+                "intensity": {"type": "number", "minimum": 0, "maximum": 8}
+              }
+            },
+            {"type": "null"}
+          ]
+        },
+        "lights": {"type": "array", "items": {"$ref": "#/definitions/light"}},
+        "paint": {"type": "array", "items": {"$ref": "#/definitions/surfacePaint"}, "maxItems": 128},
+        "style": {"anyOf": [{"enum": ["original", "harbor_dusk", "woodblock", "spirit_bloom"]}, {"type": "null"}]},
+        "disabled": {"type": "boolean"},
+        "weather": {"enum": ["clear", "rain", "mist", "storm"]},
+        "day_ticks": {"type": "integer", "minimum": 0, "maximum": 4294967295}
+      }
+    },
+    "light": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "\\S"},
+        "preset": {"enum": ["warm_lantern", "moonlight", "fire", "jade", "arcane"]},
+        "position": {
+          "type": "array",
+          "items": {"type": "integer", "minimum": -2147483648, "maximum": 2147483647},
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "radius": {"type": "number", "minimum": 0.1, "maximum": 8192},
+        "color": {"anyOf": [{"type": "string", "pattern": "^#[a-fA-F0-9]{6}$"}, {"type": "null"}]},
+        "intensity": {"type": "number", "minimum": 0, "maximum": 32},
+        "group": {"type": "string"},
+        "shape": {"enum": ["point", "cone", "ring", "line", "rectangle", "sun"]},
+        "motion": {"enum": ["steady", "flicker", "pulse"]},
+        "attachment": {"anyOf": [{"type": "integer", "minimum": 0, "maximum": 4294967295}, {"type": "null"}]},
+        "direction": {"type": "number"},
+        "angle": {"type": "number", "minimum": 1, "maximum": 360},
+        "extent": {
+          "type": "array",
+          "items": {"type": "number", "minimum": -8192, "maximum": 8192},
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "softness": {"type": "number", "minimum": 0.01, "maximum": 1},
+        "period": {"type": "integer", "minimum": 1, "maximum": 65535},
+        "priority": {"type": "integer", "minimum": 0, "maximum": 255},
+        "shadows": {"type": "boolean"},
+        "layer": {"enum": ["terrain", "sprites", "both"]},
+        "enabled": {"type": "boolean"}
+      },
+      "required": ["id"]
+    },
+    "surfacePaint": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "position": {
+          "type": "array",
+          "items": {"type": "integer", "minimum": -2147483648, "maximum": 2147483647},
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "size": {
+          "type": "array",
+          "items": {"type": "integer", "minimum": 1, "maximum": 4294967295},
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "material": {"enum": ["unlit", "emissive", "stone", "metal", "water", "blocker"]},
+        "layer": {"enum": ["terrain", "sprites", "both"]}
+      },
+      "required": ["position", "size", "material"]
+    },
+    "lightingAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "target": {"anyOf": [{"$ref": "#/definitions/ruleTarget"}, {"type": "null"}]},
+        "position": {
+          "type": "array",
+          "items": {"type": "integer", "minimum": -2147483648, "maximum": 2147483647},
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "command": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "PlayTimeline": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "timeline": {"type": "string", "pattern": "\\S"},
+                    "channel": {"type": "string", "pattern": "\\S"},
+                    "follow": {"type": "boolean"},
+                    "stack": {"type": "boolean"}
+                  },
+                  "required": ["timeline", "channel", "follow", "stack"]
+                }
+              },
+              "required": ["PlayTimeline"]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "PlayEffect": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "effect": {"enum": ["lightning", "charge", "bell", "sparkle", "beam", "explosion"]},
+                    "channel": {"type": "string", "pattern": "\\S"},
+                    "follow": {"type": "boolean"},
+                    "stack": {"type": "boolean"}
+                  },
+                  "required": ["effect", "channel", "follow", "stack"]
+                }
+              },
+              "required": ["PlayEffect"]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "StopEffect": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {"channel": {"type": "string", "pattern": "\\S"}},
+                  "required": ["channel"]
+                }
+              },
+              "required": ["StopEffect"]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "SetAmbientLight": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "color": {"type": "string", "pattern": "^#[a-fA-F0-9]{6}$"},
+                    "percent": {"type": "integer", "minimum": 0, "maximum": 800},
+                    "ticks": {"type": "integer", "minimum": 0, "maximum": 65535}
+                  },
+                  "required": ["color", "percent", "ticks"]
+                }
+              },
+              "required": ["SetAmbientLight"]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "SetEntityLight": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "enabled": {"type": "boolean"},
+                    "preset": {"enum": ["warm_lantern", "moonlight", "fire", "jade", "arcane"]}
+                  },
+                  "required": ["enabled", "preset"]
+                }
+              },
+              "required": ["SetEntityLight"]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "SetLightGroup": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "group": {"type": "string", "pattern": "\\S"},
+                    "percent": {"type": "integer", "minimum": 0, "maximum": 800},
+                    "ticks": {"type": "integer", "minimum": 0, "maximum": 65535}
+                  },
+                  "required": ["group", "percent", "ticks"]
+                }
+              },
+              "required": ["SetLightGroup"]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "SetEnvironment": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "style": {"enum": ["original", "harbor_dusk", "woodblock", "spirit_bloom"]},
+                    "weather": {"enum": ["clear", "rain", "mist", "storm"]}
+                  },
+                  "required": ["style", "weather"]
+                }
+              },
+              "required": ["SetEnvironment"]
+            }
+          ]
+        }
+      },
+      "required": ["command"]
+    },
     "scenePlayerEntry": {
       "type": "object",
       "required": [
@@ -866,6 +1125,12 @@
     },
     "ruleAction": {
       "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {"Lighting": {"$ref": "#/definitions/lightingAction"}},
+          "required": ["Lighting"]
+        },
         {
           "type": "object",
           "required": [

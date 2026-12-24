@@ -93,6 +93,28 @@ fn parse_launch_options(args: Vec<String>) -> RuntimeLaunchOptions {
 
     while index < args.len() {
         match args[index].as_str() {
+            "--lighting" => {
+                use toki_core::lighting::Quality;
+                if let Some(value) = option_value(&args, index + 1) {
+                    launch_options.session_quality = match value.as_str() {
+                        "off" => Some(Quality::Off),
+                        "low" => Some(Quality::Low),
+                        "standard" => Some(Quality::Standard),
+                        "high" => Some(Quality::High),
+                        _ => {
+                            tracing::warn!("Unknown lighting quality {value}");
+                            None
+                        }
+                    };
+                    index += 2;
+                    continue;
+                }
+            }
+            "--reduce-flashes" => {
+                launch_options.reduce_flashes = true;
+                index += 1;
+                continue;
+            }
             "--hide-stats" => {
                 launch_options.hide_stats = true;
                 index += 1;

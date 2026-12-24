@@ -61,6 +61,11 @@ pub struct ProjectRuntimeMetadata {
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq)]
 pub struct RuntimeSettings {
+    #[serde(
+        default,
+        skip_serializing_if = "crate::lighting::LightingSettings::is_default"
+    )]
+    pub lighting: crate::lighting::LightingSettings,
     #[serde(default)]
     pub splash: RuntimeSplashSettings,
     #[serde(default)]

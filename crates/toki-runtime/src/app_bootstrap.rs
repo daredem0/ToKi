@@ -92,6 +92,12 @@ impl StartupBundle {
 }
 
 impl RuntimeLaunchOptions {
+    pub fn effective_lighting(&self) -> toki_core::lighting::LightingPreferences {
+        let mut p = self.lighting_preferences;
+        p.quality = self.session_quality.or(p.quality);
+        p.reduce_flashes |= self.reduce_flashes;
+        p
+    }
     /// Apply project defaults before building the scene and registering flag declarations.
     pub fn apply_project_settings(
         &mut self,
@@ -113,6 +119,7 @@ impl RuntimeLaunchOptions {
             self.audio_mix.movement_percent = settings.audio.movement_percent.min(100);
             self.audio_mix.collision_percent = settings.audio.collision_percent.min(100);
         }
+        self.lighting = settings.lighting;
         self.scene_persistence = settings.scene_persistence;
         if should_apply_display {
             self.display.show_entity_health_bars = settings.display.show_entity_health_bars;

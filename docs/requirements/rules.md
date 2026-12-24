@@ -61,6 +61,7 @@ Conditions in a list are evaluated in order until the first failure. Both operan
 
 | Action | Resolution and timing | Check |
 |---|---|---|
+| `Lighting` | Apply an ambient fade, lamp group, entity light or environment change. Play a built-in effect or a scene timeline, or stop a channel. Owner targets use the normal rule resolver. | RENDER-097 |
 | `PlaySound`, `PlayMusic` | Trim IDs and emit audio requests in order | CORE-122 |
 | `PlayAnimation` | First per entity per batch, applied near the end of the tick | CORE-121 |
 | `SetVelocity` | First per entity per batch, persistent pixel displacement each tick until replaced or cleared | CORE-116, CORE-117 |

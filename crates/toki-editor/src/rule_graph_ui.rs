@@ -277,6 +277,7 @@ pub fn rule_graph_action_summary(action: &RuleAction, style: RuleGraphSummarySty
                 }
             ),
         },
+        RuleAction::Lighting { command, .. } => format!("{command:?}"),
         RuleAction::PlayMusic { track_id } => {
             let track = if matches!(style, RuleGraphSummaryStyle::Detailed) && track_id.is_empty() {
                 "<empty>"

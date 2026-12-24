@@ -59,6 +59,7 @@ impl PanelSystem {
             ui.horizontal_wrapped(|ui| {
                 toolbar_changed = Self::render_grid_toolbar_contents(ui, cfg);
                 ui.separator();
+                ui.toggle_value(&mut ui_state.lighting.open, "Lighting");
                 ui.checkbox(&mut ui_state.show_reach, "Reach")
                     .on_hover_text(
                         "Inspect attack areas, distances and teleport landings for the selection",
@@ -172,128 +173,135 @@ impl PanelSystem {
             viewport.clear_suppressed_entity_rendering();
         }
 
-        let ctrl_pressed = ui.input(|i| i.modifiers.ctrl);
-        if response.drag_started() {
-            if let Some(drag_start_pos) = response.interact_pointer_pos() {
-                if !viewport_ctx.contains_screen_pos(drag_start_pos) {
-                    viewport.stop_camera_drag();
-                } else if ctrl_pressed
-                    && !ui_state
-                        .scene_viewport_context()
-                        .placement
-                        .is_in_placement_mode()
-                {
-                    SelectionInteraction::handle_marquee_drag_start(ui_state, drag_start_pos);
-                    viewport.stop_camera_drag();
-                } else {
-                    SelectionInteraction::handle_drag_start(
-                        ui_state,
-                        viewport,
-                        drag_start_pos,
-                        display_rect,
-                        config.as_deref(),
-                        ctrl_pressed,
-                    );
+        if !crate::ui::lighting::interact(ui_state, ui, &response, &viewport_ctx) {
+            let ctrl_pressed = ui.input(|i| i.modifiers.ctrl);
+            if response.drag_started() {
+                if let Some(drag_start_pos) = response.interact_pointer_pos() {
+                    if !viewport_ctx.contains_screen_pos(drag_start_pos) {
+                        viewport.stop_camera_drag();
+                    } else if ctrl_pressed
+                        && !ui_state
+                            .scene_viewport_context()
+                            .placement
+                            .is_in_placement_mode()
+                    {
+                        SelectionInteraction::handle_marquee_drag_start(ui_state, drag_start_pos);
+                        viewport.stop_camera_drag();
+                    } else {
+                        SelectionInteraction::handle_drag_start(
+                            ui_state,
+                            viewport,
+                            drag_start_pos,
+                            display_rect,
+                            config.as_deref(),
+                            ctrl_pressed,
+                        );
+                    }
                 }
             }
-        }
 
-        if ui_state
-            .scene_viewport_context()
-            .placement
-            .is_marquee_selection_active()
-            && response.dragged()
-        {
-            if let Some(drag_pos) = response
-                .interact_pointer_pos()
-                .or_else(|| response.hover_pos())
-            {
-                SelectionInteraction::handle_marquee_drag_update(ui_state, drag_pos);
-            }
-        }
-
-        if response.drag_stopped() {
             if ui_state
                 .scene_viewport_context()
                 .placement
                 .is_marquee_selection_active()
+                && response.dragged()
             {
-                SelectionInteraction::handle_marquee_drag_release(
-                    ui_state,
-                    viewport,
-                    display_rect,
-                    true,
-                );
-                viewport.stop_camera_drag();
-            } else {
-                let drop_pos = response
+                if let Some(drag_pos) = response
                     .interact_pointer_pos()
-                    .or_else(|| response.hover_pos());
-                SelectionInteraction::handle_drag_release(
-                    ui_state,
-                    viewport,
-                    drop_pos,
-                    display_rect,
-                    config.as_deref(),
-                );
+                    .or_else(|| response.hover_pos())
+                {
+                    SelectionInteraction::handle_marquee_drag_update(ui_state, drag_pos);
+                }
             }
-        }
 
-        if !ui_state
-            .scene_viewport_context()
-            .placement
-            .is_entity_move_drag_active()
-            && !ui_state
-                .scene_viewport_context()
-                .placement
-                .is_scene_anchor_move_drag_active()
-            && !ui_state
-                .scene_viewport_context()
-                .placement
-                .is_marquee_selection_active()
-        {
-            CameraInteraction::handle_drag(viewport, &response, config.as_deref());
-        } else {
-            viewport.stop_camera_drag();
-        }
-
-        PlacementInteraction::handle_hover(ui_state, viewport, &response, rect, config.as_deref());
-
-        if response.clicked() {
-            if let Some(click_pos) = response.hover_pos() {
-                if !viewport_ctx.contains_screen_pos(click_pos) {
-                    // Ignore clicks in the letterboxed area.
-                } else if viewport.tilemap().is_some_and(|map| {
-                    ui_state
-                        .behavior
-                        .pick_tile(viewport_ctx.screen_to_world(click_pos), map.into())
-                }) {
-                    // The preview owns this click until placed or cancelled.
-                } else if ui_state
+            if response.drag_stopped() {
+                if ui_state
                     .scene_viewport_context()
                     .placement
-                    .is_in_placement_mode()
+                    .is_marquee_selection_active()
                 {
-                    PlacementInteraction::handle_click(
+                    SelectionInteraction::handle_marquee_drag_release(
                         ui_state,
                         viewport,
-                        click_pos,
                         display_rect,
-                        config.as_deref(),
+                        true,
                     );
+                    viewport.stop_camera_drag();
                 } else {
-                    SelectionInteraction::handle_click(
+                    let drop_pos = response
+                        .interact_pointer_pos()
+                        .or_else(|| response.hover_pos());
+                    SelectionInteraction::handle_drag_release(
                         ui_state,
                         viewport,
-                        click_pos,
+                        drop_pos,
                         display_rect,
                         config.as_deref(),
-                        ctrl_pressed,
                     );
                 }
             }
-        }
 
+            if !ui_state
+                .scene_viewport_context()
+                .placement
+                .is_entity_move_drag_active()
+                && !ui_state
+                    .scene_viewport_context()
+                    .placement
+                    .is_scene_anchor_move_drag_active()
+                && !ui_state
+                    .scene_viewport_context()
+                    .placement
+                    .is_marquee_selection_active()
+            {
+                CameraInteraction::handle_drag(viewport, &response, config.as_deref());
+            } else {
+                viewport.stop_camera_drag();
+            }
+
+            PlacementInteraction::handle_hover(
+                ui_state,
+                viewport,
+                &response,
+                rect,
+                config.as_deref(),
+            );
+
+            if response.clicked() {
+                if let Some(click_pos) = response.hover_pos() {
+                    if !viewport_ctx.contains_screen_pos(click_pos) {
+                        // Ignore clicks in the letterboxed area.
+                    } else if viewport.tilemap().is_some_and(|map| {
+                        ui_state
+                            .behavior
+                            .pick_tile(viewport_ctx.screen_to_world(click_pos), map.into())
+                    }) {
+                        // The preview owns this click until placed or cancelled.
+                    } else if ui_state
+                        .scene_viewport_context()
+                        .placement
+                        .is_in_placement_mode()
+                    {
+                        PlacementInteraction::handle_click(
+                            ui_state,
+                            viewport,
+                            click_pos,
+                            display_rect,
+                            config.as_deref(),
+                        );
+                    } else {
+                        SelectionInteraction::handle_click(
+                            ui_state,
+                            viewport,
+                            click_pos,
+                            display_rect,
+                            config.as_deref(),
+                            ctrl_pressed,
+                        );
+                    }
+                }
+            }
+        }
         if response.hovered() {
             let scroll_delta = ui.input(|input| input.smooth_scroll_delta.y);
             if scroll_delta != 0.0 {
@@ -318,6 +326,7 @@ impl PanelSystem {
         if let Some(cfg) = config.as_deref() {
             Self::paint_viewport_grid_overlay(ui, rect, viewport, cfg);
         }
+        crate::ui::lighting::gizmos(ui_state, ui, &viewport_ctx);
         ui_state.behavior.paint(ui, &viewport_ctx);
         if ui_state.show_reach {
             crate::ui::spatial::draw_scene(ui, ui_state, viewport, &viewport_ctx);

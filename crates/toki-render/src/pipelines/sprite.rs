@@ -162,6 +162,16 @@ impl SpritePipeline {
         start: usize,
         count: usize,
     ) {
+        self.render_world(render_pass, start, count, None)
+    }
+
+    pub(crate) fn render_world<'a>(
+        &'a self,
+        render_pass: &mut RenderPass<'a>,
+        start: usize,
+        count: usize,
+        lit: Option<&'a crate::lighting::Resources>,
+    ) {
         if count == 0 || start >= self.instances.len() {
             return;
         }
@@ -175,7 +185,12 @@ impl SpritePipeline {
             return;
         };
 
-        render_pass.set_pipeline(&self.render_pipeline);
+        if let Some(lit) = lit {
+            render_pass.set_pipeline(&lit.sprites);
+            render_pass.set_bind_group(1, &lit.group, &[]);
+        } else {
+            render_pass.set_pipeline(&self.render_pipeline);
+        }
         render_pass.set_bind_group(0, &self.bind_group, &[]);
         render_pass.set_vertex_buffer(0, vertex_buffer.slice(..));
         render_pass.draw((start * 6) as u32..(end * 6) as u32, 0..1);

@@ -79,6 +79,8 @@ impl Grid {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Blueprint {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub lamps: Vec<toki_core::lighting::Light>,
     pub name: String,
     pub source: String,
     pub grid: Grid,
@@ -157,6 +159,13 @@ impl Blueprint {
         }
         Ok(Self {
             name,
+            lamps: scene
+                .lighting
+                .iter()
+                .flat_map(|data| data.lights.iter())
+                .filter(|l| l.attachment.is_some_and(|id| selection.contains(&id)))
+                .cloned()
+                .collect(),
             source: scene.name.clone(),
             grid,
             entities,
@@ -293,6 +302,9 @@ impl Blueprint {
                 after.add_stored_entity(stored);
             }
         }
+        if !dest.moving {
+            self.copy_lamps(&mut after, &ids)?;
+        }
         let mut bindings = ids.clone();
         for id in self.external_targets() {
             let mapped = dest
@@ -317,6 +329,32 @@ impl Blueprint {
 }
 
 impl Blueprint {
+    fn copy_lamps(
+        &self,
+        scene: &mut Scene,
+        ids: &BTreeMap<EntityId, EntityId>,
+    ) -> Result<(), String> {
+        if self.lamps.is_empty() {
+            return Ok(());
+        }
+        let data = scene.lighting.get_or_insert_default();
+        for original in &self.lamps {
+            let owner = original
+                .attachment
+                .and_then(|id| ids.get(&id))
+                .ok_or_else(|| format!("Missing owner of {}", original.id))?;
+            let mut l = original.clone();
+            l.attachment = Some(*owner);
+            let mut n = 1;
+            while data.lights.iter().any(|existing| existing.id == l.id) {
+                l.id = format!("{}_{}", original.id, n);
+                n += 1;
+            }
+            data.lights.push(l);
+        }
+        data.validate().map_err(|error| error.to_string())
+    }
+
     fn place_rules(
         &self,
         patch: &mut Proposal,

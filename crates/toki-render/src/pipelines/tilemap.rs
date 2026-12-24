@@ -101,18 +101,32 @@ impl TilemapPipeline {
     }
 }
 
-impl RenderPipeline for TilemapPipeline {
-    fn render<'a>(&'a self, render_pass: &mut RenderPass<'a>) {
+impl TilemapPipeline {
+    pub(crate) fn render_world<'a>(
+        &'a self,
+        render_pass: &mut RenderPass<'a>,
+        lit: Option<&'a crate::lighting::Resources>,
+    ) {
         let Some(buffer) = self.vertex_buffer.buffer() else {
             return;
         };
 
-        render_pass.set_pipeline(&self.render_pipeline);
+        if let Some(lit) = lit {
+            render_pass.set_pipeline(&lit.terrain);
+            render_pass.set_bind_group(1, &lit.group, &[]);
+        } else {
+            render_pass.set_pipeline(&self.render_pipeline);
+        }
         render_pass.set_bind_group(0, &self.bind_group, &[]);
         render_pass.set_vertex_buffer(0, buffer.slice(..));
         render_pass.draw(0..self.vertex_count as u32, 0..1);
     }
+}
 
+impl RenderPipeline for TilemapPipeline {
+    fn render<'a>(&'a self, render_pass: &mut RenderPass<'a>) {
+        self.render_world(render_pass, None)
+    }
     fn update(&mut self) {
         // Currently no per-frame updates needed for tilemap
         // This could be used for animation or dynamic tile changes

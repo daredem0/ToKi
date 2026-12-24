@@ -37,6 +37,12 @@ pub(crate) struct RuntimeOverlayEntry {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum GraphicsSettingKey {
+    Lighting,
+    Effects,
+    ReduceFlashes,
+    Particles,
+    Shake,
+    ResetLighting,
     Vsync,
     TargetFps,
     PostProcessMode,
@@ -97,6 +103,53 @@ impl App {
             .into_iter()
             .map(|(_, entry)| entry)
             .collect()
+    }
+
+    fn lighting_entries(&self) -> Vec<(GraphicsSettingKey, RuntimeOverlayEntry)> {
+        use GraphicsSettingKey as Key;
+        let p = self.launch_options.effective_lighting();
+        let quality = p
+            .quality
+            .map_or_else(|| "Project".to_owned(), |q| format!("{q:?}"));
+        let row = |key, label: &str, value_text, slider_percent| {
+            (
+                key,
+                RuntimeOverlayEntry {
+                    label: label.into(),
+                    value_text,
+                    slider_percent,
+                    selected: false,
+                },
+            )
+        };
+        vec![
+            row(Key::Lighting, "Lighting", quality, None),
+            row(
+                Key::Effects,
+                "Light effects",
+                format!("{:?}", p.effects),
+                None,
+            ),
+            row(
+                Key::ReduceFlashes,
+                "Reduce flashes",
+                on_off_label(p.reduce_flashes).into(),
+                None,
+            ),
+            row(
+                Key::Particles,
+                "Particles",
+                format!("{}%", p.particles),
+                Some(p.particles),
+            ),
+            row(Key::Shake, "Shake", format!("{}%", p.shake), Some(p.shake)),
+            row(
+                Key::ResetLighting,
+                "Reset lighting",
+                "Defaults".into(),
+                None,
+            ),
+        ]
     }
 
     pub(super) fn graphics_entries_with_keys(
@@ -268,6 +321,9 @@ impl App {
             }
         }
 
+        if self.launch_options.lighting.enabled {
+            entries.extend(self.lighting_entries());
+        }
         entries.push((
             GraphicsSettingKey::Back,
             RuntimeOverlayEntry {

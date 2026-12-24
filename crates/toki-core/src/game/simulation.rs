@@ -45,6 +45,12 @@ impl TickPhaseState {
 
 impl GameSimulation {
     pub fn tick(state: &mut GameState, ctx: UpdateContext<'_>) -> GameUpdateResult<AudioEvent> {
+        if ctx.time_scale > 0. {
+            state
+                .runtime
+                .visuals
+                .advance(|id| state.world.entity_manager.get_entity(id).is_some());
+        }
         let world = WorldContext::from(ctx);
         let mut phases = Self::begin_tick(state, ctx.time_scale, world);
 

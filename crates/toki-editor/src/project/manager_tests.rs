@@ -409,6 +409,7 @@ fn trigger_kind_label(trigger: &RuleTrigger) -> &'static str {
 fn action_kind_label(action: &RuleAction) -> &'static str {
     match action {
         RuleAction::PlaySound { .. } => "PlaySound",
+        RuleAction::Lighting { .. } => "Lighting",
         RuleAction::PlayMusic { .. } => "PlayMusic",
         RuleAction::PlayAnimation { .. } => "PlayAnimation",
         RuleAction::SetVelocity { .. } => "SetVelocity",
@@ -752,3 +753,73 @@ fn invalid_scene_in_candidate_does_not_replace_a_usable_project() {
 
 #[path = "validation_tests.rs"]
 mod validation;
+
+#[test]
+fn lighting_save_reports_broken_references_before_publishing_and_allows_retry() {
+    use crate::project::save::WorkingDocuments;
+    use toki_core::lighting::{Light, LightCommand, SceneLighting, Timeline, Track};
+    let temp = tempfile::tempdir().unwrap();
+    let mut manager = ProjectManager::new();
+    manager
+        .create_new_project("test".into(), temp.path().into())
+        .unwrap();
+    let mut scene = Scene::new("harbor".into());
+    let path = temp.path().join("test/scenes/harbor.json");
+    scene.lighting = Some(SceneLighting {
+        lights: vec![Light {
+            id: "lamp".into(),
+            attachment: Some(999),
+            ..Default::default()
+        }],
+        ..Default::default()
+    });
+    let mut save = |scene: &Scene| {
+        manager.save_current_project(WorkingDocuments {
+            scenes: std::slice::from_ref(scene),
+            ..Default::default()
+        })
+    };
+    let reason = save(&scene)
+        .expect_err("dangling lamp should fail")
+        .to_string();
+    assert!(
+        reason.contains("harbor") && reason.contains("lamp") && reason.contains("999"),
+        "{reason}"
+    );
+    assert!(!path.exists());
+    scene.lighting.as_mut().unwrap().lights[0].attachment = None;
+    scene.rules.rules.push(Rule {
+        id: "strike".into(),
+        enabled: true,
+        priority: 0,
+        once: false,
+        log_enabled: false,
+        trigger: RuleTrigger::OnStart,
+        conditions: vec![],
+        actions: vec![RuleAction::Lighting {
+            target: None,
+            position: [0; 2],
+            command: LightCommand::PlayTimeline {
+                timeline: "spark".into(),
+                channel: "storm".into(),
+                follow: false,
+                stack: false,
+            },
+        }],
+    });
+    let reason = save(&scene)
+        .expect_err("dangling timeline should fail")
+        .to_string();
+    assert!(
+        reason.contains("harbor") && reason.contains("strike") && reason.contains("spark"),
+        "{reason}"
+    );
+    assert!(!path.exists());
+    scene.lighting.as_mut().unwrap().timelines.push(Timeline {
+        id: "spark".into(),
+        tracks: vec![Track::default()],
+    });
+    save(&scene).unwrap();
+    let saved: Scene = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+    assert_eq!(saved.lighting, scene.lighting);
+}

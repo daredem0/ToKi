@@ -222,6 +222,8 @@ pub struct EffectRuntimeState {
 
 #[derive(Debug, Default, Serialize, Deserialize)]
 pub struct RuntimeState {
+    #[serde(skip)]
+    visuals: crate::lighting::VisualState,
     #[serde(default)]
     input: InputRuntimeState,
     #[serde(default)]
@@ -267,6 +269,25 @@ use rules::RuleRuntimeState;
 use stat_effects::StatChangeRequest;
 
 impl GameState {
+    pub fn lighting_frame(
+        &self,
+        settings: &crate::lighting::LightingSettings,
+        prefs: &crate::lighting::LightingPreferences,
+    ) -> Option<crate::lighting::LightingFrame> {
+        let scene = self
+            .scene
+            .scene_manager
+            .active_scene()
+            .and_then(|s| s.lighting.as_ref());
+        self.runtime.visuals.frame(settings, prefs, scene, |id| {
+            self.world
+                .entity_manager
+                .get_entity(id)
+                .filter(|e| e.rendering.visible)
+                .map(crate::lighting::entity_center)
+        })
+    }
+
     pub fn world(&self) -> &WorldState {
         &self.world
     }

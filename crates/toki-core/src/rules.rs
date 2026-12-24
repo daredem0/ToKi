@@ -601,6 +601,13 @@ pub enum RuleSpawnEntityType {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum RuleAction {
+    Lighting {
+        #[serde(default)]
+        target: Option<RuleTarget>,
+        #[serde(default)]
+        position: [i32; 2],
+        command: crate::lighting::LightCommand,
+    },
     PlaySound {
         channel: RuleSoundChannel,
         sound_id: String,

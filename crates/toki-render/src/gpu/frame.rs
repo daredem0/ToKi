@@ -161,10 +161,18 @@ impl GpuState {
         encoder: &mut wgpu::CommandEncoder,
         view: &wgpu::TextureView,
     ) -> Result<(), crate::RenderError> {
+        self.lighting.prepare(
+            &self.device,
+            &self.queue,
+            (self.config.width, self.config.height),
+            self.config.format,
+            self.current_mvp,
+        )?;
+        let lighting = self.lighting.resources();
         let mut render_pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
             label: Some("Render Pass"),
             color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                view,
+                view: lighting.map_or(view, |lit| &lit.view),
                 resolve_target: None,
                 ops: wgpu::Operations {
                     load: wgpu::LoadOp::Clear(wgpu::Color::BLACK),
@@ -190,11 +198,12 @@ impl GpuState {
 
         if self.tilemap_render_enabled {
             if self.tilemap_batches_below.is_empty() {
-                self.tilemap_pipeline.render(&mut render_pass);
+                self.tilemap_pipeline
+                    .render_world(&mut render_pass, lighting);
             } else {
                 for texture_key in &self.tilemap_batches_below {
                     if let Some(pipeline) = self.tilemap_pipelines_by_texture.get(texture_key) {
-                        pipeline.render(&mut render_pass);
+                        pipeline.render_world(&mut render_pass, lighting);
                     }
                 }
             }
@@ -204,12 +213,16 @@ impl GpuState {
         for batch in &self.sprite_draw_batches {
             match &batch.key {
                 GpuSpriteBatchKey::Default => {
-                    self.sprite_pipeline
-                        .render_range(&mut render_pass, batch.start, batch.count);
+                    self.sprite_pipeline.render_world(
+                        &mut render_pass,
+                        batch.start,
+                        batch.count,
+                        lighting,
+                    );
                 }
                 GpuSpriteBatchKey::Textured(texture_path) => {
                     if let Some(pipeline) = self.sprite_pipelines_by_texture.get(texture_path) {
-                        pipeline.render_range(&mut render_pass, batch.start, batch.count);
+                        pipeline.render_world(&mut render_pass, batch.start, batch.count, lighting);
                     }
                 }
             }
@@ -217,14 +230,19 @@ impl GpuState {
 
         if self.tilemap_render_enabled {
             if self.tilemap_batches_above.is_empty() {
-                self.overlay_tilemap_pipeline.render(&mut render_pass);
+                self.overlay_tilemap_pipeline
+                    .render_world(&mut render_pass, lighting);
             } else {
                 for texture_key in &self.tilemap_batches_above {
                     if let Some(pipeline) = self.tilemap_pipelines_by_texture.get(texture_key) {
-                        pipeline.render(&mut render_pass);
+                        pipeline.render_world(&mut render_pass, lighting);
                     }
                 }
             }
+        }
+        if let Some(lit) = lighting {
+            drop(render_pass);
+            render_pass = lit.compose(encoder, view, self.scene_clip_rect);
         }
         self.debug_pipeline.render(&mut render_pass);
         self.ui_shape_pipeline.render(&mut render_pass);

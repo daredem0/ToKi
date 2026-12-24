@@ -154,6 +154,33 @@ impl App {
         self.persist_runtime_settings_if_possible();
     }
 
+    fn adjust_lighting(&mut self, key: GraphicsSettingKey, direction: i32) {
+        use toki_core::lighting::{Effects, Quality::*};
+        use GraphicsSettingKey as Key;
+        fn cycle<T: Copy + PartialEq>(current: T, list: &[T], direction: i32) -> T {
+            let i = list.iter().position(|v| *v == current).unwrap_or_default() as i32;
+            list[(i + direction).rem_euclid(list.len() as i32) as usize]
+        }
+        let p = &mut self.launch_options.lighting_preferences;
+        match key {
+            Key::Lighting if self.launch_options.session_quality.is_none() => {
+                p.quality = cycle(
+                    p.quality,
+                    &[None, Some(Off), Some(Low), Some(Standard), Some(High)],
+                    direction,
+                )
+            }
+            Key::Effects => p.effects = cycle(p.effects, Effects::ALL, direction),
+            Key::ReduceFlashes if !self.launch_options.reduce_flashes => {
+                p.reduce_flashes = !p.reduce_flashes
+            }
+            Key::Particles => adjust_percent(&mut p.particles, 10 * direction as i16),
+            Key::Shake => adjust_percent(&mut p.shake, 10 * direction as i16),
+            Key::ResetLighting => *p = Default::default(),
+            _ => {}
+        }
+    }
+
     pub(super) fn adjust_graphics_setting(&mut self, selected_index: usize, direction: i32) {
         let entries = self.graphics_entries_with_keys(selected_index);
         let Some((selected_key, _)) = entries.get(selected_index) else {
@@ -241,6 +268,7 @@ impl App {
                 (super::SETTING_STEP_PERCENT as i16) * direction as i16,
             ),
             GraphicsSettingKey::Back => return,
+            key => self.adjust_lighting(key, direction),
         }
 
         self.rendering
@@ -323,7 +351,17 @@ impl App {
                     .post_process
                     .vignette_strength_percent = percent.min(100);
             }
-            GraphicsSettingKey::Vsync
+            GraphicsSettingKey::Particles => {
+                self.launch_options.lighting_preferences.particles = percent.min(100)
+            }
+            GraphicsSettingKey::Shake => {
+                self.launch_options.lighting_preferences.shake = percent.min(100)
+            }
+            GraphicsSettingKey::Lighting
+            | GraphicsSettingKey::Effects
+            | GraphicsSettingKey::ReduceFlashes
+            | GraphicsSettingKey::ResetLighting
+            | GraphicsSettingKey::Vsync
             | GraphicsSettingKey::PostProcessMode
             | GraphicsSettingKey::QuantizeStrategy
             | GraphicsSettingKey::QuantizePalette

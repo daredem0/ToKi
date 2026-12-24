@@ -163,6 +163,10 @@ impl Default for RuntimeTransitionOptions {
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct RuntimeLaunchOptions {
+    pub lighting: toki_core::lighting::LightingSettings,
+    pub lighting_preferences: toki_core::lighting::LightingPreferences,
+    pub session_quality: Option<toki_core::lighting::Quality>,
+    pub reduce_flashes: bool,
     pub playtest: Option<PathBuf>,
     /// Initial window scale, independent of the logical camera resolution.
     pub window_scale: Option<u8>,

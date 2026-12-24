@@ -36,6 +36,7 @@ impl Rect {
 
 /// Frame-level render control and scene lifecycle operations.
 pub trait RenderFrameControl {
+    fn set_lighting(&mut self, _frame: Option<toki_core::lighting::LightingFrame>) {}
     /// Set the clip rect used for the scene pass. When present, all scene-pass rendering is
     /// scissored to this rectangle and the cleared background remains visible outside it.
     fn set_scene_clip_rect(&mut self, rect: Option<SceneClipRect>);

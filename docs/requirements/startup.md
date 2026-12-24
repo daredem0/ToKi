@@ -24,6 +24,7 @@ This guide is a lookup for SYS-169 through SYS-186, [RUN-048 through RUN-071](05
 |---|---|
 | Scene | CLI, then bundle startup scene. Automatic project detection can supply a filename stem. The editor passes its active scene explicitly. |
 | Map | CLI, then first map of the matching scene, then resource discovery. Editor play can supply the selected map. Export writes the startup scene alone. |
+| Lighting and effect limits | Project `[runtime.lighting]` enables the feature. Stored `lighting_preferences` select player limits independently of the display snapshot. CLI `--lighting off\|low\|standard\|high` and `--reduce-flashes` take precedence for the current launch. |
 | Window scale and initial statistics visibility | CLI `--window-scale` from 1 through 8 and `--hide-stats`. These leave the logical resolution intact. |
 | Splash duration | The CLI or editor can supply milliseconds. Bundle JSON can replace that value. Community policy bounds the result and enforces branding. Project-file application in the standalone launcher does not copy splash duration. |
 | Audio and display | Bundle JSON applies individual supplied fields. A whole group that still equals its launch default can be replaced from project metadata. The builder applies a valid player snapshot before mounting a pack. Packed metadata can fill groups still at their complete defaults. |

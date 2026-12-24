@@ -386,6 +386,11 @@ impl InspectorSystem {
                     audio_choices,
                 );
             }
+            RuleAction::Lighting {
+                target,
+                position,
+                command,
+            } => changed |= crate::ui::lighting::action(ui, target, position, command),
             RuleAction::PlayMusic { track_id } => {
                 changed |=
                     Self::render_play_music_action_editor(ui, &id_salt, track_id, audio_choices);

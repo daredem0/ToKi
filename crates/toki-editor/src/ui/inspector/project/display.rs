@@ -14,6 +14,16 @@ pub(super) fn render_display_section(
         changed |= render_resolution_controls(ui, draft);
         changed |= render_viewport_controls(ui, draft);
         changed |= render_world_rendering_controls(ui, draft);
+        changed |= crate::ui::lighting::project_controls(ui, &mut draft.lighting);
+        if draft.lighting.enabled
+            && draft.lighting.color_mode == toki_core::lighting::ColorMode::Palette
+            && draft.post_process_mode != toki_core::project_runtime::PostProcessMode::None
+        {
+            ui.colored_label(
+                egui::Color32::YELLOW,
+                "The whole-frame filter can change palette colours after lighting.",
+            );
+        }
         ui.separator();
         changed |= render_post_process_controls(ui_state, ui, draft);
         ui.separator();

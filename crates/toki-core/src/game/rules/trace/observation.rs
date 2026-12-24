@@ -41,6 +41,8 @@ impl Observation {
             "Skipped • earlier command won".into()
         } else if let Some(id) = self.missing {
             format!("Skipped • unresolved target #{id}")
+        } else if matches!(command, RuleCommand::Lighting(..)) {
+            service.runtime.visuals.inspection()
         } else if let Some(old) = self.value {
             let new = observe_value(
                 command,
@@ -92,6 +94,11 @@ impl Observation {
 
 fn target(command: &RuleCommand) -> Option<EntityId> {
     match command {
+        RuleCommand::Lighting(owner, _, action)
+            if !matches!(action, crate::lighting::LightCommand::StopEffect { .. }) =>
+        {
+            *owner
+        }
         RuleCommand::Entity(
             EntityCommand::SetEntityActive { entity_id, .. }
             | EntityCommand::DestroySelf { entity_id }

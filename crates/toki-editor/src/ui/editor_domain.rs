@@ -49,6 +49,7 @@ pub fn animation_state_options() -> [AnimationState; 15] {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, EnumIter)]
 pub enum RuleActionEditorKind {
+    Lighting,
     PlaySound,
     PlayMusic,
     PlayAnimation,
@@ -115,6 +116,7 @@ pub enum RuleTriggerEditorKind {
 pub fn rule_action_kind(action: &RuleAction) -> RuleActionEditorKind {
     match action {
         RuleAction::PlaySound { .. } => RuleActionEditorKind::PlaySound,
+        RuleAction::Lighting { .. } => RuleActionEditorKind::Lighting,
         RuleAction::PlayMusic { .. } => RuleActionEditorKind::PlayMusic,
         RuleAction::PlayAnimation { .. } => RuleActionEditorKind::PlayAnimation,
         RuleAction::SetVelocity { .. } => RuleActionEditorKind::SetVelocity,
@@ -142,6 +144,7 @@ pub fn rule_action_kind(action: &RuleAction) -> RuleActionEditorKind {
 pub fn rule_action_kind_label(kind: RuleActionEditorKind) -> &'static str {
     match kind {
         RuleActionEditorKind::PlaySound => "PlaySound",
+        RuleActionEditorKind::Lighting => "Lighting",
         RuleActionEditorKind::PlayMusic => "PlayMusic",
         RuleActionEditorKind::PlayAnimation => "PlayAnimation",
         RuleActionEditorKind::SetVelocity => "SetVelocity",
@@ -171,6 +174,11 @@ pub fn default_rule_action(kind: RuleActionEditorKind) -> RuleAction {
         RuleActionEditorKind::PlaySound => RuleAction::PlaySound {
             channel: RuleSoundChannel::Movement,
             sound_id: "sfx_placeholder".to_string(),
+        },
+        RuleActionEditorKind::Lighting => RuleAction::Lighting {
+            target: Some(RuleTarget::Player),
+            position: [0; 2],
+            command: crate::ui::lighting::default_command(0),
         },
         RuleActionEditorKind::PlayMusic => RuleAction::PlayMusic {
             track_id: "music_placeholder".to_string(),

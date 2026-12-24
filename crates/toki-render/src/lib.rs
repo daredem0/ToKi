@@ -2,6 +2,7 @@ mod backend;
 mod draw;
 mod errors;
 mod gpu;
+mod lighting;
 mod per_frame_lru;
 mod pipelines;
 mod scene;

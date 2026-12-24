@@ -9,6 +9,7 @@ use super::Project;
 
 #[derive(Debug, Clone)]
 pub struct ProjectSettingsDraft {
+    pub lighting: toki_core::lighting::LightingSettings,
     pub name: String,
     pub version: String,
     pub description: String,
@@ -120,6 +121,7 @@ impl ProjectSettingsDraft {
                 .indexed_palette_override
                 .clone(),
             palette_mismatch_strategy: project.metadata.runtime.display.palette_mismatch_strategy,
+            lighting: project.metadata.runtime.lighting.clone(),
             post_process_mode: project.metadata.runtime.display.post_process.mode,
             post_process_quantize_strategy: project
                 .metadata
@@ -195,6 +197,11 @@ impl ProjectSettingsDraft {
 pub fn validate_project_settings_draft(
     draft: &ProjectSettingsDraft,
 ) -> Vec<ProjectSettingsValidationIssue> {
+    if let Err(error) = draft.lighting.validate() {
+        return vec![ProjectSettingsValidationIssue {
+            message: error.to_string(),
+        }];
+    }
     match draft.viewport_mode {
         ProjectViewportModeDraft::AspectFit if draft.viewport_aspect_fit_percent == 0 => {
             vec![ProjectSettingsValidationIssue {
@@ -263,6 +270,10 @@ pub fn apply_project_settings_draft(project: &mut Project, draft: &ProjectSettin
     {
         project.metadata.runtime.display.palette_mismatch_strategy =
             draft.palette_mismatch_strategy;
+        changed = true;
+    }
+    if project.metadata.runtime.lighting != draft.lighting {
+        project.metadata.runtime.lighting = draft.lighting.clone();
         changed = true;
     }
     if project.metadata.runtime.display.post_process.mode != draft.post_process_mode {
@@ -490,6 +501,7 @@ mod tests {
             collision_mix_percent: 35,
             indexed_palette_override: Some("gb_swamp".to_string()),
             palette_mismatch_strategy: PaletteMismatchStrategy::Lenient,
+            lighting: Default::default(),
             post_process_mode: PostProcessMode::Tint,
             post_process_quantize_strategy: QuantizeStrategy::RgbDistance,
             post_process_tint_color: [12, 34, 56, 255],

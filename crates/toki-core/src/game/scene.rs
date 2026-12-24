@@ -285,6 +285,7 @@ impl GameState {
             })?;
         super::InputSystem::clear(&mut self.runtime);
         self.runtime.effects.pending_stat_changes.clear();
+        self.runtime.visuals = Default::default();
         self.runtime.effects.pending_despawns.clear();
         self.runtime.ai.delta_accumulator_ms = 0.0;
         self.world.entity_manager = prepared.entity_manager;

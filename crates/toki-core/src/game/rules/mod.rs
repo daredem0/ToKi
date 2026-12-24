@@ -238,6 +238,7 @@ pub(super) struct RuleRuntimeState {
 /// A buffered command to be executed by the rule system.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) enum RuleCommand {
+    Lighting(Option<EntityId>, [i32; 2], crate::lighting::LightCommand),
     Audio(AudioCommand),
     Animation(AnimationCommand),
     Motion(MotionCommand),

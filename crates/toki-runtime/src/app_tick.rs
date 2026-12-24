@@ -177,6 +177,11 @@ impl App {
     fn render_frame_if_ready(&mut self, cam_changed: bool, delta_ms: f32) {
         if self.rendering.has_gpu() {
             self.rendering
+                .set_lighting(self.game_system.game_state.lighting_frame(
+                    &self.launch_options.lighting,
+                    &self.launch_options.effective_lighting(),
+                ));
+            self.rendering
                 .set_post_process_settings(self.resolved_post_process_settings());
             if cam_changed {
                 let view = self.camera_system.view_matrix();

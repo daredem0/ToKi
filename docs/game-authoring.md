@@ -117,3 +117,49 @@ If you use `[scenes]` in `project.toml`, keep each scene under `scenes/` and mat
 - Existing projects can continue using their current rules and layouts. Use a matching runtime when adopting the new conditions or widgets. The editor and runtime accept `project.toml` up to 8 MiB. Older runtimes can miss settings above 1 MiB when a project has many authored drafts.
 - Bellwake uses an explicit scene snapshot upgrade. On loading an older snapshot, the game adopts the current room rules and retires only the former display sprites numbered 10 through 45. It preserves the saved gameplay entities. Ordinary scenes without a `save_upgrade` keep their previous restore behavior.
 - The [original experience report](game-authoring-feedback.md) and [implementation plan](game-authoring-plan.md) describe the games before these changes. The [Starfall Ferry](../crates/toki-runtime/tests/starfall_ferry.rs) and [Bellwake](../crates/toki-runtime/tests/bellwake.rs) tests exercise the scenarios in this guide.
+
+## 9. Light a scene and play an effect
+
+### Try it in Bellwake
+
+Run these commands from the repository root. The script creates two disposable projects and refuses to replace an existing destination. The original examples retain their existing look.
+
+```sh
+cargo build --locked -p toki-runtime -p toki-editor
+demo=$(mktemp -d)/lighting
+python3 scripts/lighting_demo.py "$demo"
+target/debug/toki-runtime --project "$demo/Bellwake" --scene 01_Hushport --hide-stats
+```
+
+Finish Iona's conversation. Walk toward the Grove sign and watch the warm light follow Kip. Press the interaction key to send out a bell wave. Press **F2** outside a conversation and change **Lighting** to **Off** to compare daylight. Open the copy in the editor to change the lamps. In Hushport, choose **Lighting → Effects → harbor_bell** to scrub the wave and edit its keys. Use **File → Save Project** to keep those changes.
+
+| Scene | What to check |
+| --- | --- |
+| Bellwake · 01_Hushport | The player light and three fixed lamps overlap. The water and signs have separate paint. |
+| Bellwake · 05_Glassworks | The marker charges at pulse 93. At 144 a bolt replaces the charge at the marked position. The original guard, hit and death rules still control the fight. |
+| Starfall Ferry · 03_TwoBells | Each star sparkles where it was collected. The sail gets its own ring when the boat changes. |
+
+### Author a look
+
+1. Enable world lighting under **Project → Display → Lighting**. Choose a default style and quality. **Palette** limits the world to the style's four colours or a custom palette of 4, 8, 16, 32, 64 or 256 colours. The existing whole-frame filter can still change colours after this step.
+2. Select the scene, then open **Lighting** in the scene viewport. **Environment** controls ambient colour, strength and weather. A day length of zero means steady illumination. Positive lengths cycle daylight over the specified simulation ticks.
+3. In **Lamps**, click empty space to place a lamp. Drag the centre to move the lamp and the handle on the right to resize it. Adjust softness to shape the edge. **Duplicate lamp** copies its settings and nudges the copy eight pixels along each axis. For a line, X and Y are endpoint offsets. For a rectangle they are half extents. A ring uses Width for the band. **Reset colour** follows the preset again.
+4. To carry a lamp, select an entity before opening the tool, then attach the lamp. X and Y now give offsets from the entity centre. For a player created on entry, use an **OnStart** rule with **Lighting → Set entity light → Player**.
+5. In **Paint**, choose terrain, sprites or both. Drag a rectangle across as many tiles as needed. Paint applies to that world location, including objects moving through it. Later rectangles take precedence. Erase removes the top rectangle at the click. A scene holds up to 128 regions. Use the **Materials** and **LightMap** preview views to check the result.
+6. **Loop**, the scrubber, preview quality and **Original** only affect the editor view. Close the window to resume ordinary selection. Undo and redo operate on authored scene edits.
+
+Stone receives light normally. Unlit terrain protects a label from light and weather. Emissive paint keeps a surface bright. Add a lamp to illuminate its surroundings. Metal accentuates highlights, Water samples a local reflection, and Blocker cuts off lamps with shadows enabled. Under **Surface ramps**, choose four palette indices per material from dark to bright. Ramps use illuminated luminance. Dither is anchored in world pixels.
+
+### Trigger a spell
+
+**Effects** previews a built-in lightning strike, charge, bell, sparkle, beam or explosion. Click the map for the preview position. **New timeline** stores a named effect in this scene. Give the first light a preset and shape, then add keys for radius and strength. Keys use ticks relative to the track start. Add a delayed burst, mute or duplicate tracks and step through the result. A timeline may contain 32 tracks with up to 64 keys per light over 3,600 ticks.
+
+In either rule editor, choose **Lighting**. Play the built-in effect or enter the timeline ID with **Play timeline**. Pick a target or choose **Fixed point** to enter a position. Following uses the current target centre. A snapshot stays at the original position. Starting again on the same target and channel replaces the previous effect unless stacking is enabled. **Stop effect** cancels the entire channel including delayed tracks. Keep attack markers and damage in ordinary gameplay rules so players who reduce effects can still see the warning.
+
+A timeline belongs to its scene. After a rename, update the timeline ID in each rule that uses it. Save checks lamp attachments and timeline references before writing the project. If it reports a missing reference, correct the indicated lamp or rule and save again.
+
+**Set light group** fades lamps with a matching group. **Set ambient light** fades towards a colour and strength. **Set environment** switches style and weather. Visual overrides and bursts reset when entering or restoring a scene. Use game flags and entry rules for durable changes.
+
+### Player settings
+
+F2 opens Graphics for projects that enable lighting. The player's quality, temporary effect strength, reduced flashes, particle density and shake are stored with the runtime preferences. **Reset lighting** clears those overrides. Low, Standard and High allow up to 8, 32 and 64 visible light contributions, with 0, 4 and 8 shadow casters. A branching bolt uses several contributions. Low also skips reflections. Use `--lighting off`, `--lighting low`, `--lighting standard`, `--lighting high` or `--reduce-flashes` for one run. These switches leave stored choices unchanged.

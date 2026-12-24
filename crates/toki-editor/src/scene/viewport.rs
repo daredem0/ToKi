@@ -687,6 +687,17 @@ impl SceneViewport {
         self.invalidate_tilemap_render_cache();
     }
 
+    pub fn set_lighting(&mut self, frame: Option<toki_core::lighting::LightingFrame>) {
+        if self
+            .rendering
+            .scene_renderer
+            .as_mut()
+            .is_some_and(|renderer| renderer.set_lighting(frame))
+        {
+            self.request_render();
+        }
+    }
+
     pub fn request_render(&mut self) {
         tracing::trace!("Scene viewport redraw requested");
         self.ui.needs_render = true;
