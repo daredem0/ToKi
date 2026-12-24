@@ -83,6 +83,16 @@ impl RuleEvaluationService<'_> {
                     _ => false,
                 };
             match command {
+                RuleCommand::Atmosphere(command) => {
+                    let weather = self
+                        .scene
+                        .scene_manager
+                        .active_scene()
+                        .and_then(|s| s.lighting.as_ref())
+                        .map(|l| l.weather)
+                        .unwrap_or_default();
+                    self.runtime.visuals.apply_atmosphere(*command, weather);
+                }
                 RuleCommand::Lighting(owner, point, action) => {
                     self.apply_lighting(*owner, *point, action);
                 }

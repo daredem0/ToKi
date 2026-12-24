@@ -22,6 +22,7 @@ pub mod widgets;
 
 pub(crate) use crate::rule_graph;
 pub use editor_ui::EditorUI;
+pub(crate) mod atmosphere;
 pub(crate) mod behavior;
 pub(crate) mod behaviors;
 pub(crate) mod hud_preview;

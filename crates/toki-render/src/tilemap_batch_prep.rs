@@ -1,4 +1,7 @@
-use std::path::PathBuf;
+use crate::sprite_batch_order::OrderedDrawBatch;
+use std::{borrow::Cow, collections::BTreeMap, path::PathBuf};
+use toki_core::graphics::vertex::QuadVertex;
+pub(crate) type TileDraw = OrderedDrawBatch<PathBuf>;
 
 use glam::Mat4;
 use wgpu::{Device, Queue, TextureFormat};
@@ -16,8 +19,8 @@ pub(crate) struct TilemapBatchPrepContext<'a> {
 
 pub(crate) struct TilemapBatchPrepState<'a> {
     pub pipelines_by_texture: &'a mut PerFrameLruCache<PathBuf, TilemapPipeline>,
-    pub tilemap_batches_below: &'a mut Vec<PathBuf>,
-    pub tilemap_batches_above: &'a mut Vec<PathBuf>,
+    pub tilemap_batches_below: &'a mut Vec<TileDraw>,
+    pub tilemap_batches_above: &'a mut Vec<TileDraw>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -61,38 +64,74 @@ pub(crate) fn prepare_tilemap_batches(
     state.tilemap_batches_below.clear();
     state.tilemap_batches_above.clear();
 
+    // One atlas may span both sides of the sprite pass. Upload it once and
+    // preserve each draw's original range, including nonadjacent repetitions.
+    let mut uploads = BTreeMap::new();
     for batch in batches {
-        let prepared_batch = prepared_tilemap_batch(batch);
-        let insert = state.pipelines_by_texture.get_or_try_insert_with(
-            prepared_batch.texture_key.clone(),
-            || {
+        let prepared = prepared_tilemap_batch(batch);
+        let start = match uploads.entry(prepared.texture_key.clone()) {
+            std::collections::btree_map::Entry::Vacant(slot) => {
+                slot.insert((batch, Cow::<[QuadVertex]>::Borrowed(&batch.vertices)));
+                0
+            }
+            std::collections::btree_map::Entry::Occupied(mut slot) => {
+                let vertices = slot.get_mut().1.to_mut();
+                let start = vertices.len();
+                vertices.extend_from_slice(&batch.vertices);
+                start
+            }
+        };
+        let draws = if prepared.above_entities {
+            &mut *state.tilemap_batches_above
+        } else {
+            &mut *state.tilemap_batches_below
+        };
+        draws.push(TileDraw {
+            key: prepared.texture_key,
+            start,
+            count: batch.vertices.len(),
+        });
+    }
+
+    for (key, (batch, vertices)) in uploads {
+        let insert = state
+            .pipelines_by_texture
+            .get_or_try_insert_with(key.clone(), || {
                 TilemapPipeline::new(
                     context.device,
                     context.queue,
                     context.format,
                     tilemap_batch_texture_source(batch),
                 )
-            },
-        );
+            });
         let Ok(Some(pipeline)) = insert else {
             if let Err(error) = insert {
-                tracing::warn!(
-                    texture_key = %prepared_batch.texture_key.display(),
-                    "Skipping tilemap batch with failed texture pipeline creation: {error}"
-                );
+                tracing::warn!(texture_key = %key.display(), "Skipping tilemap batch with failed texture pipeline creation: {error}");
             }
             continue;
         };
         pipeline.update_projection(context.queue, context.projection);
-        pipeline.update_vertices(context.device, context.queue, &batch.vertices);
-        if prepared_batch.above_entities {
-            state.tilemap_batches_above.push(prepared_batch.texture_key);
-        } else {
-            state.tilemap_batches_below.push(prepared_batch.texture_key);
-        }
+        pipeline.update_vertices(context.device, context.queue, &vertices);
     }
 
     state.pipelines_by_texture.evict_unused_lru();
+}
+
+pub(crate) fn render_tilemap_batches<'a>(
+    render_pass: &mut wgpu::RenderPass<'a>,
+    pipelines: &'a PerFrameLruCache<PathBuf, TilemapPipeline>,
+    batches: &[TileDraw],
+    lighting: Option<&'a crate::lighting::Resources>,
+) {
+    for draw in batches {
+        if let Some(pipeline) = pipelines.get(&draw.key) {
+            pipeline.render_range(
+                render_pass,
+                lighting,
+                draw.start as u32..(draw.start + draw.count) as u32,
+            );
+        }
+    }
 }
 
 #[cfg(test)]

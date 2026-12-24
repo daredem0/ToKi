@@ -379,3 +379,68 @@ fn lighting_accepts_a_lamp_and_an_effect_but_rejects_bad_geometry() {
     doc["lighting"]["lights"][0]["radius"] = json!(-1);
     assert_invalid(&schema, &doc);
 }
+
+#[test]
+fn atmosphere_is_optional_and_round_trips_with_typed_scene_actions() {
+    let schema = compile_scene_schema();
+    let mut scene = scene_with_actions(vec![]);
+    let old: toki_core::Scene = serde_json::from_value(scene.clone()).unwrap();
+    assert!(serde_json::to_value(old)
+        .unwrap()
+        .get("atmosphere")
+        .is_none());
+    scene["atmosphere"] = json!({
+        "seed":17,
+        "wind":{"enabled":true, "direction":"left", "strength":35, "gustiness":60,
+                "windbreaks":[{"position":[45,14],"size":[8,97]}]},
+        "rain":{"enabled":true,"density":75,"wind_response":70},
+        "fog":{"enabled":false,"color":"#999aaa"},
+        "leaves":{"enabled":true,"amount":25,"sources":[{"position":[248,8],"size":[64,18]}]},
+        "embers":{"enabled":false, "glints":true},
+        "lightning":{"enabled":false}
+    });
+    let parsed: toki_core::Scene = serde_json::from_value(scene.clone()).unwrap();
+    assert_eq!(
+        serde_json::to_value(parsed).unwrap()["atmosphere"]["wind"]["strength"],
+        35
+    );
+    scene["rules"]["rules"][0]["actions"] = json!([
+        {"Atmosphere":{"Gust":{"strength":65,"ticks":84}}},
+        {"Atmosphere":{"Set":{"channel":"rain","enabled":false,"fade_ticks":90}}},
+        {"Atmosphere":{"Set":{"channel":"fog","intensity":35}}},
+        {"Atmosphere":{"Reset":{"channel":"embers"}}}
+    ]);
+    check_reader_and_writer(&schema, scene);
+}
+
+#[test]
+fn atmosphere_rejects_bad_sources_ranges_and_commands_in_schema_and_reader() {
+    let schema = compile_scene_schema();
+    let reject = |doc: Value| {
+        assert_invalid(&schema, &doc);
+        assert!(
+            serde_json::from_value::<toki_core::Scene>(doc.clone()).is_err(),
+            "{doc}"
+        );
+    };
+    for data in [
+        json!({"wind":{"strength":101}}),
+        json!({"wind":{"direction":"sideways"}}),
+        json!({"fog":{"density":-1}}),
+        json!({"ember":{}}),
+        json!({"leaves":{"sources":[{"position":[1,2],"size":[0,1]}]}}),
+        json!({"embers":{"extra":0}}),
+    ] {
+        let mut scene = scene_with_actions(vec![]);
+        scene["atmosphere"] = data;
+        reject(scene);
+    }
+    for action in [
+        json!({"Set":{"channel":"wind"}}),
+        json!({"Set":{"channel":"rain","enabled":true,"intensity":101}}),
+        json!({"Gust":{"strength":10,"ticks":0}}),
+        json!({"Reset":{"channel":"snow"}}),
+    ] {
+        reject(scene_with_actions(vec![json!({"Atmosphere":action})]));
+    }
+}

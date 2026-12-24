@@ -113,6 +113,10 @@ pub(crate) fn asset_path(folder: &str, id: &str) -> Result<PathBuf> {
 
 fn validate_lighting_links(scene: &Scene) -> Result<()> {
     use toki_core::{lighting::LightCommand, rules::RuleAction};
+    if let Some(data) = &scene.atmosphere {
+        data.validate()
+            .map_err(|e| anyhow::anyhow!("Scene '{}' {e}", scene.name))?;
+    }
     if let Some(data) = &scene.lighting {
         for lamp in &data.lights {
             if let Some(id) = lamp.attachment {
@@ -127,6 +131,11 @@ fn validate_lighting_links(scene: &Scene) -> Result<()> {
     }
     for rule in &scene.rules.rules {
         for action in &rule.actions {
+            if let RuleAction::Atmosphere(command) = action {
+                command.validate().map_err(|e| {
+                    anyhow::anyhow!("Scene '{}' rule '{}' {e}", scene.name, rule.id)
+                })?;
+            }
             let RuleAction::Lighting {
                 command: LightCommand::PlayTimeline { timeline, .. },
                 ..

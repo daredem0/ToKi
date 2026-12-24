@@ -409,6 +409,7 @@ fn trigger_kind_label(trigger: &RuleTrigger) -> &'static str {
 fn action_kind_label(action: &RuleAction) -> &'static str {
     match action {
         RuleAction::PlaySound { .. } => "PlaySound",
+        RuleAction::Atmosphere(_) => "Atmosphere",
         RuleAction::Lighting { .. } => "Lighting",
         RuleAction::PlayMusic { .. } => "PlayMusic",
         RuleAction::PlayAnimation { .. } => "PlayAnimation",
@@ -822,4 +823,57 @@ fn lighting_save_reports_broken_references_before_publishing_and_allows_retry() 
     save(&scene).unwrap();
     let saved: Scene = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
     assert_eq!(saved.lighting, scene.lighting);
+}
+
+#[test]
+fn atmosphere_undoable_settings_and_scene_actions_survive_save_reload() {
+    use crate::project::save::WorkingDocuments;
+    use toki_core::atmosphere::*;
+    let temp = tempfile::tempdir().unwrap();
+    let mut manager = ProjectManager::new();
+    manager
+        .create_new_project("test".into(), temp.path().into())
+        .unwrap();
+    let mut scene = Scene::new("Ashfall".into());
+    let mut data = Atmosphere::default();
+    data.embers.enabled = true;
+    data.embers.sources.push(Region {
+        position: [4, 8],
+        size: [16, 0],
+    });
+    scene.atmosphere = Some(data);
+    let path = temp.path().join("test/scenes/Ashfall.json");
+    let mut save = |scene: &Scene| {
+        manager.save_current_project(WorkingDocuments {
+            scenes: std::slice::from_ref(scene),
+            ..Default::default()
+        })
+    };
+    assert!(save(&scene).is_err());
+    assert!(!path.exists());
+    scene.atmosphere.as_mut().unwrap().embers.sources[0].size[1] = 5;
+    let action = RuleAction::Atmosphere(AtmosphereCommand::Gust {
+        strength: 65,
+        ticks: 0,
+    });
+    scene.rules.rules.push(Rule {
+        id: "gust".into(),
+        enabled: true,
+        priority: 0,
+        once: false,
+        log_enabled: false,
+        trigger: RuleTrigger::OnStart,
+        conditions: vec![],
+        actions: vec![action],
+    });
+    assert!(save(&scene).is_err());
+    assert!(!path.exists());
+    scene.rules.rules[0].actions[0] = RuleAction::Atmosphere(AtmosphereCommand::Gust {
+        strength: 65,
+        ticks: 84,
+    });
+    save(&scene).unwrap();
+    let reloaded = toki_core::project_assets::load_scene_from_path(&path).unwrap();
+    assert_eq!(scene.atmosphere, reloaded.atmosphere);
+    assert_eq!(scene.rules, reloaded.rules);
 }

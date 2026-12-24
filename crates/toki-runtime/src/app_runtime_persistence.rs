@@ -252,6 +252,7 @@ fn lighting_preferences_are_separate_from_project_and_session() {
     use toki_core::lighting::*;
     let mut options = RuntimeLaunchOptions::default();
     options.lighting.enabled = true;
+    options.lighting_preferences.suppressed[toki_core::atmosphere::Channel::Embers as usize] = true;
     options.lighting_preferences.quality = Some(Quality::Low);
     options.session_quality = Some(Quality::Off);
     assert_eq!(options.effective_lighting().quality, Some(Quality::Off));
@@ -259,6 +260,9 @@ fn lighting_preferences_are_separate_from_project_and_session() {
     let mut loaded = RuntimeLaunchOptions::default();
     apply_runtime_settings_snapshot(&mut loaded, snapshot);
     assert!(!loaded.lighting.enabled);
+    assert!(
+        loaded.effective_lighting().suppressed[toki_core::atmosphere::Channel::Embers as usize]
+    );
     assert_eq!(loaded.effective_lighting().quality, Some(Quality::Low));
     let mut old = serde_json::to_value(RuntimeSettingsSnapshot::capture(&loaded)).unwrap();
     old.as_object_mut().unwrap().remove("lighting_preferences");

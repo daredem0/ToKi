@@ -13,6 +13,7 @@ These observations reflect work on 23 and 24 December 2026. **No owner decisions
 | A20, A94, A105 | Rule edits preserve detached work and check compiled origins. The rule view distinguishes trigger priority from list order and the graph asks which rules to change when a step has multiple affected consumers. |
 | A40 | EDIT-205, EDIT-206 and EDIT-499 through EDIT-501 cover explicit operations, reference previews, rejection of referenced deletion and undo across documents. Existing slots and routes keep the old flag names. |
 | A41, A43, A44 | Both example bundles launched after relocation. The working reader uses the same 8 MiB bound for project settings and the scene index under RUN-056. Older builds can still refuse runtime settings over 1 MiB. The root .toki directory and route files are excluded. Export stops on pending recovery. This does not guarantee rollback of every possible late bundle error or provide a complete package allowlist. |
+| A54 | Ashfall exposed the missing ground beneath foreground trunks. RENDER-052 now records separate geometry ranges. The shared-atlas GPU test checks both submission orders, and the clearing was visible in the editor and runtime. The full indexed and animated chunk matrix remains open. |
 | A69 through A71, A73 | Layer edits keep completed strokes. Map history restores entries and affected cells together. Dirty New Map requests stop with a reminder. Modified differently named shared tilesets get private copies when available. |
 | A77 | Quick and detailed inspector edits now share conversion and avoid negative stats for large health values. The separate entity editor’s Max HP policy still needs review. |
 | A91 through A93 | Project switches offer Save, Discard and Cancel. A failed switch keeps the previous session. Conversation and layout ID edits save copies and reject collisions. A full reference-aware document rename remains open. |
@@ -905,3 +906,11 @@ High priority means a plausible loss of work, broken gameplay or incorrect deliv
 **Recommendation.** Keep version 1 authoring data under `.toki/behaviours-v1.json` in source control. Use concrete rules and components for runtime, export and recovery when the link file is absent. Require review of explicit matches and shared changes. Keep structural changes local after detachment.
 
 **Acceptance check.** Adopt the 217 verified pads without changing any executable scene. Override one, change the shared penalty and verify both outcomes through undo, save, reopen and play. Compare the loose game and relocated pack. Repeat with Bellwake's sprout and pickup while leaving the victory threshold independent.
+
+## A107 · Author wind and weather per scene
+
+**Owner direction.** Implement the wind and atmosphere plan with test-first development and port the Watchtower motion from Difficile. The working draft adds SYS-297, CORE-262, CORE-263, EDIT-525, RUN-187, RENDER-098 and DATA-150 and clarifies daylight drawing in RENDER-069. Release review remains open.
+
+**Recommendation.** Keep legacy weather for scenes without an explicit conversion or atmosphere action. Resolve each layer from scene defaults, then rule changes for this visit, then the player's limits.
+
+**Acceptance check.** Ring the bell in the Hushport copy and compare the short drops and falling leaves with Wind off. Walk through Ashfall, trigger a gust and compare the fog, sparks and cinders. Hide Embers and check that trails and glints disappear. Preview, undo, save, reopen, replay and compare the same ticks after export.

@@ -286,6 +286,14 @@ impl GameState {
         super::InputSystem::clear(&mut self.runtime);
         self.runtime.effects.pending_stat_changes.clear();
         self.runtime.visuals = Default::default();
+        if let Some(data) = self
+            .scene
+            .scene_manager
+            .active_scene()
+            .and_then(|s| s.atmosphere.as_ref())
+        {
+            self.runtime.visuals.set_atmosphere(data.clone());
+        }
         self.runtime.effects.pending_despawns.clear();
         self.runtime.ai.delta_accumulator_ms = 0.0;
         self.world.entity_manager = prepared.entity_manager;

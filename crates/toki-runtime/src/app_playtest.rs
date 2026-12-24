@@ -13,6 +13,8 @@ pub(super) struct Playtest {
     commands: Controls,
     pub(super) session: Session,
     random: RandomCapture,
+    lighting: toki_core::lighting::LightingSettings,
+    preferences: toki_core::lighting::LightingPreferences,
     paused: bool,
     step: bool,
     title: &'static str,
@@ -29,12 +31,19 @@ impl Playtest {
             dir: dir.into(),
             commands: Controls::new(dir),
             random,
+            lighting: Default::default(),
+            preferences: Default::default(),
             paused,
             session,
             step: false,
             title: "",
             exit: false,
         })
+    }
+
+    pub(super) fn set_graphics(&mut self, options: &super::RuntimeLaunchOptions) {
+        self.lighting.clone_from(&options.lighting);
+        self.preferences = options.effective_lighting();
     }
 
     /// A replay may start in a different scene from the bundle's default.
@@ -155,6 +164,7 @@ impl Playtest {
             Default::default()
         };
         let mut report = Report {
+            atmosphere: state.inspect_atmosphere(&self.lighting, &self.preferences),
             difference: self.session.difference().cloned(),
             scene: state
                 .scene()
@@ -294,6 +304,7 @@ impl App {
         let Some(play) = self.playtest.as_mut() else {
             return true;
         };
+        play.preferences = self.launch_options.effective_lighting();
         let advance = play.advance(&self.game_system.game_state);
         if let Some(window) = self.platform.window_for_gpu() {
             let status = if play.paused() {

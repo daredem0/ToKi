@@ -92,6 +92,9 @@ impl Sample {
 }
 #[derive(Debug, Clone, PartialEq)]
 pub struct LightingFrame {
+    pub atmosphere: crate::atmosphere::AtmosphereFrame,
+    /// Daylight overlays still use paint for masking and local glints.
+    pub surface_lighting: bool,
     pub ambient: [f32; 3],
     pub lights: Vec<Sample>,
     pub paint: Vec<Paint>,

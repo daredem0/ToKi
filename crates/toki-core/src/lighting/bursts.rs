@@ -139,10 +139,12 @@ impl LightingFrame {
     /// Storms are local strokes, without full-screen exposure changes.
     pub(super) fn storm(&mut self, limits: Limits) {
         let age = self.tick % 300;
-        if self.weather != Weather::Storm
-            || limits.reduce_flashes
-            || age >= Effect::Lightning.duration()
-        {
+        let intensity = if self.weather == Weather::Storm {
+            1.
+        } else {
+            self.atmosphere.lightning
+        };
+        if intensity == 0. || limits.reduce_flashes || age >= Effect::Lightning.duration() {
             return;
         }
         let seed = self.tick / 300 + 1;
@@ -151,7 +153,15 @@ impl LightingFrame {
             effect: Effect::Lightning,
             seed,
         }
-        .draw(self, limits, age, [x, 144]);
+        .draw(
+            self,
+            Limits {
+                effects: limits.effects * intensity,
+                ..limits
+            },
+            age,
+            [x, 144],
+        );
     }
 
     /// Bound the sum of overlapping effects independently of steady illumination.

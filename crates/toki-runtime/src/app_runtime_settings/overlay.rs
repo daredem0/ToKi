@@ -8,9 +8,19 @@ use super::App;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum RuntimeMenuOverlay {
-    Audio { selected_index: usize },
-    Display { selected_index: usize },
-    Graphics { selected_index: usize },
+    Audio {
+        selected_index: usize,
+    },
+    Display {
+        selected_index: usize,
+    },
+    Graphics {
+        selected_index: usize,
+    },
+    Atmosphere {
+        selected_index: usize,
+        parent: usize,
+    },
 }
 
 impl RuntimeMenuOverlay {
@@ -37,6 +47,7 @@ pub(crate) struct RuntimeOverlayEntry {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum GraphicsSettingKey {
+    Atmosphere,
     Lighting,
     Effects,
     ReduceFlashes,
@@ -105,6 +116,15 @@ impl App {
             .collect()
     }
 
+    pub(in crate::app) fn atmosphere_available(&self) -> bool {
+        self.game_system
+            .game_state
+            .scene()
+            .scene_manager()
+            .scene_entries()
+            .any(|(_, s)| has_atmosphere(s))
+    }
+
     fn lighting_entries(&self) -> Vec<(GraphicsSettingKey, RuntimeOverlayEntry)> {
         use GraphicsSettingKey as Key;
         let p = self.launch_options.effective_lighting();
@@ -124,12 +144,7 @@ impl App {
         };
         vec![
             row(Key::Lighting, "Lighting", quality, None),
-            row(
-                Key::Effects,
-                "Light effects",
-                format!("{:?}", p.effects),
-                None,
-            ),
+            row(Key::Effects, "Effects", format!("{:?}", p.effects), None),
             row(
                 Key::ReduceFlashes,
                 "Reduce flashes",
@@ -321,7 +336,22 @@ impl App {
             }
         }
 
-        if self.launch_options.lighting.enabled {
+        let atmosphere = self.atmosphere_available();
+        if atmosphere {
+            entries.insert(
+                0,
+                (
+                    GraphicsSettingKey::Atmosphere,
+                    RuntimeOverlayEntry {
+                        label: "Atmosphere".into(),
+                        value_text: "Layers".into(),
+                        slider_percent: None,
+                        selected: false,
+                    },
+                ),
+            );
+        }
+        if self.launch_options.lighting.enabled || atmosphere {
             entries.extend(self.lighting_entries());
         }
         entries.push((
@@ -339,5 +369,73 @@ impl App {
             entry.selected = true;
         }
         entries
+    }
+}
+
+fn has_atmosphere(scene: &toki_core::Scene) -> bool {
+    scene.atmosphere.is_some()
+        || scene
+            .rules
+            .rules
+            .iter()
+            .flat_map(|r| &r.actions)
+            .any(|a| matches!(a, toki_core::rules::RuleAction::Atmosphere(_)))
+}
+
+pub(super) fn atmosphere_entries(
+    prefs: &toki_core::lighting::LightingPreferences,
+    selected: usize,
+) -> Vec<RuntimeOverlayEntry> {
+    use toki_core::atmosphere::Channel;
+    let mut entries: Vec<_> = Channel::ALL
+        .into_iter()
+        .map(|ch| RuntimeOverlayEntry {
+            label: format!("{ch:?}"),
+            value_text: if prefs.suppressed[ch as usize] {
+                "Off"
+            } else {
+                "Scene"
+            }
+            .into(),
+            slider_percent: None,
+            selected: ch as usize == selected,
+        })
+        .collect();
+    entries.push(RuntimeOverlayEntry {
+        label: "Back".into(),
+        value_text: "Graphics".into(),
+        slider_percent: None,
+        selected: selected == Channel::ALL.len(),
+    });
+    entries
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use toki_core::{atmosphere::Channel, lighting::LightingPreferences, Scene};
+
+    #[test]
+    fn atmosphere_pages_offer_per_channel_limits_for_unlit_and_rule_only_scenes() {
+        let mut scene = Scene::new("Ashfall".into());
+        assert!(!has_atmosphere(&scene));
+        scene.atmosphere = Some(Default::default());
+        assert!(has_atmosphere(&scene));
+        let rule_only: Scene = serde_json::from_value(serde_json::json!({
+            "name":"pier", "maps":[], "entities":[],
+            "rules":{"rules":[{"id":"weather","trigger":"OnStart","actions":[
+                {"Atmosphere":{"Set":{"channel":"leaves","enabled":true}}}
+            ]}]}
+        }))
+        .unwrap();
+        assert!(has_atmosphere(&rule_only));
+        let mut prefs = LightingPreferences::default();
+        prefs.suppressed[Channel::Fog as usize] = true;
+        let entries = atmosphere_entries(&prefs, Channel::Fog as usize);
+        assert_eq!(entries.len(), Channel::ALL.len() + 1);
+        assert!(entries[2].selected);
+        assert_eq!(entries[2].value_text, "Off");
+        assert_eq!(entries[1].value_text, "Scene");
+        assert_eq!(entries.last().unwrap().label, "Back");
     }
 }

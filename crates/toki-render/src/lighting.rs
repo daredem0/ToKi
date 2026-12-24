@@ -1,4 +1,5 @@
 //! Shared, lazy world lighting for the scene viewport and runtime.
+use crate::pipelines::airborne::Airborne;
 use crate::{
     pipelines::build_standard_render_pipeline, vertex::VertexLayout, OffscreenTarget, RenderError,
     RenderTarget, SceneClipRect,
@@ -15,6 +16,11 @@ struct Parameters {
     counts: [u32; 4],
     options: [f32; 4],
     motion: [f32; 4],
+    rain: [f32; 4],
+    rain_motion: [f32; 4],
+    fog: [f32; 4],
+    fog_region: [f32; 4],
+    fog_motion: [f32; 4],
     lights: [[[f32; 4]; 4]; 64],
     regions: [[[f32; 4]; 2]; 128],
     palette: [[f32; 4]; 256],
@@ -45,11 +51,18 @@ impl Parameters {
             motion: [
                 frame.shake[0],
                 frame.shake[1],
-                (frame.quality != Quality::Low) as u8 as f32,
-                0.,
+                (frame.surface_lighting && frame.quality != Quality::Low) as u8 as f32,
+                // Avoid a second material lookup per pixel for the common
+                // case where protected lettering is only on the terrain.
+                frame
+                    .paint
+                    .iter()
+                    .any(|r| r.layer != Layer::Terrain && r.material == Material::Unlit)
+                    as u8 as f32,
             ],
             ..Self::zeroed()
         };
+        data.set_atmosphere(&frame.atmosphere);
         let mut shadows = frame.quality.budget().1;
         for (out, l) in data.lights.iter_mut().zip(lights) {
             let shadow = l.shadows && shadows > 0;
@@ -69,9 +82,13 @@ impl Parameters {
         }
         for (out, r) in data.regions.iter_mut().zip(&frame.paint) {
             let [x, y] = r.position.map(|x| x as f32);
+            let material = match r.material {
+                Material::Emissive if !frame.surface_lighting => Material::Stone,
+                other => other,
+            };
             *out = [
                 [x, y, x + r.size[0] as f32, y + r.size[1] as f32],
-                [r.material as u8 as f32, r.layer as u8 as f32, 0., 0.],
+                [material as u8 as f32, r.layer as u8 as f32, 0., 0.],
             ];
         }
         // Zero denotes an inherited response. Palette slots are one-based here.
@@ -82,6 +99,28 @@ impl Parameters {
             out[..3].copy_from_slice(&c.linear());
         }
         data
+    }
+
+    fn set_atmosphere(&mut self, frame: &toki_core::atmosphere::AtmosphereFrame) {
+        if let Some(rain) = frame.rain {
+            let [r, g, b] = rain.tint.linear();
+            self.rain = [r, g, b, rain.density];
+            // Wrap on whole periods of the hashed grid, independent of the tick clock.
+            let layer =
+                |depth: f64, width: f64| (rain.travel * depth).rem_euclid(4096. * width) as f32;
+            self.rain_motion = [
+                layer(0.55, 20.),
+                layer(0.8, 14.),
+                layer(1., 20.),
+                rain.speed / 60.,
+            ];
+        }
+        if let Some(fog) = frame.fog {
+            let [r, g, b] = fog.color.linear();
+            self.fog = [r, g, b, fog.density];
+            self.fog_region = [fog.top, fog.height, fog.edge_fade, fog.ground];
+            self.fog_motion = [fog.travel[0], fog.travel[1], fog.breakup, 0.];
+        }
     }
 }
 
@@ -121,6 +160,17 @@ impl WorldLighting {
         }
         if let Some(res) = self.resources.as_mut() {
             res.resize(device, size)?;
+            let particles = &frame.atmosphere.particles;
+            if !particles.is_empty() && res.airborne.is_none() {
+                res.airborne = Some(Airborne::new(
+                    device,
+                    format,
+                    &res.compose.get_bind_group_layout(1),
+                ));
+            }
+            if let Some(batch) = &mut res.airborne {
+                batch.prepare(device, queue, mvp, particles);
+            }
             queue.write_buffer(
                 &res.buffer,
                 0,
@@ -132,6 +182,7 @@ impl WorldLighting {
 }
 
 pub(crate) struct Resources {
+    airborne: Option<Airborne>,
     pub terrain: wgpu::RenderPipeline,
     pub sprites: wgpu::RenderPipeline,
     pub group: wgpu::BindGroup,
@@ -231,11 +282,17 @@ impl Resources {
         let sprites = surface("Lit sprites", 1);
         let compose = pipeline(
             "World composition",
-            include_str!("../shaders/compose.wgsl").to_owned(),
+            concat!(
+                include_str!("../shaders/compose.wgsl"),
+                "\n",
+                include_str!("../shaders/atmosphere.wgsl")
+            )
+            .to_owned(),
             &layout,
             &[],
         );
         Ok(Self {
+            airborne: None,
             terrain,
             sprites,
             group,
@@ -259,6 +316,16 @@ impl Resources {
         }
         Ok(())
     }
+    pub fn particles<'a>(
+        &'a self,
+        pass: &mut wgpu::RenderPass<'a>,
+        depth: toki_core::atmosphere::Depth,
+    ) {
+        if let Some(batch) = &self.airborne {
+            batch.draw(pass, &self.group, depth);
+        }
+    }
+
     pub fn compose<'a>(
         &'a self,
         encoder: &'a mut wgpu::CommandEncoder,

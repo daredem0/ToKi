@@ -46,7 +46,9 @@ impl App {
         let should_close = match overlay {
             RuntimeMenuOverlay::Audio { .. } => self.handle_audio_overlay_input(input),
             RuntimeMenuOverlay::Display { .. } => self.handle_display_overlay_input(input),
-            RuntimeMenuOverlay::Graphics { .. } => self.handle_graphics_overlay_input(input),
+            RuntimeMenuOverlay::Graphics { .. } | RuntimeMenuOverlay::Atmosphere { .. } => {
+                self.handle_graphics_overlay_input(input)
+            }
         };
 
         if should_close {
@@ -130,9 +132,9 @@ impl App {
                     Some(RuntimeMenuOverlay::Display { .. }) => {
                         self.handle_display_overlay_input(MenuInput::Confirm)
                     }
-                    Some(RuntimeMenuOverlay::Graphics { .. }) => {
-                        self.handle_graphics_overlay_input(MenuInput::Confirm)
-                    }
+                    Some(
+                        RuntimeMenuOverlay::Graphics { .. } | RuntimeMenuOverlay::Atmosphere { .. },
+                    ) => self.handle_graphics_overlay_input(MenuInput::Confirm),
                     None => false,
                 };
                 if should_close {

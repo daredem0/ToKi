@@ -18,7 +18,8 @@ use crate::pipelines::{RenderPipeline, TextureSource};
 use crate::sprite_batch_order::{append_ordered_draw_batch, OrderedDrawBatch};
 use crate::targets::{OffscreenTarget, RenderTarget};
 use crate::tilemap_batch_prep::{
-    prepare_tilemap_batches, TilemapBatchPrepContext, TilemapBatchPrepState,
+    prepare_tilemap_batches, render_tilemap_batches, TileDraw, TilemapBatchPrepContext,
+    TilemapBatchPrepState,
 };
 use crate::wgpu_utils::{choose_present_mode, create_device_and_surface};
 use crate::{
@@ -39,8 +40,8 @@ pub struct GpuState {
     tilemap_pipeline: TilemapPipeline,
     overlay_tilemap_pipeline: TilemapPipeline,
     tilemap_pipelines_by_texture: PerFrameLruCache<PathBuf, TilemapPipeline>,
-    tilemap_batches_below: Vec<PathBuf>,
-    tilemap_batches_above: Vec<PathBuf>,
+    tilemap_batches_below: Vec<TileDraw>,
+    tilemap_batches_above: Vec<TileDraw>,
     sprite_pipeline: SpritePipeline,
     sprite_pipelines_by_texture: PerFrameLruCache<PathBuf, SpritePipeline>,
     sprite_draw_batches: Vec<OrderedDrawBatch<GpuSpriteBatchKey>>,

@@ -201,15 +201,19 @@ impl GpuState {
                 self.tilemap_pipeline
                     .render_world(&mut render_pass, lighting);
             } else {
-                for texture_key in &self.tilemap_batches_below {
-                    if let Some(pipeline) = self.tilemap_pipelines_by_texture.get(texture_key) {
-                        pipeline.render_world(&mut render_pass, lighting);
-                    }
-                }
+                render_tilemap_batches(
+                    &mut render_pass,
+                    &self.tilemap_pipelines_by_texture,
+                    &self.tilemap_batches_below,
+                    lighting,
+                );
             }
         }
         self.world_underlay_pipeline.render(&mut render_pass);
 
+        if let Some(lit) = lighting {
+            lit.particles(&mut render_pass, toki_core::atmosphere::Depth::Behind);
+        }
         for batch in &self.sprite_draw_batches {
             match &batch.key {
                 GpuSpriteBatchKey::Default => {
@@ -228,19 +232,24 @@ impl GpuState {
             }
         }
 
+        if let Some(lit) = lighting {
+            lit.particles(&mut render_pass, toki_core::atmosphere::Depth::Middle);
+        }
         if self.tilemap_render_enabled {
             if self.tilemap_batches_above.is_empty() {
                 self.overlay_tilemap_pipeline
                     .render_world(&mut render_pass, lighting);
             } else {
-                for texture_key in &self.tilemap_batches_above {
-                    if let Some(pipeline) = self.tilemap_pipelines_by_texture.get(texture_key) {
-                        pipeline.render_world(&mut render_pass, lighting);
-                    }
-                }
+                render_tilemap_batches(
+                    &mut render_pass,
+                    &self.tilemap_pipelines_by_texture,
+                    &self.tilemap_batches_above,
+                    lighting,
+                );
             }
         }
         if let Some(lit) = lighting {
+            lit.particles(&mut render_pass, toki_core::atmosphere::Depth::Front);
             drop(render_pass);
             render_pass = lit.compose(encoder, view, self.scene_clip_rect);
         }

@@ -966,6 +966,22 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-066
 
+[REQUIREMENT]
+UID: DATA-150
+STATUS: Draft
+TITLE: Keep scene atmosphere optional
+STATEMENT: A scene without an atmosphere block shall retain its legacy weather on load and save. For an explicit block the reader shall validate layer settings, positive region sizes and command ranges before play.
+COMMENT: >>>
+**Check**  Round-trip a legacy scene and a scene with layers and commands. Compare schema and reader rejection of an unknown field, an invalid percentage, a zero-sized source and a zero-duration gust.
+
+**Source**  `crates/toki-core/src/scene.rs#SceneWire`, `crates/toki-core/src/atmosphere/settings.rs#AtmosphereCommand`, `crates/toki-schemas/schemas/scene.json`
+
+**Related tests**  `crates/toki-schemas/tests/scene_rule_actions_schema.rs#atmosphere_is_optional_and_round_trips_with_typed_scene_actions`, `crates/toki-schemas/tests/scene_rule_actions_schema.rs#atmosphere_rejects_bad_sources_ranges_and_commands_in_schema_and_reader`, `crates/toki-editor/src/project/manager_tests.rs#atmosphere_undoable_settings_and_scene_actions_survive_save_reload`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-297
+
 [[/SECTION]]
 
 [[SECTION]]

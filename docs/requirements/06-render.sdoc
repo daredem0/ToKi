@@ -963,13 +963,15 @@ RELATIONS:
 [REQUIREMENT]
 UID: RENDER-052
 STATUS: Draft
-TITLE: Reuse the latest terrain geometry per key
-STATEMENT: The renderer shall keep one set of terrain vertices per texture key, recording the key in the selected lower or upper pass for each successful batch and using the last uploaded vertices for every occurrence of that key.
-RATIONALE: The pass lists and the uploaded geometry have different identities. A distinct upper or lower list entry can refer to an already used texture key.
+TITLE: Retain the geometry of each terrain batch
+STATEMENT: The renderer shall reuse the pipeline and texture for a terrain key while drawing each batch's own vertex range in submission order within its lower or upper pass.
+RATIONALE: Ground and foreground tiles can share an atlas and occupy different parts of the scene.
 COMMENT: >>>
-**Check**  Submit a left-hand lower quad and a right-hand upper quad with the same key. Check that both draws use the right-hand geometry. Reverse submission, then assign distinct keys and inspect both pixels.
+**Check**  Submit a lower quad across the clearing and an upper quad on its right half with the same texture key. Check that the clearing remains on the left and the foreground covers the right. Reverse submission and check both pixels again.
 
-**Source**  `crates/toki-render/src/tilemap_batch_prep.rs#prepare_tilemap_batches`, `crates/toki-render/src/pipelines/tilemap.rs#update_vertices`, `crates/toki-render/src/scene.rs#render_tilemap_batch_list`, `crates/toki-render/src/gpu/frame.rs#render_scene_to_view`
+**Source**  `crates/toki-render/src/tilemap_batch_prep.rs#prepare_tilemap_batches`, `crates/toki-render/src/pipelines/tilemap.rs#render_range`, `crates/toki-render/src/tilemap_batch_prep.rs#render_tilemap_batches`, `crates/toki-render/src/gpu/frame.rs#render_scene_to_view`
+
+**Related tests**  `crates/toki-render/tests/gpu_rendering/atmosphere.rs#shared_tile_atlas_preserves_both_sides_of_the_particle_and_sprite_passes`
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1264,9 +1266,9 @@ The following shader rules operate on sampled color components. Reading an sRGB 
 UID: RENDER-069
 STATUS: Draft
 TITLE: Choose a game effect pass
-STATEMENT: The renderer shall render the runtime composition directly when world lighting is disabled and the frame effect is None, otherwise attempt to draw it to an intermediate surface-sized texture before processing the image and fall back to direct drawing if the target or view is unavailable.
+STATEMENT: The renderer shall draw directly to the runtime surface when world lighting, visible atmosphere and the frame effect are all absent. A selected frame effect shall use a surface-sized intermediate target with fallback to drawing without that frame effect if the target or view is unavailable.
 COMMENT: >>>
-**Check**  Record render passes with None, a tint and a forced intermediate-target failure. Verify that successful post-processing includes text and that a failed setup still yields direct drawing.
+**Check**  Record render passes with None, a daylight fog band, a tint and a forced intermediate-target failure. Verify that successful post-processing includes text and that a failed setup still yields direct drawing.
 
 **Source**  `crates/toki-render/src/gpu/frame.rs#render_frame_to_surface`, `crates/toki-render/src/gpu/frame.rs#render_post_processed_frame`, `crates/toki-render/src/gpu/frame.rs#ensure_post_process_target`
 <<<
@@ -1327,6 +1329,24 @@ COMMENT: >>>
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-240
+
+[REQUIREMENT]
+UID: RENDER-098
+STATUS: Draft
+TITLE: Composite atmosphere at world depth
+STATEMENT: Both render paths shall place far particles behind actors, middle particles between actors and foreground terrain, and front particles above terrain, with world weather resolved before palette quantization and interface drawing.
+COMMENT: >>>
+**Check**  Draw an actor crossing a trunk, put one spark at each depth and compare occlusion. Pan the camera across the same world strip. Check protected lettering, reflective paint and a locked palette.
+
+**Source**  `crates/toki-render/src/pipelines/airborne.rs#Airborne`, `crates/toki-render/src/gpu/frame.rs#render_scene_to_view`, `crates/toki-render/src/scene.rs#execute_scene_render_pass`, `crates/toki-render/shaders/compose.wgsl`
+
+**Related tests**  `crates/toki-render/tests/gpu_rendering/atmosphere.rs#shared_tile_atlas_preserves_both_sides_of_the_particle_and_sprite_passes`, `crates/toki-render/tests/gpu_rendering/atmosphere.rs#airborne_particles_respect_sprites_unlit_paint_glints_and_palette`, `crates/toki-render/tests/gpu_rendering/atmosphere.rs#rain_fog_and_particles_stay_on_the_map_during_a_camera_pan`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-233
+- TYPE: Parent
+  VALUE: SYS-297
 
 [REQUIREMENT]
 UID: RENDER-071

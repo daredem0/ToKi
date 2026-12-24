@@ -73,6 +73,7 @@ impl InspectorSystem {
                 sound_id,
                 audio_choices,
             ),
+            RuleAction::Atmosphere(cmd) => crate::ui::atmosphere::action(ui, cmd),
             RuleAction::Lighting {
                 target,
                 position,

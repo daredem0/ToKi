@@ -1182,8 +1182,15 @@ fn playtest_pauses_steps_and_preserves_a_private_replay_and_save_root() {
     .unwrap();
     let mut play = Playtest::open(dir).unwrap();
     let mut state = toki_core::GameState::new_empty();
-    SceneSystem::add_scene(&mut state, Scene::new("pond".into()));
+    let mut scene = Scene::new("pond".into());
+    let mut data = toki_core::atmosphere::Atmosphere::default();
+    data.embers.enabled = true;
+    scene.atmosphere = Some(data);
+    SceneSystem::add_scene(&mut state, scene);
     SceneSystem::load(&mut state, "pond").unwrap();
+    let mut options = options;
+    options.lighting_preferences.suppressed[toki_core::atmosphere::Channel::Embers as usize] = true;
+    play.set_graphics(&options);
     play.attach(&mut state).unwrap();
     let mut controls = Controls::new(dir);
     assert!(!play.advance(&state));
@@ -1194,6 +1201,10 @@ fn playtest_pauses_steps_and_preserves_a_private_replay_and_save_root() {
     let report: Report = read(&dir.join("status.json")).unwrap();
     assert!(report.paused);
     assert_eq!(report.frame, 1);
+    assert_eq!(
+        report.atmosphere[toki_core::atmosphere::Channel::Embers as usize].reason,
+        Some(toki_core::atmosphere::HiddenBy::Player)
+    );
     controls.send(Control::Checkpoint).unwrap();
     assert!(!play.advance(&state));
     let saved: Recording = read(&dir.join("recording.json")).unwrap();

@@ -10,6 +10,7 @@
     "entities"
   ],
   "properties": {
+    "atmosphere": {"$ref": "#/definitions/atmosphere"},
     "lighting": {"$ref": "#/definitions/sceneLighting"},
     "save_upgrade": {
       "type": "object",
@@ -144,6 +145,165 @@
           "maxItems": 64
         }
       }
+    },
+    "atmosphereChannel": {"enum": ["wind", "rain", "fog", "leaves", "embers", "lightning"]},
+    "atmospherePercent": {"type": "integer", "minimum": 0, "maximum": 100},
+    "atmosphereRegions": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "position": {
+            "type": "array",
+            "items": {"type": "integer", "minimum": -2147483648, "maximum": 2147483647},
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "size": {
+            "type": "array",
+            "items": {"type": "integer", "minimum": 1, "maximum": 4294967295},
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "required": ["position", "size"]
+      }
+    },
+    "atmosphere": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "seed": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+        "wind": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {"type": "boolean"},
+            "strength": {"$ref": "#/definitions/atmospherePercent"},
+            "gustiness": {"$ref": "#/definitions/atmospherePercent"},
+            "squall_frequency": {"$ref": "#/definitions/atmospherePercent"},
+            "squall_strength": {"$ref": "#/definitions/atmospherePercent"},
+            "direction": {"enum": ["left", "right"]},
+            "windbreaks": {"$ref": "#/definitions/atmosphereRegions"}
+          }
+        },
+        "rain": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {"type": "boolean"},
+            "density": {"$ref": "#/definitions/atmospherePercent"},
+            "wind_response": {"$ref": "#/definitions/atmospherePercent"},
+            "tint": {"type": "string", "pattern": "^#[a-fA-F0-9]{6}$"}
+          }
+        },
+        "fog": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {"type": "boolean"},
+            "density": {"$ref": "#/definitions/atmospherePercent"},
+            "wind_response": {"$ref": "#/definitions/atmospherePercent"},
+            "ground": {"$ref": "#/definitions/atmospherePercent"},
+            "breakup": {"$ref": "#/definitions/atmospherePercent"},
+            "edge_fade": {"$ref": "#/definitions/atmospherePercent"},
+            "color": {"type": "string", "pattern": "^#[a-fA-F0-9]{6}$"},
+            "top": {"type": "integer", "minimum": -2147483648, "maximum": 2147483647},
+            "height": {"type": "integer", "minimum": 1, "maximum": 4294967295}
+          }
+        },
+        "leaves": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {"type": "boolean"},
+            "amount": {"$ref": "#/definitions/atmospherePercent"},
+            "wind_response": {"$ref": "#/definitions/atmospherePercent"},
+            "flutter": {"$ref": "#/definitions/atmospherePercent"},
+            "fall_speed": {"$ref": "#/definitions/atmospherePercent"},
+            "palette": {"enum": ["autumn", "green"]},
+            "depth": {"enum": ["mixed", "behind", "middle", "front"]},
+            "sources": {"$ref": "#/definitions/atmosphereRegions"}
+          }
+        },
+        "embers": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {"type": "boolean"},
+            "amount": {"$ref": "#/definitions/atmospherePercent"},
+            "wind_response": {"$ref": "#/definitions/atmospherePercent"},
+            "heat": {"$ref": "#/definitions/atmospherePercent"},
+            "ambient": {"$ref": "#/definitions/atmospherePercent"},
+            "cinders": {"$ref": "#/definitions/atmospherePercent"},
+            "glints": {"type": "boolean"},
+            "depth": {"enum": ["mixed", "behind", "middle", "front"]},
+            "sources": {"$ref": "#/definitions/atmosphereRegions"}
+          }
+        },
+        "lightning": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {"enabled": {"type": "boolean"}, "strength": {"$ref": "#/definitions/atmospherePercent"}}
+        }
+      }
+    },
+    "atmosphereAction": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "Set": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "channel": {"$ref": "#/definitions/atmosphereChannel"},
+                "enabled": {"type": "boolean"},
+                "intensity": {"$ref": "#/definitions/atmospherePercent"},
+                "fade_ticks": {"type": "integer", "minimum": 0, "maximum": 65535}
+              },
+              "required": ["channel"],
+              "anyOf": [{"required": ["enabled"]}, {"required": ["intensity"]}]
+            }
+          },
+          "required": ["Set"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "Reset": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "channel": {"$ref": "#/definitions/atmosphereChannel"},
+                "fade_ticks": {"type": "integer", "minimum": 0, "maximum": 65535}
+              },
+              "required": ["channel"]
+            }
+          },
+          "required": ["Reset"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "Gust": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "strength": {"$ref": "#/definitions/atmospherePercent"},
+                "ticks": {"type": "integer", "minimum": 1, "maximum": 65535}
+              },
+              "required": ["strength", "ticks"]
+            }
+          },
+          "required": ["Gust"]
+        }
+      ]
     },
     "sceneLighting": {
       "type": "object",
@@ -1125,6 +1285,12 @@
     },
     "ruleAction": {
       "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {"Atmosphere": {"$ref": "#/definitions/atmosphereAction"}},
+          "required": ["Atmosphere"]
+        },
         {
           "type": "object",
           "additionalProperties": false,

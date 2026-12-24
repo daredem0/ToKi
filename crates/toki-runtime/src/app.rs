@@ -332,6 +332,7 @@ impl AppBuilder {
         }
         let mut game_system = GameManager::new(startup.game_state);
         if let Some(play) = &mut playtest {
+            play.set_graphics(&self.launch_options);
             if let Err(e) = play.attach(&mut game_system.game_state) {
                 play.fail(&game_system.game_state, e.to_string());
             }

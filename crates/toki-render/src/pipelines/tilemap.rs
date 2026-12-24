@@ -107,6 +107,15 @@ impl TilemapPipeline {
         render_pass: &mut RenderPass<'a>,
         lit: Option<&'a crate::lighting::Resources>,
     ) {
+        self.render_range(render_pass, lit, 0..self.vertex_count as u32);
+    }
+
+    pub(crate) fn render_range<'a>(
+        &'a self,
+        render_pass: &mut RenderPass<'a>,
+        lit: Option<&'a crate::lighting::Resources>,
+        vertices: std::ops::Range<u32>,
+    ) {
         let Some(buffer) = self.vertex_buffer.buffer() else {
             return;
         };
@@ -119,7 +128,7 @@ impl TilemapPipeline {
         }
         render_pass.set_bind_group(0, &self.bind_group, &[]);
         render_pass.set_vertex_buffer(0, buffer.slice(..));
-        render_pass.draw(0..self.vertex_count as u32, 0..1);
+        render_pass.draw(vertices, 0..1);
     }
 }
 

@@ -15,6 +15,11 @@ struct Lights {
     counts: vec4u,
     options: vec4f,
     motion: vec4f,
+    rain: vec4f,
+    rain_motion: vec4f,
+    fog: vec4f,
+    fog_region: vec4f,
+    fog_motion: vec4f,
     lights: array<Lamp,64>,
     regions: array<Region,128>,
     palette: array<vec4f,256>,
@@ -30,6 +35,10 @@ fn material(p:vec2f,layer:f32)->u32 {
         }
     }
     return 0u;
+}
+
+fn unlit_sprite(p:vec2f)->bool{
+    return scene.motion.w>0. && material(p,1.)==1u;
 }
 
 fn blocked(p:vec2f, delta:vec2f)->bool{
@@ -52,6 +61,8 @@ fn attenuation(p:vec2f,l:Lamp)->f32{
     var radius=l.center_radius_kind.z;
     let kind=u32(l.center_radius_kind.w);
     let ext=l.extent_dir_angle.xy;
+    // Most fragments lie outside a small point light or cone.
+    if kind<=1u && any(abs(v)>=vec2f(radius)) {return 0.;}
     var d=length(v);
     var ray=-v;
     var strength=1.;

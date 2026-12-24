@@ -269,23 +269,46 @@ use rules::RuleRuntimeState;
 use stat_effects::StatChangeRequest;
 
 impl GameState {
+    pub fn sync_wind_limit(&mut self, prefs: &crate::lighting::LightingPreferences) {
+        self.runtime.visuals.sync_wind_limit(prefs);
+    }
+
+    pub fn inspect_atmosphere(
+        &self,
+        settings: &crate::lighting::LightingSettings,
+        prefs: &crate::lighting::LightingPreferences,
+    ) -> Vec<crate::atmosphere::ChannelStatus> {
+        self.runtime.visuals.inspect_atmosphere(settings, prefs)
+    }
+
     pub fn lighting_frame(
         &self,
         settings: &crate::lighting::LightingSettings,
         prefs: &crate::lighting::LightingPreferences,
+    ) -> Option<crate::lighting::LightingFrame> {
+        self.lighting_frame_for_world(settings, prefs, glam::UVec2::new(320, 240))
+    }
+
+    pub fn lighting_frame_for_world(
+        &self,
+        settings: &crate::lighting::LightingSettings,
+        prefs: &crate::lighting::LightingPreferences,
+        bounds: glam::UVec2,
     ) -> Option<crate::lighting::LightingFrame> {
         let scene = self
             .scene
             .scene_manager
             .active_scene()
             .and_then(|s| s.lighting.as_ref());
-        self.runtime.visuals.frame(settings, prefs, scene, |id| {
-            self.world
-                .entity_manager
-                .get_entity(id)
-                .filter(|e| e.rendering.visible)
-                .map(crate::lighting::entity_center)
-        })
+        self.runtime
+            .visuals
+            .frame_for_world(settings, prefs, scene, bounds, |id| {
+                self.world
+                    .entity_manager
+                    .get_entity(id)
+                    .filter(|e| e.rendering.visible)
+                    .map(crate::lighting::entity_center)
+            })
     }
 
     pub fn world(&self) -> &WorldState {

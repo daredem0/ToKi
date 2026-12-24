@@ -34,16 +34,24 @@ fn rain_layer(
     p: vec2f, t: f32, fall: f32, slant: f32, width: f32, length_px: f32, layer: u32
 ) -> f32 {
     // Sample in the falling frame so the same drop keeps its shape across ticks.
-    let across = p.x + p.y * slant;
+    // Only the legacy weather path shears the grid. A changing shear would
+    // change the seed of every drop as soon as the wind changed direction.
+    let independent = scene.rain.w > 0.;
+    let across = select(p.x + p.y * slant, p.x, independent);
     let column = floor(across / width);
     let along = p.y - t * fall + column * 13.;
     let row = floor(along / 32.);
-    let seed = rain_seed(i32(column), i32(row), layer);
+    let key = select(i32(column), i32(column) & 4095, independent);
+    let seed = rain_seed(key, i32(row), layer);
     let chance = f32(seed & 255u) / 256.;
-    let x = f32((seed >> 8u) & 255u) / 256. * (width - 1.);
+    let margin = select(0., 1., independent);
+    let x = margin + f32((seed >> 8u) & 255u) / 256. * (width - 1. - 2.*margin);
     let y = f32((seed >> 16u) & 255u) / 256. * (32. - length_px);
-    let local = vec2f(across - column * width - x, along - row * 32. - y);
-    if chance >= scene.options.z * 0.72 || any(local < vec2f(0.)) || any(local >= vec2f(1., length_px)) {
+    let dy = along - row * 32. - y;
+    let tilt = select(0., clamp(slant * (floor(dy) - (length_px-1.)*0.5), -1., 1.), independent);
+    let local = vec2f(across - column * width - x - tilt, dy);
+    let density = select(scene.options.z, scene.rain.w, independent);
+    if chance >= density * 0.72 || any(local < vec2f(0.)) || any(local >= vec2f(1., length_px)) {
         return 0.;
     }
     let brightness = 0.65 + 0.35 * f32(seed >> 24u) / 255.;
@@ -90,5 +98,9 @@ fn fs_main(@builtin(position) pixel:vec4f)->@location(0) vec4f{
         if l.rgb_glow.w>0. {c+=l.rgb_glow.rgb*l.rgb_glow.w*attenuation(p,l);}
     }
     c=weather(c,p,time);
+    if (scene.fog.w>0. || scene.rain.w>0.) && !unlit_sprite(p) {
+        if scene.fog.w>0. { c=ground_fog(c,p,time); }
+        if scene.rain.w>0. { c=wind_rain(c,p,time); }
+    }
     return vec4f(quantize(c,p),1.);
 }

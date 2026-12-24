@@ -2251,6 +2251,22 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-131
 
+[REQUIREMENT]
+UID: RUN-187
+STATUS: Draft
+TITLE: Limit atmosphere for one player
+STATEMENT: The runtime shall let a player suppress individual atmosphere channels from Graphics, storing those limits in player preferences and leaving the project and simulation outcomes unchanged.
+COMMENT: >>>
+**Check**  Hide Wind during a shower, verify that drops straighten and restore the scene setting. Compare the same walk and gust with full, reduced and disabled effects.
+
+**Source**  `crates/toki-runtime/src/app_runtime_settings/overlay.rs#atmosphere_entries`, `crates/toki-runtime/src/app_runtime_settings/input.rs#atmosphere_input`, `crates/toki-runtime/src/app_runtime_persistence.rs#persist_runtime_settings`
+
+**Related tests**  `crates/toki-runtime/src/app_runtime_settings/overlay.rs#atmosphere_pages_offer_per_channel_limits_for_unlit_and_rule_only_scenes`, `crates/toki-runtime/src/app_runtime_persistence.rs#lighting_preferences_are_separate_from_project_and_session`, `crates/toki-core/tests/atmosphere.rs#live_player_wind_limit_freezes_travel_and_keeps_flights_in_place`, `crates/toki-runtime/tests/atmosphere_demo.rs#atmosphere_demo_keeps_the_harbour_and_builds_a_walkable_forest`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-297
+
 [[/SECTION]]
 
 [[SECTION]]

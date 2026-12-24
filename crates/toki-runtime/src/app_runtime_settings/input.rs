@@ -37,8 +37,35 @@ impl App {
         false
     }
 
+    fn atmosphere_input(&mut self, input: MenuInput, selected: usize, parent: usize) {
+        use toki_core::atmosphere::Channel;
+        let last = Channel::ALL.len();
+        match input {
+            MenuInput::Up => self.select_runtime_overlay_entry(selected.saturating_sub(1)),
+            MenuInput::Down => self.select_runtime_overlay_entry((selected + 1).min(last)),
+            MenuInput::Left | MenuInput::Right | MenuInput::Confirm if selected < last => {
+                let hidden = &mut self.launch_options.lighting_preferences.suppressed[selected];
+                *hidden = !*hidden;
+                self.persist_runtime_settings_if_possible();
+            }
+            MenuInput::Back | MenuInput::Confirm => {
+                self.menu_coordinator.runtime_overlay = Some(RuntimeMenuOverlay::Graphics {
+                    selected_index: parent,
+                });
+            }
+            MenuInput::Left | MenuInput::Right => {}
+        }
+    }
+
     pub(super) fn handle_graphics_overlay_input(&mut self, input: MenuInput) -> bool {
         let mut selected_index = match self.menu_coordinator.runtime_overlay.as_ref() {
+            Some(RuntimeMenuOverlay::Atmosphere {
+                selected_index,
+                parent,
+            }) => {
+                self.atmosphere_input(input, *selected_index, *parent);
+                return false;
+            }
             Some(RuntimeMenuOverlay::Graphics { selected_index }) => *selected_index,
             _ => return false,
         };
@@ -75,6 +102,7 @@ impl App {
         match self.menu_coordinator.runtime_overlay.as_mut() {
             Some(RuntimeMenuOverlay::Audio { selected_index })
             | Some(RuntimeMenuOverlay::Display { selected_index })
+            | Some(RuntimeMenuOverlay::Atmosphere { selected_index, .. })
             | Some(RuntimeMenuOverlay::Graphics { selected_index }) => {
                 *selected_index = entry_index;
             }

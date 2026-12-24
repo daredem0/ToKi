@@ -38,6 +38,9 @@ impl RuleEngine<'_> {
         }
         tracing::debug!("Buffering rule action: {:?}", action);
         match action {
+            RuleAction::Atmosphere(command) => {
+                command_buffer.push(RuleCommand::Atmosphere(*command))
+            }
             RuleAction::Lighting {
                 target,
                 position,

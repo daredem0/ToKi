@@ -177,9 +177,10 @@ impl App {
     fn render_frame_if_ready(&mut self, cam_changed: bool, delta_ms: f32) {
         if self.rendering.has_gpu() {
             self.rendering
-                .set_lighting(self.game_system.game_state.lighting_frame(
+                .set_lighting(self.game_system.game_state.lighting_frame_for_world(
                     &self.launch_options.lighting,
                     &self.launch_options.effective_lighting(),
+                    self.current_world_bounds(),
                 ));
             self.rendering
                 .set_post_process_settings(self.resolved_post_process_settings());
@@ -230,6 +231,9 @@ impl App {
     }
 
     fn tick_internal(&mut self, delta_ms: Option<f32>) {
+        self.game_system
+            .game_state
+            .sync_wind_limit(&self.launch_options.lighting_preferences);
         if self.playtest.is_some() && !self.prepare_playtest_frame() {
             self.render_frame_if_ready(false, 0.0);
             return;

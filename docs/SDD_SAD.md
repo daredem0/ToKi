@@ -356,6 +356,7 @@ Key areas:
 | `src/targets.rs` | `RenderTarget`, `OffscreenTarget`, `SurfaceProvider` |
 | `src/pipelines/sprite.rs` | `SpritePipeline` for 2D sprite rendering with per-texture batching |
 | `src/pipelines/tilemap.rs` | `TilemapPipeline` for tile-based map rendering |
+| `src/lighting.rs`, `src/pipelines/airborne.rs` | Shared world lighting, rain and fog composition, depth-ordered leaf and ember instances |
 | `src/pipelines/post_process.rs` | `PostProcessPipeline` with effects: tint, brightness/saturation, quantize, ordered dither, Game Boy palette, vignette |
 | `src/pipelines/debug.rs` | `DebugPipeline` for debug geometry (used by world underlay, debug overlay, UI shapes) |
 | `src/text/mod.rs` | `GlyphonTextRenderer` for glyph-based text layout and anchoring, `TextBackgroundRect`; text buffer keys use `Arc<str>` for clone-free cache sharing |
@@ -1146,6 +1147,14 @@ Behavioral notes:
 - post-processing effects (tint, quantize, dither, Game Boy palette, vignette) apply per frame through `PostProcessPipeline`
 - rule actions can trigger save/load operations via `PersistenceRequest`
 - flag mutations from rules are applied to `ProgressState` and persist across frames
+
+#### Scene atmosphere
+
+The optional scene `atmosphere` block and typed `Atmosphere` rule actions are defined in `toki-core/src/atmosphere/`. Scene entry initializes `VisualState` from the scene seed. The visual tick advances analytic wind fronts, an interpolated history of travel, level transitions and a gust. Rain samples the current air, individual flights use travel since birth with a mass-dependent delay, and fog follows an average of ordinary fronts. The generator never consumes gameplay randomness. Inspect diagnostics travel in the playtest report outside gameplay snapshots.
+
+Both the editor preview and the runtime build a `LightingFrame` using the map bounds. The editor reconstructs seeks from checkpoints. The runtime applies player limits after resolving scene and rule settings. Without enabled lighting the world remains neutral. A scene with neither lighting nor visible effects bypasses composition. Legacy weather keeps its original path until explicitly converted or controlled by a new action.
+
+The renderer submits up to three particle batches around sprites and foreground terrain. Draw ranges preserve the order of tile layers sharing an atlas. World-space rain and mist are composed before palette quantization. Interface elements are drawn separately. The [authoring guide](game-authoring.md#add-atmosphere-to-a-scene) describes the switches and action format.
 
 Timing modes:
 

@@ -82,9 +82,9 @@ impl App {
         let pressed = event.state == ElementState::Pressed;
         if pressed
             && !event.repeat
-            && self.launch_options.lighting.enabled
             && !self.is_dialog_open()
             && Self::event_matches_key(&event, KeyCode::F2, NamedKey::F2)
+            && (self.launch_options.lighting.enabled || self.atmosphere_available())
         {
             if !self.is_menu_open() {
                 self.open_pause_menu();

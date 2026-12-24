@@ -59,7 +59,19 @@ impl PanelSystem {
             ui.horizontal_wrapped(|ui| {
                 toolbar_changed = Self::render_grid_toolbar_contents(ui, cfg);
                 ui.separator();
-                ui.toggle_value(&mut ui_state.lighting.open, "Lighting");
+                if ui
+                    .toggle_value(&mut ui_state.lighting.open, "Lighting")
+                    .clicked()
+                {
+                    ui_state.atmosphere.close();
+                }
+                if ui
+                    .toggle_value(&mut ui_state.atmosphere.open, "Atmosphere")
+                    .clicked()
+                {
+                    ui_state.lighting.open = false;
+                    ui_state.atmosphere.toggle();
+                }
                 ui.checkbox(&mut ui_state.show_reach, "Reach")
                     .on_hover_text(
                         "Inspect attack areas, distances and teleport landings for the selection",
@@ -183,7 +195,9 @@ impl PanelSystem {
             viewport.clear_suppressed_entity_rendering();
         }
 
-        if !crate::ui::lighting::interact(ui_state, ui, &response, &viewport_ctx) {
+        if !crate::ui::atmosphere::interact(ui_state, ui, &response, &viewport_ctx)
+            && !crate::ui::lighting::interact(ui_state, ui, &response, &viewport_ctx)
+        {
             let ctrl_pressed = ui.input(|i| i.modifiers.ctrl);
             if response.drag_started() {
                 if let Some(drag_start_pos) = response.interact_pointer_pos() {
@@ -337,6 +351,7 @@ impl PanelSystem {
             Self::paint_viewport_grid_overlay(ui, rect, viewport, cfg);
         }
         crate::ui::lighting::gizmos(ui_state, ui, &viewport_ctx);
+        crate::ui::atmosphere::gizmos(ui_state, ui, &viewport_ctx);
         ui_state.behavior.paint(ui, &viewport_ctx);
         if ui_state.show_reach {
             crate::ui::spatial::draw_scene(ui, ui_state, viewport, &viewport_ctx);

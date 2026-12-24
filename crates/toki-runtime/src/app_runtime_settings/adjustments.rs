@@ -267,6 +267,13 @@ impl App {
                     .vignette_strength_percent,
                 (super::SETTING_STEP_PERCENT as i16) * direction as i16,
             ),
+            GraphicsSettingKey::Atmosphere => {
+                self.menu_coordinator.runtime_overlay = Some(RuntimeMenuOverlay::Atmosphere {
+                    selected_index: 0,
+                    parent: selected_index,
+                });
+                return;
+            }
             GraphicsSettingKey::Back => return,
             key => self.adjust_lighting(key, direction),
         }
@@ -287,7 +294,7 @@ impl App {
             Some(RuntimeMenuOverlay::Graphics { .. }) => {
                 self.set_graphics_slider_percent(entry_index, percent)
             }
-            None => {}
+            None | Some(RuntimeMenuOverlay::Atmosphere { .. }) => {}
         }
     }
 
@@ -358,6 +365,7 @@ impl App {
                 self.launch_options.lighting_preferences.shake = percent.min(100)
             }
             GraphicsSettingKey::Lighting
+            | GraphicsSettingKey::Atmosphere
             | GraphicsSettingKey::Effects
             | GraphicsSettingKey::ReduceFlashes
             | GraphicsSettingKey::ResetLighting

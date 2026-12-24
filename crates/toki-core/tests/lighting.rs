@@ -389,3 +389,88 @@ fn visibility_uses_each_shapes_actual_extents() {
     assert!(!overlaps(Shape::Line, [-12, 4], [-10., -4.]));
     assert!(overlaps(Shape::Sun, [500, 300], [0., 0.]));
 }
+
+#[test]
+fn atmosphere_respects_preferences_and_keeps_legacy_weather_until_conversion() {
+    use toki_core::atmosphere::*;
+    let mut state = VisualState::default();
+    let legacy = SceneLighting {
+        weather: Weather::Storm,
+        ..Default::default()
+    };
+    let draw = |s: &VisualState, p: &LightingPreferences| {
+        s.frame(&enabled(), p, Some(&legacy), |_| None).unwrap()
+    };
+    let mut prefs = LightingPreferences::default();
+    assert_eq!(draw(&state, &prefs).weather, Weather::Storm);
+    state.apply_atmosphere(
+        AtmosphereCommand::Set {
+            channel: Channel::Fog,
+            enabled: Some(false),
+            intensity: None,
+            fade_ticks: 0,
+        },
+        Weather::Storm,
+    );
+    let frame = draw(&state, &prefs);
+    assert_eq!(frame.weather, Weather::Clear);
+    assert!(frame.atmosphere.rain.is_some() && frame.atmosphere.fog.is_none());
+    assert!(!frame.lights.is_empty());
+    prefs.reduce_flashes = true;
+    prefs.suppressed[Channel::Rain as usize] = true;
+    let frame = draw(&state, &prefs);
+    assert!(frame.lights.is_empty() && frame.atmosphere.rain.is_none());
+    prefs = LightingPreferences {
+        effects: Effects::Off,
+        ..Default::default()
+    };
+    assert!(draw(&state, &prefs).atmosphere.is_empty());
+    assert!(state
+        .frame(&LightingSettings::default(), &prefs, None, |_| None)
+        .is_none());
+    prefs = LightingPreferences {
+        quality: Some(Quality::Off),
+        ..Default::default()
+    };
+    assert!(state
+        .frame(&enabled(), &prefs, Some(&legacy), |_| None)
+        .is_none());
+}
+
+#[test]
+fn atmosphere_wind_off_retains_travel_and_does_not_change_density() {
+    use toki_core::atmosphere::*;
+    let mut state = VisualState::default();
+    let mut data = Atmosphere::default();
+    data.wind.enabled = true;
+    data.rain.enabled = true;
+    state.set_atmosphere(data);
+    let rain = |s: &VisualState| {
+        s.frame(&enabled(), &Default::default(), None, |_| None)
+            .unwrap()
+            .atmosphere
+            .rain
+            .unwrap()
+    };
+    for _ in 0..120 {
+        state.advance(|_| true);
+    }
+    let before = rain(&state);
+    assert!(before.travel.abs() > 1.);
+    state.apply_atmosphere(
+        AtmosphereCommand::Set {
+            channel: Channel::Wind,
+            enabled: Some(false),
+            intensity: None,
+            fade_ticks: 0,
+        },
+        Weather::Clear,
+    );
+    for _ in 0..80 {
+        state.advance(|_| true);
+    }
+    let after = rain(&state);
+    assert_eq!(before.travel, after.travel);
+    assert_eq!(before.density, after.density);
+    assert_eq!(after.speed, 0.);
+}

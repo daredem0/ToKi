@@ -15,6 +15,8 @@ fn vs_main(@location(0) p:vec2f,@location(1) uv:vec2f,@location(2) tint:f32)->Ve
 fn fs_main(in:Vertex)->@location(0) vec4f{
     let base=textureSample(sprite_texture,art_sampler,in.uv);
     if in.tint>0.{return vec4f(0.,0.,0.,soft_shadow_alpha(in.uv,in.tint));}
+    // Sparse foreground tiles should not shade their transparent pixels.
+    if base.a==0. {discard;}
     let p=floor(in.world)+0.5;
     let surface=material(p,LAYER);
     if scene.counts.w==1u{

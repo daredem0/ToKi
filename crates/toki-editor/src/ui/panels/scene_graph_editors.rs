@@ -207,6 +207,7 @@ impl PanelSystem {
                 changed |= ui.text_edit_singleline(sound_id).changed();
                 changed
             }
+            RuleAction::Atmosphere(cmd) => crate::ui::atmosphere::action(ui, cmd),
             RuleAction::Lighting {
                 target,
                 position,

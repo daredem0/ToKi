@@ -2,6 +2,7 @@
 use egui::{Context, Pos2, Ui};
 use std::collections::BTreeMap;
 use toki_core::{
+    atmosphere::{AtmosphereCommand, Channel},
     rules::{RuleAction, RuleFlagValueSource},
     scene::{SceneAnchor, SceneAnchorKind},
     FlagValue, Scene, SceneTransitionEffect,
@@ -111,7 +112,54 @@ pub(super) fn exercise(edit: Editor) {
     );
     let flag = exercise_set_flag(edit);
     let (transition, dialog) = exercise_transition_and_dialog(edit);
-    check_round_trip([flag, dialog, transition]);
+    let mut actions = exercise_atmosphere(edit);
+    actions.extend([flag, dialog, transition]);
+    check_round_trip(actions);
+}
+
+fn exercise_atmosphere(edit: Editor) -> Vec<RuleAction> {
+    let mut frame = Frame::new(edit);
+    let mut action = RuleAction::Atmosphere(super::atmosphere::default_command());
+    let mut selected = Channel::Rain;
+    let mut actions = vec![];
+    for channel in Channel::ALL {
+        frame.click(&mut action, &format!("{selected:?}"));
+        frame.click(&mut action, &format!("{channel:?}"));
+        assert_eq!(
+            action,
+            RuleAction::Atmosphere(AtmosphereCommand::Set {
+                channel,
+                enabled: Some(true),
+                intensity: None,
+                fade_ticks: 0,
+            })
+        );
+        actions.push(action.clone());
+        selected = channel;
+    }
+    for label in ["Set atmosphere", "Reset channel"] {
+        frame.click(&mut action, label);
+    }
+    assert_eq!(
+        action,
+        RuleAction::Atmosphere(AtmosphereCommand::Reset {
+            channel: Channel::Lightning,
+            fade_ticks: 0,
+        })
+    );
+    actions.push(action.clone());
+    for label in ["Reset channel", "Gust"] {
+        frame.click(&mut action, label);
+    }
+    assert_eq!(
+        action,
+        RuleAction::Atmosphere(AtmosphereCommand::Gust {
+            strength: 65,
+            ticks: 84
+        })
+    );
+    actions.push(action);
+    actions
 }
 
 fn exercise_set_flag(edit: Editor) -> RuleAction {
@@ -174,7 +222,7 @@ fn exercise_transition_and_dialog(edit: Editor) -> (RuleAction, RuleAction) {
     (action, dialog)
 }
 
-fn check_round_trip(actions: [RuleAction; 3]) {
+fn check_round_trip(actions: Vec<RuleAction>) {
     use crate::{editor_services::documents, project::ProjectManager, test_support};
     const ROOM: &str = "02_Mosswalk";
     let project = test_support::example("Bellwake");
@@ -210,6 +258,11 @@ fn check_round_trip(actions: [RuleAction; 3]) {
     assert_eq!(loaded.rules, rules);
     let mut state = test_support::run_scene(root, ROOM, "kip.json");
     let result = test_support::tick(root, ROOM, &mut state);
+    let channels = state.inspect_atmosphere(&Default::default(), &Default::default());
+    assert_eq!(channels.len(), Channel::ALL.len());
+    for layer in channels {
+        assert_eq!(layer.percent > 0, layer.channel != Channel::Lightning);
+    }
     assert_eq!(state.flag("won"), Some(&FlagValue::Bool(true)));
     assert_eq!(result.dialog_start_request.unwrap().dialog_id, "post");
     let switch = result.scene_switch_request.unwrap();
@@ -221,7 +274,7 @@ fn check_round_trip(actions: [RuleAction; 3]) {
 fn exercise_action_history(
     ui: &mut super::EditorUI,
     room: &str,
-    actions: [RuleAction; 3],
+    actions: Vec<RuleAction>,
 ) -> toki_core::rules::RuleSet {
     use crate::{editor_services::commands, ui::editor_ui};
     let read = |ui: &super::EditorUI| {

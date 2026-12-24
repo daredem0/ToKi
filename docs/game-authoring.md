@@ -161,22 +161,31 @@ If you use `[scenes]` in `project.toml`, keep each scene under `scenes/` and mat
 
 ## 9. Light a scene and play an effect
 
-### Try it in Bellwake
+### Try it in Hushport and Ashfall
 
-Run these commands from the repository root. The script creates two disposable projects and refuses to replace an existing destination. The original examples retain their existing look.
+Run these commands from the repository root. The script creates three disposable projects and refuses to replace an existing destination. The original examples retain their existing look.
 
 ```sh
 cargo build --locked -p toki-runtime -p toki-editor
 demo=$(mktemp -d)/lighting
-python3 scripts/lighting_demo.py "$demo"
+python3 -B scripts/lighting_demo.py "$demo"
 target/debug/toki-runtime --project "$demo/Bellwake" --scene 01_Hushport --hide-stats
 ```
 
-Finish Iona's conversation. Walk toward the Grove sign and watch the warm light follow Kip. Press the interaction key to send out a bell wave. Press **F2** outside a conversation and change **Lighting** to **Off** to compare daylight. Open the copy in the editor to change the lamps. In Hushport, choose **Lighting → Effects → harbor_bell** to scrub the wave and edit its keys. Use **File → Save Project** to keep those changes.
+Press **Enter** twice to finish Iona's conversation. Walk toward the Grove sign and watch the warm light follow Kip. Press **E** to ring the bell. Rain leans first, then the leaves lift and turn. Press **F2** outside a conversation and change **Lighting** to **Off** to compare daylight. Open the copy in the editor to change the lamps. In Hushport, choose **Lighting → Effects → harbor_bell** to scrub the wave and edit its keys. Use **File → Save Project** to keep those changes.
+
+Close Bellwake and launch the second atmosphere scene from the same shell.
+
+```sh
+target/debug/toki-runtime --project "$demo/Ashfall" --scene Ashfall --hide-stats
+```
+
+Walk through the clearing with **WASD** and press **E** to stir the embers. Fine sparks pull ahead of the cinders. Mist stays low and moves slowly through the gust. Try hiding **Embers** from **F2 → Atmosphere** and then switch them back to **Scene**. Use **Esc** to back out through the menus.
 
 | Scene | What to check |
 | --- | --- |
-| Bellwake · 01_Hushport | The player light and three fixed lamps overlap. The water and signs have separate paint. |
+| Bellwake · 01_Hushport | The lamps overlap. Switch off Wind to straighten the rain, or switch off Rain to see leaves on their own. |
+| Ashfall · Ashfall | Sparks rise from three stumps. Check how the foreground trunks hide some flights, then try hiding Fog on its own. |
 | Bellwake · 05_Glassworks | The marker charges at pulse 93. At 144 a bolt replaces the charge at the marked position. The original guard, hit and death rules still control the fight. |
 | Starfall Ferry · 03_TwoBells | Each star sparkles where it was collected. The sail gets its own ring when the boat changes. |
 
@@ -191,6 +200,59 @@ Finish Iona's conversation. Walk toward the Grove sign and watch the warm light 
 
 Stone receives light normally. Unlit terrain protects a label from light and weather. Emissive paint keeps a surface bright. Add a lamp to illuminate its surroundings. Metal accentuates highlights, Water samples a local reflection, and Blocker cuts off lamps with shadows enabled. Under **Surface ramps**, choose four palette indices per material from dark to bright. Ramps use illuminated luminance. Dither is anchored in world pixels.
 
+### Add atmosphere to a scene
+
+Open **Scene Viewport → Atmosphere**. Each checkbox changes this scene. Select a layer name to edit its settings. Atmosphere works in daylight even if project lighting is disabled. Choose a scene seed for a repeatable pattern.
+
+| Layer | What to adjust |
+| --- | --- |
+| Wind | Drag the arrow to point left or right. Set strength, gustiness and the frequency and strength of larger squalls. Draw windbreaks on trees or buildings. |
+| Rain | Set density, drop tint and wind response. With Wind off the drops fall straight down. |
+| Fog | Position the band with its top and height. Adjust colour, density, ground mist, breakup, edge fade and response. The broad layer follows prevailing wind and ignores brief gusts. |
+| Leaves | Choose a green or autumn palette, amount, flutter, fall speed, wind response and depth. |
+| Embers | Adjust amount, heat, ambient share, cinders, depth and wind response. Enable glints to let nearby hot cinders catch water or metal paint. |
+| Lightning | Enable automatic strokes separately from rain and fog. Reduce flashes suppresses them. |
+
+With **Leaves** or **Embers** selected, choose **Draw source** and drag a rectangle on the map. Drag a region to move it or its bottom right corner to resize it. **Esc** cancels a drag. Use up to 64 rectangles per layer in world pixels, each at least one pixel wide and tall. Without sources, leaves enter from above and embers rise from scattered ground points. Mixed depth assigns each flight a fixed position behind sprites, in front of sprites but behind foreground tiles, or in front of both.
+
+Scrub the one-minute preview, pause, advance one tick with **+1**, or enable Wind and press **Test gust**. **Solo**, **Mute**, playback and the test gust affect only the preview. Use **File → Save Project** to keep authored changes. Undo also works for a completed drag or a weather conversion.
+
+#### Change one effect during play
+
+In the flat or graph rule editor, add an **Atmosphere** action. Choose **Set atmosphere** to switch a layer, adjust intensity, or both. Intensity is strength for wind and lightning, density for rain and fog, and amount for particles. **Keep switch** changes the stored level without enabling a disabled layer. **Reset channel** returns one layer to its scene settings. **Gust** adds a passing wind pulse when wind is enabled. No target entity is required.
+
+Here is a scene fragment with rain, wind and a canopy source.
+
+```json
+{
+  "atmosphere": {
+    "seed": 28,
+    "wind": { "enabled": true, "direction": "left", "strength": 52 },
+    "rain": { "enabled": true, "density": 100, "wind_response": 85 },
+    "leaves": { "enabled": true, "amount": 36,
+      "sources": [{ "position": [272, 27], "size": [49, 26] }] }
+  }
+}
+```
+
+These are individual actions for a bell, a shelter entrance and a shelter exit. Use each in its own rule.
+
+```json
+[
+  { "Atmosphere": { "Gust": { "strength": 65, "ticks": 84 } } },
+  { "Atmosphere": { "Set": { "channel": "rain", "enabled": false, "fade_ticks": 90 } } },
+  { "Atmosphere": { "Reset": { "channel": "rain", "fade_ticks": 30 } } }
+]
+```
+
+Amounts and responses range from 0 to 100. At 60 fixed ticks per second the example gust lasts 1.4 seconds. A fade of zero applies immediately. Interrupting a fade starts from the current level. Turning a layer off preserves its intensity. Pausing freezes the effects. Scene entry restores authored defaults. Use an entry rule and a flag for weather that follows story progress. In **Inspect play**, expand **Atmosphere** to check levels and see why a layer is hidden.
+
+#### Open an older scene
+
+Scenes without an atmosphere block keep their original weather until an atmosphere action runs or you convert them. **Preview conversion** shows the independent layers. **Apply conversion** clears the old weather and saves the new settings in one undoable edit. When both are present the atmosphere block takes precedence. The first atmosphere action in an unconverted scene starts from its current weather for that visit.
+
+After conversion, **Set environment** still changes style. Its weather choice affects rain, fog and automatic lightning. Clear turns all three off, Mist adds fog alone, Rain includes light haze, and Storm also adds lightning. Wind, leaves and embers keep their settings.
+
 ### Trigger a spell
 
 **Effects** previews a built-in lightning strike, charge, bell, sparkle, beam or explosion. Click the map for the preview position. **New timeline** stores a named effect in this scene. Give the first light a preset and shape, then add keys for radius and strength. Keys use ticks relative to the track start. Add a delayed burst, mute or duplicate tracks and step through the result. A timeline may contain 32 tracks with up to 64 keys per light over 3,600 ticks.
@@ -203,4 +265,4 @@ A timeline belongs to its scene. After a rename, update the timeline ID in each 
 
 ### Player settings
 
-F2 opens Graphics for projects that enable lighting. The player's quality, temporary effect strength, reduced flashes, particle density and shake are stored with the runtime preferences. **Reset lighting** clears those overrides. Low, Standard and High allow up to 8, 32 and 64 visible light contributions, with 0, 4 and 8 shadow casters. A branching bolt uses several contributions. Low also skips reflections. Use `--lighting off`, `--lighting low`, `--lighting standard`, `--lighting high` or `--reduce-flashes` for one run. These switches leave stored choices unchanged.
+F2 opens Graphics for projects that use lighting, atmosphere or atmosphere rules. In **Atmosphere**, choose **Scene** to follow the level and its rules or **Off** to hide an individual layer. Choose **Effects → Off** for all temporary effects. The player's quality, temporary effect strength, reduced flashes, particle density and shake are stored with the runtime preferences. **Reset lighting** clears those overrides, including the individual layer choices. Low, Standard and High allow up to 8, 32 and 64 visible light contributions, with 0, 4 and 8 shadow casters. A branching bolt uses several contributions. Low also skips reflections. Use `--lighting off`, `--lighting low`, `--lighting standard`, `--lighting high` or `--reduce-flashes` for one run. These switches leave stored choices unchanged.

@@ -5644,3 +5644,52 @@ fn lighting_inspection_records_origin_seed_and_cancel_count() {
     assert!(actions[1].result.contains("Stopped 1"));
     assert!(actions.iter().all(|a| a.write.is_none()));
 }
+
+#[test]
+fn atmosphere_rule_runs_in_daylight_and_resets_on_reentry() {
+    use toki_core::atmosphere::*;
+    let mut state = GameState::new_empty();
+    let mut port = scene_with_player("port", IVec2::ZERO);
+    let mut data = Atmosphere::default();
+    data.rain.enabled = true;
+    port.atmosphere = Some(data);
+    port.rules.rules.push(base_rule(
+        "clear",
+        RuleTrigger::OnStart,
+        0,
+        vec![
+            RuleAction::Atmosphere(AtmosphereCommand::Set {
+                channel: Channel::Rain,
+                enabled: Some(false),
+                intensity: None,
+                fade_ticks: 0,
+            }),
+            RuleAction::Atmosphere(AtmosphereCommand::Set {
+                channel: Channel::Fog,
+                enabled: Some(true),
+                intensity: Some(50),
+                fade_ticks: 0,
+            }),
+        ],
+    ));
+    SceneSystem::add_scene(&mut state, port);
+    SceneSystem::add_scene(&mut state, scene_with_player("inside", IVec2::ZERO));
+    let frame = |s: &GameState| s.lighting_frame(&Default::default(), &Default::default());
+    SceneSystem::load(&mut state, "port").unwrap();
+    let first = frame(&state).unwrap();
+    assert_eq!(first.ambient, [1.; 3]);
+    assert!(first.atmosphere.rain.is_some() && first.atmosphere.fog.is_none());
+    GameSimulation::tick_fixed(
+        &mut state,
+        UVec2::splat(160),
+        &test_tilemap(),
+        &test_atlas(),
+    );
+    let after = frame(&state).unwrap();
+    assert!(after.atmosphere.rain.is_none());
+    assert_eq!(after.atmosphere.fog.unwrap().density, 0.5);
+    SceneSystem::load(&mut state, "inside").unwrap();
+    assert!(frame(&state).is_none());
+    SceneSystem::load(&mut state, "port").unwrap();
+    assert_eq!(frame(&state), Some(first));
+}

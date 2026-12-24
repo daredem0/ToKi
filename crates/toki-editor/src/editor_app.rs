@@ -904,9 +904,13 @@ impl EditorApp {
                         .as_ref()
                         .map(|p| &p.metadata.runtime.lighting);
                     self.tabs.ui.lighting.enabled = settings.is_some_and(|s| s.enabled);
-                    scene_viewport.set_lighting(
-                        settings.and_then(|s| crate::ui::lighting::frame(&self.tabs.ui, s)),
-                    );
+                    let bounds = scene_viewport
+                        .tilemap()
+                        .map(|m| m.size * m.tile_size)
+                        .unwrap_or(glam::UVec2::new(320, 240));
+                    scene_viewport.set_lighting(settings.and_then(|s| {
+                        crate::ui::lighting::frame_for_world(&self.tabs.ui, s, bounds)
+                    }));
                     Self::pre_render_scene_viewport(
                         scene_viewport,
                         project_path,

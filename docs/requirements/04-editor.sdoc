@@ -8610,6 +8610,22 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-013
 
+[REQUIREMENT]
+UID: EDIT-525
+STATUS: Draft
+TITLE: Try a scene atmosphere before saving
+STATEMENT: The editor shall preview layers, source rectangles, windbreaks and test gusts using the game clock, keeping preview time, solo, mute and pending weather conversion out of saved scenes.
+COMMENT: >>>
+**Check**  Preview a legacy rain scene, draw a source and cancel. Apply a conversion and undo it. Seek before and after a test gust and compare the same ticks with runtime.
+
+**Source**  `crates/toki-editor/src/ui/atmosphere/mod.rs#Panel`, `crates/toki-editor/src/ui/atmosphere/preview.rs#Cache`, `crates/toki-editor/src/ui/atmosphere/drag.rs#Drag`
+
+**Related tests**  `crates/toki-editor/src/ui/atmosphere/tests.rs#legacy_preview_lets_creators_draw_a_source_before_applying`, `crates/toki-editor/src/ui/atmosphere/tests.rs#legacy_conversion_is_atomic_and_undo_restores_weather`, `crates/toki-editor/src/ui/atmosphere/tests.rs#scrub_and_test_gust_match_runtime_without_modifying_scene`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-297
+
 [[/SECTION]]
 
 [[SECTION]]

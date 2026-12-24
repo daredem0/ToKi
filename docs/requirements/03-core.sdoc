@@ -973,6 +973,38 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-126
 
+[REQUIREMENT]
+UID: CORE-262
+STATUS: Draft
+TITLE: Share a seeded wind across layers
+STATEMENT: While the scene runs, the simulation shall apply a common history of wind displacement to responding layers, retaining displacement when the wind stops and delaying the response of heavy particles.
+COMMENT: >>>
+**Check**  Sample a single gust and compare the fine spark and cinder speeds at its end. Check for jumps as old fronts expire, the clock wraps and wind stops. Check that the gust leaves broad fog unchanged.
+
+**Source**  `crates/toki-core/src/atmosphere/flow.rs#Flow`, `crates/toki-core/src/atmosphere/response.rs#Grain`, `crates/toki-core/src/atmosphere/wind.rs#Wind`
+
+**Related tests**  `crates/toki-core/src/atmosphere/wind.rs#single_front_reproduces_measured_response_curve`, `crates/toki-core/src/atmosphere/flow.rs#wind_history_is_bounded_and_rain_never_jumps_even_at_wrap`, `crates/toki-core/src/atmosphere/flow.rs#pulses_arrive_in_order_and_have_no_effect_on_prevailing_fog`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-297
+
+[REQUIREMENT]
+UID: CORE-263
+STATUS: Draft
+TITLE: Apply atmosphere rules for one visit
+STATEMENT: The simulation shall apply Set and Reset to the targeted channel from its current level, keep an identical running fade on repeated commands, and restore authored levels on scene entry.
+COMMENT: >>>
+**Check**  Interrupt a fade, repeat it, disable one layer and restore it. Trigger a gust with wind off. Leave the room and return.
+
+**Source**  `crates/toki-core/src/atmosphere/state.rs#AtmosphereState`, `crates/toki-core/src/game/scene.rs#apply_prepared_scene_load`, `crates/toki-core/src/game/rules/commands.rs#apply_rule_commands`
+
+**Related tests**  `crates/toki-core/src/atmosphere/state.rs#repeated_fade_reaches_target_interrupt_starts_here_and_off_remembers`, `crates/toki-core/src/atmosphere/state.rs#a_gust_is_bounded_and_cancelled_when_wind_is_disabled`, `crates/toki-core/tests/rules.rs#atmosphere_rule_runs_in_daylight_and_resets_on_reentry`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-297
+
 [[/SECTION]]
 
 [[SECTION]]

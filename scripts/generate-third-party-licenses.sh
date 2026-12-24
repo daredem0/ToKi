@@ -14,5 +14,13 @@ fi
 # contained in upstream source trees. Keep output clean by default.
 LOG_LEVEL="${CARGO_ABOUT_LOG_LEVEL:-off}"
 
-cargo about -L "${LOG_LEVEL}" generate --locked about.hbs >THIRD_PARTY_LICENSES.md
+output="$(mktemp)"
+trap 'rm -f -- "$output"' EXIT
+cargo about -L "${LOG_LEVEL}" generate --locked about.hbs >"$output"
+# Vendored Watchtower motion is outside the Cargo dependency graph.
+{
+  printf '\n## Difficile Watchtower wind and embers\n\n'
+  cat crates/toki-core/src/atmosphere/LICENSE-DIFFICILE
+} >>"$output"
+cat "$output" >THIRD_PARTY_LICENSES.md
 echo "Wrote THIRD_PARTY_LICENSES.md"

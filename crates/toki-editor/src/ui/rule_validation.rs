@@ -127,6 +127,11 @@ impl ActionChoices<'_> {
         let mut issues = Vec::new();
         let out = &mut issues;
         match action {
+            Atmosphere(cmd) => {
+                if let Err(e) = cmd.validate() {
+                    out.push(e.to_string());
+                }
+            }
             Lighting {
                 target, command, ..
             } => {

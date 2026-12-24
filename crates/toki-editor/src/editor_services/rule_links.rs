@@ -356,7 +356,8 @@ impl Visitor<'_> {
                 self.links.flag_writes.insert(flag.clone());
                 self.direct_flag(flag);
             }
-            PlayMusic { .. }
+            Atmosphere(_)
+            | PlayMusic { .. }
             | PlaySound { .. }
             | SaveGame { .. }
             | LoadGame { .. }

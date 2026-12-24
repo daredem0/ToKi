@@ -682,3 +682,8 @@ fn check_rain_motion(before: &[bool], after: &[bool]) {
         "only {moved}/{drops} rain pixels fell between ticks"
     );
 }
+
+#[path = "gpu_rendering/atmosphere.rs"]
+mod atmosphere;
+#[path = "gpu_rendering/profile.rs"]
+mod profile;

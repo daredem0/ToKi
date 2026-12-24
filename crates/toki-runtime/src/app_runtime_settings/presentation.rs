@@ -36,6 +36,13 @@ impl App {
                 "Display Settings".to_string(),
                 self.display_overlay_entries(selected_index),
             ),
+            RuntimeMenuOverlay::Atmosphere { selected_index, .. } => (
+                "Atmosphere".to_string(),
+                super::overlay::atmosphere_entries(
+                    &self.launch_options.effective_lighting(),
+                    selected_index,
+                ),
+            ),
             RuntimeMenuOverlay::Graphics { selected_index } => (
                 "Graphics Settings".to_string(),
                 self.graphics_overlay_entries(selected_index),

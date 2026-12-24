@@ -87,6 +87,7 @@ pub mod timing;
 pub use flags::{FlagValue, GameFlags};
 pub use timing::{TimestepIterator, TimingSystem};
 
+pub mod atmosphere;
 pub mod entity;
 pub mod lighting;
 pub mod rules;

@@ -4,7 +4,8 @@ use crate::pipelines::TextureSource;
 use crate::sprite_batch_order::{append_ordered_draw_batch, OrderedDrawBatch};
 use crate::targets::{OffscreenTarget, RenderTarget};
 use crate::tilemap_batch_prep::{
-    prepare_tilemap_batches, TilemapBatchPrepContext, TilemapBatchPrepState,
+    prepare_tilemap_batches, render_tilemap_batches, TileDraw, TilemapBatchPrepContext,
+    TilemapBatchPrepState,
 };
 use crate::{
     DebugPipeline, PostProcessPipeline, RenderError, RenderPipeline, SpritePipeline,
@@ -113,8 +114,8 @@ pub struct SceneRenderer {
     format: wgpu::TextureFormat,
     clear_color: wgpu::Color,
     tilemap_pipelines_by_texture: PerFrameLruCache<std::path::PathBuf, TilemapPipeline>,
-    tilemap_batches_below: Vec<std::path::PathBuf>,
-    tilemap_batches_above: Vec<std::path::PathBuf>,
+    tilemap_batches_below: Vec<TileDraw>,
+    tilemap_batches_above: Vec<TileDraw>,
     sprite_pipeline: SpritePipeline,
     sprite_pipelines_by_texture: PerFrameLruCache<std::path::PathBuf, SpritePipeline>,
     sprite_draw_batches: Vec<OrderedDrawBatch<SceneSpriteBatchKey>>,
@@ -566,18 +567,6 @@ impl SceneRenderer {
         }
     }
 
-    fn render_tilemap_batch_list<'a>(
-        &'a self,
-        render_pass: &mut wgpu::RenderPass<'a>,
-        batch_keys: &[std::path::PathBuf],
-    ) {
-        for texture_key in batch_keys {
-            if let Some(pipeline) = self.tilemap_pipelines_by_texture.get(texture_key) {
-                pipeline.render_world(render_pass, self.lighting.resources());
-            }
-        }
-    }
-
     fn prepare_scene_pipelines(&mut self, scene_data: &SceneData) {
         self.prepare_tilemap_pipelines(scene_data);
         self.prepare_sprite_pipelines(scene_data);
@@ -620,14 +609,31 @@ impl SceneRenderer {
             });
 
             tracing::trace!("Rendering tilemap pipeline (below entities)");
-            self.render_tilemap_batch_list(&mut render_pass, &self.tilemap_batches_below);
+            render_tilemap_batches(
+                &mut render_pass,
+                &self.tilemap_pipelines_by_texture,
+                &self.tilemap_batches_below,
+                self.lighting.resources(),
+            );
             tracing::trace!("Rendering underlay pipeline");
             self.underlay_pipeline.render(&mut render_pass);
+            if let Some(lit) = lighting {
+                lit.particles(&mut render_pass, toki_core::atmosphere::Depth::Behind);
+            }
             tracing::trace!("Rendering sprite pipeline");
             self.render_sprite_batches(&mut render_pass);
-            tracing::trace!("Rendering overlay tilemap pipeline (above entities)");
-            self.render_tilemap_batch_list(&mut render_pass, &self.tilemap_batches_above);
             if let Some(lit) = lighting {
+                lit.particles(&mut render_pass, toki_core::atmosphere::Depth::Middle);
+            }
+            tracing::trace!("Rendering overlay tilemap pipeline (above entities)");
+            render_tilemap_batches(
+                &mut render_pass,
+                &self.tilemap_pipelines_by_texture,
+                &self.tilemap_batches_above,
+                self.lighting.resources(),
+            );
+            if let Some(lit) = lighting {
+                lit.particles(&mut render_pass, toki_core::atmosphere::Depth::Front);
                 drop(render_pass);
                 render_pass = lit.compose(&mut encoder, output, None);
             }

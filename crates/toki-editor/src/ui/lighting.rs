@@ -133,17 +133,23 @@ fn commit(editor: &mut EditorUI, data: SceneLighting) {
     );
 }
 
+#[cfg(test)]
 pub(crate) fn frame(editor: &EditorUI, settings: &LightingSettings) -> Option<LightingFrame> {
-    if !settings.enabled {
-        return None;
-    }
+    frame_for_world(editor, settings, glam::UVec2::new(320, 240))
+}
+
+pub(crate) fn frame_for_world(
+    editor: &EditorUI,
+    settings: &LightingSettings,
+    bounds: glam::UVec2,
+) -> Option<LightingFrame> {
     let scene = active(editor)?;
     let p = &editor.lighting;
     let preview = p.open && scene.name == p.room;
     if preview && p.original {
         return None;
     }
-    let mut state = VisualState::default();
+    let mut effect = None;
     let mut data = scene.lighting.as_ref();
     let mut prefs = LightingPreferences::default();
     if preview {
@@ -167,16 +173,20 @@ pub(crate) fn frame(editor: &EditorUI, settings: &LightingSettings) -> Option<Li
                     follow: false,
                 }
             };
-            state.apply(
-                &command,
-                None,
-                p.origin,
-                data.unwrap_or(&SceneLighting::default()),
-            );
+            effect = Some((command, p.origin));
         }
-        state.tick = p.tick;
     }
-    let mut f = state.frame(settings, &prefs, data, |id| {
+    let atmosphere = &editor.atmosphere;
+    let tick = atmosphere.preview_tick(scene, if preview { p.tick } else { 0 }, &mut prefs);
+    let mut cache = atmosphere.cache.borrow_mut();
+    let state = cache.sample(
+        tick,
+        atmosphere.preview_data(scene),
+        data,
+        effect,
+        atmosphere.test_gust(scene),
+    );
+    let mut f = state.frame_for_world(settings, &prefs, data, bounds, |id| {
         scene
             .get_entity(id)
             .filter(|e| e.rendering.visible)
@@ -285,7 +295,11 @@ impl Panel {
             if let Some(s) = &mut data.style {
                 choice(ui, "Style", s, Style::ALL);
             }
-            choice(ui, "Weather", &mut data.weather, Weather::ALL);
+            if scene.atmosphere.is_some() {
+                ui.small("Weather is managed in Atmosphere.");
+            } else {
+                choice(ui, "Weather", &mut data.weather, Weather::ALL);
+            }
             ui.add(
                 egui::DragValue::new(&mut data.day_ticks)
                     .prefix("Day length ")

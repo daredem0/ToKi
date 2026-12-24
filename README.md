@@ -17,7 +17,7 @@ The runtime is a generic interpreter: it reads JSON project data and a `.toki.pa
 
 ToKi targets small, self-contained pixel-art projects that want an integrated workflow for asset authoring, scene editing, map editing, runtime UI, and export — all from one tool. It is built as a modular Rust workspace and stays focused on retro-style top-down games rather than being a general-purpose engine.
 
-**Status:** ToKi is under active development. The core architecture and all major systems are in place and working. Some systems (lighting, tilemap layers, export pipeline) are still pending.
+ToKi is under active development. Try the [lighting and atmosphere demos](#lighting-and-atmosphere-demos) to see how the same gust of wind moves rain, leaves and embers.
 
 ---
 
@@ -28,6 +28,8 @@ ToKi targets small, self-contained pixel-art projects that want an integrated wo
 - Pixel-art runtime with configurable resolution, zoom, and optional frame limiting
 - Viewport modes: `AspectFit`, `IntegerScale`, `WindowFill` with live display-menu controls
 - Runtime post-processing: Game Boy palette, ordered-dither quantization, tint, brightness/saturation, vignette
+- Scene lighting with ambient and point lights, shadows, reflections and animated effects
+- Independent wind, rain, fog, leaves, embers and lightning with scene settings and rule actions
 - Project-level palette system with palette files, indexed atlas color-mode metadata, and palette conversion tooling
 - Animated sprite-atlas rendering and static object-sheet rendering with correct depth-sorted draw order
 - Tilemap rendering with chunk caching and camera-follow support
@@ -117,6 +119,34 @@ Press **E** to set sail, move with **WASD**, and press **E** during play to retr
 
 The [game authoring notes](docs/game-authoring-feedback.md) compare what worked well and what took extra effort while building these two examples.
 
+### Lighting and atmosphere demos
+
+| Hushport · Bellwake | Ashfall · Forest after a fire |
+| --- | --- |
+| ![Kip rings the bell in Hushport as rain and leaves cross the market](docs/images/atmosphere/hushport.png) | ![Embers rise from three smoldering stumps above a misty forest path](docs/images/atmosphere/ashfall.png) |
+| Press **Enter** twice to finish Iona's conversation, then **E** to ring the bell. The rain tilts first and the leaves follow. | Walk with **WASD** and press **E** to stir the ashes. Fine sparks race ahead of the heavier cinders while the fog drifts slowly. |
+
+From the repository root, build the runtime and generate the demos with Python 3.9 or newer. The script creates editable copies of Bellwake and Starfall Ferry plus a standalone Ashfall project. It leaves the original games untouched and refuses to overwrite an existing directory.
+
+```bash
+cargo build --locked -p toki-runtime
+python3 -B scripts/lighting_demo.py target/atmosphere-demo
+```
+
+Once `target/atmosphere-demo` exists, run either scene directly.
+
+```bash
+# Hushport
+target/debug/toki-runtime --project "$PWD/target/atmosphere-demo/Bellwake" --scene 01_Hushport --window-scale 2 --hide-stats
+
+# Ashfall
+target/debug/toki-runtime --project "$PWD/target/atmosphere-demo/Ashfall" --scene Ashfall --window-scale 2 --hide-stats
+```
+
+During play, open **F2 → Atmosphere**. Turn **Wind** off in Hushport to see the rain fall straight down, or turn **Embers** off in Ashfall to isolate the fog. Choose **Scene** to follow the scene's rules again.
+
+To experiment, open a generated project in the editor and select **Scene Viewport → Atmosphere → Test gust**. The [authoring guide](docs/game-authoring.md#add-atmosphere-to-a-scene) covers particle sources, windbreaks and rule actions. The generated projects also include [lighting demos in Glassworks and Two Bells](docs/game-authoring.md#try-it-in-hushport-and-ashfall).
+
 ### Using `just` (recommended)
 ```bash
 just help
@@ -191,7 +221,7 @@ cargo llvm-cov -p toki-core --open
 cargo install cargo-deny
 cargo deny check licenses
 cargo install cargo-about
-cargo about generate --locked about.hbs > THIRD_PARTY_LICENSES.md
+./scripts/generate-third-party-licenses.sh
 cargo install cargo-release
 cargo release 0.2.5 --workspace --no-publish
 cargo release 0.2.5 --workspace --no-publish --execute
@@ -204,6 +234,7 @@ cargo release 0.2.5 --workspace --no-publish --execute
 - `W` / `A` / `S` / `D`: Move player
 - `Space`: Trigger primary action
 - `Escape`: Open or close the runtime menu / dialog flow
+- `F2` opens Graphics for projects that use lighting or atmosphere
 - `F3`: Toggle in-window performance HUD text
 - `F4`: Toggle collision debug rendering
 - `F7`: Toggle console performance log output
@@ -251,8 +282,6 @@ Work is organized into phases. Phases 1 (Playable Narrative Game), 3.1 (In-Game 
 - Multiple tilemap layers (`ground`, `detail`, `above_entity`, `collision_only`)
 - Auto-tiling (4-bit and 8-bit bitmask rules)
 - Animated tiles with frame sequences
-- Ambient lighting and point lights (optional, additive layer)
-- Light occlusion and shadow casting
 - Particle system with emitter presets
 
 **Phase 3 (remaining) — Deeper Authoring Without Code**

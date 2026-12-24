@@ -601,6 +601,7 @@ pub enum RuleSpawnEntityType {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum RuleAction {
+    Atmosphere(crate::atmosphere::AtmosphereCommand),
     Lighting {
         #[serde(default)]
         target: Option<RuleTarget>,

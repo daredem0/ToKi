@@ -41,7 +41,10 @@ impl Observation {
             "Skipped • earlier command won".into()
         } else if let Some(id) = self.missing {
             format!("Skipped • unresolved target #{id}")
-        } else if matches!(command, RuleCommand::Lighting(..)) {
+        } else if matches!(
+            command,
+            RuleCommand::Lighting(..) | RuleCommand::Atmosphere(_)
+        ) {
             service.runtime.visuals.inspection()
         } else if let Some(old) = self.value {
             let new = observe_value(

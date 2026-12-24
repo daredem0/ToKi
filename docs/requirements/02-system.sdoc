@@ -4670,6 +4670,26 @@ RELATIONS:
   VALUE: NEED-033
 
 [REQUIREMENT]
+UID: SYS-297
+STATUS: Draft
+TITLE: Control the atmosphere of a scene
+STATEMENT: ToKi shall let a creator switch wind, rain, fog, leaves, embers and automatic lightning independently in each scene, including scenes without lighting.
+COMMENT: >>>
+**Check**  Try every combination of the five weather and particle layers in daylight. Add lightning by itself. Compare a scene with its exported copy at the same tick.
+
+**Source**  `crates/toki-core/src/atmosphere/settings.rs#Atmosphere`, `crates/toki-core/src/lighting/visual.rs#frame_for_world`
+
+**Related tests**  `crates/toki-core/tests/atmosphere.rs#each_combination_produces_only_the_selected_layers_in_daylight`, `crates/toki-core/tests/atmosphere.rs#lightning_alone_returns_to_direct_rendering_between_flashes`, `crates/toki-editor/src/project/export_tests.rs#the_atmosphere_showcases_match_after_export_and_relocation`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: NEED-012
+- TYPE: Parent
+  VALUE: NEED-022
+- TYPE: Parent
+  VALUE: NEED-038
+
+[REQUIREMENT]
 UID: SYS-241
 STATUS: Draft
 TITLE: Reduce a frame to a palette

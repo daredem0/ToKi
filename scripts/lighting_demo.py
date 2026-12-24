@@ -1,8 +1,12 @@
-"""Create lit copies of the example games in a new directory."""
+"""Create the lighting and atmosphere demos in a new directory."""
 import argparse
 import json
 from pathlib import Path
 import shutil
+
+from ashfall import create_forest
+
+GUST = {"Atmosphere": {"Gust": {"strength": 65, "ticks": 84}}}
 
 
 def effect(target, name, channel="spell"):
@@ -14,8 +18,17 @@ def effect(target, name, channel="spell"):
 
 
 def port(scene, rules):
+    scene["atmosphere"] = {
+        "seed": 28,
+        "wind": {"enabled": True, "direction": "left", "strength": 52, "gustiness": 68,
+                 "windbreaks": [{"position": [228, 39], "size": [48, 50]}]},
+        "rain": {"enabled": True, "density": 100, "wind_response": 85},
+        "leaves": {"enabled": True, "amount": 36, "wind_response": 93,
+                   "sources": [{"position": [272, 27], "size": [49, 26]},
+                               {"position": [181, 39], "size": [34, 30]},
+                               {"position": [317, 63], "size": [20, 72]}]},
+    }
     scene["lighting"] = {
-        "weather": "rain",
         "lights": [
             {"id": "grove_lamp", "group": "lamps", "position": [40, 160],
              "radius": 56, "motion": "flicker", "intensity": 1.65},
@@ -37,6 +50,7 @@ def port(scene, rules):
             ],
         }],
         "paint": [
+            {"material": "unlit", "position": [0, 0], "size": [320, 19]},
             {"material": "water", "position": [0, 211], "size": [320, 12]},
             {"material": "unlit", "position": [0, 223], "size": [320, 17]},
             {"material": "unlit", "position": [6, 112], "size": [46, 13]},
@@ -51,7 +65,7 @@ def port(scene, rules):
         "actions": [{"Lighting": {"target": "Player", "command": {
             "PlayTimeline": {"timeline": "harbor_bell", "channel": "bell",
                              "follow": False, "stack": False}
-        }}}],
+        }}}, GUST],
     })
 
 
@@ -94,6 +108,8 @@ def create(destination):
             edit(scene, {r["id"]: r for r in scene["rules"]["rules"]})
             path.write_text(json.dumps(scene, ensure_ascii=False, indent=2) + "\n",
                             encoding="utf-8")
+
+    create_forest(destination / "Ashfall", root / "Bellwake", GUST)
 
 
 if __name__ == "__main__":

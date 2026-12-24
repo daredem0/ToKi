@@ -49,6 +49,7 @@ pub struct LightingSettings {
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(default)]
 pub struct LightingPreferences {
+    pub suppressed: [bool; crate::atmosphere::Channel::ALL.len()],
     pub quality: Option<Quality>,
     pub effects: Effects,
     pub reduce_flashes: bool,
@@ -58,6 +59,7 @@ pub struct LightingPreferences {
 impl Default for LightingPreferences {
     fn default() -> Self {
         Self {
+            suppressed: Default::default(),
             quality: None,
             effects: Effects::Full,
             reduce_flashes: false,
@@ -118,8 +120,15 @@ impl LightingSettings {
         self == &Self::default()
     }
     pub fn resolve(&self, p: &LightingPreferences) -> Option<Limits> {
+        if !self.enabled {
+            return None;
+        }
+        self.visual_limits(p)
+    }
+
+    fn visual_limits(&self, p: &LightingPreferences) -> Option<Limits> {
         let quality = p.quality.unwrap_or(self.quality);
-        if !self.enabled || quality == Quality::Off {
+        if quality == Quality::Off {
             return None;
         }
         let effects = match p.effects {

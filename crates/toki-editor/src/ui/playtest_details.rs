@@ -9,6 +9,20 @@ use toki_core::{
     Scene,
 };
 
+fn atmosphere_reason(reason: toki_core::atmosphere::HiddenBy) -> &'static str {
+    use toki_core::atmosphere::HiddenBy;
+    match reason {
+        HiddenBy::Scene => "Off in the scene",
+        HiddenBy::Rule => "Disabled by a rule",
+        HiddenBy::Player => "Hidden in F2 → Atmosphere",
+        HiddenBy::Quality => "Lighting quality is Off",
+        HiddenBy::Effects => "Effects are Off",
+        HiddenBy::Particles => "Particle budget is zero",
+        HiddenBy::ReducedFlashes => "Reduce flashes is on",
+        HiddenBy::ColdEmbers => "Ember heat is zero",
+    }
+}
+
 #[test]
 fn the_trace_explains_the_requirement_in_the_terms_on_the_map() {
     let room: Scene = serde_json::from_str(include_str!(
@@ -118,6 +132,20 @@ impl PlaytestPanel {
                 ui.visuals().warn_fg_color
             };
             ui.colored_label(color, &report.message);
+        }
+        if !report.atmosphere.is_empty() {
+            ui.collapsing("Atmosphere", |ui| {
+                for status in &report.atmosphere {
+                    ui.horizontal(|ui| {
+                        ui.label(format!("{:?}", status.channel));
+                        if let Some(reason) = status.reason {
+                            ui.small(atmosphere_reason(reason));
+                        } else {
+                            ui.strong(format!("{}%", status.percent));
+                        }
+                    });
+                }
+            });
         }
         if !report.checkpoints.is_empty() {
             ui.small(format!("Checkpoints {:?}", report.checkpoints));

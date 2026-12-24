@@ -50,6 +50,7 @@ pub fn animation_state_options() -> [AnimationState; 15] {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, EnumIter)]
 pub enum RuleActionEditorKind {
     Lighting,
+    Atmosphere,
     PlaySound,
     PlayMusic,
     PlayAnimation,
@@ -116,6 +117,7 @@ pub enum RuleTriggerEditorKind {
 pub fn rule_action_kind(action: &RuleAction) -> RuleActionEditorKind {
     match action {
         RuleAction::PlaySound { .. } => RuleActionEditorKind::PlaySound,
+        RuleAction::Atmosphere(_) => RuleActionEditorKind::Atmosphere,
         RuleAction::Lighting { .. } => RuleActionEditorKind::Lighting,
         RuleAction::PlayMusic { .. } => RuleActionEditorKind::PlayMusic,
         RuleAction::PlayAnimation { .. } => RuleActionEditorKind::PlayAnimation,
@@ -144,6 +146,7 @@ pub fn rule_action_kind(action: &RuleAction) -> RuleActionEditorKind {
 pub fn rule_action_kind_label(kind: RuleActionEditorKind) -> &'static str {
     match kind {
         RuleActionEditorKind::PlaySound => "PlaySound",
+        RuleActionEditorKind::Atmosphere => "Atmosphere",
         RuleActionEditorKind::Lighting => "Lighting",
         RuleActionEditorKind::PlayMusic => "PlayMusic",
         RuleActionEditorKind::PlayAnimation => "PlayAnimation",
@@ -175,6 +178,9 @@ pub fn default_rule_action(kind: RuleActionEditorKind) -> RuleAction {
             channel: RuleSoundChannel::Movement,
             sound_id: "sfx_placeholder".to_string(),
         },
+        RuleActionEditorKind::Atmosphere => {
+            RuleAction::Atmosphere(crate::ui::atmosphere::default_command())
+        }
         RuleActionEditorKind::Lighting => RuleAction::Lighting {
             target: Some(RuleTarget::Player),
             position: [0; 2],

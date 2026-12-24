@@ -422,6 +422,22 @@ fn lighting_survives_relocated_pack_and_runtime_reader() {
         }],
         ..Default::default()
     });
+    scene.atmosphere = Some(
+        serde_json::from_str(
+            r#"{
+        "seed":17, "wind":{"enabled":true}, "embers":{"enabled":true,
+        "sources":[{"position":[20,80],"size":[8,4]}]}
+    }"#,
+        )
+        .unwrap(),
+    );
+    scene.rules = serde_json::from_str(
+        r#"{"rules":[{
+        "id":"wind","trigger":{"OnKey":{"key":"Interact"}},
+        "actions":[{"Atmosphere":{"Gust":{"strength":65,"ticks":84}}}]
+    }]}"#,
+    )
+    .unwrap();
     source.write("scenes/pier.json", serde_json::to_string(&scene).unwrap());
     let binary = TestProjectBuilder::runtime_binary(temp.path());
     let bundle = export_hybrid_bundle(&project, &binary, temp.path(), Some("pier"), 0).unwrap();
@@ -437,12 +453,10 @@ fn lighting_survives_relocated_pack_and_runtime_reader() {
             .lighting
             .enabled
     );
-    assert_eq!(
-        load_scene_from_path(&unpack.join("scenes/pier.json"))
-            .unwrap()
-            .lighting,
-        scene.lighting
-    );
+    let loaded = load_scene_from_path(&unpack.join("scenes/pier.json")).unwrap();
+    assert_eq!(loaded.lighting, scene.lighting);
+    assert_eq!(loaded.atmosphere, scene.atmosphere);
+    assert_eq!(loaded.rules, scene.rules);
 }
 
 fn unpack_for_test(path: &std::path::Path, unpack: &std::path::Path) {
@@ -543,4 +557,55 @@ fn play_linked_penalty(path: &std::path::Path) {
         tick(&mut game);
     }
     assert_eq!(game.flag("retries"), Some(&toki_core::FlagValue::Int(7)));
+}
+
+#[test]
+fn the_atmosphere_showcases_match_after_export_and_relocation() {
+    use crate::project::ProjectManager;
+    let temp = tempfile::tempdir().unwrap();
+    let demos = temp.path().join("demos");
+    let script =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scripts/lighting_demo.py");
+    let python = if cfg!(windows) { "python" } else { "python3" };
+    assert!(std::process::Command::new(python)
+        .arg("-B")
+        .arg(script)
+        .arg(&demos)
+        .status()
+        .unwrap()
+        .success());
+    let runtime = TestProjectBuilder::runtime_binary(temp.path());
+    for (game, scene) in [("Ashfall", "Ashfall"), ("Bellwake", "01_Hushport")] {
+        let root = demos.join(game);
+        let mut manager = ProjectManager::new();
+        manager.open_project(root.clone()).unwrap();
+        let project = manager.current_project.as_ref().unwrap();
+        let bundle = export_hybrid_bundle(project, &runtime, temp.path(), Some(scene), 0).unwrap();
+        let moved = temp.path().join(format!("relocated {game}"));
+        fs::rename(bundle, &moved).unwrap();
+        let mount = temp.path().join(game);
+        unpack_for_test(&moved.join("game.toki.pak"), &mount);
+        let original = sample_gust(&root, scene);
+        let exported = sample_gust(&mount, scene);
+        assert!(!exported.atmosphere.particles.is_empty());
+        assert_eq!(original, exported, "{game}");
+    }
+}
+
+fn sample_gust(root: &std::path::Path, scene: &str) -> toki_core::lighting::LightingFrame {
+    use crate::test_support::{run_scene, simulation_tick};
+    use toki_core::{game::InputSystem, InputKey};
+    let mut game = run_scene(root, scene, "kip.json");
+    let tick = simulation_tick(root, scene);
+    let settings = toki_core::project_assets::load_runtime_settings(root)
+        .unwrap()
+        .unwrap()
+        .lighting;
+    InputSystem::handle_key_press(game.runtime_mut(), InputKey::Interact);
+    tick(&mut game);
+    InputSystem::handle_key_release(game.runtime_mut(), InputKey::Interact);
+    for _ in 0..42 {
+        tick(&mut game);
+    }
+    game.lighting_frame(&settings, &Default::default()).unwrap()
 }
