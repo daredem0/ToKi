@@ -304,6 +304,12 @@ fn hushport_forecast_hides_on_exit_and_restarts_at_dawn_on_return() {
 
 fn check_weather(second: i32, frame: &LightingFrame) {
     let air = &frame.atmosphere;
+    assert!(
+        !air.particles
+            .iter()
+            .any(|p| matches!(p.kind, ParticleKind::Spark { .. })),
+        "unexpected embers in Hushport at second {second}"
+    );
     let day = match second {
         0 | 4 | 10 => DayPart::Morning,
         18 | 25 => DayPart::Lunchtime,
@@ -321,13 +327,7 @@ fn check_weather(second: i32, frame: &LightingFrame) {
             .any(|p| matches!(p.kind, ParticleKind::Leaf { .. }))),
         25 => assert!(air.clouds.is_some() && air.rain.is_none()),
         32 | 37 | 45 => assert!(air.clouds.is_some() && air.rain.is_some()),
-        54 => {
-            assert!(air.clouds.is_none() && air.rain.is_none());
-            assert!(air
-                .particles
-                .iter()
-                .any(|p| matches!(p.kind, ParticleKind::Spark { .. })));
-        }
+        54 => assert!(air.clouds.is_none() && air.rain.is_none()),
         _ => unreachable!(),
     }
 }

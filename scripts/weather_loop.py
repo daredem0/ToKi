@@ -66,10 +66,10 @@ def timeline():
         (46, "clearing", [forecast("night", "Clearing"),
                           atmosphere("Set", channel="thunder", enabled=False),
                           *layers(4, rain=0, clouds=0, fog=0, wind=25)]),
-        (50, "lanterns", [forecast("night", "Lantern sparks"), *layers(2, embers=52)]),
+        (50, "clear_night", [forecast("night", "Clear skies")]),
         (56, "dawn", [forecast("morning", "Sea mist"), lamps(DAWN_LAMPS, 4),
                       atmosphere("ResetTime", fade_ticks=4 * HZ),
-                      *layers(4, embers=0, wind=BREEZE, fog=MIST)]),
+                      *layers(4, wind=BREEZE, fog=MIST)]),
     ]
 
 
@@ -152,9 +152,6 @@ def add_weather_loop(project, scene, rules):
         "clouds": {"shadow": 58, "softness": 54},
         "storm": {"frequency": 0, "rumble": False},
         "lightning": {"enabled": True, "strength": 85},
-        "embers": {"ambient": 0, "wind_response": 50, "cinders": 52,
-                   "sources": [{"position": [x - 2, y - 2], "size": [5, 5]}
-                               for x, y in LANTERNS.values()]},
     })
     # Keep inventory, conversations, the bell and all exits available during play.
     rules["first_day"]["actions"] = [a for a in rules["first_day"]["actions"] if "StartDialog" not in a]

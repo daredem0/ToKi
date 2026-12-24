@@ -189,6 +189,20 @@ Walk through the clearing with **WASD** and press **E** to stir the embers. Fine
 | Bellwake · 05_Glassworks | The marker charges at pulse 93. At 144 a bolt replaces the charge at the marked position. The original guard, hit and death rules still control the fight. |
 | Starfall Ferry · 03_TwoBells | Each star sparkles where it was collected. The sail gets its own ring when the boat changes. |
 
+### Watch one minute in Hushport
+
+Generate a separate copy of Bellwake to watch a full day of weather without ringing the bell or starting a conversation.
+
+```sh
+loop=$(mktemp -d)/weather-loop
+python3 -B scripts/lighting_demo.py --weather-loop "$loop"
+target/debug/toki-runtime --project "$loop/Bellwake" --scene 01_Hushport --hide-stats --window-scale 2
+```
+
+The forecast strip shows the current conditions and elapsed time. Watch the mist lift, leaves blow across the square and clouds gather. At 28 seconds the rain starts. At 38 seconds lightning flashes. By 50 seconds the sky has cleared and the lanterns light the harbor. Morning mist returns at 56 seconds. The loop repeats without reloading the scene, so you can keep walking with **WASD**.
+
+To change the sequence, open `01_Hushport` in the editor and search the scene rules for `weather_`. The `weather_clock` rule counts 60 ticks per second. For example, edit `weather_squall` to change how hard the wind blows during the downpour.
+
 ### Author a look
 
 1. Enable world lighting under **Project → Display → Lighting**. Choose a default style and quality. **Palette** limits the world to the style's four colours or a custom palette of 4, 8, 16, 32, 64 or 256 colours. The existing whole-frame filter can still change colours after this step.
