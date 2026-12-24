@@ -276,6 +276,9 @@ impl Panel {
         };
         ui.checkbox(&mut data.lightning.enabled, "Lightning");
         percent(ui, "Flash strength", &mut data.lightning.strength);
+        if data.lightning.enabled {
+            ui.small("Lightning lights the landscape. Enable a sky bank under Clouds to see flashes and forks inside the clouds.");
+        }
         ui.checkbox(&mut storm.rumble, "Rumble");
         if storm.rumble {
             percent(ui, "Volume", &mut storm.gain);

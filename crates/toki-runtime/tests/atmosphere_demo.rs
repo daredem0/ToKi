@@ -138,6 +138,29 @@ fn walk(root: &Path, gust: bool, prefs: &LightingPreferences) -> (LightingFrame,
 }
 
 #[test]
+fn hushport_lanterns_match_the_four_painted_wicks() {
+    let dir = tempfile::tempdir().unwrap();
+    for mode in ["--weather", "--weather-loop"] {
+        let dest = dir.path().join(mode);
+        generate(&dest, &[mode]);
+        let port = load_scene_from_path(&dest.join("Bellwake/scenes/01_Hushport.json")).unwrap();
+        let lamps = port.lighting.unwrap().lights;
+        let mut positions: Vec<_> = lamps.iter().map(|lamp| lamp.position).collect();
+        positions.sort();
+        assert_eq!(
+            positions,
+            [[49, 107], [49, 158], [271, 107], [271, 158]],
+            "{mode}"
+        );
+        for lamp in lamps {
+            assert_eq!(lamp.group, "lamps");
+            assert_eq!(lamp.preset, toki_core::lighting::Preset::WarmLantern);
+            assert!(lamp.radius <= 32., "keep spill within two tiles");
+        }
+    }
+}
+
+#[test]
 fn weather_variant_previews_afternoon_and_a_dry_storm_without_changing_gameplay() {
     let dir = tempfile::tempdir().unwrap();
     let dest = dir.path().join("weather");
@@ -255,7 +278,17 @@ fn hushport_weather_loop_runs_unattended_and_repeats_every_3600_ticks() {
         }
         if phase == 38 * 60 + 4 || phase == 44 * 60 + 4 {
             let frame = tour.frame();
-            assert!(frame.atmosphere.flash.is_some());
+            // Hushport looks down onto roofs and streets. Neither strike should
+            // draw a bolt across the actors, even when the seed rolls a fork.
+            assert!(frame.atmosphere.flash.unwrap().fork.is_none());
+            assert!(frame
+                .lights
+                .iter()
+                .any(|light| light.shape == toki_core::lighting::Shape::Sun));
+            assert!(frame
+                .lights
+                .iter()
+                .all(|light| light.shape != toki_core::lighting::Shape::Line));
             let reduced = LightingPreferences {
                 reduce_flashes: true,
                 ..Default::default()
@@ -319,7 +352,18 @@ fn check_weather(second: i32, frame: &LightingFrame) {
     };
     assert_eq!(frame.ambient, daylight_at(day.minute()), "second {second}");
     match second {
-        0 | 4 => assert!(air.fog.is_some() && air.rain.is_none()),
+        0 | 4 => {
+            let mist = air.fog.unwrap();
+            assert!(
+                mist.top >= 90. && mist.density <= 0.4,
+                "keep the market readable"
+            );
+            assert!(
+                mist.top + mist.height >= 223.,
+                "carry the mist to the water"
+            );
+            assert!(air.rain.is_none());
+        }
         10 => assert!(air.is_empty()),
         18 => assert!(air
             .particles

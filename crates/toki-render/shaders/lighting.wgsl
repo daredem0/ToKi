@@ -82,5 +82,7 @@ fn attenuation(p:vec2f,l:Lamp)->f32{
     }
     if d>=radius || strength==0. {return 0.;}
     if l.params.y>0. && blocked(p,ray){return 0.;}
-    return strength*(1.-smoothstep(1.-l.params.x,1.,d/radius));
+    let t=d/radius;
+    let edge=1.-smoothstep(1.-l.params.x,1.,t);
+    return strength*edge/(1.+l.params.w*t*t);
 }

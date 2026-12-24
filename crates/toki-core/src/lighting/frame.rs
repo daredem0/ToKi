@@ -49,6 +49,8 @@ pub struct Sample {
     pub angle: f32,
     pub direction: f32,
     pub softness: f32,
+    /// Quadratic attenuation in units of the light's radius. Zero keeps only the soft edge.
+    pub falloff: f32,
     pub priority: u8,
     pub shadows: bool,
     pub glow: f32,
@@ -66,6 +68,7 @@ impl Sample {
             angle: light.angle,
             direction: light.direction,
             softness: light.softness,
+            falloff: 0.,
             priority: light
                 .priority
                 .saturating_add(u8::from(light.attachment.is_some())),

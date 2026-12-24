@@ -184,7 +184,7 @@ Walk through the clearing with **WASD** and press **E** to stir the embers. Fine
 
 | Scene | What to check |
 | --- | --- |
-| Bellwake · 01_Hushport | The lamps overlap. Switch off Wind to straighten the rain, or switch off Rain to see leaves on their own. |
+| Bellwake · 01_Hushport | Four lanterns mark the two bridges. Switch off Wind to straighten the rain, or switch off Rain to see leaves on their own. |
 | Ashfall · Ashfall | Sparks rise from three stumps. Check how the foreground trunks hide some flights, then try hiding Fog on its own. |
 | Bellwake · 05_Glassworks | The marker charges at pulse 93. At 144 a bolt replaces the charge at the marked position. The original guard, hit and death rules still control the fight. |
 | Starfall Ferry · 03_TwoBells | Each star sparkles where it was collected. The sail gets its own ring when the boat changes. |
@@ -199,7 +199,7 @@ python3 -B scripts/lighting_demo.py --weather-loop "$loop"
 target/debug/toki-runtime --project "$loop/Bellwake" --scene 01_Hushport --hide-stats --window-scale 2
 ```
 
-The forecast strip shows the current conditions and elapsed time. Watch the mist lift, leaves blow across the square and clouds gather. At 28 seconds the rain starts. At 38 seconds lightning flashes. By 50 seconds the sky has cleared and the lanterns light the harbor. Morning mist returns at 56 seconds. The loop repeats without reloading the scene, so you can keep walking with **WASD**.
+The forecast strip shows the current conditions and elapsed time. Watch the mist lift, leaves blow across the square and clouds gather. At 28 seconds the rain starts. At 38 seconds lightning flashes. By 50 seconds the sky has cleared and the four lanterns light the bridge entrances. Morning mist returns at 56 seconds. The loop repeats without reloading the scene, so you can keep walking with **WASD**.
 
 To change the sequence, open `01_Hushport` in the editor and search the scene rules for `weather_`. The `weather_clock` rule counts 60 ticks per second. For example, edit `weather_squall` to change how hard the wind blows during the downpour.
 
@@ -207,7 +207,7 @@ To change the sequence, open `01_Hushport` in the editor and search the scene ru
 
 1. Enable world lighting under **Project → Display → Lighting**. Choose a default style and quality. **Palette** limits the world to the style's four colours or a custom palette of 4, 8, 16, 32, 64 or 256 colours. The existing whole-frame filter can still change colours after this step.
 2. Select the scene, then open **Lighting** in the scene viewport. **Environment** controls ambient colour and strength. Follow **Weather & Daylight** to set time and weather.
-3. In **Lamps**, click empty space to place a lamp. Drag the centre to move the lamp and the handle on the right to resize it. Adjust softness to shape the edge. **Duplicate lamp** copies its settings and nudges the copy eight pixels along each axis. For a line, X and Y are endpoint offsets. For a rectangle they are half extents. A ring uses Width for the band. **Reset colour** follows the preset again.
+3. In **Lamps**, click empty space to place a lamp. Drag the centre to move the lamp and the handle on the right to resize it. Adjust softness to shape the edge. For a **Warm Lantern** point light, radius sets the outer limit. Most light stays close to the wick. Setting a custom colour switches back to the standard soft edge. **Duplicate lamp** copies its settings and nudges the copy eight pixels along each axis. For a line, X and Y are endpoint offsets. For a rectangle they are half extents. A ring uses Width for the band. **Reset colour** follows the preset again.
 4. To carry a lamp, select an entity before opening the tool, then attach the lamp. X and Y now give offsets from the entity centre. For a player created on entry, use an **OnStart** rule with **Lighting → Set entity light → Player**.
 5. In **Paint**, choose terrain, sprites or both. Drag a rectangle across as many tiles as needed. Paint applies to that world location, including objects moving through it. Later rectangles take precedence. Erase removes the top rectangle at the click. A scene holds up to 128 regions. Use the **Materials** and **LightMap** preview views to check the result.
 6. **Loop**, the scrubber, preview quality and **Original** only affect the editor view. Close the window to resume ordinary selection. Undo and redo operate on authored scene edits.
@@ -220,6 +220,8 @@ Open **Scene Viewport → Weather & Daylight**, or select a scene and follow the
 
 **Morning**, **Lunchtime**, **Afternoon** and **Night** hold a fixed time until a rule changes it. Choose **Use existing lighting** for interiors or the original scene lighting. An older day cycle continues unchanged until you explicitly apply a fixed time. The old cycle stays available when you switch back. **Rule fade** is the default duration for time changes during play.
 
+Morning starts dim and warm even with fog off. Lunchtime shows the scene at its base brightness. Afternoon warms the light, and Night leaves a faint blue fill at about 3% of noon’s luminance. Fog follows the ambient light. Preview Night with the player away from lamps to check the route, then use local lights to guide the eye toward doors or landmarks.
+
 | Layer | What to adjust |
 | --- | --- |
 | Wind | Drag the arrow to point left or right. Set typical speed from 0 to 100%. The graph shows signed velocity and the average absolute speed in world pixels per second. Open **Advanced wind** for gustiness, squall frequency, squall strength and the scene seed. Draw windbreaks on trees or buildings. |
@@ -228,7 +230,9 @@ Open **Scene Viewport → Weather & Daylight**, or select a scene and follow the
 | Leaves | Choose a green or autumn palette, amount, flutter, fall speed, wind response and depth. |
 | Embers | Adjust amount, heat, ambient share, cinders, depth and wind response. Enable glints to let nearby hot cinders catch water or metal paint. |
 | Clouds | Set cover, shadow strength, softness and wind response. Shadows move with the prevailing wind. Enable the cloud bank and set a world rectangle to show clouds over a sky or moon. |
-| Thunder | Choose strike frequency. At 0%, only **Trigger strike** and **Test strike** start a strike. Enable Lightning for sheet flashes and occasional forks, Rumble for delayed audio, or both. Rain and clouds are independent. |
+| Thunder | Choose strike frequency. At 0%, only **Trigger strike** and **Test strike** start a strike. Enable Lightning to light the landscape, Rumble for delayed audio, or both. Rain and clouds are independent. |
+
+For a top-down scene like Hushport, leave **Show a cloud bank in the sky** off. Lightning briefly lights the terrain and actors from above. For a scene with visible sky like Ashfall, enable the bank under **Clouds** and fit its rectangle to the sky in world pixels. Use **Test strike** to see light spread through the folds. Occasional forks appear only inside the bank.
 
 With **Leaves** or **Embers** selected, choose **Draw source** and drag a rectangle on the map. Drag a region to move it or its bottom right corner to resize it. **Esc** cancels a drag. Use up to 64 rectangles per layer in world pixels, each at least one pixel wide and tall. Without sources, leaves enter from above and embers rise from scattered ground points. Mixed depth assigns each flight a fixed position behind sprites, in front of sprites but behind foreground tiles, or in front of both.
 

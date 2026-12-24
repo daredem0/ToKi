@@ -36,10 +36,12 @@ impl DayPart {
 
     fn tint(self) -> [f32; 3] {
         match self {
-            Self::Morning => [1.04, 0.87, 0.76],
+            // Linear-light exposures. Keep the warm dawn distinct from both
+            // neutral noon and the brighter amber light of the afternoon.
+            Self::Morning => [0.56, 0.38, 0.36],
             Self::Lunchtime => [1.; 3],
             Self::Afternoon => [1.05, 0.69, 0.47],
-            Self::Night => [0.24, 0.33, 0.54],
+            Self::Night => [0.015, 0.028, 0.085],
         }
     }
 }

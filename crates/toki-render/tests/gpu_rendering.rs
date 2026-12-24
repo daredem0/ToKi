@@ -474,7 +474,7 @@ fn lighting_shades_world_preserves_unlit_paint_and_locks_palette() {
         enabled: true,
         ..Default::default()
     };
-    let lighting = SceneLighting {
+    let mut lighting = SceneLighting {
         ambient: Some(Ambient {
             intensity: 0.,
             ..Default::default()
@@ -500,6 +500,21 @@ fn lighting_shades_world_preserves_unlit_paint_and_locks_palette() {
     assert!(pixel(&lit, 10) > 225);
     assert_eq!(pixel(&lit, 15), 0);
     assert_eq!(pixel(&lit, 17), 255);
+    // At half range the wick should cast a dim pool, even on a white surface.
+    lighting.lights[0].radius = 10.;
+    let mut render_lamp = |scene: &SceneLighting| {
+        draw(VisualState::default().frame(&settings, &Default::default(), Some(scene), |_| None))
+    };
+    let pool = render_lamp(&lighting);
+    assert!(pixel(&pool, 10) > 225);
+    assert!(
+        (45..105).contains(&pixel(&pool, 15)),
+        "{}",
+        pixel(&pool, 15)
+    );
+    // A custom colour still uses the artist's original soft edge.
+    lighting.lights[0].color = Some(Preset::WarmLantern.color());
+    assert!(pixel(&render_lamp(&lighting), 15) > 160);
     frame.palette = Style::Woodblock.palette();
     let locked = draw(Some(frame.clone()));
     assert!(locked

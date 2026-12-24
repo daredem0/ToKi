@@ -419,18 +419,17 @@ fn daylight_fog_does_not_turn_on_emissive_or_reflective_lighting() {
     assert_ne!(&pixels[48 * 256..48 * 256 + 4], first);
 }
 
-#[test]
-fn cloud_bank_is_world_anchored_and_respects_the_sky_and_unlit_regions() {
-    use toki_core::{atmosphere::*, lighting::*};
+fn atmosphere_renderer() -> Option<impl FnMut(toki_core::lighting::LightingFrame, f32) -> Vec<u8>> {
+    use toki_core::lighting::LightingFrame;
     let Some((device, queue)) = create_device_and_queue() else {
         assert!(std::env::var_os("TOKI_REQUIRE_GPU").is_none(), "no adapter");
-        return;
+        return None;
     };
     let format = wgpu::TextureFormat::Rgba8UnormSrgb;
     let mut renderer =
         SceneRenderer::new(device.clone(), queue.clone(), format, None, None).unwrap();
     let mut target = OffscreenTarget::new(&device, (64, 64), format).unwrap();
-    let mut draw = |frame: LightingFrame, x: f32| {
+    Some(move |frame: LightingFrame, x: f32| {
         renderer.set_lighting(Some(frame));
         renderer
             .render_scene_with_projection(
@@ -440,6 +439,104 @@ fn cloud_bank_is_world_anchored_and_respects_the_sky_and_unlit_regions() {
             )
             .unwrap();
         read_pixels(&device, &queue, &target)
+    })
+}
+
+#[test]
+fn fog_follows_daylight_instead_of_glowing_at_night() {
+    use toki_core::{
+        atmosphere::Atmosphere,
+        environment::{DayPart, Daylight},
+        lighting::VisualState,
+    };
+    let Some(mut draw) = atmosphere_renderer() else {
+        return;
+    };
+    let mut render = |time| {
+        let mut air = Atmosphere::default();
+        air.fog.enabled = true;
+        air.fog.density = 100;
+        air.fog.height = 64;
+        let state = VisualState::from_environment(
+            Some(Daylight {
+                time,
+                fade_ticks: 0,
+            }),
+            Some(air),
+        );
+        let frame = state
+            .frame(&Default::default(), &Default::default(), None, |_| None)
+            .unwrap();
+        let pixels = draw(frame, 0.);
+        pixels.chunks_exact(4).map(|p| u32::from(p[1])).sum::<u32>()
+    };
+    let day = render(DayPart::Lunchtime);
+    let dawn = render(DayPart::Morning);
+    let night = render(DayPart::Night);
+    assert!(
+        night * 2 < day && night < dawn && dawn * 5 < day * 4,
+        "{night} {dawn} {day}"
+    );
+}
+
+#[test]
+fn lightning_branches_stay_inside_the_moving_cloud_bank() {
+    use toki_core::{atmosphere::*, lighting::*};
+    let Some(mut draw) = atmosphere_renderer() else {
+        return;
+    };
+    let mut air = Atmosphere::default();
+    air.clouds.enabled = true;
+    air.clouds.cover = 65;
+    air.clouds.sky = Some(Region {
+        position: [8, 12],
+        size: [48, 36],
+    });
+    let state = VisualState::from_environment(None, Some(air));
+    let mut frame = state
+        .frame(&Default::default(), &Default::default(), None, |_| None)
+        .unwrap();
+    let clear = draw(frame.clone(), 0.);
+    frame.atmosphere.flash = Some(Flash {
+        world_x: 32.,
+        energy: 1.,
+        fork: None,
+    });
+    let sheet = draw(frame.clone(), 0.);
+    frame.atmosphere.flash.as_mut().unwrap().fork = Some(42);
+    let fork = draw(frame.clone(), 0.);
+    let moved = draw(frame.clone(), 8.);
+    let mut branches = 0;
+    for (i, pixel) in fork.chunks_exact(4).enumerate() {
+        let (x, y) = (i % 64, i / 64);
+        let offset = i * 4;
+        if !(8..56).contains(&x) || !(12..48).contains(&y) {
+            assert_eq!(pixel, &clear[offset..offset + 4]);
+        } else {
+            assert_eq!(pixel, &moved[offset - 32..offset - 28]);
+            if pixel[2] > sheet[offset + 2] {
+                assert!(sheet[offset + 2] > clear[offset + 2]);
+                branches += 1;
+            }
+        }
+    }
+    assert!(branches > 4, "fork must reveal a channel inside lit clouds");
+    frame.effects = 0.;
+    frame.atmosphere.flash = None;
+    let disabled = draw(frame.clone(), 0.);
+    frame.atmosphere.flash = Some(Flash {
+        world_x: 32.,
+        energy: 1.,
+        fork: Some(42),
+    });
+    assert!(disabled == draw(frame, 0.));
+}
+
+#[test]
+fn cloud_bank_is_world_anchored_and_respects_the_sky_and_unlit_regions() {
+    use toki_core::{atmosphere::*, lighting::*};
+    let Some(mut draw) = atmosphere_renderer() else {
+        return;
     };
     let mut settings = Atmosphere::default();
     settings.clouds.enabled = true;

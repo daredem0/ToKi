@@ -31,13 +31,13 @@ def port(scene, rules, *, player_lantern=True):
                                {"position": [317, 63], "size": [20, 72]}]},
     }
     scene["lighting"] = {
+        # Match the four painted lanterns flanking the two bridge entrances.
         "lights": [
-            {"id": "grove_lamp", "group": "lamps", "position": [40, 160],
-             "radius": 56, "motion": "flicker", "intensity": 1.65},
-            {"id": "market", "group": "lamps", "position": [264, 142],
-             "radius": 53, "intensity": 1.6},
-            {"id": "pier", "position": [160, 194], "preset": "jade",
-             "radius": 54, "motion": "pulse", "period": 180},
+            {"id": f"{bridge}_{end}", "group": "lamps", "position": [x, y],
+             "preset": "warm_lantern", "radius": 28, "motion": "flicker",
+             "period": 150, "intensity": 1.8}
+            for bridge, x in (("grove", 49), ("market", 271))
+            for end, y in (("north", 107), ("south", 158))
         ],
         "timelines": [{
             "id": "harbor_bell",

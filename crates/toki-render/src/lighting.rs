@@ -79,10 +79,12 @@ impl Parameters {
                 let [x, y] = sky.position.map(|x| x as f32);
                 data.sky = [x, y, x + sky.size[0] as f32, y + sky.size[1] as f32];
             }
-            if let Some(flash) = frame.atmosphere.flash {
-                data.cloud_motion[2] = flash.world_x;
-                data.cloud_motion[3] = flash.energy;
-            }
+        }
+        if let Some(flash) = frame.atmosphere.flash {
+            // Zero means sheet lightning. Preserve shape seed zero as a valid fork.
+            data.clouds[3] = flash.fork.map_or(0., |seed| f32::from(seed) + 1.);
+            data.cloud_motion[2] = flash.world_x;
+            data.cloud_motion[3] = flash.energy;
         }
         let mut shadows = frame.quality.budget().1;
         for (out, l) in data.lights.iter_mut().zip(lights) {
@@ -98,7 +100,12 @@ impl Parameters {
                     l.direction.to_radians(),
                     (l.angle.to_radians() * 0.5).cos(),
                 ],
-                [l.softness, shadow as u8 as f32, l.layer as u8 as f32, 0.],
+                [
+                    l.softness,
+                    shadow as u8 as f32,
+                    l.layer as u8 as f32,
+                    l.falloff,
+                ],
             ];
         }
         for (out, r) in data.regions.iter_mut().zip(&frame.paint) {

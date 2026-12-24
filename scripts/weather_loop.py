@@ -5,10 +5,9 @@ import json
 HZ = 60
 SECONDS = 60
 PERIOD = SECONDS * HZ
-MIST = 56
+MIST = 36
 BREEZE = 12
 DAWN_LAMPS = 25
-LANTERNS = {"grove_lamp": (49, 158), "square": (99, 107), "market": (272, 107)}
 
 
 def set_flag(name, kind, value):
@@ -128,27 +127,16 @@ def forecast_strip():
     }}
 
 
-def harbour_lights(scene):
+def add_weather_loop(project, scene, rules):
     scene["daylight"] = {"time": "morning", "fade_ticks": 3 * HZ}
     scene["lighting"]["style"] = "original"
-    lights = scene["lighting"]["lights"]
-    lights.append({"id": "square", "radius": 39, "motion": "flicker", "intensity": 1.15})
-    lights.append({"id": "bell_crest", "position": [160, 145], "radius": 36,
-                   "motion": "pulse", "period": 180, "intensity": 0.62})
-    for light in lights:
-        light["group"] = "lamps"
-        if light["id"] in LANTERNS:
-            light["position"] = LANTERNS[light["id"]]
-
-
-def add_weather_loop(project, scene, rules):
-    harbour_lights(scene)
     air = scene["atmosphere"]
     air["wind"]["strength"] = BREEZE
     air["rain"]["enabled"] = air["leaves"]["enabled"] = False
     air.update({
-        "fog": {"enabled": True, "density": MIST, "top": 62, "height": 178,
-                "edge_fade": 38, "color": "#A0B1C9"},
+        # Keep faces clear in the market and let the thicker band drift over the pier.
+        "fog": {"enabled": True, "density": MIST, "top": 96, "height": 144,
+                "edge_fade": 46, "color": "#95B4D4"},
         "clouds": {"shadow": 58, "softness": 54},
         "storm": {"frequency": 0, "rumble": True},
         "lightning": {"enabled": True, "strength": 85},

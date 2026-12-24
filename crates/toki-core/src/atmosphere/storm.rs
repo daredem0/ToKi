@@ -1,6 +1,6 @@
 //! Watchtower lightning timing and envelope, adapted from Difficile ff5f6e6.
 //! See LICENSE-DIFFICILE. Each strike has its own deterministic rolls.
-use super::smooth;
+use super::{smooth, Region};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ThunderEvent {
@@ -110,14 +110,15 @@ impl Schedule {
             gain,
         })
     }
-    pub fn sample(&self, strength: f32, width: u32) -> Option<Flash> {
+    pub fn sample(&self, strength: f32, width: u32, sky: Option<Region>) -> Option<Flash> {
         let strike = self.active?;
         let t = f32::from(strike.age) / 60.;
         let energy = strength * smooth(t / 0.036) * (1. - smooth((t - 0.068) / (0.54 - 0.068)));
+        let (left, span) = sky.map_or((0, width), |r| (r.position[0], r.size[0]));
         (energy > 0.).then_some(Flash {
-            world_x: (strike.across * width as f32).floor(),
+            world_x: left as f32 + (strike.across * span as f32).floor(),
             energy,
-            fork: if t < 0.15 { strike.fork } else { None },
+            fork: strike.fork.filter(|_| sky.is_some() && t < 0.15),
         })
     }
 }

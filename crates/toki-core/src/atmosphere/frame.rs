@@ -83,19 +83,22 @@ impl AtmosphereState {
         } else {
             level(Channel::Lightning)
         };
-        AtmosphereFrame {
-            clouds: (cover > 0.).then(|| super::CloudFrame {
-                cover,
-                shadow: percent(clouds.shadow),
-                softness: percent(clouds.softness),
-                sky: clouds.sky,
-                seed: self.settings.seed,
-                travel: self.sampled_flow(prefs).map_or(0., |flow| {
-                    flow.cloud_x() * f64::from(percent(clouds.wind_response))
-                }),
+        let clouds = (cover > 0.).then(|| super::CloudFrame {
+            cover,
+            shadow: percent(clouds.shadow),
+            softness: percent(clouds.softness),
+            sky: clouds.sky,
+            seed: self.settings.seed,
+            travel: self.sampled_flow(prefs).map_or(0., |flow| {
+                flow.cloud_x() * f64::from(percent(clouds.wind_response))
             }),
+        });
+        AtmosphereFrame {
+            clouds,
             flash: if self.thunder_enabled() && !prefs.suppressed[Channel::Thunder as usize] {
-                self.storm.as_ref().and_then(|s| s.sample(lightning, width))
+                self.storm
+                    .as_ref()
+                    .and_then(|s| s.sample(lightning, width, clouds.and_then(|c| c.sky)))
             } else {
                 None
             },

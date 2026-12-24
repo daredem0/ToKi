@@ -35,5 +35,8 @@ fn ground_fog(rgb:vec3f,p:vec2f,t:f32)->vec3f {
     let haze=0.46+(broad-0.5)*drift.z*0.86;
     let wisps=band.w*ribbon*(0.65+(low-0.5)*drift.z);
     let opacity=clamp((haze+wisps)*edge*scene.fog.w*scene.options.w,0.,1.);
-    return mix(rgb,scene.fog.rgb,opacity);
+    // Scattered light fades with the sky. A discharge briefly lights the mist.
+    let flash=scene.cloud_motion.w*scene.options.w;
+    let light=min(vec3f(1.),scene.ambient.rgb+vec3f(0.21,0.35,0.58)*flash);
+    return mix(rgb,scene.fog.rgb*light,opacity);
 }

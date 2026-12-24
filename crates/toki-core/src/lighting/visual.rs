@@ -497,7 +497,13 @@ impl VisualState {
         };
         let strength = motion * self.groups.get(&l.group).map_or(1., |f| f.at(self.tick)[0]);
         if strength * l.intensity > 0. {
-            frame.lights.push(Sample::from_light(l, center, strength))
+            let mut sample = Sample::from_light(l, center, strength);
+            if l.preset == Preset::WarmLantern && l.shape == Shape::Point && l.color.is_none() {
+                // A finite wick stays bright at the centre, even for tiny pixel-art lamps.
+                // Keep at least two world pixels before the distance term halves the light.
+                sample.falloff = (l.radius * 0.5).powi(2).min(14.);
+            }
+            frame.lights.push(sample);
         }
     }
 }

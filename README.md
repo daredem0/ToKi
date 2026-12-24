@@ -170,7 +170,7 @@ python3 -B scripts/lighting_demo.py --weather-loop target/weather-loop
 target/debug/toki-runtime --project "$PWD/target/weather-loop/Bellwake" --scene 01_Hushport --hide-stats --window-scale 2
 ```
 
-Morning mist lifts into a clear day. A lunchtime breeze carries leaves and clouds across the square. Afternoon showers turn into a thunderstorm. By the 50-second mark the sky is clear and the lanterns light the harbor. The last four seconds fade back to morning.
+Morning mist lifts into a clear day. A lunchtime breeze carries leaves and clouds across the square. Afternoon showers turn into a thunderstorm. By the 50-second mark the sky is clear and the lanterns light the two bridge entrances. The last four seconds fade back to morning.
 
 The strip along the bottom shows the current conditions and elapsed time. Each cycle takes 60 seconds of play. The scene stays loaded, so wind and particles keep moving across the minute boundary. **F2 → Atmosphere** can hide individual effects. Use **Reduce flashes** to skip the lightning. The [authoring guide](docs/game-authoring.md#watch-one-minute-in-hushport) shows how to edit the sequence using scene rules.
 

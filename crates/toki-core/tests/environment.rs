@@ -48,6 +48,20 @@ fn view(state: &VisualState) -> LightingFrame {
 }
 
 #[test]
+fn daylight_has_distinct_exposure_even_without_weather() {
+    let luminance = |part: toki_core::environment::DayPart| {
+        let [r, g, b] = daylight_at(part.minute());
+        r * 0.2126 + g * 0.7152 + b * 0.0722
+    };
+    assert_eq!(daylight_at(Lunchtime.minute()), [1.; 3]);
+    assert!((0.3..0.55).contains(&luminance(Morning)));
+    assert!(luminance(Afternoon) > luminance(Morning));
+    assert!((0.02..0.04).contains(&luminance(Night)));
+    let [red, green, blue] = daylight_at(Night.minute());
+    assert!(blue > green && green > red);
+}
+
+#[test]
 fn daylight_needs_no_lamps_and_handles_midnight() {
     let light = Daylight {
         time: Night,
@@ -134,6 +148,46 @@ fn storm_scene() -> VisualState {
     a.wind.enabled = true;
     a.clouds.enabled = true;
     VisualState::from_environment(None, Some(a))
+}
+
+#[test]
+fn thunder_lights_the_landscape_but_only_draws_forks_in_an_authored_sky() {
+    let mut sky = Atmosphere {
+        seed: 28,
+        storm: Some(Storm {
+            enabled: true,
+            ..Default::default()
+        }),
+        ..Default::default()
+    };
+    sky.lightning.enabled = true;
+    sky.clouds.enabled = true;
+    sky.clouds.sky = Some(Region {
+        position: [500, 60],
+        size: [120, 45],
+    });
+    let mut state = VisualState::from_environment(None, Some(sky));
+    let mut forks = 0;
+    for _ in 0..12 {
+        state.apply_atmosphere(TriggerStrike, Weather::Clear);
+        state.advance(|_| true);
+        let frame = view(&state);
+        let flash = frame.atmosphere.flash.unwrap();
+        assert!((500.0..620.0).contains(&flash.world_x));
+        forks += usize::from(flash.fork.is_some());
+        let mut prefs = LightingPreferences::default();
+        prefs.suppressed[Channel::Clouds as usize] = true;
+        let ground = state
+            .frame(&Default::default(), &prefs, None, |_| None)
+            .unwrap();
+        assert!(ground.atmosphere.flash.unwrap().fork.is_none());
+        for sample in [frame, ground] {
+            assert_eq!(sample.lights.len(), 1);
+            assert_eq!(sample.lights[0].shape, Shape::Sun);
+            assert_eq!(sample.lights[0].glow, 0.);
+        }
+    }
+    assert!(forks > 0 && forks < 12);
 }
 
 #[test]
