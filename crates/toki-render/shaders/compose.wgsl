@@ -21,17 +21,49 @@ fn quantize(rgb:vec3f,p:vec2f)->vec3f{
     return best;
 }
 
+// Keep a drop's position, brightness and density cutoff independent. Wrap
+// the row index so the pattern stays in motion when the tick clock wraps.
+fn rain_seed(column: i32, row: i32, layer: u32) -> u32 {
+    var n = u32(column) * 0x9e3779b9u + (u32(row) & 127u) * 0x85ebca6bu + layer;
+    n = (n ^ (n >> 16u)) * 0x7feb352du;
+    n = (n ^ (n >> 15u)) * 0x846ca68bu;
+    return n ^ (n >> 16u);
+}
+
+fn rain_layer(
+    p: vec2f, t: f32, fall: f32, slant: f32, width: f32, length_px: f32, layer: u32
+) -> f32 {
+    // Sample in the falling frame so the same drop keeps its shape across ticks.
+    let across = p.x + p.y * slant;
+    let column = floor(across / width);
+    let along = p.y - t * fall + column * 13.;
+    let row = floor(along / 32.);
+    let seed = rain_seed(i32(column), i32(row), layer);
+    let chance = f32(seed & 255u) / 256.;
+    let x = f32((seed >> 8u) & 255u) / 256. * (width - 1.);
+    let y = f32((seed >> 16u) & 255u) / 256. * (32. - length_px);
+    let local = vec2f(across - column * width - x, along - row * 32. - y);
+    if chance >= scene.options.z * 0.72 || any(local < vec2f(0.)) || any(local >= vec2f(1., length_px)) {
+        return 0.;
+    }
+    let brightness = 0.65 + 0.35 * f32(seed >> 24u) / 255.;
+    return brightness * (0.4 + 0.6 * (floor(local.y) + 1.) / length_px);
+}
+
 fn weather(rgb:vec3f,p:vec2f,t:f32)->vec3f{
     let kind=scene.options.y;
     if kind==0. {return rgb;}
     let fog=0.07+0.06*sin(p.y*0.06+t*0.015+sin(p.x*0.018+t*0.007));
     var c=mix(rgb,vec3f(0.33,0.42,0.58),fog*scene.options.w);
-    if kind!=2. {
-        let q=p+vec2f(t*0.5,-t*3.);
-        let x=floor(q.x+q.y*0.19);
-        let seed=fract(sin(x*25.39)*831.1);
-        let y=fract((q.y+seed*79.)/64.);
-        if seed<scene.options.z*0.24 && y<0.09 {c+=vec3f(0.16,0.25,0.38)*scene.options.w;}
+    if kind != 2. && scene.options.z > 0. {
+        // A slow breeze moves the whole shower. Near drops are brighter and faster.
+        let wind = 5. * sin(t * (6.2831853 / 512.));
+        let sample_pos = p + vec2f(wind, 0.);
+        let far = rain_layer(sample_pos, t, 1., 0.125, 20., 1., 1u);
+        let mid = rain_layer(sample_pos, t, 1.5, 0.1875, 14., 2., 2u);
+        let near = rain_layer(sample_pos, t, 2., 0.25, 20., 3., 3u);
+        let rain = min(1., far * 0.35 + mid * 0.75 + near);
+        c += vec3f(0.16, 0.25, 0.38) * rain * scene.options.w;
     }
     return c;
 }

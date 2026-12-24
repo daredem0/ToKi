@@ -577,3 +577,108 @@ fn lighting_shadow_follows_the_lamp_and_respects_the_quality_budget() {
     assert!(right > 225 && left == 0);
     assert!(draw(16, Quality::Low).iter().all(|&x| x > 200));
 }
+
+// One tightly packed RGBA row matches the 256-byte pitch in read_pixels.
+const RAIN_WIDTH: usize = 64;
+const RAIN_HEIGHT: usize = 128;
+
+#[test]
+fn rain_falls_in_short_streaks_without_synchronized_bands() {
+    use toki_core::lighting::*;
+    let Some((device, queue)) = create_device_and_queue() else {
+        assert!(std::env::var_os("TOKI_REQUIRE_GPU").is_none(), "no adapter");
+        return;
+    };
+    let format = wgpu::TextureFormat::Rgba8UnormSrgb;
+    let mut renderer =
+        SceneRenderer::new(device.clone(), queue.clone(), format, None, None).unwrap();
+    let size = (RAIN_WIDTH as u32, RAIN_HEIGHT as u32);
+    let mut target = OffscreenTarget::new(&device, size, format).unwrap();
+    let projection = Mat4::orthographic_rh(0., size.0 as f32, size.1 as f32, 0., -1., 1.);
+    let settings = LightingSettings {
+        enabled: true,
+        ..Default::default()
+    };
+    let mut draw = |tick, weather, particles| {
+        let mut frame = VisualState::default()
+            .frame(&settings, &Default::default(), None, |_| None)
+            .unwrap();
+        frame.tick = tick;
+        frame.weather = weather;
+        frame.particles = particles;
+        renderer.set_lighting(Some(frame));
+        renderer
+            .render_scene_with_projection(&mut target, &SceneData::default(), projection)
+            .unwrap();
+        read_pixels(&device, &queue, &target)
+    };
+    let full = Quality::Standard.budget().2;
+    assert_eq!(draw(0, Weather::Rain, 0), draw(0, Weather::Mist, full));
+    let mut masks = Vec::new();
+    for tick in 0..24 {
+        // Subtract the same frame's mist to isolate rain, including dimmer drops.
+        let mist = draw(tick, Weather::Mist, full);
+        let rain = draw(tick, Weather::Rain, full);
+        let mask: Vec<_> = rain
+            .chunks_exact(4)
+            .zip(mist.chunks_exact(4))
+            .map(|(wet, dry)| wet[2] > dry[2])
+            .collect();
+        masks.push(mask);
+    }
+    check_rain_distribution(&masks);
+    for pair in masks.windows(2) {
+        check_rain_motion(&pair[0], &pair[1]);
+    }
+}
+
+fn check_rain_distribution(masks: &[Vec<bool>]) {
+    // A passing band used to leave most of each 64-pixel interval dry.
+    const BAND_HEIGHT: usize = 16;
+    let mut occupied = 0;
+    let mut streaks = 0;
+    let mut wet = 0;
+    for mask in masks {
+        occupied += mask
+            .chunks_exact(RAIN_WIDTH * BAND_HEIGHT)
+            .filter(|band| band.contains(&true))
+            .count();
+        wet += mask.iter().filter(|&&drop| drop).count();
+        streaks += mask
+            .windows(3 * RAIN_WIDTH + 1)
+            .filter(|w| w.iter().step_by(RAIN_WIDTH).all(|&pixel| pixel))
+            .count();
+    }
+    let bands = masks.len() * (RAIN_HEIGHT / BAND_HEIGHT);
+    assert!(
+        occupied * 4 > bands * 3,
+        "rain in only {occupied}/{bands} horizontal bands"
+    );
+    // Occasional overlapping drops can still form a longer vertical run.
+    assert!(
+        streaks * 20 < wet,
+        "{streaks} four-pixel runs among {wet} rain pixels"
+    );
+}
+
+fn check_rain_motion(before: &[bool], after: &[bool]) {
+    // Look for the same drop one or two pixels lower, allowing for the breeze.
+    let mut drops = 0;
+    let mut moved = 0;
+    for (i, &wet) in before[..before.len() - 2 * RAIN_WIDTH].iter().enumerate() {
+        if !wet || i % RAIN_WIDTH == 0 {
+            continue;
+        }
+        drops += 1;
+        if (1..=2).any(|dy| {
+            let below = i + dy * RAIN_WIDTH;
+            after[below] || after[below - 1]
+        }) {
+            moved += 1;
+        }
+    }
+    assert!(
+        moved * 5 > drops * 4,
+        "only {moved}/{drops} rain pixels fell between ticks"
+    );
+}
