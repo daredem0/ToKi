@@ -17,6 +17,7 @@ use crate::SceneId;
 mod ai_runtime;
 mod animation;
 mod combat;
+pub(crate) mod dodge;
 mod input;
 mod input_state;
 mod interaction;
@@ -75,6 +76,8 @@ pub enum InputKey {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum InputAction {
     Primary,
+    Secondary,
+    Dodge,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -226,6 +229,12 @@ pub struct EffectRuntimeState {
 
 #[derive(Debug, Default, Serialize, Deserialize)]
 pub struct RuntimeState {
+    #[serde(skip)]
+    controls: crate::project_runtime::Controls,
+    #[serde(skip)]
+    dodge: dodge::Dodge,
+    #[serde(skip)]
+    dodge_path: Vec<glam::IVec2>,
     #[serde(skip)]
     visuals: crate::lighting::VisualState,
     #[serde(skip)]

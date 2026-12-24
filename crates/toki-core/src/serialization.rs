@@ -62,6 +62,8 @@ pub struct PersistedSceneEntityState {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SaveData {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) dodge: Option<crate::game::dodge::Dodge>,
     pub version: u32,
     pub metadata: SaveSlotMetadata,
     pub active_scene_name: SceneId,
@@ -104,6 +106,7 @@ impl SaveData {
 
         Ok(Self {
             version: SAVE_DATA_VERSION,
+            dodge: game_state.saved_dodge(),
             metadata: SaveSlotMetadata {
                 slot,
                 scene_name: active_scene_name.clone().into(),

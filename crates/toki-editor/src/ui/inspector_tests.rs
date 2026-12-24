@@ -551,6 +551,7 @@ fn apply_project_settings_draft_updates_metadata_and_marks_project_dirty() {
         cue_mix: Default::default(),
         indexed_palette_override: None,
         palette_mismatch_strategy: toki_core::palette::PaletteMismatchStrategy::Lenient,
+        controls: Default::default(),
         lighting: Default::default(),
         post_process_mode: toki_core::project_runtime::PostProcessMode::None,
         post_process_quantize_strategy: toki_core::project_runtime::QuantizeStrategy::Luminance,

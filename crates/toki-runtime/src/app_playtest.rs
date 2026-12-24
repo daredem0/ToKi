@@ -224,7 +224,6 @@ const BINDINGS: &[(Button, KeyCode)] = &[
     (Button::Down, KeyCode::KeyS),
     (Button::Right, KeyCode::KeyD),
     (Button::Interact, KeyCode::KeyE),
-    (Button::Primary, KeyCode::Space),
     (Button::Confirm, KeyCode::Enter),
     (Button::Back, KeyCode::Escape),
     (Button::Focus, KeyCode::Tab),
@@ -232,17 +231,39 @@ const BINDINGS: &[(Button, KeyCode)] = &[
     (Button::Load, KeyCode::F6),
 ];
 
-pub(super) fn button_for_key(key: KeyCode, menu: bool) -> Option<Button> {
+use toki_core::project_runtime::Controls as ActionLayout;
+fn bindings(controls: ActionLayout) -> impl Iterator<Item = (Button, KeyCode)> {
+    use toki_core::game::InputAction;
+    BINDINGS
+        .iter()
+        .copied()
+        .chain(
+            crate::systems::game_manager::action_keys(controls).map(|(action, key)| {
+                (
+                    match action {
+                        InputAction::Primary => Button::Primary,
+                        InputAction::Secondary => Button::Secondary,
+                        InputAction::Dodge => Button::Dodge,
+                    },
+                    key,
+                )
+            }),
+        )
+}
+pub(super) fn button_for_key(key: KeyCode, menu: bool, controls: ActionLayout) -> Option<Button> {
     match key {
+        KeyCode::Space if menu => Some(Button::Confirm),
         KeyCode::ArrowUp if menu => Some(Button::Up),
         KeyCode::ArrowDown if menu => Some(Button::Down),
         KeyCode::ArrowLeft if menu => Some(Button::Left),
         KeyCode::ArrowRight if menu => Some(Button::Right),
-        _ => BINDINGS.iter().find(|(_, code)| *code == key).map(|p| p.0),
+        _ => bindings(controls)
+            .find(|(_, code)| *code == key)
+            .map(|p| p.0),
     }
 }
-pub(super) fn key_for_button(button: Button) -> Option<KeyCode> {
-    BINDINGS.iter().find(|(b, _)| *b == button).map(|p| p.1)
+pub(super) fn key_for_button(button: Button, controls: ActionLayout) -> Option<KeyCode> {
+    bindings(controls).find(|(b, _)| *b == button).map(|p| p.1)
 }
 pub(super) fn verify_cursor(
     frame: usize,
@@ -296,7 +317,11 @@ impl App {
         if play.session.replaying() || play.session.finished() {
             return key != KeyCode::F4;
         }
-        if let Some(button) = button_for_key(key, self.is_menu_open() || self.is_dialog_open()) {
+        if let Some(button) = button_for_key(
+            key,
+            self.is_menu_open() || self.is_dialog_open(),
+            self.launch_options.controls,
+        ) {
             self.record_button(button, pressed);
         }
         false
@@ -363,7 +388,7 @@ impl App {
                     self.dispatch_menu_entry(index, confirm, dialog);
                 }
                 button => {
-                    if let Some(key) = key_for_button(button) {
+                    if let Some(key) = key_for_button(button, self.launch_options.controls) {
                         self.dispatch_runtime_key(key, input.pressed);
                     }
                 }

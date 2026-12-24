@@ -41,6 +41,10 @@ pub(super) fn restore_from_save_data(
     }
 
     restore_saved_player(state, save_data);
+    state.runtime.dodge = save_data
+        .dodge
+        .unwrap_or_default()
+        .restore(state.controls());
     state.progress.game_flags = save_data.flags.clone();
     state.progress.play_time_ms = save_data.metadata.play_time_ms;
     Ok(())

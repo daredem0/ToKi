@@ -213,14 +213,7 @@ impl<'a> WorldFramePresenter<'a> {
     }
 
     fn render_queries(&self) -> RenderQueryService<'_> {
-        RenderQueryService::new(
-            self.game_system.game_state.world().entity_manager(),
-            self.game_system.game_state.world().player_id(),
-            self.game_system
-                .game_state
-                .runtime()
-                .debug_collision_rendering(),
-        )
+        RenderQueryService::for_game(&self.game_system.game_state)
     }
 }
 

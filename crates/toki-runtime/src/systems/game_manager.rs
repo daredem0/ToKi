@@ -1,10 +1,35 @@
 use toki_core::entity::MovementProfile;
+use toki_core::project_runtime::{ActionKey, Controls};
 use toki_core::{
     entity::Entity,
     game::{InputAction, InputSystem},
     GameState, InputKey,
 };
 use winit::keyboard::KeyCode;
+
+pub(crate) fn action_keys(layout: Controls) -> impl Iterator<Item = (InputAction, KeyCode)> {
+    [
+        (InputAction::Primary, Some(layout.primary)),
+        (InputAction::Secondary, layout.secondary),
+        (InputAction::Dodge, layout.dodge),
+    ]
+    .into_iter()
+    .filter_map(|(action, key)| {
+        Some((
+            action,
+            match key? {
+                ActionKey::Space => KeyCode::Space,
+                ActionKey::Digit1 => KeyCode::Digit1,
+                ActionKey::Digit2 => KeyCode::Digit2,
+                ActionKey::Digit3 => KeyCode::Digit3,
+                ActionKey::Q => KeyCode::KeyQ,
+                ActionKey::F => KeyCode::KeyF,
+                ActionKey::R => KeyCode::KeyR,
+                ActionKey::ShiftLeft => KeyCode::ShiftLeft,
+            },
+        ))
+    })
+}
 
 /// Game manager that wraps the core GameState and provides runtime integration.
 ///
@@ -85,6 +110,14 @@ impl GameManager {
 
     /// Translate winit KeyCode to core InputKey
     fn translate_keycode(&self, key: KeyCode) -> Option<KeyboardBinding> {
+        if let Some((action, _)) =
+            action_keys(self.game_state.controls()).find(|(_, code)| *code == key)
+        {
+            return Some(KeyboardBinding::ProfileAction {
+                profile: MovementProfile::PlayerWasd,
+                action,
+            });
+        }
         match key {
             KeyCode::KeyW => Some(KeyboardBinding::Profile {
                 profile: MovementProfile::PlayerWasd,
@@ -101,10 +134,6 @@ impl GameManager {
             KeyCode::KeyD => Some(KeyboardBinding::Profile {
                 profile: MovementProfile::PlayerWasd,
                 input_key: InputKey::Right,
-            }),
-            KeyCode::Space => Some(KeyboardBinding::ProfileAction {
-                profile: MovementProfile::PlayerWasd,
-                action: InputAction::Primary,
             }),
             KeyCode::F4 => Some(KeyboardBinding::Direct(InputKey::DebugToggle)),
             KeyCode::KeyE => Some(KeyboardBinding::Direct(InputKey::Interact)),

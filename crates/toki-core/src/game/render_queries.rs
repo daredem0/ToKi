@@ -22,6 +22,7 @@ pub struct RenderQueryService<'a> {
     entity_manager: &'a EntityManager,
     player_id: Option<EntityId>,
     debug_collision_rendering: bool,
+    player_lift: i32,
 }
 
 fn entity_shadow_visual(entity: &Entity) -> Option<SpriteVisualRef> {
@@ -66,6 +67,19 @@ impl<'a> RenderQueryService<'a> {
             entity_manager,
             player_id,
             debug_collision_rendering,
+            player_lift: 0,
+        }
+    }
+
+    pub fn for_game(game: &'a GameState) -> Self {
+        let runtime = game.runtime();
+        Self {
+            player_lift: runtime.dodge.lift(runtime.controls),
+            ..Self::new(
+                game.world().entity_manager(),
+                game.world().player_id(),
+                runtime.debug_collision_rendering(),
+            )
         }
     }
 
@@ -368,7 +382,11 @@ impl<'a> RenderQueryService<'a> {
                             tile_name,
                         }
                     },
-                    position: entity.position,
+                    position: if self.player_id == Some(entity_id) {
+                        entity.position - glam::IVec2::Y * self.player_lift
+                    } else {
+                        entity.position
+                    },
                     size: SpriteRenderSize::Explicit(entity.size),
                     palette_override: entity.rendering.palette_override.clone(),
                     flip_x: GameState::animation_state_flip_x(

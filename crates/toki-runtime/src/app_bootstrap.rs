@@ -120,6 +120,7 @@ impl RuntimeLaunchOptions {
             self.audio_mix.collision_percent = settings.audio.collision_percent.min(100);
             self.audio_mix.cues = settings.audio.cues;
         }
+        self.controls = settings.controls;
         self.lighting = settings.lighting;
         self.scene_persistence = settings.scene_persistence;
         if should_apply_display {

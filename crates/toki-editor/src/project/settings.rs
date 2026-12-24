@@ -9,6 +9,7 @@ use super::Project;
 
 #[derive(Debug, Clone)]
 pub struct ProjectSettingsDraft {
+    pub controls: toki_core::project_runtime::Controls,
     pub lighting: toki_core::lighting::LightingSettings,
     pub name: String,
     pub version: String,
@@ -123,6 +124,7 @@ impl ProjectSettingsDraft {
                 .indexed_palette_override
                 .clone(),
             palette_mismatch_strategy: project.metadata.runtime.display.palette_mismatch_strategy,
+            controls: project.metadata.runtime.controls,
             lighting: project.metadata.runtime.lighting.clone(),
             post_process_mode: project.metadata.runtime.display.post_process.mode,
             post_process_quantize_strategy: project
@@ -199,6 +201,11 @@ impl ProjectSettingsDraft {
 pub fn validate_project_settings_draft(
     draft: &ProjectSettingsDraft,
 ) -> Vec<ProjectSettingsValidationIssue> {
+    if let Err(error) = draft.controls.validate() {
+        return vec![ProjectSettingsValidationIssue {
+            message: error.to_string(),
+        }];
+    }
     if let Err(error) = draft.lighting.validate() {
         return vec![ProjectSettingsValidationIssue {
             message: error.to_string(),
@@ -272,6 +279,10 @@ pub fn apply_project_settings_draft(project: &mut Project, draft: &ProjectSettin
     {
         project.metadata.runtime.display.palette_mismatch_strategy =
             draft.palette_mismatch_strategy;
+        changed = true;
+    }
+    if draft.controls.validate().is_ok() && project.metadata.runtime.controls != draft.controls {
+        project.metadata.runtime.controls = draft.controls;
         changed = true;
     }
     if project.metadata.runtime.lighting != draft.lighting {
@@ -511,6 +522,7 @@ mod tests {
             },
             indexed_palette_override: Some("gb_swamp".to_string()),
             palette_mismatch_strategy: PaletteMismatchStrategy::Lenient,
+            controls: Default::default(),
             lighting: Default::default(),
             post_process_mode: PostProcessMode::Tint,
             post_process_quantize_strategy: QuantizeStrategy::RgbDistance,
@@ -641,6 +653,31 @@ mod tests {
         );
         assert!(project.is_dirty);
         assert!(project.metadata.project.modified >= original_modified);
+    }
+
+    #[test]
+    fn action_layout_can_be_tuned_and_reopened_without_changing_other_projects() {
+        use toki_core::project_runtime::Controls;
+        let dir = tempfile::tempdir().unwrap();
+        let demo = || Project::new("Demo".to_string(), dir.path().to_path_buf());
+        let mut project = demo();
+        let mut draft = ProjectSettingsDraft::from_project(&project);
+        assert_eq!(draft.controls, Controls::default());
+        draft.controls = Controls::action_layout();
+        draft.controls.distance = 16;
+        draft.controls.secondary = draft.controls.dodge;
+        assert_eq!(validate_project_settings_draft(&draft).len(), 1);
+        assert!(!apply_project_settings_draft(&mut project, &draft));
+        draft.controls.secondary = Controls::action_layout().secondary;
+        assert!(apply_project_settings_draft(&mut project, &draft));
+        assert!(!apply_project_settings_draft(&mut project, &draft));
+        project.save_metadata().unwrap();
+        let mut reopened = demo();
+        reopened.load_metadata().unwrap();
+        assert_eq!(
+            ProjectSettingsDraft::from_project(&reopened).controls,
+            draft.controls
+        );
     }
 
     #[test]

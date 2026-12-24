@@ -5,6 +5,7 @@ use glam::IVec2;
 use std::collections::VecDeque;
 use toki_core::entity::{Entity, EntityId, StoredEntity};
 use toki_core::menu::MenuSettings;
+use toki_core::project_runtime::Controls;
 use toki_core::rules::RuleSet;
 use toki_core::Scene;
 
@@ -198,6 +199,7 @@ pub enum EditorCommand {
     DeleteScene(Box<DeleteSceneCommand>),
     UpdateSceneRulesGraph(Box<UpdateSceneRulesGraphCommand>),
     UpdateMenuSettings(Box<UpdateMenuSettingsCommand>),
+    PlayerControls { before: Controls, after: Controls },
 }
 
 impl EditorCommand {
@@ -301,6 +303,7 @@ impl EditorCommand {
             Self::DeleteScene(command) => command.apply(ui_state, project),
             Self::UpdateSceneRulesGraph(command) => command.apply(ui_state),
             Self::UpdateMenuSettings(command) => command.apply(project),
+            Self::PlayerControls { after, .. } => set_controls(ui_state, project, *after),
         }
     }
 
@@ -317,6 +320,7 @@ impl EditorCommand {
             Self::DeleteScene(command) => command.undo(ui_state, project),
             Self::UpdateSceneRulesGraph(command) => command.undo(ui_state),
             Self::UpdateMenuSettings(command) => command.undo(project),
+            Self::PlayerControls { before, .. } => set_controls(ui_state, project, *before),
         }
     }
 
@@ -410,6 +414,16 @@ impl UpdateMenuSettingsCommand {
         mark_project_dirty(project);
         true
     }
+}
+
+fn set_controls(ui: &mut EditorUI, project: Option<&mut Project>, controls: Controls) -> bool {
+    let Some(project) = project else {
+        return false;
+    };
+    project.metadata.runtime.controls = controls;
+    ui.project_settings_draft_for(project).controls = controls;
+    mark_project_dirty(project);
+    true
 }
 
 fn mark_project_dirty(project: &mut Project) {

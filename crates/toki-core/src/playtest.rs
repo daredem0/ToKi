@@ -27,6 +27,9 @@ pub fn snapshot(state: &GameState, dialog: Option<String>) -> Snapshot {
     if let Some(dialog) = dialog {
         values.insert("dialog".into(), dialog);
     }
+    if let Some(hop) = state.saved_dodge() {
+        values.insert("player.dodge".into(), hop.trace_description());
+    }
     for (name, value) in state.game_flags().iter() {
         values.insert(format!("flags.{name}"), format!("{value:?}"));
     }
@@ -157,6 +160,8 @@ pub enum Button {
     Right,
     Interact,
     Primary,
+    Secondary,
+    Dodge,
     Confirm,
     Back,
     Focus,

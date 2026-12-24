@@ -1228,13 +1228,19 @@ fn playtest_records_only_bound_actions_and_checks_the_dialog_before_dispatch() {
         KeyCode::F6,
     ] {
         assert_eq!(
-            key_for_button(button_for_key(key, false).unwrap()),
+            key_for_button(
+                button_for_key(key, false, Default::default()).unwrap(),
+                Default::default()
+            ),
             Some(key)
         );
     }
-    assert_eq!(button_for_key(KeyCode::ArrowRight, false), None);
     assert_eq!(
-        button_for_key(KeyCode::ArrowRight, true),
+        button_for_key(KeyCode::ArrowRight, false, Default::default()),
+        None
+    );
+    assert_eq!(
+        button_for_key(KeyCode::ArrowRight, true, Default::default()),
         Some(Button::Right)
     );
     let input = Press {
@@ -1325,4 +1331,30 @@ fn playtest_rejects_an_anchor_that_the_scene_cannot_use() {
         .unwrap_err()
         .to_string()
         .contains("removed"));
+}
+
+#[test]
+fn action_controls_translate_and_replay_without_changing_legacy_keys() {
+    use super::app_playtest::{button_for_key, key_for_button};
+    use toki_core::playtest::Button;
+    use toki_core::project_runtime::Controls;
+    use winit::keyboard::KeyCode;
+    let controls = Controls::action_layout();
+    for (key, button) in [
+        (KeyCode::Digit1, Button::Primary),
+        (KeyCode::Digit2, Button::Secondary),
+        (KeyCode::Space, Button::Dodge),
+        (KeyCode::KeyE, Button::Interact),
+    ] {
+        assert_eq!(button_for_key(key, false, controls), Some(button));
+        assert_eq!(key_for_button(button, controls), Some(key));
+    }
+    assert_eq!(
+        button_for_key(KeyCode::Space, true, controls),
+        Some(Button::Confirm)
+    );
+    assert_eq!(
+        button_for_key(KeyCode::Space, false, Controls::default()),
+        Some(Button::Primary)
+    );
 }

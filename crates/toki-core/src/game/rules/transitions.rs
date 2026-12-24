@@ -34,6 +34,15 @@ impl GameState {
         let tile_w = tilemap.tile_size.x;
         let tile_h = tilemap.tile_size.y;
 
+        if let Some(id) = self.world.player_id() {
+            let mut path = std::mem::take(&mut self.runtime.dodge_path);
+            for center in path.drain(..) {
+                let tile = center.max(glam::IVec2::ZERO).as_uvec2() / tilemap.tile_size;
+                self.process_entity_tile_transition(id, tile.x, tile.y, center);
+            }
+            self.runtime.dodge_path = path;
+        }
+
         // Collect entity tile data first to avoid borrow conflicts
         let entity_data: Vec<EntityTileData> = self
             .world

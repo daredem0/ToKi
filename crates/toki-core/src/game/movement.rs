@@ -211,12 +211,58 @@ impl<'a> MovementService<'a> {
         whole_pixels
     }
 
+    fn hop(
+        &mut self,
+        id: EntityId,
+        dir: glam::IVec2,
+        count: i32,
+        ctx: MovementStepContext<'_>,
+    ) -> bool {
+        let mut moved = false;
+        for _ in 0..count {
+            let Some(actor) = self.world.entity_manager.get_entity(id) else {
+                break;
+            };
+            let from = actor.position;
+            let to = from + dir;
+            let blocked = |p| {
+                Self::clamp_entity_position_to_world_bounds(actor, p, ctx.world_bounds) != p
+                    || self
+                        .check_movement_collision(id, p, ctx.tilemap, ctx.tileset)
+                        .blocked
+            };
+            let diagonal = dir.x != 0 && dir.y != 0;
+            if blocked(to)
+                || (diagonal && (blocked(from.with_x(to.x)) || blocked(from.with_y(to.y))))
+            {
+                self.runtime.dodge.stop(moved, self.runtime.controls);
+                break;
+            }
+            if let Some(actor) = self.world.entity_manager.get_entity_mut(id) {
+                actor.position = to;
+                actor.movement_accumulator = glam::Vec2::ZERO;
+                self.runtime.dodge_path.push(to + actor.size.as_ivec2() / 2);
+                moved = true;
+            }
+        }
+        moved
+    }
+
     pub(super) fn apply_accumulated_movement_scaled(
         &mut self,
         entity_id: EntityId,
         direction: glam::IVec2,
         ctx: MovementStepContext<'_>,
     ) -> bool {
+        if Some(entity_id) == self.world.player_id() {
+            if let Some((dir, n)) = self
+                .runtime
+                .dodge
+                .step(self.runtime.controls, ctx.time_scale)
+            {
+                return self.hop(entity_id, dir, n, ctx);
+            }
+        }
         let (current_position, accumulator, new_position) = {
             let Some(entity) = self.world.entity_manager.get_entity(entity_id) else {
                 return false;
@@ -498,6 +544,10 @@ impl<'a> MovementService<'a> {
                 result.player_moved = entity_moved;
             }
 
+            if Some(entity_id) == self.world.player_id() && self.runtime.holding_aim() {
+                // The player pass selects the stationary pose without turning.
+                continue;
+            }
             if let Some(animation_controller) = self
                 .world
                 .entity_manager
@@ -551,6 +601,14 @@ impl<'a> MovementService<'a> {
         let Some(animation_controller) = &mut player_entity.rendering.animation_controller else {
             return;
         };
+        if self.runtime.holding_aim() {
+            let pose =
+                GameState::resolve_animation_state(animation_controller, false, glam::IVec2::ZERO);
+            if pose != animation_controller.current_clip_state {
+                animation_controller.play(pose);
+            }
+            return;
+        }
         if GameState::action_animation_locks_locomotion(animation_controller) {
             return;
         }

@@ -109,6 +109,14 @@ impl App {
         } else {
             return;
         };
+        if event.repeat
+            && !self.is_menu_open()
+            && !self.is_dialog_open()
+            && crate::systems::game_manager::action_keys(self.launch_options.controls)
+                .any(|(_, code)| code == key)
+        {
+            return;
+        }
         if self.playtest.is_some() && self.intercept_playtest_key(key, pressed, event.repeat) {
             return;
         }

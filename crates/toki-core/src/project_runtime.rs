@@ -5,6 +5,8 @@ use crate::FlagValue;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
+mod controls;
+pub use controls::{ActionKey, Controls};
 pub mod viewport;
 pub use viewport::{
     default_aspect_fit_percent, default_runtime_viewport_mode, IntegerScaleFactor,
@@ -61,6 +63,12 @@ pub struct ProjectRuntimeMetadata {
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq)]
 pub struct RuntimeSettings {
+    #[serde(
+        default,
+        skip_serializing_if = "Controls::is_default",
+        deserialize_with = "Controls::read"
+    )]
+    pub controls: Controls,
     #[serde(
         default,
         skip_serializing_if = "crate::lighting::LightingSettings::is_default"
@@ -525,3 +533,23 @@ pub const fn default_target_fps() -> u32 {
 #[cfg(test)]
 #[path = "project_runtime_tests.rs"]
 mod tests;
+
+#[test]
+fn action_controls_are_opt_in_validated_and_round_trip() {
+    let old: RuntimeSettings = serde_json::from_str("{}").unwrap();
+    let mut json = serde_json::to_value(old).unwrap();
+    assert!(json.get("controls").is_none());
+    json["controls"] = serde_json::json!({"primary":"digit1","secondary":"digit2","dodge":"space","distance":32,"duration":9,"cooldown":36});
+    let settings: RuntimeSettings = serde_json::from_value(json.clone()).unwrap();
+    assert_eq!(serde_json::to_value(&settings).unwrap(), json);
+    for (field, invalid) in [
+        ("primary", serde_json::json!("space")),
+        ("duration", serde_json::json!(0)),
+        ("distance", serde_json::json!(0)),
+        ("cooldown", serde_json::json!(3)),
+    ] {
+        let mut bad = json.clone();
+        bad["controls"][field] = invalid;
+        assert!(serde_json::from_value::<RuntimeSettings>(bad).is_err());
+    }
+}

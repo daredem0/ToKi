@@ -13,6 +13,18 @@ fn with_history(
     changed
 }
 
+pub fn change_controls(
+    ui: &mut EditorUI,
+    project: &mut Project,
+    after: toki_core::project_runtime::Controls,
+) -> bool {
+    let before = project.metadata.runtime.controls;
+    if before == after || after.validate().is_err() {
+        return false;
+    }
+    execute_with_project(ui, project, EditorCommand::PlayerControls { before, after })
+}
+
 pub fn execute(ui: &mut EditorUI, command: EditorCommand) -> bool {
     with_history(ui, |history, ui| history.execute(command, ui, None))
 }

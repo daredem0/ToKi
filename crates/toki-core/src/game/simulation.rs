@@ -104,6 +104,7 @@ impl GameSimulation {
     ) -> TickPhaseState {
         let mut phases = TickPhaseState::new(state, time_scale);
         let mut rule_commands = Vec::new();
+        state.begin_actions(time_scale);
         RuleSystem::begin_frame(state);
         RuleSystem::collect_frame_commands(state, &mut rule_commands);
         let command_result =

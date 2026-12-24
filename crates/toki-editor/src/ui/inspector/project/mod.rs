@@ -1,3 +1,4 @@
+mod controls;
 mod display;
 mod flags;
 mod general;
@@ -47,6 +48,10 @@ impl InspectorSystem {
         flags::render_flags_section(ui, ui_state, project);
         ui.separator();
         changed |= transitions::render_transitions_section(ui, &mut draft);
+        ui.separator();
+        if controls::render(ui, &mut draft.controls) {
+            crate::editor_services::commands::change_controls(ui_state, project, draft.controls);
+        }
         ui.separator();
         changed |= display::render_display_section(ui_state, ui, &mut draft);
         ui.separator();

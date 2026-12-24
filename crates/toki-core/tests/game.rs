@@ -1090,5 +1090,75 @@ fn render_queries_use_directional_clip_tiles_and_flip_left_states() {
     );
 }
 
+#[test]
+fn directional_dodge_locks_travel_and_does_not_repeat_or_stack_walking() {
+    for keys in [vec![InputKey::Right], vec![InputKey::Right, InputKey::Down]] {
+        let mut game = GameState::new(create_test_sprite());
+        game.world_mut()
+            .entity_manager_mut()
+            .get_player_mut()
+            .unwrap()
+            .position = IVec2::splat(56);
+        game.set_controls(toki_core::project_runtime::Controls::action_layout());
+        let start = player_position(&game);
+        for &key in &keys {
+            InputSystem::handle_key_press(game.runtime_mut(), key);
+        }
+        let press = |g: &mut GameState| {
+            InputSystem::handle_profile_action_press(
+                g.runtime_mut(),
+                MovementProfile::PlayerWasd,
+                InputAction::Dodge,
+            )
+        };
+        let tick = |g: &mut GameState| {
+            GameSimulation::tick_fixed(g, UVec2::splat(160), &test_tilemap(), &test_atlas());
+        };
+        press(&mut game);
+        tick(&mut game);
+        assert!(player_position(&game).x > start.x);
+        for &key in &keys {
+            InputSystem::handle_key_release(game.runtime_mut(), key);
+        }
+        for _ in 1..9 {
+            tick(&mut game);
+        }
+        let offset = player_position(&game) - start;
+        assert!((offset.as_vec2().length() - 32.).abs() < 1., "{offset:?}");
+        assert_eq!(offset.y > 0, keys.len() == 2);
+        InputSystem::handle_key_press(game.runtime_mut(), InputKey::Right);
+        for _ in 0..5 {
+            press(&mut game);
+            tick(&mut game);
+        }
+        assert_eq!(player_position(&game).x, start.x + offset.x + 10);
+    }
+}
+
+#[test]
+fn dodge_lifts_only_the_visible_pose_and_respects_solids() {
+    let mut game = GameState::new(create_test_sprite());
+    game.set_controls(toki_core::project_runtime::Controls::action_layout());
+    let start = player_position(&game);
+    let mut blocker = test_entity_definition("quay edge", "creature");
+    blocker.components.movement = None;
+    spawn_definition_entity(&mut game, &blocker, start + IVec2::new(30, 0));
+    InputSystem::handle_key_press(game.runtime_mut(), InputKey::Right);
+    InputSystem::handle_profile_action_press(
+        game.runtime_mut(),
+        MovementProfile::PlayerWasd,
+        InputAction::Dodge,
+    );
+    for i in 0..9 {
+        GameSimulation::tick_fixed(&mut game, UVec2::splat(160), &test_tilemap(), &test_atlas());
+        if i == 0 {
+            let pose = RenderQueryService::for_game(&game).sprite_render_requests();
+            assert!(pose.iter().any(|p| p.position.y < start.y));
+            assert_eq!(player_position(&game).y, start.y);
+        }
+    }
+    assert!(player_position(&game).x < start.x + 30);
+}
+
 #[path = "game/combat_audio.rs"]
 mod combat_audio;

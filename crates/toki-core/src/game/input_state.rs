@@ -14,6 +14,8 @@ pub(super) enum InputStateEffect {
 
 #[derive(Debug, Default, Serialize, Deserialize)]
 pub(super) struct InputRuntimeState {
+    #[serde(skip)]
+    pub(super) secondary_press: bool,
     #[serde(default)]
     keys_held: HashSet<InputKey>,
     #[serde(skip, default)]
@@ -26,6 +28,7 @@ pub(super) struct InputRuntimeState {
 
 impl InputRuntimeState {
     pub(super) fn clear(&mut self) {
+        self.secondary_press = false;
         self.keys_held.clear();
         self.profile_keys_held.clear();
         self.profile_actions_held.clear();
@@ -44,6 +47,9 @@ impl InputRuntimeState {
 
     pub(super) fn all_held_keys(&self) -> Vec<InputKey> {
         let mut held_keys = self.keys_held.clone();
+        if self.secondary_press {
+            held_keys.insert(InputKey::AttackSecondary);
+        }
         for profile_keys in self.profile_keys_held.values() {
             held_keys.extend(profile_keys.iter().copied());
         }
@@ -107,6 +113,12 @@ impl InputRuntimeState {
                 self.profile_actions_held.remove(&profile);
             }
         }
+    }
+
+    pub(super) fn consume(&mut self, profile: MovementProfile, action: InputAction) -> bool {
+        self.pending_profile_actions
+            .get_mut(&profile)
+            .is_some_and(|set| set.remove(&action))
     }
 
     pub(super) fn take_pending_profile_actions(

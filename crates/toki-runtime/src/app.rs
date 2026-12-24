@@ -148,6 +148,7 @@ impl Default for RuntimeTransitionOptions {
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct RuntimeLaunchOptions {
+    pub controls: toki_core::project_runtime::Controls,
     pub lighting: toki_core::lighting::LightingSettings,
     pub lighting_preferences: toki_core::lighting::LightingPreferences,
     pub session_quality: Option<toki_core::lighting::Quality>,
@@ -309,6 +310,9 @@ impl AppBuilder {
             self.launch_options.display.timing_mode = toki_core::TimingMode::Fixed;
         }
         let mut game_system = GameManager::new(startup.game_state);
+        game_system
+            .game_state
+            .set_controls(self.launch_options.controls);
         if let Some(play) = &mut playtest {
             play.set_graphics(&self.launch_options);
             if let Err(e) = play.attach(&mut game_system.game_state) {
