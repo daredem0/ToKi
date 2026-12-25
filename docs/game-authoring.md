@@ -409,6 +409,10 @@ cooldown = 36
 5. Put required story changes and dialogue in the destination. A player can skip past any remaining presentation rules. The presentation owns the only scene change. Avoid additional scene switches, dialogue or saves in its rules.
 6. In **Inspect play**, start paused and step across a cut. Compare the presentation tick, camera position, hold progress and arrival between full playback and skip. Record and replay the route, then try **Play Scene** in the destination to test direct entry.
 
+For a title screen, create a project menu with a **Close UI** button named New Game. In the scene inspector, set **Presentation → Entry menu** to that screen. The runtime keeps the first shot on screen and places the menu on the right. Back returns from nested screens and stays at the root. Closing the root starts the sequence. A Load Game action can instead restore a saved slot. Select **Play immediately** to remove the gate.
+
+One Fare Short uses a separate one-tick scene for the title painting. Its `presentation.entry_menu` is `"title"` and its destination is `00_Opening`. Only the opening initializes a fresh voyage. Returning to the title after the ending lets the player choose again.
+
 A 320 × 192 example with two stacked sets uses this scene field.
 
 ```json

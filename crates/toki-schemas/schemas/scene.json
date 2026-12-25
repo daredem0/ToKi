@@ -16,6 +16,7 @@
       "required": ["duration_ticks", "skip_hold_ticks", "next_scene", "spawn_point_id", "shots"],
       "additionalProperties": false,
       "properties": {
+        "entry_menu": {"type": "string", "pattern": "\\S"},
         "duration_ticks": {"type": "integer", "minimum": 1, "maximum": 4294967295},
         "skip_hold_ticks": {"type": "integer", "minimum": 1, "maximum": 4294967295},
         "next_scene": {"type": "string", "pattern": "\\S"},

@@ -271,6 +271,7 @@ impl<'a> SceneRuntimeCoordinator<'a> {
 
 impl App {
     pub(super) fn refresh_runtime_after_scene_restore(&mut self) {
+        self.close_runtime_menu();
         self.audio_system.reset_cues();
         let mut coordinator = self.create_scene_runtime_coordinator();
         coordinator.handle_runtime_scene_change();

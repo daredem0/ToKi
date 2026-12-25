@@ -35,6 +35,24 @@ pub(crate) fn save(
             anyhow::bail!("Cannot save layout '{}'. {reason}", layout.id);
         }
     }
+    for scene in docs.scenes {
+        if let Some(id) = scene
+            .presentation
+            .as_ref()
+            .and_then(|p| p.entry_menu.as_deref())
+        {
+            ensure!(
+                metadata
+                    .runtime
+                    .menu
+                    .screens
+                    .iter()
+                    .any(|screen| screen.id == id),
+                "Unknown entry menu '{id}' in scene '{}'",
+                scene.name
+            );
+        }
+    }
     let mut docs = docs;
     if let Some(editor) = docs.editor.take() {
         metadata.editor = editor;

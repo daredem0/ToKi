@@ -892,7 +892,7 @@ fn presentation_save_reload_checks_live_destination_and_keeps_shot_order() {
     let mut start = Scene::new("Film".into());
     start.presentation = Some(
         serde_json::from_value(serde_json::json!({
-            "duration_ticks":90,"skip_hold_ticks":24,"next_scene":"City","spawn_point_id":"arrival",
+            "entry_menu":"pause_menu","duration_ticks":90,"skip_hold_ticks":24,"next_scene":"City","spawn_point_id":"arrival",
             "shots":[{"at_tick":0,"camera_origin":[32,0]},{"at_tick":45,"camera_origin":[0,144]}]
         }))
         .unwrap(),

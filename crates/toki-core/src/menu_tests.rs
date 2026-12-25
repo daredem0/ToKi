@@ -866,3 +866,24 @@ fn build_dialog_layout_places_bottom_dialogs_near_bottom_edge() {
     assert!(layout.panel.y > top_layout.panel.y);
     assert!(layout.panel.y + layout.panel.height > 340.0);
 }
+
+#[test]
+fn entry_menu_waits_for_confirm_even_after_visiting_settings() {
+    let mut menu = MenuController::new(MenuSettings::default());
+    assert!(!menu.enter_presentation_menu(Some("missing")));
+    assert!(menu.enter_presentation_menu(Some("pause_menu")));
+    menu.handle_input(MenuInput::Down);
+    menu.handle_input(MenuInput::Confirm);
+    menu.handle_input(MenuInput::Back);
+    menu.handle_input(MenuInput::Back);
+    assert!(menu.is_entry_root());
+    menu.handle_input(MenuInput::Up);
+    menu.handle_input(MenuInput::Confirm);
+    assert!(!menu.is_open());
+    assert!(menu.enter_presentation_menu(Some("pause_menu")));
+    assert!(menu.current_view(&[]).unwrap().entries[0].selected);
+    menu.close();
+    menu.open_pause_root();
+    menu.handle_input(MenuInput::Back);
+    assert!(!menu.is_open());
+}

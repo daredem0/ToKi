@@ -24,6 +24,14 @@ impl GameState {
         })
     }
 
+    pub fn presentation_menu(&self) -> Option<&str> {
+        SceneSystem::active_scene(self)?
+            .presentation
+            .as_ref()?
+            .entry_menu
+            .as_deref()
+    }
+
     pub fn hold_presentation_skip(&mut self, pressed: bool) {
         self.runtime.playback.pressed = pressed;
         if !pressed {

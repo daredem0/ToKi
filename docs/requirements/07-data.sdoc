@@ -986,13 +986,13 @@ RELATIONS:
 UID: DATA-152
 STATUS: Draft
 TITLE: Keep presentation direction optional
-STATEMENT: The scene reader shall accept existing scenes without presentation data and require explicit sequences to begin at tick zero with ordered cuts before the end.
+STATEMENT: The scene reader shall accept existing scenes without presentation data and require explicit sequences to begin at tick zero with ordered cuts before the end. An optional entry_menu shall name a screen with a nonblank ID.
 COMMENT: >>>
-**Check**  Round-trip an ordinary and a timed scene. Check schema and reader rejection of an empty shot list and a late first shot. Check reader rejection of repeated or out-of-range times.
+**Check**  Round-trip an ordinary and a timed scene. Check schema and reader rejection of an empty shot list and a late first shot. Check reader rejection of repeated or out-of-range times. Read and write sequences with and without a menu and reject a blank ID.
 
 **Source**  `crates/toki-core/src/scene.rs#SceneWire`, `crates/toki-core/src/presentation.rs#Presentation`, `crates/toki-schemas/schemas/scene.json`
 
-**Related tests**  `crates/toki-schemas/tests/scene_rule_actions_schema.rs#presentation_requires_integer_pixel_cuts_and_a_named_continuation`, `crates/toki-core/tests/presentation.rs#presentation_is_optional_and_rejects_bad_cuts_and_continuations`
+**Related tests**  `crates/toki-schemas/tests/scene_rule_actions_schema.rs#presentation_requires_integer_pixel_cuts_and_a_named_continuation`, `crates/toki-core/tests/presentation.rs#presentation_is_optional_and_rejects_bad_cuts_and_continuations`, `crates/toki-core/tests/presentation.rs#presentation_can_wait_for_an_authored_entry_menu`
 <<<
 RELATIONS:
 - TYPE: Parent

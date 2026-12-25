@@ -276,7 +276,11 @@ impl Inspector for SceneInspector {
 
         render_scene_stats(ui, &scene);
         crate::ui::atmosphere::summary_row(ui, ctx.ui_state, &scene);
-        if crate::ui::presentation::inspector(ui, ctx.ui_state, &scene) {
+        let screens = ctx
+            .project
+            .as_deref()
+            .map_or(&[][..], |p| p.metadata.runtime.menu.screens.as_slice());
+        if crate::ui::presentation::inspector(ui, ctx.ui_state, &scene, screens) {
             return true;
         }
         ui.separator();

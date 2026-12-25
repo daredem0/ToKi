@@ -1025,13 +1025,13 @@ RELATIONS:
 UID: CORE-279
 STATUS: Draft
 TITLE: Start each presentation from its authored set
-STATEMENT: The simulation shall start each visit at tick zero with the authored actors and issue the continuation at most once per visit.
+STATEMENT: The simulation shall start each visit at tick zero with the authored actors and issue the continuation at most once per visit. A configured menu root shall keep Back at that root until an explicit action closes it.
 COMMENT: >>>
-**Check**  Move a persistent actor, skip, request scene persistence and visit again. Compare the original position, cleared hold and one continuation after full playback.
+**Check**  Move a persistent actor, skip, request scene persistence and visit again. Compare the original position, cleared hold and one continuation after full playback. Visit a settings screen, return twice and confirm the first action.
 
 **Source**  `crates/toki-core/src/game/presentation.rs#advance_presentation`, `crates/toki-core/src/game/scene.rs#apply_prepared_scene_load`
 
-**Related tests**  `crates/toki-core/tests/presentation.rs#presentation_restarts_from_the_authored_set_even_when_rooms_persist`, `crates/toki-core/tests/presentation.rs#released_skip_cancels_progress_and_held_skip_matches_completion_and_reentry`
+**Related tests**  `crates/toki-core/tests/presentation.rs#presentation_restarts_from_the_authored_set_even_when_rooms_persist`, `crates/toki-core/tests/presentation.rs#released_skip_cancels_progress_and_held_skip_matches_completion_and_reentry`, `crates/toki-core/src/menu_tests.rs#entry_menu_waits_for_confirm_even_after_visiting_settings`
 <<<
 RELATIONS:
 - TYPE: Parent

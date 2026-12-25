@@ -253,6 +253,7 @@ impl App {
     }
 
     fn tick_internal(&mut self, delta_ms: Option<f32>) {
+        self.sync_entry_menu();
         self.game_system
             .game_state
             .sync_wind_limit(&self.launch_options.lighting_preferences);
@@ -278,6 +279,7 @@ impl App {
         } = self.compute_game_update(delta_ms);
         self.apply_game_update_side_effects(&mut result);
         let world_bounds = self.advance_scene_runtime(transition_delta_ms);
+        self.sync_entry_menu();
         let cam_changed =
             self.update_camera_and_projection(world_bounds, result.player_moved, viewport_changed);
         let effective_delta = if presenting && self.should_gate_gameplay_for_menu() {

@@ -932,3 +932,11 @@ High priority means a plausible loss of work, broken gameplay or incorrect deliv
 **Recommendation.** Keep presentation data optional. Use the existing visit clock and frame rules. Reserve a direct cut for the presentation continuation and keep ordinary fades under SYS-120 and RUN-010–012. Block saves during playback so a partial set cannot overwrite a playable checkpoint.
 
 **Acceptance check.** Author two cuts, save and reopen. Compare completed, skipped, paused and recorded runs. Hold Enter across handoff and press F5 halfway through. Verify unchanged slot contents, a fresh dialogue confirmation and identical player placement.
+
+## A109 · Choose how to start a voyage
+
+**Owner direction.** On 25 December 2026 the owner requested New Game, Load Game, Settings and Quit before the cinematic. This extends proposal A108 in SYS-299, CORE-279, EDIT-528, RUN-191 and DATA-152. The proposed optional presentation screen, placement and use of slot 1 in the example await review.
+
+**Recommendation.** Keep the menu in the project menu editor and reference its screen ID from the presentation inspector. Hold frame zero once per visit and reserve Back for navigation within that screen stack.
+
+**Acceptance check.** Save and reopen a title sequence. Check focus, Settings, an empty slot, a populated slot, New Game, Quit and re-entry after an ending.

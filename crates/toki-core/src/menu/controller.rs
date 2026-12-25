@@ -21,6 +21,8 @@ pub struct MenuController {
     screen_map: HashMap<String, MenuScreenDefinition>,
     dialog_map: HashMap<String, MenuDialogDefinition>,
     stack: Vec<String>,
+    entry: bool,
+    notice: Option<String>,
     selected_index_by_screen: HashMap<String, usize>,
     active_dialog: Option<ActiveDialogState>,
 }
@@ -44,6 +46,8 @@ impl MenuController {
             screen_map,
             dialog_map,
             stack: Vec::new(),
+            entry: false,
+            notice: None,
             selected_index_by_screen: HashMap::new(),
             active_dialog: None,
         }
@@ -63,14 +67,36 @@ impl MenuController {
         }
     }
 
+    /// Unlike a pause menu, Back at the root cannot dismiss an entry screen.
+    pub fn enter_presentation_menu(&mut self, id: Option<&str>) -> bool {
+        let Some(id) = id.filter(|id| self.screen_map.contains_key(*id)) else {
+            return false;
+        };
+        self.close();
+        self.entry = true;
+        self.selected_index_by_screen.remove(id);
+        self.stack.push(id.to_owned());
+        true
+    }
+
+    pub fn is_entry_root(&self) -> bool {
+        self.entry && self.stack.len() == 1
+    }
+
+    pub fn notify(&mut self, message: impl Into<String>) {
+        self.notice = Some(message.into());
+    }
+
     pub fn close(&mut self) {
+        self.entry = false;
+        self.notice = None;
         self.stack.clear();
         self.active_dialog = None;
     }
 
     /// Opens the pause root menu screen.
     pub fn open_pause_root(&mut self) {
-        self.stack.clear();
+        self.close();
         self.stack.push(self.settings.pause_root_screen_id.clone());
         self.active_dialog = None;
     }
@@ -163,7 +189,7 @@ impl MenuController {
 
         Some(MenuView {
             screen_id: screen.id.clone(),
-            title: screen.title.clone(),
+            title: self.notice.clone().unwrap_or_else(|| screen.title.clone()),
             title_border_style_override: screen.title_border_style_override,
             entries,
         })
@@ -195,6 +221,7 @@ impl MenuController {
     }
 
     pub fn handle_input(&mut self, input: MenuInput) -> Option<UiCommand> {
+        self.notice = None;
         if self.active_dialog.is_some() {
             return self.handle_dialog_input(input);
         }
@@ -281,6 +308,9 @@ impl MenuController {
     }
 
     fn go_back(&mut self) {
+        if self.is_entry_root() {
+            return;
+        }
         if self.stack.len() > 1 {
             self.stack.pop();
         } else {
@@ -289,10 +319,11 @@ impl MenuController {
     }
 
     fn confirm_current_selection(&mut self, current_screen_id: &str) -> Option<UiCommand> {
-        let selected_index = *self
+        let selected_index = self
             .selected_index_by_screen
             .get(current_screen_id)
-            .unwrap_or(&0);
+            .copied()
+            .or_else(|| self.first_selectable_index(current_screen_id))?;
         let action = {
             let screen = self.screen_map.get(current_screen_id)?;
             let Some(MenuItemDefinition::Button { action, .. }) = screen.items.get(selected_index)

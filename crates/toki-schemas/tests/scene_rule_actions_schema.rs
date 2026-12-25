@@ -543,11 +543,12 @@ fn presentation_requires_integer_pixel_cuts_and_a_named_continuation() {
     let schema = compile_scene_schema();
     let mut doc = scene_with_actions(vec![]);
     doc["presentation"] = json!({
-        "duration_ticks":60,"skip_hold_ticks":20,"next_scene":"port","spawn_point_id":"rail",
+        "entry_menu":"title","duration_ticks":60,"skip_hold_ticks":20,"next_scene":"port","spawn_point_id":"rail",
         "shots":[{"at_tick":0,"camera_origin":[0,0]}]
     });
     assert_valid(&schema, &doc);
     for (path, value) in [
+        ("/entry_menu", json!("  ")),
         ("/duration_ticks", json!(0)),
         ("/skip_hold_ticks", json!(0)),
         ("/next_scene", json!("  ")),

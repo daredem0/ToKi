@@ -2445,9 +2445,9 @@ RELATIONS:
 UID: EDIT-528
 STATUS: Draft
 TITLE: Edit camera cuts and their destination
-STATEMENT: The scene inspector shall offer undoable presentation timing, camera cuts and a destination spawn point, with broken destination links reported before saving.
+STATEMENT: The scene inspector shall offer undoable presentation timing, camera cuts and a destination spawn point, with broken destination links reported before saving. The optional entry menu shall be selectable from project screens and checked on save.
 COMMENT: >>>
-**Check**  Create two cuts and select a destination. Undo, redo, save and reopen. Remove the referenced spawn point in the working scene and try to save both scenes again.
+**Check**  Create two cuts and select a destination. Undo, redo, save and reopen. Remove the referenced spawn point in the working scene and try to save both scenes again. Save, reopen and inspect a presentation with a screen, then attempt to save an unknown ID.
 
 **Source**  `crates/toki-editor/src/ui/presentation.rs#inspector`, `crates/toki-editor/src/project/save.rs#validate_presentation`
 

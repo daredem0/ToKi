@@ -190,6 +190,7 @@ struct RenderCoordinator {
 
 #[derive(Debug, Default)]
 struct MenuCoordinator {
+    entered_visit: Option<u64>,
     runtime_overlay: Option<RuntimeMenuOverlay>,
     exit_requested: bool,
     pending_ui_events: Vec<String>,

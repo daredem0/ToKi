@@ -172,6 +172,38 @@ impl App {
         self.scaled_runtime_menu_appearance(&appearance)
     }
 
+    fn screen_layout(
+        &self,
+        view: &toki_core::menu::MenuView,
+        appearance: &MenuAppearance,
+        viewport: glam::Vec2,
+    ) -> toki_core::menu::MenuLayout {
+        if !self.menu_system.is_entry_root() {
+            return build_menu_layout(view, appearance, viewport);
+        }
+        // Leave the left of the first frame clear for authored title art.
+        let mut compact = appearance.clone();
+        compact.menu_width_percent = compact.menu_width_percent.min(43);
+        compact.menu_height_percent = 20;
+        let mut layout = build_menu_layout(view, &compact, viewport);
+        let right = (viewport.x * 0.94 - layout.panel.width).max(0.);
+        let top = ((viewport.y - layout.panel.height) / 2.).max(0.);
+        let dx = (right - layout.panel.x).round();
+        let dy = (top - layout.panel.y).round();
+        for rect in [
+            &mut layout.panel,
+            &mut layout.title.rect,
+            &mut layout.hint.rect,
+        ]
+        .into_iter()
+        .chain(layout.entries.iter_mut().map(|e| &mut e.rect))
+        {
+            rect.x += dx;
+            rect.y += dy;
+        }
+        layout
+    }
+
     fn resolved_runtime_dialog_appearance(
         &self,
         theme_override: &DialogThemeOverride,
@@ -215,7 +247,21 @@ impl App {
         }
     }
 
-    fn close_runtime_menu(&mut self) {
+    pub(super) fn sync_entry_menu(&mut self) {
+        let state = &self.game_system.game_state;
+        let visit = state.scene_visit();
+        if self.menu_coordinator.entered_visit == Some(visit) {
+            return;
+        }
+        self.menu_coordinator.entered_visit = Some(visit);
+        if let Some(id) = state.presentation_menu() {
+            if !self.menu_system.enter_presentation_menu(Some(id)) {
+                tracing::warn!("Unknown presentation entry menu '{id}'");
+            }
+        }
+    }
+
+    pub(super) fn close_runtime_menu(&mut self) {
         self.menu_system.close();
         self.menu_coordinator.runtime_overlay = None;
         self.game_system.clear_runtime_inputs();
@@ -313,7 +359,7 @@ impl App {
         };
         let appearance =
             self.resolved_runtime_menu_appearance(&self.menu_system.settings().theme_override);
-        let layout = build_menu_layout(&menu_view, &appearance, viewport);
+        let layout = self.screen_layout(&menu_view, &appearance, viewport);
         if let Some(entry_index) = menu_entry_at_position(&layout, &appearance, position) {
             return self.dispatch_menu_entry(entry_index, true, false);
         }
@@ -365,7 +411,7 @@ impl App {
         };
         let appearance =
             self.resolved_runtime_menu_appearance(&self.menu_system.settings().theme_override);
-        let layout = build_menu_layout(&menu_view, &appearance, viewport);
+        let layout = self.screen_layout(&menu_view, &appearance, viewport);
         menu_entry_at_position(&layout, &appearance, position)
             .is_some_and(|entry_index| self.dispatch_menu_entry(entry_index, false, false))
     }
@@ -502,7 +548,7 @@ impl App {
         let should_hide_main_menu = dialog_view.as_ref().is_some_and(|d| d.hide_main_menu);
 
         if !should_hide_main_menu {
-            let layout = build_menu_layout(&view, &appearance, viewport);
+            let layout = self.screen_layout(&view, &appearance, viewport);
             let composition = compose_menu_output(&layout, &appearance).composition;
             self.rendering.render_viewport_ui_composition(&composition);
         }
@@ -529,6 +575,7 @@ impl App {
                 tracing::info!("Runtime menu requested load from slot {}", slot);
                 if let Err(error) = self.load_from_slot(slot) {
                     tracing::error!("Failed to load slot {} from runtime menu: {}", slot, error);
+                    self.menu_system.notify("No usable save");
                 } else {
                     self.close_runtime_menu();
                 }

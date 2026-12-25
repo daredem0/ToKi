@@ -2574,9 +2574,9 @@ RELATIONS:
 UID: SYS-299
 STATUS: Draft
 TITLE: Present a timed scene before play
-STATEMENT: Creators shall be able to stage live camera cuts that lead to the same scene and spawn point on completion or player skip.
+STATEMENT: Creators shall be able to stage live camera cuts that lead to the same scene and spawn point on completion or player skip. An optional first screen shall wait for the player before the opening begins.
 COMMENT: >>>
-**Check**  Stage two shots. Compare the destination, player placement and control after full playback, pause and skip.
+**Check**  Stage two shots. Compare the destination, player placement and control after full playback, pause and skip. Choose Settings, return, then start a new game. Re-enter the scene after the ending.
 
 **Source**  `crates/toki-core/src/presentation.rs#Presentation`, `crates/toki-runtime/src/app_scene_runtime.rs#queue_scene_switch_request`
 

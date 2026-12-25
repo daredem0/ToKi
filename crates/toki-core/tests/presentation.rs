@@ -213,3 +213,16 @@ fn presentation_restarts_from_the_authored_set_even_when_rooms_persist() {
         IVec2::splat(22)
     );
 }
+
+#[test]
+fn presentation_can_wait_for_an_authored_entry_menu() {
+    let mut scene = serde_json::to_value(intro()).unwrap();
+    scene["presentation"]["entry_menu"] = json!("voyage");
+    let loaded: Scene = serde_json::from_value(scene.clone()).unwrap();
+    assert_eq!(
+        serde_json::to_value(&loaded).unwrap()["presentation"],
+        scene["presentation"]
+    );
+    scene["presentation"]["entry_menu"] = json!("  ");
+    assert!(serde_json::from_value::<Scene>(scene).is_err());
+}

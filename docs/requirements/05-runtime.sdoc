@@ -314,11 +314,11 @@ RELATIONS:
 UID: RUN-191
 STATUS: Draft
 TITLE: Skip or pause a presentation
-STATEMENT: During a presentation the runtime shall show Enter hold progress as a bar, clear progress on release and suspend playback while the pause menu is open.
+STATEMENT: During a presentation the runtime shall show Enter hold progress as a bar, clear progress on release and suspend playback while the pause menu is open. Each visit with an entry menu shall hold the first camera view until the menu closes or a save loads.
 COMMENT: >>>
-**Check**  Enter with a held confirm. Release it and start a fresh hold. Pause partway, resume and compare the camera, playtest tick and hold bar. Keep Enter down through the next dialogue.
+**Check**  Enter with a held confirm. Release it and start a fresh hold. Pause partway, resume and compare the camera, playtest tick and hold bar. Keep Enter down through the next dialogue. Open settings, return, attempt a missing save and start play. Load an existing save on the next launch.
 
-**Source**  `crates/toki-runtime/src/app_presentation.rs#skip_hint`, `crates/toki-runtime/src/app_lifecycle.rs#dispatch_runtime_key`, `crates/toki-runtime/src/runtime_menu.rs#should_gate_gameplay_for_menu`
+**Source**  `crates/toki-runtime/src/runtime_menu.rs#sync_entry_menu`, `crates/toki-runtime/src/app_presentation.rs#skip_hint`, `crates/toki-runtime/src/app_lifecycle.rs#dispatch_runtime_key`, `crates/toki-runtime/src/runtime_menu.rs#should_gate_gameplay_for_menu`
 
 **Related tests**  `crates/toki-runtime/src/app_presentation.rs#presentation_shields_held_keys_until_released_including_a_menu_confirm`, `crates/toki-runtime/src/systems/game_manager_tests.rs#presentation_confirm_can_be_recorded_as_a_continuous_hold`, `crates/toki-runtime/src/app_presentation.rs#presentation_prompt_displays_hold_fraction_in_the_upper_corner`
 <<<

@@ -15,6 +15,9 @@ pub struct Shot {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Presentation {
+    /// Hold the first shot until the player closes this menu.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub entry_menu: Option<String>,
     pub duration_ticks: u32,
     pub skip_hold_ticks: u32,
     pub next_scene: SceneId,
@@ -24,6 +27,8 @@ pub struct Presentation {
 
 #[derive(Debug, Error)]
 pub enum PresentationError {
+    #[error("presentation entry menu needs a screen ID")]
+    EmptyMenu,
     #[error("presentation duration and skip hold must be positive")]
     ZeroDuration,
     #[error("presentation needs a shot at tick zero")]
@@ -40,6 +45,13 @@ pub enum PresentationError {
 
 impl Presentation {
     pub fn validate(&self, source: &str) -> Result<(), PresentationError> {
+        if self
+            .entry_menu
+            .as_ref()
+            .is_some_and(|id| id.trim().is_empty())
+        {
+            return Err(PresentationError::EmptyMenu);
+        }
         if self.duration_ticks == 0 || self.skip_hold_ticks == 0 {
             return Err(PresentationError::ZeroDuration);
         }

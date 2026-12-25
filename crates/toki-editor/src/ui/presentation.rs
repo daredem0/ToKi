@@ -18,6 +18,7 @@ fn destinations<'a>(scenes: &'a [Scene], source: &str) -> Vec<&'a Scene> {
 
 fn new_sequence(target: &Scene) -> Presentation {
     Presentation {
+        entry_menu: None,
         duration_ticks: 300,
         skip_hold_ticks: 30,
         next_scene: target.name.clone().into(),
@@ -41,7 +42,12 @@ fn apply_change(editor: &mut EditorUI, scene: &Scene, data: Option<Presentation>
     )
 }
 
-pub(crate) fn inspector(ui: &mut Ui, editor: &mut EditorUI, scene: &Scene) -> bool {
+pub(crate) fn inspector(
+    ui: &mut Ui,
+    editor: &mut EditorUI,
+    scene: &Scene,
+    screens: &[toki_core::menu::MenuScreenDefinition],
+) -> bool {
     ui.collapsing("Presentation", |ui| {
         ui.small(
             "Frame rules and animation continue. Gameplay and the player sprite are suspended.",
@@ -55,6 +61,17 @@ pub(crate) fn inspector(ui: &mut Ui, editor: &mut EditorUI, scene: &Scene) -> bo
             return ui.button("Create presentation").clicked()
                 && apply_change(editor, scene, Some(new_sequence(first)));
         };
+        ComboBox::from_label("Entry menu")
+            .selected_text(data.entry_menu.as_deref().unwrap_or("Play immediately"))
+            .show_ui(ui, |ui| {
+                ui.selectable_value(&mut data.entry_menu, None, "Play immediately");
+                for screen in screens {
+                    ui.selectable_value(&mut data.entry_menu, Some(screen.id.clone()), &screen.id);
+                }
+            });
+        if data.entry_menu.is_some() {
+            ui.small("Close UI begins playback. Back stays on the first screen.");
+        }
         timing(ui, &mut data);
         continuation(ui, &choices, &mut data);
         edit_shots(ui, &mut data);
