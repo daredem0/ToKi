@@ -2,6 +2,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use toki_core::graphics::image::load_image_rgba8_from_bytes;
+use toki_core::sprite::SpriteSheetMeta;
 use toki_core::text::{TextAnchor, TextItem, TextStyle, TextWeight};
 
 use super::{
@@ -12,6 +13,27 @@ use super::{
     SPLASH_TEXT_HORIZONTAL_PADDING_PX, SPLASH_TEXT_LINE_HEIGHT_MULTIPLIER,
     SPLASH_VERSION_DEFAULT_SIZE_PX, SPLASH_VERSION_MIN_SIZE_PX,
 };
+
+// Frame zero is the resting logo. The remaining frames play once in row order.
+const SPLASH_SHEET: SpriteSheetMeta = SpriteSheetMeta {
+    frame_size: (256, 216),
+    sheet_size: (1536, 864),
+    frame_count: 24,
+};
+
+fn splash_frame_index(elapsed: Duration) -> u32 {
+    const WINK_START_MS: u128 = 1200;
+    const FRAME_MS: u128 = 40;
+    let Some(offset) = elapsed.as_millis().checked_sub(WINK_START_MS) else {
+        return 0;
+    };
+    let frame = 1 + offset / FRAME_MS;
+    if frame < u128::from(SPLASH_SHEET.frame_count) {
+        frame as u32
+    } else {
+        0
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum SplashPolicy {
@@ -110,7 +132,7 @@ impl App {
         }
     }
 
-    pub(super) fn render_startup_splash(&mut self) {
+    pub(super) fn render_startup_splash(&mut self, elapsed: Duration) {
         let logo_size = glam::UVec2::new(SPLASH_LOGO_WIDTH, SPLASH_LOGO_HEIGHT);
         let presentation = self.rendering.viewport_presentation();
         let logical_view_size = presentation.logical_viewport_size();
@@ -123,12 +145,7 @@ impl App {
         self.rendering.finalize_debug_shapes();
         if self.render_coordinator.splash_logo_loaded {
             self.rendering.add_sprite(
-                toki_core::sprite::SpriteFrame {
-                    u0: 0.0,
-                    v0: 0.0,
-                    u1: 1.0,
-                    v1: 1.0,
-                },
+                SPLASH_SHEET.uv_rect(splash_frame_index(elapsed)),
                 logo_origin,
                 logo_size,
                 false,
@@ -257,5 +274,36 @@ impl App {
             );
             self.render_coordinator.splash_logo_loaded = false;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn splash_wink_plays_once_even_on_long_splashes() {
+        let frame = |ms| splash_frame_index(Duration::from_millis(ms));
+        assert_eq!(frame(0), 0);
+        assert_eq!(frame(1199), 0);
+        assert_eq!(frame(1200), 1);
+        assert_eq!(frame(1240), 2);
+        assert_eq!(frame(2119), SPLASH_SHEET.frame_count - 1);
+        assert_eq!(frame(2120), 0);
+        assert_eq!(frame(4400), 0);
+        assert_eq!(frame(9999), 0);
+    }
+
+    #[test]
+    fn splash_sheet_matches_embedded_logo() {
+        let image = load_image_rgba8_from_bytes(COMMUNITY_SPLASH_LOGO_PNG).unwrap();
+        assert_eq!((image.width, image.height), SPLASH_SHEET.sheet_size);
+        let (width, height) = SPLASH_SHEET.frame_size;
+        assert_eq!(image.width % width, 0);
+        assert_eq!(image.height % height, 0);
+        assert_eq!(
+            (image.width / width) * (image.height / height),
+            SPLASH_SHEET.frame_count
+        );
     }
 }

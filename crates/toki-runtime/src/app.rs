@@ -34,7 +34,7 @@ const SPLASH_BRANDING_VERSION_GAP_PX: f32 = 4.0;
 const SPLASH_VERSION_DEFAULT_SIZE_PX: f32 = 32.0;
 const SPLASH_VERSION_MIN_SIZE_PX: f32 = 7.0;
 const SPLASH_TEXT_HORIZONTAL_PADDING_PX: f32 = 8.0;
-const COMMUNITY_SPLASH_LOGO_PNG: &[u8] = include_bytes!("../../../assets/TokiLogo.png");
+const COMMUNITY_SPLASH_LOGO_PNG: &[u8] = include_bytes!("../../../assets/TokiSplash.png");
 
 #[path = "app_bootstrap.rs"]
 mod app_bootstrap;

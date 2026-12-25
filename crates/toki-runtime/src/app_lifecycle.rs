@@ -194,10 +194,11 @@ impl App {
                         now
                     });
 
+                let elapsed = started_at.elapsed();
                 if self.tick_coordinator.paused()
-                    || started_at.elapsed() < self.render_coordinator.splash_config.duration
+                    || elapsed < self.render_coordinator.splash_config.duration
                 {
-                    self.render_startup_splash();
+                    self.render_startup_splash(elapsed);
                     return;
                 }
 
