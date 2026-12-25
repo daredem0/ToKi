@@ -7,7 +7,7 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 
 ## [Unreleased]
 
-These changes are planned for **0.3.0**.
+## [0.3.0] - 2026-12-25
 
 ### Added
 
@@ -643,7 +643,8 @@ These changes are planned for **0.3.0**.
 - Fixed camera/map-bound movement and projection distortion on resize.
 - Improved tilemap upload strategy and window/surface resize handling.
 
-[Unreleased]: https://github.com/daredem0/ToKi/compare/v0.2.5...HEAD
+[Unreleased]: https://github.com/daredem0/ToKi/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/daredem0/ToKi/compare/v0.2.5...v0.3.0
 [0.2.5]: https://github.com/daredem0/ToKi/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/daredem0/ToKi/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/daredem0/ToKi/compare/v0.2.2...v0.2.3
