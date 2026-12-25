@@ -215,6 +215,25 @@ fn flood_fill_fills_connected_region() {
 }
 
 #[test]
+fn symmetric_flood_fill_reaches_both_sides_of_a_barrier() {
+    let mut canvas = create_test_canvas(3, 1);
+    let barrier = PixelColor::rgb(0, 0, 255);
+    let fill = PixelColor::rgb(255, 0, 0);
+    let sym = full_canvas_symmetry(3, 1, true, false);
+    canvas.set_pixel(1, 0, barrier);
+
+    assert!(SpritePaintInteraction::flood_fill_symmetric(
+        &mut canvas,
+        IVec2::ZERO,
+        fill,
+        &sym
+    ));
+    assert_eq!(canvas.get_pixel(0, 0), Some(fill));
+    assert_eq!(canvas.get_pixel(1, 0), Some(barrier));
+    assert_eq!(canvas.get_pixel(2, 0), Some(fill));
+}
+
+#[test]
 fn flood_fill_respects_boundaries() {
     let mut canvas = create_test_canvas(8, 8);
     let barrier_color = PixelColor::rgb(0, 0, 255);

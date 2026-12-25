@@ -7,45 +7,6 @@ use toki_core::{
     value_path::{ValuePathAccessor, ValuePathRoot},
 };
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn links_distinguish_read_write_and_unavailable_participants() {
-        let mut rule:Rule=serde_json::from_str(r#"{
-        "id":"return","trigger":"OnUpdate",
-        "conditions":[{"Expression":{"expression":"entity.54.health < 54 && flags.name == \"entity.54.health\""}},{"TargetExists":{"target":"TriggerSelf"}}],
-        "actions":[{"SetEntityActive":{"target":{"Entity":55},"active":true}},
-        {"AddInventoryItem":{"target":"Player","item_id":"potion54","count":54}},
-        {"SwitchScene":{"scene_name":"pond","spawn_point_id":"dock"}}]
-        }"#).unwrap();
-        let links = Links::inspect(&rule);
-        assert!(links.reads.contains(&54));
-        assert!(links.writes.contains(&55));
-        assert!(links.flags.contains("name"));
-        assert_eq!(links.exits, [("pond".into(), "dock".into())]);
-        assert!(!links.warnings.is_empty());
-        Links::remap(&mut rule, &BTreeMap::from([(54, 109), (55, 110)])).unwrap();
-        let RuleCondition::Expression { expression } = &rule.conditions[0] else {
-            panic!()
-        };
-        assert_eq!(
-            expression,
-            r#"entity.109.health < 54 && flags.name == "entity.54.health""#
-        );
-        assert!(matches!(
-            rule.actions[0],
-            RuleAction::SetEntityActive {
-                target: RuleTarget::Entity(110),
-                ..
-            }
-        ));
-        assert!(
-            matches!(&rule.actions[1],RuleAction::AddInventoryItem{item_id,count:54,..} if item_id=="potion54")
-        );
-    }
-}
-
 #[derive(Default, Debug)]
 pub struct Links {
     pub dynamic: bool,
@@ -460,5 +421,44 @@ impl FlagReferences {
                 .push(format!("{}.{} at byte {}", self.scope, field, span.start));
             source.replace_range(span, &format!("flags.{}", self.to));
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn links_distinguish_read_write_and_unavailable_participants() {
+        let mut rule:Rule=serde_json::from_str(r#"{
+        "id":"return","trigger":"OnUpdate",
+        "conditions":[{"Expression":{"expression":"entity.54.health < 54 && flags.name == \"entity.54.health\""}},{"TargetExists":{"target":"TriggerSelf"}}],
+        "actions":[{"SetEntityActive":{"target":{"Entity":55},"active":true}},
+        {"AddInventoryItem":{"target":"Player","item_id":"potion54","count":54}},
+        {"SwitchScene":{"scene_name":"pond","spawn_point_id":"dock"}}]
+        }"#).unwrap();
+        let links = Links::inspect(&rule);
+        assert!(links.reads.contains(&54));
+        assert!(links.writes.contains(&55));
+        assert!(links.flags.contains("name"));
+        assert_eq!(links.exits, [("pond".into(), "dock".into())]);
+        assert!(!links.warnings.is_empty());
+        Links::remap(&mut rule, &BTreeMap::from([(54, 109), (55, 110)])).unwrap();
+        let RuleCondition::Expression { expression } = &rule.conditions[0] else {
+            panic!()
+        };
+        assert_eq!(
+            expression,
+            r#"entity.109.health < 54 && flags.name == "entity.54.health""#
+        );
+        assert!(matches!(
+            rule.actions[0],
+            RuleAction::SetEntityActive {
+                target: RuleTarget::Entity(110),
+                ..
+            }
+        ));
+        assert!(
+            matches!(&rule.actions[1],RuleAction::AddInventoryItem{item_id,count:54,..} if item_id=="potion54")
+        );
     }
 }

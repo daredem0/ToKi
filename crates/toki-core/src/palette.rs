@@ -245,15 +245,14 @@ pub fn validate_indexed_rgba8(data: &[u8], palette_size: PaletteSize) -> Indexed
     let mut unique_colors = BTreeMap::<[u8; 4], ()>::new();
     let mut invalid_colors = BTreeMap::<[u8; 4], ()>::new();
 
-    for rgba in data.chunks_exact(4) {
-        let color = [rgba[0], rgba[1], rgba[2], rgba[3]];
-        unique_colors.insert(color, ());
+    for &rgba in data.as_chunks::<4>().0 {
+        unique_colors.insert(rgba, ());
         if rgba[3] == 0 {
             continue;
         }
         let rgb = [rgba[0], rgba[1], rgba[2]];
         if !valid_shades.contains(&rgb) {
-            invalid_colors.insert(color, ());
+            invalid_colors.insert(rgba, ());
         }
     }
 
@@ -303,7 +302,7 @@ pub fn recolor_indexed_image(
 
 fn recolor_pixels(data: &[u8], palette: &Palette, lookup: &[Option<usize>; 256]) -> Vec<u8> {
     let mut recolored = data.to_vec();
-    for rgba in recolored.chunks_exact_mut(4) {
+    for rgba in recolored.as_chunks_mut::<4>().0 {
         if rgba[3] == 0 {
             continue;
         }

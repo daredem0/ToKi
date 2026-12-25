@@ -262,7 +262,7 @@ fn direction(ui: &mut egui::Ui, value: &mut Direction) {
         ui.painter().arrow(
             r.center() - v,
             v * 2.,
-            egui::Stroke::new(2., ui.visuals().selection.stroke.color),
+            egui::Stroke::new(2.0_f32, ui.visuals().selection.stroke.color),
         );
         response.on_hover_text("Drag to choose which way the wind blows.");
         ui.selectable_value(value, Direction::Right, "Right");
@@ -377,6 +377,6 @@ fn wind_graph(ui: &mut egui::Ui, samples: &[f32]) {
         .collect();
     painter.add(egui::Shape::line(
         points,
-        egui::Stroke::new(1.5, egui::Color32::LIGHT_BLUE),
+        egui::Stroke::new(1.5_f32, egui::Color32::LIGHT_BLUE),
     ));
 }

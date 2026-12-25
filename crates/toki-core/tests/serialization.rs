@@ -609,15 +609,16 @@ fn test_save_load_scene() {
 #[test]
 fn save_data_round_trips_with_versioned_metadata() {
     let game_state = create_save_test_state();
-    let temp_file = NamedTempFile::new().unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let path = save_slot_file_path(dir.path(), 2).unwrap();
 
     let save_data = SaveData::capture(&game_state, 2).unwrap();
     assert_eq!(save_data.version, SAVE_DATA_VERSION);
     assert_eq!(save_data.metadata.slot, 2);
     assert_eq!(save_data.metadata.scene_name, "main");
 
-    save_save_data(&save_data, temp_file.path()).unwrap();
-    let loaded = load_save_data(temp_file.path()).unwrap();
+    save_save_data(&save_data, &path).unwrap();
+    let loaded = load_save_data(path).unwrap();
 
     assert_eq!(loaded.version, SAVE_DATA_VERSION);
     assert_eq!(loaded.metadata.slot, 2);
@@ -681,13 +682,14 @@ fn restore_from_save_data_preserves_static_render_pickup_items() {
 #[test]
 fn load_save_data_rejects_unsupported_version() {
     let game_state = create_save_test_state();
-    let temp_file = NamedTempFile::new().unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let path = save_slot_file_path(dir.path(), 1).unwrap();
 
     let mut save_data = SaveData::capture(&game_state, 1).unwrap();
     save_data.version = SAVE_DATA_VERSION + 1;
-    save_save_data(&save_data, temp_file.path()).unwrap();
+    save_save_data(&save_data, &path).unwrap();
 
-    let error = load_save_data(temp_file.path()).unwrap_err();
+    let error = load_save_data(path).unwrap_err();
     assert!(matches!(
         error,
         SerializationError::InvalidSaveVersion {
@@ -700,13 +702,14 @@ fn load_save_data_rejects_unsupported_version() {
 #[test]
 fn load_save_data_accepts_min_supported_version() {
     let game_state = create_save_test_state();
-    let temp_file = NamedTempFile::new().unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let path = save_slot_file_path(dir.path(), 1).unwrap();
 
     let mut save_data = SaveData::capture(&game_state, 1).unwrap();
     save_data.version = MIN_SUPPORTED_SAVE_DATA_VERSION;
-    save_save_data(&save_data, temp_file.path()).unwrap();
+    save_save_data(&save_data, &path).unwrap();
 
-    let loaded = load_save_data(temp_file.path()).expect("min supported version should load");
+    let loaded = load_save_data(path).expect("min supported version should load");
     assert_eq!(loaded.version, MIN_SUPPORTED_SAVE_DATA_VERSION);
 }
 

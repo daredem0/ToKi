@@ -936,7 +936,7 @@ impl UiController {
                 })
             })
             .collect::<Vec<_>>();
-        rendered.sort_by(|left, right| left.z_order.cmp(&right.z_order));
+        rendered.sort_by_key(|surface| surface.z_order);
         rendered
     }
 

@@ -222,7 +222,7 @@ fn render_vertical_splitter(ui: &mut egui::Ui, height: f32) -> egui::Response {
             egui::pos2(center_x, rect.top()),
             egui::pos2(center_x, rect.bottom()),
         ],
-        egui::Stroke::new(2.0, color),
+        egui::Stroke::new(2.0_f32, color),
     );
 
     response
@@ -250,7 +250,7 @@ fn render_horizontal_splitter(ui: &mut egui::Ui, width: f32) -> egui::Response {
             egui::pos2(rect.left(), center_y),
             egui::pos2(rect.right(), center_y),
         ],
-        egui::Stroke::new(2.0, color),
+        egui::Stroke::new(2.0_f32, color),
     );
 
     response

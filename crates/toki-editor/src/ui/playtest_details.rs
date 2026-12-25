@@ -549,7 +549,7 @@ pub(crate) fn paint_marker(
     let painter = ui.painter().with_clip_rect(clip);
     let dark = egui::Color32::from_rgb(18, 19, 40);
     let accent = egui::Color32::from_rgb(105, 255, 215);
-    for (width, color) in [(5., dark), (2., accent)] {
+    for (width, color) in [(5.0_f32, dark), (2.0_f32, accent)] {
         painter.rect_stroke(
             rect.expand(2.),
             3.,

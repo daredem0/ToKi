@@ -515,7 +515,7 @@ fn draw_canvas_with_checkerboard(
     painter.rect_stroke(
         canvas_screen_rect,
         0.0,
-        egui::Stroke::new(1.0, egui::Color32::from_gray(100)),
+        egui::Stroke::new(1.0_f32, egui::Color32::from_gray(100)),
         egui::StrokeKind::Outside,
     );
 }
@@ -659,7 +659,10 @@ fn draw_pixel_grid(
     let pan = viewport.pan;
 
     let canvas_screen_min = egui::pos2(rect.left() + (-pan.x * zoom), rect.top() + (-pan.y * zoom));
-    let stroke = egui::Stroke::new(1.0, egui::Color32::from_rgba_unmultiplied(80, 80, 80, 180));
+    let stroke = egui::Stroke::new(
+        1.0_f32,
+        egui::Color32::from_rgba_unmultiplied(80, 80, 80, 180),
+    );
 
     // Vertical lines
     for x in 0..=canvas.width {
@@ -711,7 +714,7 @@ fn draw_cell_grid(
 
     let canvas_screen_min = egui::pos2(rect.left() + (-pan.x * zoom), rect.top() + (-pan.y * zoom));
     let stroke = egui::Stroke::new(
-        2.0,
+        2.0_f32,
         egui::Color32::from_rgba_unmultiplied(255, 200, 50, 180),
     );
 
@@ -772,7 +775,8 @@ fn draw_cell_grid(
             let cell_rect = egui::Rect::from_min_max(cell_min, cell_max);
 
             let fill = egui::Color32::from_rgba_unmultiplied(255, 200, 50, 40);
-            let highlight_stroke = egui::Stroke::new(3.0, egui::Color32::from_rgb(255, 200, 50));
+            let highlight_stroke =
+                egui::Stroke::new(3.0_f32, egui::Color32::from_rgb(255, 200, 50));
 
             painter.rect_filled(cell_rect, 0.0, fill);
             painter.rect_stroke(cell_rect, 0.0, highlight_stroke, egui::StrokeKind::Inside);
@@ -791,7 +795,7 @@ fn draw_cell_cross(
     let pan = viewport.pan;
     let canvas_screen_min = egui::pos2(rect.left() + (-pan.x * zoom), rect.top() + (-pan.y * zoom));
     let stroke = egui::Stroke::new(
-        1.5,
+        1.5_f32,
         egui::Color32::from_rgba_unmultiplied(180, 140, 30, 200),
     );
 
@@ -1065,7 +1069,7 @@ fn draw_selection_mask(
     let pan = viewport.pan;
 
     let canvas_screen_min = egui::pos2(rect.left() + (-pan.x * zoom), rect.top() + (-pan.y * zoom));
-    let stroke = egui::Stroke::new(1.0, egui::Color32::from_rgb(100, 150, 255));
+    let stroke = egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(100, 150, 255));
 
     for y in 0..selection.height {
         for x in 0..selection.width {
@@ -1131,7 +1135,7 @@ fn draw_symmetry_guides(
     let pan = viewport.pan;
     let canvas_min = egui::pos2(rect.left() + (-pan.x * zoom), rect.top() + (-pan.y * zoom));
     let stroke = egui::Stroke::new(
-        1.0,
+        1.0_f32,
         egui::Color32::from_rgba_unmultiplied(255, 100, 100, 160),
     );
 
@@ -1166,7 +1170,7 @@ fn draw_floating_selection(
     if floating.resize_size.is_some() {
         draw_resize_rect_border(painter, canvas_screen_min, zoom, floating, display);
     } else {
-        let mask_stroke = egui::Stroke::new(1.0, egui::Color32::from_rgb(100, 150, 255));
+        let mask_stroke = egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(100, 150, 255));
         draw_offset_mask_border(painter, canvas_screen_min, zoom, floating, mask_stroke);
     }
 
@@ -1244,7 +1248,7 @@ fn draw_resize_rect_border(
     floating: &FloatingSelection,
     display: glam::UVec2,
 ) {
-    let stroke = egui::Stroke::new(1.0, egui::Color32::from_rgb(100, 150, 255));
+    let stroke = egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(100, 150, 255));
     let tl = egui::pos2(
         canvas_screen_min.x + floating.offset.x as f32 * zoom,
         canvas_screen_min.y + floating.offset.y as f32 * zoom,
@@ -1322,7 +1326,7 @@ fn draw_resize_handles(
 
     let handle_half = 4.5_f32;
     let fill = egui::Color32::WHITE;
-    let outline = egui::Stroke::new(1.0, egui::Color32::from_rgb(40, 40, 40));
+    let outline = egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(40, 40, 40));
 
     for pos in [tl, egui::pos2(br.x, tl.y), egui::pos2(tl.x, br.y), br] {
         let r = egui::Rect::from_center_size(pos, egui::vec2(handle_half * 2.0, handle_half * 2.0));
@@ -1405,7 +1409,7 @@ fn draw_hovered_pixel_highlight(
 
     let fill = egui::Color32::from_rgba_unmultiplied(90, 160, 255, 70);
     let stroke = egui::Stroke::new(
-        1.0,
+        1.0_f32,
         egui::Color32::from_rgba_unmultiplied(120, 190, 255, 220),
     );
     painter.rect_filled(clipped, 0.0, fill);

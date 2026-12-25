@@ -389,12 +389,14 @@ impl SpritePaintInteraction {
         fill_color: PixelColor,
         sym: &SymmetryConfig,
     ) -> bool {
-        sym.bounds
-            .mirror_positions(start_pos, sym.horizontal, sym.vertical)
-            .into_iter()
-            .fold(false, |changed, pos| {
-                Self::flood_fill(canvas, pos, fill_color) || changed
-            })
+        let positions = sym
+            .bounds
+            .mirror_positions(start_pos, sym.horizontal, sym.vertical);
+        let mut changed = false;
+        for pos in positions {
+            changed |= Self::flood_fill(canvas, pos, fill_color);
+        }
+        changed
     }
 
     /// Remove the 4-connected region of the clicked color, limited to the provided bounds.

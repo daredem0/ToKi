@@ -411,6 +411,10 @@ fn scene_renderer_texture_reload_returns_error_for_missing_file() {
     assert!(result.is_err(), "missing reload texture should return Err");
 }
 
+fn rgba_pixels(bytes: &[u8]) -> impl Iterator<Item = &[u8; 4]> {
+    bytes.as_chunks::<4>().0.iter()
+}
+
 fn read_pixels(device: &wgpu::Device, queue: &wgpu::Queue, target: &OffscreenTarget) -> Vec<u8> {
     let size = target.texture().size();
     let buffer = device.create_buffer(&wgpu::BufferDescriptor {
@@ -517,9 +521,7 @@ fn lighting_shades_world_preserves_unlit_paint_and_locks_palette() {
     assert!(pixel(&render_lamp(&lighting), 15) > 160);
     frame.palette = Style::Woodblock.palette();
     let locked = draw(Some(frame.clone()));
-    assert!(locked
-        .chunks_exact(4)
-        .all(|p| frame.palette.iter().any(|c| c.0 == p[..3])));
+    assert!(rgba_pixels(&locked).all(|p| frame.palette.iter().any(|c| c.0 == p[..3])));
     frame.ramps = vec![Ramp {
         id: "ink".into(),
         material: Material::Stone,
@@ -634,9 +636,8 @@ fn rain_falls_in_short_streaks_without_synchronized_bands() {
         // Subtract the same frame's mist to isolate rain, including dimmer drops.
         let mist = draw(tick, Weather::Mist, full);
         let rain = draw(tick, Weather::Rain, full);
-        let mask: Vec<_> = rain
-            .chunks_exact(4)
-            .zip(mist.chunks_exact(4))
+        let mask: Vec<_> = rgba_pixels(&rain)
+            .zip(rgba_pixels(&mist))
             .map(|(wet, dry)| wet[2] > dry[2])
             .collect();
         masks.push(mask);
@@ -654,10 +655,8 @@ fn check_rain_distribution(masks: &[Vec<bool>]) {
     let mut streaks = 0;
     let mut wet = 0;
     for mask in masks {
-        occupied += mask
-            .chunks_exact(RAIN_WIDTH * BAND_HEIGHT)
-            .filter(|band| band.contains(&true))
-            .count();
+        let (bands, _) = mask.as_chunks::<{ RAIN_WIDTH * BAND_HEIGHT }>();
+        occupied += bands.iter().filter(|band| band.contains(&true)).count();
         wet += mask.iter().filter(|&&drop| drop).count();
         streaks += mask
             .windows(3 * RAIN_WIDTH + 1)

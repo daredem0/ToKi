@@ -102,10 +102,8 @@ impl SpriteCanvas {
     /// Clear entire canvas to a specific color
     #[cfg_attr(not(test), allow(dead_code))]
     pub fn clear_to_color(&mut self, color: PixelColor) {
-        let rgba = color.to_rgba_array();
-        for chunk in self.pixels.chunks_exact_mut(4) {
-            chunk.copy_from_slice(&rgba);
-        }
+        let (pixels, _) = self.pixels.as_chunks_mut::<4>();
+        pixels.fill(color.to_rgba_array());
     }
 
     /// Extract a rectangular region as a new canvas

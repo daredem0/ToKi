@@ -94,7 +94,7 @@ pub(super) fn render_palettes_section(
                 .unwrap_or_else(|| Palette::grayscale(PaletteSize::Pal4));
             ui.group(|ui| {
                 ui.horizontal(|ui| {
-                    ui.label(format!("{} ({})", &palette_id, palette.size()));
+                    ui.label(format!("{} ({})", palette_id, palette.size()));
                     if ui.button("Remove").clicked() {
                         remove_palette_id = Some(palette_id.clone());
                     }

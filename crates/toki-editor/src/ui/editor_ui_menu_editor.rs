@@ -27,15 +27,15 @@ pub(crate) fn sync_menu_editor_selection(ui_state: &mut EditorUI, project: Optio
                 return;
             }
         }
-        Some(Selection::MenuScreen(screen_id)) => {
-            if screens.iter().any(|screen| screen.id == screen_id) {
-                return;
-            }
+        Some(Selection::MenuScreen(screen_id))
+            if screens.iter().any(|screen| screen.id == screen_id) =>
+        {
+            return;
         }
-        Some(Selection::MenuDialog(dialog_id)) => {
-            if dialogs.iter().any(|dialog| dialog.id == dialog_id) {
-                return;
-            }
+        Some(Selection::MenuDialog(dialog_id))
+            if dialogs.iter().any(|dialog| dialog.id == dialog_id) =>
+        {
+            return;
         }
         _ => {}
     }

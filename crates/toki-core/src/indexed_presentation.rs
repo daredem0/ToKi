@@ -261,16 +261,15 @@ fn apply_post_process_to_image(image: &mut DecodedImage, settings: &ResolvedPost
 
     let width = image.width.max(1);
     let height = image.height.max(1);
-    for (pixel_index, rgba) in image.data.chunks_exact_mut(4).enumerate() {
+    let (pixels, _) = image.data.as_chunks_mut::<4>();
+    for (pixel_index, rgba) in pixels.iter_mut().enumerate() {
         let x = (pixel_index as u32) % width;
         let y = (pixel_index as u32) / width;
         let uv = [
             (x as f32 + 0.5) / width as f32,
             (y as f32 + 0.5) / height as f32,
         ];
-        let processed =
-            apply_post_process_pixel_at(settings, [rgba[0], rgba[1], rgba[2], rgba[3]], [x, y], uv);
-        rgba.copy_from_slice(&processed);
+        *rgba = apply_post_process_pixel_at(settings, *rgba, [x, y], uv);
     }
 }
 

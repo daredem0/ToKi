@@ -112,7 +112,7 @@ pub(crate) fn render_graph_canvas(
     painter.rect_stroke(
         rect,
         8.0,
-        Stroke::new(1.0, Color32::from_gray(65)),
+        Stroke::new(1.0_f32, Color32::from_gray(65)),
         StrokeKind::Inside,
     );
 

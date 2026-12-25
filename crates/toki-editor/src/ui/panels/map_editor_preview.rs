@@ -169,7 +169,7 @@ impl PanelSystem {
         let display_rect = viewport_ctx.display_rect();
         let painter = ui.painter().with_clip_rect(display_rect);
         let preview_tint = egui::Color32::from_white_alpha(170);
-        let stroke = egui::Stroke::new(1.0, egui::Color32::from_white_alpha(150));
+        let stroke = egui::Stroke::new(1.0_f32, egui::Color32::from_white_alpha(150));
 
         for tile_y in start_tile.y..end_tile.y {
             for tile_x in start_tile.x..end_tile.x {

@@ -367,7 +367,7 @@ impl EditorUI {
             });
         }
 
-        map_removals.sort_by(|a, b| b.1.cmp(&a.1));
+        map_removals.sort_by_key(|&(_, map_index)| std::cmp::Reverse(map_index));
         for (scene_index, map_index) in map_removals {
             if let Some(scene) = self.scenes.get_mut(scene_index) {
                 if map_index < scene.maps.len() {

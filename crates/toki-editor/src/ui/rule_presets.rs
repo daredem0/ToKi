@@ -1,140 +1,5 @@
 use toki_core::{rules::*, FlagValue};
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn guarded_visit_reset_keeps_shared_and_detached_nodes_after_save_and_reopen() {
-        use crate::{
-            editor_services::{commands, documents},
-            project::ProjectManager,
-            ui::{editor_ui, EditorUI},
-        };
-        let dir = crate::test_support::example("Bellwake");
-        let mut manager = ProjectManager::new();
-        manager.open_project(dir.path().to_owned()).unwrap();
-        let mut ui = EditorUI::new();
-        ui.scenes = manager.load_scenes().unwrap();
-        let room = "02_Mosswalk";
-        let scene = ui.scenes.iter_mut().find(|s| s.name == room).unwrap();
-        scene.rules = serde_json::from_str(
-            r#"{"rules":[
-            {"id":"timer","trigger":"OnUpdate","actions":[{"ClearFlag":{"flag":"won"}}]},
-            {"id":"other","trigger":"OnStart","actions":[{"ClearFlag":{"flag":"won"}}]}]}"#,
-        )
-        .unwrap();
-        let before = scene.rules.clone();
-        let mut graph = crate::rule_graph::RuleGraph::from_rule_set(&before);
-        let id = graph.add_condition_node(RuleCondition::Always).unwrap();
-        graph.set_node_position(id, [3., 77.]).unwrap();
-        editor_ui::set_rule_graph_for_scene(&mut ui, room.to_owned(), graph.clone());
-        let mut after = before.clone();
-        VisitReset {
-            values: vec![("won".into(), FlagValue::Int(0))],
-            guards: vec!["timer".into()],
-        }
-        .apply(&mut after)
-        .unwrap();
-        assert!(editor_ui::edit_scene_rules(
-            &mut ui,
-            room,
-            before,
-            after.clone()
-        ));
-        assert!(commands::undo(&mut ui, None));
-        assert_eq!(editor_ui::rule_graph_for_scene(&ui, room), Some(&graph));
-        assert!(commands::redo(&mut ui, None));
-        let docs = documents::working(&ui, manager.current_project.as_ref().unwrap()).unwrap();
-        manager.save_current_project(docs).unwrap();
-        manager.open_project(dir.path().to_owned()).unwrap();
-        let saved = &manager
-            .current_project
-            .as_ref()
-            .unwrap()
-            .metadata
-            .editor
-            .rule_graph_drafts[room];
-        assert_eq!(saved.to_rule_set().unwrap(), after);
-        assert!(saved
-            .nodes
-            .iter()
-            .any(|node| node.id == id && node.position == [3., 77.]));
-        let path = |graph: &crate::rule_graph::RuleGraph, index: usize| {
-            graph
-                .chain_node_sequence(graph.chains[index].trigger_node_id)
-                .unwrap()
-        };
-        assert_eq!(path(saved, 0).last(), path(&graph, 0).last());
-        assert_eq!(path(saved, 1), path(&graph, 1));
-    }
-
-    #[test]
-    fn warn_when_a_return_resets_the_counter_but_keeps_defeated_monsters_gone() {
-        let mut room: toki_core::Scene = serde_json::from_str(include_str!(
-            "../../../../example_project/Bellwake/scenes/02_Mosswalk.json"
-        ))
-        .unwrap();
-        assert!(counter_resets(&room, &room.rules, false).is_empty());
-        assert_eq!(
-            counter_resets(&room, &room.rules, true),
-            [("won".to_owned(), "enter_battle".to_owned())]
-        );
-        room.entity_mut(54).unwrap().persistent_across_saves = true;
-        assert_eq!(counter_resets(&room, &room.rules, false).len(), 1);
-        let reset = room
-            .rules
-            .rules
-            .iter_mut()
-            .find(|r| r.id == "enter_battle")
-            .unwrap();
-        reset.conditions = vec![RuleCondition::EntryReason {
-            any_of: vec![EntryReason::Start],
-        }];
-        assert!(counter_resets(&room, &room.rules, true).is_empty());
-    }
-
-    #[test]
-    fn reset_on_visit_inserts_a_guard_before_a_timer_and_keeps_other_actions() {
-        let mut rules = RuleSet {
-            rules: vec![Rule {
-                id: "countdown".into(),
-                enabled: true,
-                priority: 0,
-                log_enabled: false,
-                once: false,
-                trigger: RuleTrigger::OnUpdate,
-                conditions: vec![RuleCondition::FlagGreaterThan {
-                    flag: "timer".into(),
-                    value: 0,
-                }],
-                actions: vec![RuleAction::IncrementFlag {
-                    flag: "timer".into(),
-                    amount: RuleIntSource::Literal(-1),
-                }],
-            }],
-        };
-        let reset = VisitReset {
-            values: vec![
-                ("timer".into(), FlagValue::Int(0)),
-                ("won".into(), FlagValue::Int(0)),
-            ],
-            guards: vec!["countdown".into()],
-        };
-        reset.apply(&mut rules).unwrap();
-        assert_eq!(rules.rules.len(), 2);
-        assert!(matches!(rules.rules[1].trigger, RuleTrigger::OnStart));
-        assert_eq!(rules.rules[1].actions.len(), 2);
-        assert_eq!(
-            rules.rules[0].conditions[0],
-            RuleCondition::EntryReason {
-                any_of: vec![EntryReason::Restore, EntryReason::Later]
-            }
-        );
-        assert_eq!(rules.rules[0].conditions.len(), 2);
-        assert_eq!(rules.rules[0].actions.len(), 1);
-    }
-}
-
 #[derive(Default, Clone)]
 struct VisitReset {
     values: Vec<(String, FlagValue)>,
@@ -422,4 +287,139 @@ pub fn visit_section(
         ui.ctx().data_mut(|d| d.insert_temp(key, reset));
     });
     changed
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn guarded_visit_reset_keeps_shared_and_detached_nodes_after_save_and_reopen() {
+        use crate::{
+            editor_services::{commands, documents},
+            project::ProjectManager,
+            ui::{editor_ui, EditorUI},
+        };
+        let dir = crate::test_support::example("Bellwake");
+        let mut manager = ProjectManager::new();
+        manager.open_project(dir.path().to_owned()).unwrap();
+        let mut ui = EditorUI::new();
+        ui.scenes = manager.load_scenes().unwrap();
+        let room = "02_Mosswalk";
+        let scene = ui.scenes.iter_mut().find(|s| s.name == room).unwrap();
+        scene.rules = serde_json::from_str(
+            r#"{"rules":[
+            {"id":"timer","trigger":"OnUpdate","actions":[{"ClearFlag":{"flag":"won"}}]},
+            {"id":"other","trigger":"OnStart","actions":[{"ClearFlag":{"flag":"won"}}]}]}"#,
+        )
+        .unwrap();
+        let before = scene.rules.clone();
+        let mut graph = crate::rule_graph::RuleGraph::from_rule_set(&before);
+        let id = graph.add_condition_node(RuleCondition::Always).unwrap();
+        graph.set_node_position(id, [3., 77.]).unwrap();
+        editor_ui::set_rule_graph_for_scene(&mut ui, room.to_owned(), graph.clone());
+        let mut after = before.clone();
+        VisitReset {
+            values: vec![("won".into(), FlagValue::Int(0))],
+            guards: vec!["timer".into()],
+        }
+        .apply(&mut after)
+        .unwrap();
+        assert!(editor_ui::edit_scene_rules(
+            &mut ui,
+            room,
+            before,
+            after.clone()
+        ));
+        assert!(commands::undo(&mut ui, None));
+        assert_eq!(editor_ui::rule_graph_for_scene(&ui, room), Some(&graph));
+        assert!(commands::redo(&mut ui, None));
+        let docs = documents::working(&ui, manager.current_project.as_ref().unwrap()).unwrap();
+        manager.save_current_project(docs).unwrap();
+        manager.open_project(dir.path().to_owned()).unwrap();
+        let saved = &manager
+            .current_project
+            .as_ref()
+            .unwrap()
+            .metadata
+            .editor
+            .rule_graph_drafts[room];
+        assert_eq!(saved.to_rule_set().unwrap(), after);
+        assert!(saved
+            .nodes
+            .iter()
+            .any(|node| node.id == id && node.position == [3., 77.]));
+        let path = |graph: &crate::rule_graph::RuleGraph, index: usize| {
+            graph
+                .chain_node_sequence(graph.chains[index].trigger_node_id)
+                .unwrap()
+        };
+        assert_eq!(path(saved, 0).last(), path(&graph, 0).last());
+        assert_eq!(path(saved, 1), path(&graph, 1));
+    }
+
+    #[test]
+    fn warn_when_a_return_resets_the_counter_but_keeps_defeated_monsters_gone() {
+        let mut room: toki_core::Scene = serde_json::from_str(include_str!(
+            "../../../../example_project/Bellwake/scenes/02_Mosswalk.json"
+        ))
+        .unwrap();
+        assert!(counter_resets(&room, &room.rules, false).is_empty());
+        assert_eq!(
+            counter_resets(&room, &room.rules, true),
+            [("won".to_owned(), "enter_battle".to_owned())]
+        );
+        room.entity_mut(54).unwrap().persistent_across_saves = true;
+        assert_eq!(counter_resets(&room, &room.rules, false).len(), 1);
+        let reset = room
+            .rules
+            .rules
+            .iter_mut()
+            .find(|r| r.id == "enter_battle")
+            .unwrap();
+        reset.conditions = vec![RuleCondition::EntryReason {
+            any_of: vec![EntryReason::Start],
+        }];
+        assert!(counter_resets(&room, &room.rules, true).is_empty());
+    }
+
+    #[test]
+    fn reset_on_visit_inserts_a_guard_before_a_timer_and_keeps_other_actions() {
+        let mut rules = RuleSet {
+            rules: vec![Rule {
+                id: "countdown".into(),
+                enabled: true,
+                priority: 0,
+                log_enabled: false,
+                once: false,
+                trigger: RuleTrigger::OnUpdate,
+                conditions: vec![RuleCondition::FlagGreaterThan {
+                    flag: "timer".into(),
+                    value: 0,
+                }],
+                actions: vec![RuleAction::IncrementFlag {
+                    flag: "timer".into(),
+                    amount: RuleIntSource::Literal(-1),
+                }],
+            }],
+        };
+        let reset = VisitReset {
+            values: vec![
+                ("timer".into(), FlagValue::Int(0)),
+                ("won".into(), FlagValue::Int(0)),
+            ],
+            guards: vec!["countdown".into()],
+        };
+        reset.apply(&mut rules).unwrap();
+        assert_eq!(rules.rules.len(), 2);
+        assert!(matches!(rules.rules[1].trigger, RuleTrigger::OnStart));
+        assert_eq!(rules.rules[1].actions.len(), 2);
+        assert_eq!(
+            rules.rules[0].conditions[0],
+            RuleCondition::EntryReason {
+                any_of: vec![EntryReason::Restore, EntryReason::Later]
+            }
+        );
+        assert_eq!(rules.rules[0].conditions.len(), 2);
+        assert_eq!(rules.rules[0].actions.len(), 1);
+    }
 }

@@ -237,7 +237,7 @@ impl PanelSystem {
         let world_max_x = world_min_x + world_span_x.ceil() as i32;
         let world_max_y = world_min_y + world_span_y.ceil() as i32;
 
-        let stroke = egui::Stroke::new(1.0, egui::Color32::from_white_alpha(34));
+        let stroke = egui::Stroke::new(1.0_f32, egui::Color32::from_white_alpha(34));
         let painter = ui.painter();
 
         for world_x in Self::grid_world_lines(world_min_x, world_max_x, grid_size.x as i32) {
@@ -288,7 +288,7 @@ impl PanelSystem {
         painter.rect_stroke(
             selection_rect,
             0.0,
-            egui::Stroke::new(1.5, egui::Color32::from_rgb(88, 166, 255)),
+            egui::Stroke::new(1.5_f32, egui::Color32::from_rgb(88, 166, 255)),
             egui::StrokeKind::Middle,
         );
     }

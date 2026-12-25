@@ -76,7 +76,7 @@ impl Panel {
         let painter = ui.painter().with_clip_rect(ctx.display_rect());
         for (i, r) in regions.iter().enumerate() {
             if let Some(bounds) = rect(ctx, r) {
-                let line = if self.region == i { 2. } else { 1. };
+                let line: f32 = if self.region == i { 2. } else { 1. };
                 painter.rect_stroke(
                     bounds,
                     1.,

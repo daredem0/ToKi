@@ -54,9 +54,8 @@ fn atmosphere_rain_and_fog_are_independent_across_the_shader_clock_wrap() {
         shower.tick = tick;
         let pixels = draw(shower.clone());
         masks.push(
-            pixels
-                .chunks_exact(4)
-                .zip(dry.chunks_exact(4))
+            rgba_pixels(&pixels)
+                .zip(rgba_pixels(&dry))
                 .map(|(a, b)| a[2] > b[2])
                 .collect::<Vec<_>>(),
         );
@@ -182,9 +181,7 @@ fn airborne_particles_respect_sprites_unlit_paint_glints_and_palette() {
     });
     assert_ne!(draw(frame.clone()), dry);
     frame.palette = Style::Woodblock.palette();
-    assert!(draw(frame.clone())
-        .chunks_exact(4)
-        .all(|p| frame.palette.iter().any(|c| c.0 == p[..3])));
+    assert!(rgba_pixels(&draw(frame.clone())).all(|p| frame.palette.iter().any(|c| c.0 == p[..3])));
 }
 
 fn forest_layers() -> SceneData {
@@ -468,7 +465,7 @@ fn fog_follows_daylight_instead_of_glowing_at_night() {
             .frame(&Default::default(), &Default::default(), None, |_| None)
             .unwrap();
         let pixels = draw(frame, 0.);
-        pixels.chunks_exact(4).map(|p| u32::from(p[1])).sum::<u32>()
+        rgba_pixels(&pixels).map(|p| u32::from(p[1])).sum::<u32>()
     };
     let day = render(DayPart::Lunchtime);
     let dawn = render(DayPart::Morning);
@@ -507,7 +504,7 @@ fn lightning_branches_stay_inside_the_moving_cloud_bank() {
     let fork = draw(frame.clone(), 0.);
     let moved = draw(frame.clone(), 8.);
     let mut branches = 0;
-    for (i, pixel) in fork.chunks_exact(4).enumerate() {
+    for (i, pixel) in rgba_pixels(&fork).enumerate() {
         let (x, y) = (i % 64, i / 64);
         let offset = i * 4;
         if !(8..56).contains(&x) || !(12..48).contains(&y) {
@@ -604,8 +601,7 @@ fn cloud_bank_keeps_a_dark_sky_and_has_distinct_folds() {
         )
         .unwrap();
     let pixels = read_pixels(&device, &queue, &target);
-    let blue = pixels
-        .chunks_exact(4)
+    let blue = rgba_pixels(&pixels)
         .map(|p| p[2])
         .collect::<std::collections::BTreeSet<_>>();
     let peak = *blue.last().unwrap();

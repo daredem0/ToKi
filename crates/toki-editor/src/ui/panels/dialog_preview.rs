@@ -321,7 +321,7 @@ impl PreviewCache {
             painter.rect_stroke(
                 target(issue.rect),
                 0.,
-                Stroke::new(1.5, ui.visuals().error_fg_color),
+                Stroke::new(1.5_f32, ui.visuals().error_fg_color),
                 StrokeKind::Inside,
             );
         }

@@ -114,7 +114,7 @@ pub fn render_collision_preview(
                 ui.painter().rect_stroke(
                     area,
                     0.,
-                    egui::Stroke::new(1.3, egui::Color32::LIGHT_RED),
+                    egui::Stroke::new(1.3_f32, egui::Color32::LIGHT_RED),
                     egui::StrokeKind::Inside,
                 );
                 ui.painter().text(
@@ -150,7 +150,7 @@ fn resolve_sprite_source(edit: &EntityEditState, project_path: &Path) -> Option<
 
 fn resolve_from_static_object(edit: &EntityEditState, sprites_dir: &Path) -> Option<SpriteSource> {
     let static_obj = edit.definition.rendering.static_object.as_ref()?;
-    let sheet_path = sprites_dir.join(format!("{}.json", &static_obj.sheet));
+    let sheet_path = sprites_dir.join(format!("{}.json", static_obj.sheet));
     let sheet =
         toki_core::assets::object_sheet::ObjectSheetMeta::load_from_file(&sheet_path).ok()?;
     let png_path = sprites_dir.join(&sheet.image);
@@ -328,7 +328,7 @@ fn draw_and_handle_collision_box(
     ui.painter().rect_stroke(
         box_screen,
         0.0,
-        egui::Stroke::new(2.0, egui::Color32::from_rgb(60, 220, 60)),
+        egui::Stroke::new(2.0_f32, egui::Color32::from_rgb(60, 220, 60)),
         egui::StrokeKind::Inside,
     );
 
@@ -450,7 +450,7 @@ fn draw_edge_handles(painter: &egui::Painter, rect: egui::Rect) {
     let mid_y = rect.center().y;
 
     // Small tick marks at edge midpoints
-    let stroke = egui::Stroke::new(2.0, handle_color);
+    let stroke = egui::Stroke::new(2.0_f32, handle_color);
     // Top
     painter.line_segment(
         [

@@ -3,38 +3,6 @@ pub use super::animation::FacingDirection;
 use crate::{collision, entity::Entity, rules::RangeArea};
 use glam::{IVec2, UVec2};
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn distances_include_edges_but_touching_melee_boxes_miss() {
-        let origin = IVec2::new(1, -2);
-        let circle = RangeArea::Circle { radius: 5 };
-        assert!(circle.contains(origin, IVec2::new(-2, 2)));
-        assert!(!circle.contains(origin, IVec2::new(-3, 2)));
-        let rectangle = RangeArea::Rectangle {
-            half_width: 4,
-            half_height: 3,
-        };
-        assert!(rectangle.contains(origin, IVec2::new(-3, 1)));
-        assert!(!rectangle.contains(origin, IVec2::new(-3, 2)));
-        assert!(!circle.contains(IVec2::MAX, IVec2::MIN));
-        let (p, s) = melee_box((IVec2::ZERO, UVec2::splat(8)), FacingDirection::Right);
-        assert!(collision::aabb_overlap(
-            p,
-            s,
-            IVec2::new(15, 0),
-            UVec2::splat(8)
-        ));
-        assert!(!collision::aabb_overlap(
-            p,
-            s,
-            IVec2::new(16, 0),
-            UVec2::splat(8)
-        ));
-    }
-}
-
 pub type Bounds = (IVec2, UVec2);
 
 pub const DIRECTIONS: [FacingDirection; 4] = [
@@ -129,4 +97,36 @@ pub fn landing_clear<'a>(
         let (b, s) = e.interaction_bounds();
         collision::aabb_overlap(a, size, b, s)
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn distances_include_edges_but_touching_melee_boxes_miss() {
+        let origin = IVec2::new(1, -2);
+        let circle = RangeArea::Circle { radius: 5 };
+        assert!(circle.contains(origin, IVec2::new(-2, 2)));
+        assert!(!circle.contains(origin, IVec2::new(-3, 2)));
+        let rectangle = RangeArea::Rectangle {
+            half_width: 4,
+            half_height: 3,
+        };
+        assert!(rectangle.contains(origin, IVec2::new(-3, 1)));
+        assert!(!rectangle.contains(origin, IVec2::new(-3, 2)));
+        assert!(!circle.contains(IVec2::MAX, IVec2::MIN));
+        let (p, s) = melee_box((IVec2::ZERO, UVec2::splat(8)), FacingDirection::Right);
+        assert!(collision::aabb_overlap(
+            p,
+            s,
+            IVec2::new(15, 0),
+            UVec2::splat(8)
+        ));
+        assert!(!collision::aabb_overlap(
+            p,
+            s,
+            IVec2::new(16, 0),
+            UVec2::splat(8)
+        ));
+    }
 }

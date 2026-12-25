@@ -473,7 +473,7 @@ fn render_ui_layout_canvas(
     painter.rect_stroke(
         rect,
         8.0,
-        Stroke::new(1.0, Color32::from_gray(70)),
+        Stroke::new(1.0_f32, Color32::from_gray(70)),
         StrokeKind::Inside,
     );
 
@@ -512,7 +512,7 @@ fn render_ui_layout_canvas(
     painter.rect_stroke(
         viewport_rect,
         4.0,
-        Stroke::new(1.0, Color32::from_gray(100)),
+        Stroke::new(1.0_f32, Color32::from_gray(100)),
         StrokeKind::Inside,
     );
     paint_ui_composition(
@@ -573,7 +573,11 @@ fn render_ui_layout_canvas(
             screen_rect,
             2.0,
             Stroke::new(
-                if is_selected || is_hovered { 2.0 } else { 1.0 },
+                if is_selected || is_hovered {
+                    2.0_f32
+                } else {
+                    1.0_f32
+                },
                 stroke_color,
             ),
             StrokeKind::Inside,
@@ -591,7 +595,7 @@ fn render_ui_layout_canvas(
                 };
             painter.line_segment(
                 [handle_rect.left_bottom(), handle_rect.right_top()],
-                Stroke::new(2., handle_color),
+                Stroke::new(2.0_f32, handle_color),
             );
         }
     }

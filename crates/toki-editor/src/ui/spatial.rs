@@ -216,7 +216,7 @@ fn preview(ui: &mut egui::Ui, area: RangeArea, positions: Option<(IVec2, IVec2)>
     let scale = 44. / max as f32;
     let color = Color32::from_rgb(95, 208, 240);
     painter.rect_filled(rect, 4., Color32::from_rgb(24, 33, 45));
-    let stroke = Stroke::new(1.5, color);
+    let stroke = Stroke::new(1.5_f32, color);
     match area {
         RangeArea::Circle { radius } => {
             painter.circle_stroke(rect.center(), radius as f32 * scale, stroke);
@@ -238,7 +238,7 @@ fn preview(ui: &mut egui::Ui, area: RangeArea, positions: Option<(IVec2, IVec2)>
     if let Some(d) = delta {
         let at = rect.center() + egui::vec2(d.x as f32, d.y as f32) * scale;
         let inside = area.contains(IVec2::ZERO, d);
-        painter.line_segment([rect.center(), at], Stroke::new(1., Color32::GRAY));
+        painter.line_segment([rect.center(), at], Stroke::new(1.0_f32, Color32::GRAY));
         painter.circle_filled(
             at,
             4.,
@@ -293,7 +293,7 @@ pub fn draw_scene(
     let mark = |bounds: spatial::Bounds, color, label: &str| {
         let (p, size) = bounds;
         if let Some(rect) = view.bounds_to_screen(p, size) {
-            painter.rect_stroke(rect, 0., Stroke::new(1.6, color), StrokeKind::Inside);
+            painter.rect_stroke(rect, 0., Stroke::new(1.6_f32, color), StrokeKind::Inside);
             if !label.is_empty() {
                 painter.text(
                     rect.center(),
@@ -349,7 +349,7 @@ pub fn draw_scene(
                 painter.circle_stroke(
                     center,
                     radius as f32 * pixel.width(),
-                    Stroke::new(1.3, color),
+                    Stroke::new(1.3_f32, color),
                 );
             }
         }

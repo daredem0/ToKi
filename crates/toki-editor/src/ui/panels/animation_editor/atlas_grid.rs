@@ -222,14 +222,14 @@ pub fn render_atlas_grid(
     painter.rect_stroke(
         canvas_screen_rect,
         0.0,
-        egui::Stroke::new(1.0, egui::Color32::from_gray(100)),
+        egui::Stroke::new(1.0_f32, egui::Color32::from_gray(100)),
         egui::StrokeKind::Outside,
     );
 }
 
 fn draw_cell_grid(painter: &egui::Painter, geometry: &AtlasGridGeometry) {
     let grid_stroke = egui::Stroke::new(
-        1.0,
+        1.0_f32,
         egui::Color32::from_rgba_unmultiplied(255, 200, 50, 150),
     );
 
@@ -324,7 +324,7 @@ fn handle_cell_interaction(
                     painter.rect_stroke(
                         cell_rect,
                         0.0,
-                        egui::Stroke::new(2.0, egui::Color32::WHITE),
+                        egui::Stroke::new(2.0_f32, egui::Color32::WHITE),
                         egui::StrokeKind::Inside,
                     );
                 }

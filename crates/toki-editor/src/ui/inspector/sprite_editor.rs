@@ -542,7 +542,7 @@ fn render_gradient_end_color_picker(ui: &mut egui::Ui, ui_state: &mut EditorUI) 
                             rect,
                             3.0,
                             egui::Stroke::new(
-                                if is_selected { 2.0 } else { 1.0 },
+                                if is_selected { 2.0_f32 } else { 1.0_f32 },
                                 if is_selected {
                                     egui::Color32::WHITE
                                 } else {
@@ -835,7 +835,7 @@ fn render_pattern_stamp_preview(
         rect,
         4.0,
         egui::Stroke::new(
-            if selected { 2.0 } else { 1.0 },
+            if selected { 2.0_f32 } else { 1.0_f32 },
             if selected {
                 egui::Color32::WHITE
             } else {
@@ -905,7 +905,7 @@ fn render_color_picker(ui: &mut egui::Ui, ui_state: &mut EditorUI) {
                             rect,
                             3.0,
                             egui::Stroke::new(
-                                if is_selected { 2.0 } else { 1.0 },
+                                if is_selected { 2.0_f32 } else { 1.0_f32 },
                                 if is_selected {
                                     egui::Color32::WHITE
                                 } else {
@@ -1055,7 +1055,7 @@ fn render_recent_colors(ui: &mut egui::Ui, ui_state: &mut EditorUI) {
             ui.painter().rect_stroke(
                 rect,
                 2.0,
-                egui::Stroke::new(1.0, egui::Color32::GRAY),
+                egui::Stroke::new(1.0_f32, egui::Color32::GRAY),
                 egui::StrokeKind::Outside,
             );
 

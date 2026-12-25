@@ -208,7 +208,8 @@ fn cut_tile(
     for y in 0..size.y {
         let start = 4 * ((origin.y + y) as usize * image.width as usize + origin.x as usize);
         let row = &image.data[start..start + size.x as usize * 4];
-        for (x, pixel) in row.chunks_exact(4).enumerate() {
+        let (pixels, _) = row.as_chunks::<4>();
+        for (x, &pixel) in pixels.iter().enumerate() {
             if pixel[3] == 0 {
                 continue;
             }
@@ -223,7 +224,7 @@ fn cut_tile(
                     x,
                     y,
                     width: 1,
-                    color: [pixel[0], pixel[1], pixel[2], pixel[3]],
+                    color: pixel,
                 });
             }
         }

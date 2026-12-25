@@ -159,7 +159,7 @@ impl BehaviorPanel {
                 painter.rect_stroke(
                     rect,
                     1.0,
-                    egui::Stroke::new(2., egui::Color32::from_rgb(70, 244, 198)),
+                    egui::Stroke::new(2.0_f32, egui::Color32::from_rgb(70, 244, 198)),
                     egui::StrokeKind::Inside,
                 );
             }

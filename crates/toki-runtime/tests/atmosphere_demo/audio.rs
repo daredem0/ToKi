@@ -82,7 +82,8 @@ fn sound_mix_renders_real_rain_thunder_and_clear_skies_with_no_device() {
     let map = tour.resources.get_tilemap();
     let resolver = tour.resources.tileset_resolver();
     let mut mix = vec![0f32; 60 * 48000];
-    for (frame, buffer) in mix.chunks_exact_mut(800).enumerate() {
+    let (buffers, _) = mix.as_chunks_mut::<800>();
+    for (frame, buffer) in buffers.iter_mut().enumerate() {
         let update = GameSimulation::tick_fixed(state, map.size * map.tile_size, map, &resolver);
         if frame == 17 * 60 || frame == 18 * 60 {
             capture
@@ -151,7 +152,8 @@ fn sound_mix_overlaps_blades_reactions_and_the_glassworks_drop() {
     let resolver = resources.tileset_resolver();
     let mut mix = vec![0f32; 10 * 48000];
     let mut events = Vec::new();
-    for (frame, buffer) in mix.chunks_exact_mut(800).enumerate() {
+    let (buffers, _) = mix.as_chunks_mut::<800>();
+    for (frame, buffer) in buffers.iter_mut().enumerate() {
         if let Some((key, pressed)) = glassworks_input(frame) {
             game.handle_keyboard_input(key, pressed);
             baseline.handle_keyboard_input(key, pressed);

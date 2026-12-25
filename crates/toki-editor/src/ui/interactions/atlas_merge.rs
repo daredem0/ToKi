@@ -189,12 +189,11 @@ fn append_tiles_to_image(
     let tw = source_atlas.tile_size.x;
     let th = source_atlas.tile_size.y;
     let src_cols = source_cols(source_image, source_atlas);
-    let src_rows = if th == 0 { 0 } else { source_image.height / th };
+    let src_rows = source_image.height.checked_div(th).unwrap_or(0);
     let tile_count = (src_cols * src_rows) as usize;
 
     // Find first free row in base image
-    let base_rows = if th == 0 { 0 } else { base_image.height / th };
-    let insert_row = base_rows;
+    let insert_row = base_image.height.checked_div(th).unwrap_or(0);
 
     // Calculate how many new rows we need
     let new_rows_needed = if base_cols == 0 {
@@ -376,10 +375,8 @@ mod tests {
         source.color_mode = ColorMode::PaletteIndexed;
         source.palette = Some("poison".to_string());
 
-        source_image.data.fill(0);
-        for rgba in source_image.data.chunks_exact_mut(4) {
-            rgba[3] = 0xFF;
-        }
+        let (pixels, _) = source_image.data.as_chunks_mut::<4>();
+        pixels.fill([0, 0, 0, 0xFF]);
 
         import_auto_tile_into_atlas(
             &mut base,

@@ -164,9 +164,9 @@ pub(crate) fn render_object_gallery_item(
     let desired_size = egui::vec2(slot_size, slot_size);
     let (rect, response) = ui.allocate_exact_size(desired_size, egui::Sense::click());
     let frame_stroke = if selected {
-        egui::Stroke::new(2.0, egui::Color32::LIGHT_BLUE)
+        egui::Stroke::new(2.0_f32, egui::Color32::LIGHT_BLUE)
     } else {
-        egui::Stroke::new(1.0, egui::Color32::GRAY)
+        egui::Stroke::new(1.0_f32, egui::Color32::GRAY)
     };
     let frame_fill = if selected {
         egui::Color32::from_rgb(35, 55, 75)
