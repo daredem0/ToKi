@@ -7,6 +7,89 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 
 ## [Unreleased]
 
+These changes are planned for **0.3.0**.
+
+### Added
+
+#### Playable examples
+
+- [Starfall Ferry](example_project/StarfallFerry/) is a puzzle adventure with ten ponds, 42 stars, sinking lily pads, one-way whirlpools and roses that restore a crossing. Finish without a retry to earn a perfect voyage.
+- [Bellwake](example_project/Bellwake/) is an action RPG with branching quests, melee and ranged combat, equipment upgrades, three boss encounters and two endings.
+- [One Fare Short](example_project/OneFareShort/) opens with a title menu and a 24-second live cinematic. Explore Widow’s Quay and the Flooded Streets, collect passengers, solve bell puzzles in the Wash House, Sunken Nave and Drowned Grove, and face the final watch in the Bell Pit. Optional memories carry into Homecoming, where players choose between two endings.
+- All three projects include editable scenes, original pixel art, animation and audio. The [One Fare Short artwork scripts](scripts/one-fare-short/) rebuild the sprites and tilemaps and check the generated assets.
+- [Hushport and Ashfall](docs/game-authoring.md#try-it-in-hushport-and-ashfall) demonstrate lighting, weather and spatial audio in disposable project copies. Hushport cycles from morning mist through a storm to a clear, lantern-lit night in one minute.
+
+#### Scene editing and reusable gameplay
+
+- Search rules in a selection, scene or entire project by object, tile, trigger, action, destination, flag access or validation issue. Group results in **Overview**, follow a single chain in **Focus graph** and return to previous views.
+- Copy objects with their rules across rooms or move them within the same room. Preview remapped targets, tile triggers and loot drops, or save an independent interaction preset in the Toolbox.
+- Create **linked behaviours** with shared defaults and per-instance overrides. Find matching copies across scenes, review differences, adopt selected matches, reset overrides or detach instances. A reviewed batch can be undone in one step.
+- Preview a project flag rename across rules, graph nodes, dialogue conditions, HUD bindings and toolbox presets. Apply the changes together or inspect references that block deletion.
+- Choose when room resets run with **Entry reason** conditions for startup, transitions, restores and later ticks. The editor flags conflicting resets and room persistence settings.
+- Reference scene entities by ID and read world-space centre coordinates in expressions. Test circular or rectangular ranges and use **Nearest interaction** to make prompts and actions select the same actor.
+- Preview collision boxes, footprints, attack reach, interaction range and blocked teleport landings in the editor. Press **F4** to inspect reach during play.
+- Build shared HUDs with atlas images, value-driven tiles and full, partial or empty meter icons. Preview sample values and check dialogue at game resolution, with overflow warnings linked to the affected nodes.
+
+#### Playtesting and runtime
+
+- **Inspect play** can start at a chosen spawn with initial flags, items and a random seed. Pause or step through recent ticks, inspect failed conditions and queued actions, and jump between the trace, scene entities and rule graph.
+- Record keyboard routes to `.tokiroute` files with checkpoints and isolated saves. Replay compares each frame and reports the first divergence in game state, dialogue, input outcomes or random draws.
+- Bind primary attacks, secondary actions and dodges per project. Configure dodge distance, duration and cooldown, or backstep away from the actor’s facing. Movement respects collisions and tile transitions, and recovery survives save and replay.
+- Set an optional projectile launch distance in the entity editor for close-range attacks. Existing definitions retain their sprite-based launch distance.
+- Direct live cinematics with timed camera cuts, scripted actors, animation, lights and sound. Movement input, combat, AI and pickups are suspended while scene rules continue. Players can pause playback or hold Enter to skip to the same destination and spawn point.
+- Select an optional **Entry menu** in the presentation inspector. The first shot waits for a decision, and Back returns from submenus without dismissing the title screen. One Fare Short uses this for New Game, Load Game, Settings and Quit.
+- Start the runtime with `--window-scale` (1–8), `--hide-stats`, `--lighting` (off, low, standard or high) or `--reduce-flashes`. Window scaling leaves the game’s native resolution unchanged.
+
+#### Lighting, weather and sound
+
+- Place and animate world lights, attach them to actors, paint materials on terrain and sprites, and preview shadows, reflections, emissive surfaces, dithering and per-material palette ramps.
+- Build and scrub named effect timelines with light keyframes, delayed bursts and particles. Rules can fade groups of lamps, trigger effects at a point or on an actor, and stop or stack effects by channel.
+- **Weather & Daylight** combines time-of-day presets and fades with wind, gusts, windbreaks, rain, drifting fog, falling leaves, embers, clouds, moving shadows and thunderstorms. Draw particle sources, preview individual layers, test gusts and strikes, save weather presets and drive transitions from rules.
+- Press **F2** in games with lighting or atmosphere to adjust lighting quality, effect strength, individual weather layers, particle density, screen shake and flash reduction. Inspect play exposes weather and sound diagnostics.
+- Author and audition reusable sound cues with alternative clips, shuffle or sequential playback, gain and pitch variation, cooldowns, priority and voice limits. The editor and runtime share playback through `toki-audio`.
+- Bind cues to weapons, impacts, hurt and death reactions, footsteps, collisions and animation frames. Rules can schedule positional sounds and cancel pending groups.
+- Place global, fixed or actor-following loops and gate them with flags. Rain and wind respond to weather and shelter, and thunder can arrive after a distance-based delay. Effects, Combat, Environment and UI have independent volume controls.
+
+### Changed
+
+- Project saves now check for external edits and group changes to scenes, graphs, maps, settings, dialogue and UI. Reopening a project can recover an interrupted save. Saving unchanged documents preserves their original bytes.
+- Project switches keep drafts and background work tied to their original project. Undo follows the active editor, and multi-selection property edits validate the whole selection before applying changes.
+- Scene deletion checks the mapped file and project settings before changing either. Undo restores the scene, mapping, camera settings and graph drafts.
+- Editor preferences and personal viewport settings now live in the user configuration directory. The editor imports the legacy `toki_editor_config.json` on first use.
+- Play, inspection, recording, replay and export save pending project changes first and stop if saving fails. Exports omit editor-only `.toki/` files and recorded routes.
+- The runtime pauses simulation on focus loss or occlusion and limits catch-up after stalls. Resuming no longer advances gameplay by the time spent away.
+- Refined rain streaks, morning and night contrast, fog brightness, warm lantern falloff and storm illumination. Lightning forks stay inside visible cloud banks.
+- Bellwake now uses one shared HUD in place of 576 display rules. Optional scene snapshot upgrades refresh older saved rules and retire obsolete display entities while retaining gameplay progress.
+- The ToKi startup logo winks and pulses its whiskers once. Existing splash duration, branding and version text stay unchanged.
+
+### Fixed
+
+- Save slots are replaced atomically after size checks and a successful write. A failed restore leaves the current scene, player and progress intact. Interrupted editor saves release their journal locks so recovery can run on reopen.
+- The editor and runtime agree on scene mappings, fallback filenames and the 8 MiB project file limit. Project selection allows folder navigation, and validation reports the affected file and field for invalid assets.
+- Editing or reordering rules preserves shared and detached graph nodes and their positions. The editor asks which paths to change before modifying a shared node.
+- Atlas and object-sheet dimensions account for incomplete rows. Foreground tiles retain their drawing order when they share an atlas with the ground.
+- Activating and deactivating entities updates simulation indices, sprites and shadows consistently. Inactive static decorations remain visible.
+- Dialogue renders with a bundled fallback when system fonts are unavailable. The editor recovers from transient rendering surface failures.
+- Scene schemas now match the reader and writer for flag values, save slots, legacy entity fields and animation states. Windows save tests no longer hold open the file being replaced.
+
+### Compatibility
+
+- Existing projects keep their original controls, lighting, weather, music and `PlaySound` actions. Legacy weather conversion can be previewed and undone. Use a matching runtime for new rules, widgets, audio cues and presentations.
+- Keep `.toki/behaviours-v1.json` with the project to preserve links and overrides. Exported games use ordinary scene rules. Keep any pending save journal with the project until [recovery](docs/game-authoring.md#recover-from-an-interrupted-save) finishes.
+- Renaming a flag updates authored references. Existing player saves and recorded routes retain their old flag names.
+
+### Developer tools and documentation
+
+- Local developer checks include `just doctor`, `just quick`, `just check-core`, `just check-editor` and `just games`. The new `just visual` check requires a graphics adapter and verifies foreground layering pixel by pixel. `just compare-frames` compares two PNGs at native size.
+- [Repository skills](.agents/skills/) guide agents through feature development, game authoring, debugging, playtesting, visual review, requirements and commit preparation. [Agent guidance](AGENTS.md#changelog-required-for-every-project-change) now requires an Unreleased entry with each project change.
+- Added the [game authoring guide](docs/game-authoring.md), updated the architecture and startup guides, and documented contributor workflows in [AGENTS.md](AGENTS.md). Local planning files under `.local-notes/` are ignored.
+- Linked [StrictDoc requirements](docs/requirements/README.md) to source and tests. Use `just check-requirements` to verify references and the frozen 0.1 baseline, `just requirements` to export HTML and `just requirements-serve` to edit the working documents.
+- Added opt-in pre-commit checks for secrets, file integrity, Rust formatting, requirements, Markdown, Python, shell scripts and the Justfile. Removed automatic pre-push checks while preserving Git LFS uploads. See the [hook instructions](README.md#git-hooks) for existing installations.
+- Shared viewport calculations and tilemap batch preparation across preview and runtime. Separated editor rendering, caching and UI state, and shared property editing between entity definitions and placed objects.
+- Updated dependencies and licence records for `toki-audio`, the bundled font and Difficile Watchtower’s wind, ember, cloud and lightning code. Licence generation now writes to a temporary file before updating the inventory.
+- Added a benchmark for browsing large rule sets. Expanded regression coverage for gameplay routes and endings, replay divergence, save upgrades, project switching, undo, schema round trips, offscreen rendering, audio mixes and relocated exports. Updated the workspace for Rust 1.101 Clippy checks.
+- The [`toki` developer CLI](docs/developer-cli.md) shares validation and rule references with the editor. Both now check tilesets, palettes, object sheets, dialogue files and layout event references. Project fingerprints now include palettes. Inspect projects, script input, replay existing routes headlessly, capture runtime PNGs and benchmark updates or rendered frames. An opt-in read-only MCP connection exposes the editor selection, unsaved scene and recent Inspect Play trace.
+
 ## [0.2.5] - 2026-04-06
 
 ### Added
