@@ -1,0 +1,4 @@
+interface:
+  display_name: "ToKi Commit Preparation"
+  short_description: "Review the ToKi diff and draft focused commit messages"
+  default_prompt: "Use $toki-commit to review the staged diff and draft a message in the repository format."

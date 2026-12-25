@@ -1,0 +1,4 @@
+interface:
+  display_name: "ToKi Game Authoring"
+  short_description: "Build playable content in an editable ToKi project"
+  default_prompt: "Use $toki-game-authoring to build this interaction using existing ToKi project data and verify the route."

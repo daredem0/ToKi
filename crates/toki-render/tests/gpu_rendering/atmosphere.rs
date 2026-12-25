@@ -212,6 +212,39 @@ fn forest_layers() -> SceneData {
 }
 
 #[test]
+fn forest_frame_matches_the_ground_actor_and_foreground_pixel_for_pixel() {
+    let Some((device, queue)) = create_device_and_queue() else {
+        assert!(std::env::var_os("TOKI_REQUIRE_GPU").is_none(), "no adapter");
+        return;
+    };
+    let format = wgpu::TextureFormat::Rgba8UnormSrgb;
+    let mut renderer =
+        SceneRenderer::new(device.clone(), queue.clone(), format, None, None).unwrap();
+    let mut target = OffscreenTarget::new(&device, (64, 64), format).unwrap();
+    renderer
+        .render_scene_with_projection(
+            &mut target,
+            &forest_layers(),
+            Mat4::orthographic_rh(0., 64., 64., 0., -1., 1.),
+        )
+        .unwrap();
+
+    // Flat colours make the whole frame portable across adapters. The trunk
+    // must hide the actor's right edge when ground and trunk share an atlas.
+    let pixels = read_pixels(&device, &queue, &target);
+    assert_eq!(pixels.len(), 64 * 64 * 4);
+    for (index, actual) in rgba_pixels(&pixels).enumerate() {
+        let (x, y) = (index % 64, index / 64);
+        let expected = match (x, y) {
+            (32.., _) => [0, 255, 0, 255],
+            (4.., 8..24) => [255, 255, 255, 255],
+            _ => [255, 0, 0, 255],
+        };
+        assert_eq!(*actual, expected, "forest frame at ({x}, {y})");
+    }
+}
+
+#[test]
 fn shared_tile_atlas_preserves_both_sides_of_the_particle_and_sprite_passes() {
     use toki_core::{atmosphere::*, lighting::*};
     let Some((device, queue)) = create_device_and_queue() else {

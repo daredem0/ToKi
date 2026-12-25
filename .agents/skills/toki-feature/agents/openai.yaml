@@ -1,0 +1,4 @@
+interface:
+  display_name: "ToKi Engine Feature"
+  short_description: "Implement and verify a reusable ToKi engine change"
+  default_prompt: "Use $toki-feature to implement this change across the affected crates and test an existing project."

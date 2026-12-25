@@ -1,0 +1,4 @@
+interface:
+  display_name: "ToKi Debug"
+  short_description: "Reproduce a ToKi failure and trace its first cause"
+  default_prompt: "Use $toki-debug to reproduce this issue and identify the first failing step."

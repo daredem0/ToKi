@@ -1,0 +1,4 @@
+interface:
+  display_name: "ToKi Visual Review"
+  short_description: "Compare matched ToKi frames and verify rendering"
+  default_prompt: "Use $toki-visual-review to compare these scenes at matching ticks and check gameplay readability."

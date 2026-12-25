@@ -1,0 +1,4 @@
+interface:
+  display_name: "ToKi Requirements"
+  short_description: "Trace and maintain ToKi StrictDoc requirements"
+  default_prompt: "Use $toki-requirements to check the affected UIDs, tests and parent links for this change."

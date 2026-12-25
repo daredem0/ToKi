@@ -44,6 +44,40 @@ fmt-check:
 clippy:
     cargo clippy --workspace --all-targets -- -D warnings
 
+# Check formatting and compile the workspace without linking tests.
+quick: fmt-check
+    cargo check --locked --workspace
+
+# Lint and test simulation, formats and shared systems.
+check-core:
+    cargo clippy --locked -p toki-core --all-targets -- -D warnings
+    cargo test --locked -p toki-core
+
+# Lint and test editor services, project workflows and UI.
+check-editor:
+    cargo clippy --locked -p toki-editor --all-targets -- -D warnings
+    cargo test --locked -p toki-editor
+
+# Exercise all three showcase games and their project fixtures.
+games:
+    cargo test --locked -p toki-runtime --test starfall_ferry --test bellwake --test one_fare_short
+    cargo test --locked -p toki-schemas --test example_projects
+
+# Require an adapter for offscreen rendering and frame comparisons.
+visual:
+    TOKI_REQUIRE_GPU=1 cargo test --locked -p toki-render --test gpu_rendering -- --test-threads=1
+
+# Compare two PNG screenshots at native size. Differences fail the recipe.
+[positional-arguments]
+compare-frames reference actual:
+    @a=$(magick identify -format '%wx%h' "png:$1"); b=$(magick identify -format '%wx%h' "png:$2"); \
+        test "$a" = "$b" || { echo "Screenshot dimensions differ ($a vs $b)" >&2; exit 1; }
+    @result=0; magick compare -metric AE "png:$1" "png:$2" null: || result=$?; echo >&2; exit "$result"
+
+# Check local tools, asset checkout, disk capacity and graphics availability.
+doctor:
+    python3 -B scripts/doctor.py
+
 # Install cargo-llvm-cov.
 install-llvm-cov:
     cargo install cargo-llvm-cov
@@ -113,7 +147,7 @@ quality-licenses-generate:
 # Important local checks before pushing.
 important: build fmt-check clippy test
 
-# Fast quality gate for LLM-assisted edit loops.
+# Full workspace gate after focused checks.
 llm: fmt-check clippy test
 
 # Common local CI subset.

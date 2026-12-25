@@ -1,0 +1,4 @@
+interface:
+  display_name: "ToKi Playtest"
+  short_description: "Exercise ToKi games, inspect rules and replay routes"
+  default_prompt: "Use $toki-playtest to test this route in a disposable project and report the first divergence."

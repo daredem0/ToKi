@@ -27,7 +27,8 @@ fn create_device_and_queue() -> Option<(wgpu::Device, wgpu::Queue)> {
             pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
                 power_preference: wgpu::PowerPreference::LowPower,
                 compatible_surface: None,
-                force_fallback_adapter: true,
+                // Allow hardware on machines without a software adapter for `just visual`.
+                force_fallback_adapter: std::env::var_os("TOKI_REQUIRE_GPU").is_none(),
             }))
         else {
             continue;
