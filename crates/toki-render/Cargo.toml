@@ -26,7 +26,7 @@ epaint_default_fonts = "0.32"
 egui = { version = "0.32", optional = true }
 egui-wgpu = { version = "0.32", optional = true }
 
-toki-core = { path = "../toki-core", version = "0.2.5" }
+toki-core = { path = "../toki-core", version = "0.3.0" }
 
 tracing.workspace = true
 

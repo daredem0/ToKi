@@ -4501,7 +4501,7 @@ checksum = "1f3ccbac311fea05f86f61904b462b55fb3df8837a366dfc601a0161d0532f20"
 
 [[package]]
 name = "toki-audio"
-version = "0.2.5"
+version = "0.3.0"
 dependencies = [
  "glam",
  "kira",
@@ -4513,7 +4513,7 @@ dependencies = [
 
 [[package]]
 name = "toki-cli"
-version = "0.2.5"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -4530,7 +4530,7 @@ dependencies = [
 
 [[package]]
 name = "toki-core"
-version = "0.2.5"
+version = "0.3.0"
 dependencies = [
  "blake3",
  "bytemuck",
@@ -4551,7 +4551,7 @@ dependencies = [
 
 [[package]]
 name = "toki-editor"
-version = "0.2.5"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "chrono",
@@ -4581,7 +4581,7 @@ dependencies = [
 
 [[package]]
 name = "toki-render"
-version = "0.2.5"
+version = "0.3.0"
 dependencies = [
  "bytemuck",
  "egui",
@@ -4600,7 +4600,7 @@ dependencies = [
 
 [[package]]
 name = "toki-runtime"
-version = "0.2.5"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "directories",
@@ -4620,7 +4620,7 @@ dependencies = [
 
 [[package]]
 name = "toki-schemas"
-version = "0.2.5"
+version = "0.3.0"
 dependencies = [
  "jsonschema",
  "serde_json",
@@ -4630,7 +4630,7 @@ dependencies = [
 
 [[package]]
 name = "toki-tools"
-version = "0.2.5"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "blake3",
