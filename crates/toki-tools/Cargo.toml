@@ -3,7 +3,10 @@ name = "toki-tools"
 version.workspace = true
 edition.workspace = true
 license-file = "../../LICENSE.md"
-publish = false
+description = "Shared project validation and inspection for ToKi development tools."
+repository.workspace = true
+homepage.workspace = true
+readme.workspace = true
 
 [dependencies]
 anyhow = "1"
@@ -12,7 +15,7 @@ serde_json = "1"
 serde_path_to_error = "0.1.17"
 jsonschema = "0.18"
 tracing.workspace = true
-toki-core = { path = "../toki-core" }
-toki-audio = { path = "../toki-audio" }
-toki-schemas = { path = "../toki-schemas" }
+toki-core = { path = "../toki-core", version = "0.2.5" }
+toki-audio = { path = "../toki-audio", version = "0.2.5" }
+toki-schemas = { path = "../toki-schemas", version = "0.2.5" }
 blake3 = "1"

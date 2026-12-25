@@ -3,6 +3,10 @@ name = "toki-cli"
 version.workspace = true
 edition.workspace = true
 license-file = "../../LICENSE.md"
+description = "Developer commands for inspecting, replaying and benchmarking ToKi games."
+repository.workspace = true
+homepage.workspace = true
+readme.workspace = true
 publish = false
 
 [[bin]]
@@ -14,12 +18,12 @@ anyhow = "1"
 clap = {version = "4.5", default-features = false, features = ["derive","std","help","usage","error-context"]}
 serde_json = "1"
 serde = {version="1",features=["derive"]}
-toki-tools = { path = "../toki-tools" }
-toki-runtime = { path = "../toki-runtime" }
-toki-core = { path = "../toki-core" }
+toki-tools = { path = "../toki-tools", version = "0.2.5" }
+toki-runtime = { path = "../toki-runtime", version = "0.2.5" }
+toki-core = { path = "../toki-core", version = "0.2.5" }
 tempfile = "3"
 png = "0.17"
 
 [dev-dependencies]
 jsonschema = "0.18"
-toki-schemas = { path = "../toki-schemas" }
+toki-schemas = { path = "../toki-schemas", version = "0.2.5" }

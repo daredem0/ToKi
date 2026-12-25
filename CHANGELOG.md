@@ -64,6 +64,7 @@ These changes are planned for **0.3.0**.
 
 ### Fixed
 
+- Cargo can package all eight workspace crates together, including the developer CLI and the shared tools used by the editor.
 - Save slots are replaced atomically after size checks and a successful write. A failed restore leaves the current scene, player and progress intact. Interrupted editor saves release their journal locks so recovery can run on reopen.
 - The editor and runtime agree on scene mappings, fallback filenames and the 8 MiB project file limit. Project selection allows folder navigation, and validation reports the affected file and field for invalid assets.
 - Editing or reordering rules preserves shared and detached graph nodes and their positions. The editor asks which paths to change before modifying a shared node.
