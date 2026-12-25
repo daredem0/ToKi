@@ -62,6 +62,8 @@ mod app_tick;
 mod app_timing;
 #[path = "app_transition.rs"]
 mod app_transition;
+#[path = "headless.rs"]
+pub mod headless;
 #[path = "runtime_menu.rs"]
 mod runtime_menu;
 
@@ -267,6 +269,9 @@ impl AppBuilder {
     }
 
     fn build_startup_state(&mut self) -> BuiltStartupState {
+        Self::startup_parts(App::build_startup_state(&mut self.launch_options))
+    }
+    fn startup_parts(parts: app_bootstrap::StartupStateParts) -> BuiltStartupState {
         let (
             resources,
             game_state,
@@ -275,7 +280,7 @@ impl AppBuilder {
             pack_mount,
             asset_load_plan,
             decoded_project_cache,
-        ) = App::build_startup_state(&mut self.launch_options);
+        ) = parts;
         BuiltStartupState {
             resources,
             game_state,
@@ -297,7 +302,7 @@ impl AppBuilder {
     }
 
     fn build(mut self) -> Result<App, RenderError> {
-        let mut playtest = self
+        let playtest = self
             .launch_options
             .playtest
             .as_deref()
@@ -308,8 +313,17 @@ impl AppBuilder {
             play.select_scene(&mut self.launch_options);
         }
         self.apply_persisted_runtime_settings();
-        let splash_config = self.resolve_splash_config();
         let startup = self.build_startup_state();
+        self.assemble(startup, playtest, false)
+    }
+
+    fn assemble(
+        mut self,
+        startup: BuiltStartupState,
+        mut playtest: Option<app_playtest::Playtest>,
+        headless: bool,
+    ) -> Result<App, RenderError> {
+        let splash_config = self.resolve_splash_config();
         if playtest.is_some() {
             self.launch_options.display.timing_mode = toki_core::TimingMode::Fixed;
         }
@@ -328,7 +342,8 @@ impl AppBuilder {
             &self.launch_options,
             startup.pack_mount.as_ref(),
             &startup.asset_load_plan,
-        );
+            headless,
+        )?;
         let menu_system = MenuController::new(self.launch_options.menu.clone());
         let dialog_system = DialogController::new(startup.dialogs);
         let ui_icons = startup
@@ -457,15 +472,14 @@ impl App {
         launch_options: &RuntimeLaunchOptions,
         pack_mount: Option<&tempfile::TempDir>,
         asset_load_plan: &RuntimeAssetLoadPlan,
-    ) -> AudioManager {
+        silent: bool,
+    ) -> Result<AudioManager, RenderError> {
         let audio_root = Self::resolve_audio_root(launch_options, pack_mount);
-        let mut audio_system = AudioManager::new_with_assets_root_and_preload_names(
-            audio_root,
-            &asset_load_plan.preloaded_sfx_names,
-        )
-        .expect("Failed to initialize audio system");
+        let mut audio_system =
+            AudioManager::with_output(audio_root, silent, &asset_load_plan.preloaded_sfx_names)
+                .map_err(|e| RenderError::Other(e.to_string()))?;
         audio_system.apply_mix(&launch_options.audio_mix);
-        audio_system
+        Ok(audio_system)
     }
 
     fn prime_initial_scene_music(

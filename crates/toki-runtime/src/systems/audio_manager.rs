@@ -370,8 +370,15 @@ impl AudioManager {
         assets_root: impl Into<PathBuf>,
         preload_names: &[String],
     ) -> Result<Self> {
-        let assets_root = assets_root.into();
+        Self::with_output(assets_root, false, preload_names)
+    }
 
+    pub(crate) fn with_output(
+        assets_root: impl Into<PathBuf>,
+        silent: bool,
+        preload_names: &[String],
+    ) -> Result<Self> {
+        let assets_root = assets_root.into();
         let mut catalog = CueCatalog::load(&assets_root).unwrap_or_else(|e| {
             tracing::warn!("Failed to discover sound cues: {e}");
             CueCatalog::default()
@@ -380,9 +387,13 @@ impl AudioManager {
         for warning in catalog.diagnostics().iter().chain(bank.errors()) {
             tracing::warn!("Cue library: {warning}");
         }
-        let manager = KiraOutput::open(bank)
-            .map_err(|e| tracing::warn!("Audio device unavailable, continuing silently: {e}"))
-            .ok();
+        let manager = if silent {
+            None
+        } else {
+            KiraOutput::open(bank)
+                .map_err(|e| tracing::warn!("Audio device unavailable, continuing silently: {e}"))
+                .ok()
+        };
         let mut cache = AudioAssetCache::new(assets_root);
         let playback = AudioPlaybackState::new(manager);
 

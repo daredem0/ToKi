@@ -77,6 +77,59 @@ impl OffscreenTarget {
         })
     }
 
+    /// Read a four-channel RGBA8 target without the GPU row padding.
+    pub fn read_rgba(
+        &self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+    ) -> Result<Vec<u8>, RenderError> {
+        if !matches!(
+            self.format,
+            wgpu::TextureFormat::Rgba8UnormSrgb | wgpu::TextureFormat::Rgba8Unorm
+        ) {
+            return Err(RenderError::Other("Expected an RGBA8 target".into()));
+        }
+        let size = self.texture().size();
+        let row = size.width * 4;
+        let pitch = row.next_multiple_of(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT);
+        let buffer = device.create_buffer(&wgpu::BufferDescriptor {
+            label: None,
+            size: u64::from(size.height) * u64::from(pitch),
+            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+            mapped_at_creation: false,
+        });
+        let mut encoder = device.create_command_encoder(&Default::default());
+        encoder.copy_texture_to_buffer(
+            self.texture().as_image_copy(),
+            wgpu::TexelCopyBufferInfo {
+                buffer: &buffer,
+                layout: wgpu::TexelCopyBufferLayout {
+                    offset: 0,
+                    bytes_per_row: Some(pitch),
+                    rows_per_image: None,
+                },
+            },
+            size,
+        );
+        queue.submit([encoder.finish()]);
+        let (tx, rx) = std::sync::mpsc::channel();
+        buffer.slice(..).map_async(wgpu::MapMode::Read, move |r| {
+            let _ = tx.send(r);
+        });
+        device
+            .poll(wgpu::PollType::Wait)
+            .map_err(|e| RenderError::Other(e.to_string()))?;
+        rx.recv()
+            .map_err(|e| RenderError::Other(e.to_string()))?
+            .map_err(|e| RenderError::Other(e.to_string()))?;
+        let data = buffer.slice(..).get_mapped_range();
+        let mut pixels = Vec::with_capacity((row * size.height) as usize);
+        for line in data.chunks_exact(pitch as usize) {
+            pixels.extend_from_slice(&line[..row as usize]);
+        }
+        Ok(pixels)
+    }
+
     /// Get the underlying texture for egui integration
     pub fn texture(&self) -> &wgpu::Texture {
         &self.texture

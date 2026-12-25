@@ -134,6 +134,15 @@ impl RenderingSystem {
     }
 
     /// Initialize GPU state with the given window (uses default textures)
+    pub(crate) fn initialize_offscreen(
+        &mut self,
+        sprite: Option<&std::path::Path>,
+    ) -> Result<toki_render::Capture, toki_render::RenderError> {
+        let p = &self.projection_params;
+        let (gpu, capture) = GpuState::offscreen(p.width, p.height, sprite)?;
+        self.backend = Some(Box::new(gpu));
+        Ok(capture)
+    }
     pub fn initialize_gpu(
         &mut self,
         window: Arc<Window>,

@@ -145,7 +145,7 @@ STATEMENT: The shared and editor text readers shall reject files larger than 8 M
 COMMENT: >>>
 **Check**  Read valid text of exactly 8,388,608 bytes and then one byte more using both readers. Expect a size error only for the larger input.
 
-**Source**  `crates/toki-core/src/io/text.rs#DEFAULT_TEXT_FILE_SIZE_LIMIT`, `crates/toki-core/src/project_assets.rs#read_project_file`, `crates/toki-editor/src/io.rs#read_text_file_with_limit`, `crates/toki-editor/src/project/files.rs#validate_paths`
+**Source**  `crates/toki-core/src/io/text.rs#DEFAULT_TEXT_FILE_SIZE_LIMIT`, `crates/toki-core/src/project_assets.rs#read_project_file`, `crates/toki-tools/src/io.rs#read_text_file_with_limit`, `crates/toki-editor/src/project/files.rs#validate_paths`
 
 **Related tests**  `crates/toki-core/src/project_assets_tests.rs#runtime_settings_and_scene_discovery_accept_the_same_project_file_limit`, `crates/toki-editor/src/project/files_tests.rs#the_readers_size_limit_also_applies_before_publishing_a_document`
 <<<
@@ -267,7 +267,7 @@ STATEMENT: The schema registry shall expose named JSON schemas for scenes, entit
 COMMENT: >>>
 **Check**  Compile the nine embedded documents and run a representative accepted and rejected document for each type. Verify that dialog documents have no registry entry.
 
-**Source**  `crates/toki-schemas/src/lib.rs#SCHEMA_FILES`, `crates/toki-editor/src/validation.rs#new`
+**Source**  `crates/toki-schemas/src/lib.rs#SCHEMA_FILES`, `crates/toki-tools/src/validation.rs#new`
 
 **Related tests**  `crates/toki-schemas/tests/atlas_schema.rs#atlas_schema_accepts_legacy_truecolor_documents_without_palette_fields`, `crates/toki-schemas/tests/atlas_schema.rs#atlas_schema_rejects_unknown_color_mode`, `crates/toki-schemas/tests/entity_schema.rs#entity_schema_rejects_negative_authored_stats`, `crates/toki-schemas/tests/map_schema.rs#map_schema_accepts_map_objects_with_visibility_and_solidity`, `crates/toki-schemas/tests/object_sheet_schema.rs#object_sheet_schema_rejects_invalid_object_entries`, `crates/toki-schemas/tests/palette_schema.rs#palette_schema_rejects_color_channels_out_of_range`, `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_accepts_all_rule_action_payload_variants`, `crates/toki-schemas/tests/tileset_schema.rs#tileset_schema_accepts_source_linked_entries`, `crates/toki-schemas/tests/ui_layout_schema.rs#ui_layout_schema_rejects_invalid_layout_documents`, `crates/toki-schemas/tests/example_projects.rs#game_examples_match_the_asset_schemas`
 <<<
@@ -884,7 +884,7 @@ STATEMENT: The scene schema shall require a positive unsigned 32-bit revision in
 COMMENT: >>>
 **Check**  Compare absent IDs, repeated IDs, negative and oversized IDs, zero revision and missing revision with schema and reader results. The reader also accepts revision zero and repeated IDs for compatibility.
 
-**Source**  `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/scene.rs#SceneSaveUpgrade`, `crates/toki-editor/src/validation.rs`
+**Source**  `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/scene.rs#SceneSaveUpgrade`, `crates/toki-tools/src/validation.rs`
 
 **Related tests**  `crates/toki-editor/src/project/validation_tests.rs#save_upgrade_keeps_reader_compatibility_and_reports_stricter_authoring_errors`
 <<<
@@ -1139,7 +1139,7 @@ STATEMENT: The scene schema and reader shall accept matching type and value fiel
 COMMENT: >>>
 **Check**  Round-trip each tagged literal and an expression. Submit an untagged string, Boolean and integer and a mismatched tag and compare the failed locations in the editor.
 
-**Source**  `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/rules.rs#RuleFlagValueSource`, `crates/toki-editor/src/validation.rs`
+**Source**  `crates/toki-schemas/schemas/scene.json`, `crates/toki-core/src/rules.rs#RuleFlagValueSource`, `crates/toki-tools/src/validation.rs`
 
 **Related tests**  `crates/toki-editor/src/project/validation_tests.rs#typed_flag_and_spatial_rules_round_trip_and_bad_fields_name_the_document_and_location`, `crates/toki-schemas/tests/scene_rule_actions_schema.rs#scene_schema_checks_interaction_dialog_outcomes_and_typed_flags`
 <<<

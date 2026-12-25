@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "steps": [
+    {"wait": 1},
+    {"hold": "up", "frames": 96},
+    {"hold": "left", "frames": 64},
+    {"wait": 1},
+    {"checkpoint": true}
+  ]
+}

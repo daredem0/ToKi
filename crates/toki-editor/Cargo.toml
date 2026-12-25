@@ -54,4 +54,4 @@ jsonschema = "0.18"
 strum = { version = "0.26", features = ["derive"] }
 tempfile = "3.21.0"
 directories = "5.0"
-serde_path_to_error = "0.1.17"
+toki-tools = { path = "../toki-tools" }

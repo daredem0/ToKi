@@ -121,59 +121,9 @@ pub(crate) fn check_destination(
     Ok(path)
 }
 
-pub(crate) fn asset_path(folder: &str, id: &str) -> Result<PathBuf> {
-    ensure!(
-        !id.trim().is_empty() && !id.contains(['/', '\\']) && !matches!(id, "." | ".."),
-        "Invalid asset name '{id}'"
-    );
-    Ok(Path::new(folder).join(format!("{id}.json")))
-}
+pub(crate) use toki_tools::paths::asset_path;
 
-fn validate_lighting_links(scene: &Scene) -> Result<()> {
-    use toki_core::{lighting::LightCommand, rules::RuleAction};
-    if let Some(data) = &scene.atmosphere {
-        data.validate()
-            .map_err(|e| anyhow::anyhow!("Scene '{}' {e}", scene.name))?;
-    }
-    if let Some(data) = &scene.lighting {
-        for lamp in &data.lights {
-            if let Some(id) = lamp.attachment {
-                ensure!(
-                    scene.get_entity(id).is_some(),
-                    "Scene '{}' lamp '{}' refers to missing entity #{id}",
-                    scene.name,
-                    lamp.id
-                );
-            }
-        }
-    }
-    for rule in &scene.rules.rules {
-        for action in &rule.actions {
-            if let RuleAction::Atmosphere(command) = action {
-                command.validate().map_err(|e| {
-                    anyhow::anyhow!("Scene '{}' rule '{}' {e}", scene.name, rule.id)
-                })?;
-            }
-            let RuleAction::Lighting {
-                command: LightCommand::PlayTimeline { timeline, .. },
-                ..
-            } = action
-            else {
-                continue;
-            };
-            ensure!(
-                scene
-                    .lighting
-                    .as_ref()
-                    .is_some_and(|s| s.timelines.iter().any(|t| t.id == *timeline)),
-                "Scene '{}' rule '{}' refers to missing timeline '{timeline}'",
-                scene.name,
-                rule.id
-            );
-        }
-    }
-    Ok(())
-}
+use toki_tools::validation::validate_lighting_links;
 
 impl ProjectAssets {
     pub(super) fn scene_path(&self, name: &str) -> PathBuf {
@@ -306,22 +256,9 @@ impl ProjectAssets {
     /// Prefer the live destination during a multi-document save. For a single
     /// scene save or asset scan, resolve only paths from the project index.
     pub(crate) fn validate_presentation(&self, scene: &Scene, working: &[Scene]) -> Result<()> {
-        let Some(sequence) = &scene.presentation else {
-            return Ok(());
-        };
-        sequence.validate(&scene.name)?;
-        let name = sequence.next_scene.as_str();
-        let loaded;
-        let target = if let Some(target) = working.iter().find(|s| s.name == name) {
-            Some(target)
-        } else if let Some(asset) = self.scenes.get(name) {
-            loaded = toki_core::project_assets::load_scene_from_path(&asset.path)?;
-            Some(&loaded)
-        } else {
-            None
-        };
-        sequence.validate_destination(target)?;
-        Ok(())
+        toki_tools::validation::validate_presentation(scene, working, |name| {
+            self.scenes.get(name).map(|a| a.path.as_path())
+        })
     }
 
     fn plan_documents(

@@ -99,6 +99,8 @@ toki/
 │   ├── toki-render     # WGPU rendering backend and low-level GPU integration
 │   ├── toki-audio      # Shared cue playback, mixing and editor audition
 │   ├── toki-runtime    # Runtime app shell, input loop, audio, loading, pack startup
+│   ├── toki-tools      # Shared editor and CLI validation, inspection and project paths
+│   ├── toki-cli        # Developer command line (toki)
 │   └── toki-editor     # GUI editor, viewport tools, inspectors, project workflow
 ├── example_project/    # Playable games and sample projects for testing
 ├── docs/               # Design and architecture documentation
@@ -190,6 +192,19 @@ target/debug/toki-runtime --project "$PWD/target/sound-demo/Ashfall" --scene Ash
 In Glassworks, tap **Space** at the entrance for a miss. Approach the guardian with **WASD** and attack again. Listen for the warning, impact, creature response and loot. In Ashfall, press **E** to hear the thunder without rain.
 
 In Bellwake, **Esc → Audio** adjusts Combat and Environment independently. Open the generated project in the editor and choose **View → Audio · Sound cues** to [edit or audition a cue](docs/game-authoring.md#add-sound-cues).
+
+### Inspect and play from the command line
+
+Build the developer tool and exercise a saved project from the workspace root.
+
+```bash
+cargo build --locked -p toki-cli
+target/debug/toki validate --project Bellwake --json
+target/debug/toki inspect --project StarfallFerry --scene 03_TwoBells --rule raise_sail
+target/debug/toki benchmark --project OneFareShort --scene 03_Nave --ticks 3600
+```
+
+The [developer CLI guide](docs/developer-cli.md) walks through scripted play, replaying an editor route, capturing the same frame at noon and night, reading JSON results and connecting to a running editor.
 
 ### Using `just` (recommended)
 ```bash

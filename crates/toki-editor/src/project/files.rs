@@ -3,7 +3,7 @@ use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 use std::fs;
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct ProjectFileChange {
@@ -32,28 +32,7 @@ impl ProjectFileChange {
     }
 }
 
-pub(crate) fn checked_path(root: &Path, relative: &Path) -> Result<PathBuf> {
-    let mut path = root.to_path_buf();
-    ensure!(!relative.as_os_str().is_empty(), "Missing project filename");
-    for part in relative.components() {
-        ensure!(
-            matches!(part, Component::Normal(_)),
-            "Invalid project path: {}",
-            relative.display()
-        );
-        path.push(part);
-        match path.symlink_metadata() {
-            Ok(meta) => ensure!(
-                !meta.is_symlink(),
-                "Refusing to follow a link at {}",
-                path.display()
-            ),
-            Err(err) if err.kind() == std::io::ErrorKind::NotFound => (),
-            Err(err) => return Err(err).with_context(|| path.display().to_string()),
-        }
-    }
-    Ok(path)
-}
+pub(crate) use toki_tools::paths::checked_path;
 
 fn size_limit(relative: &Path) -> u64 {
     if relative.starts_with(".toki/toolbox") {

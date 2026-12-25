@@ -132,6 +132,7 @@ pub(crate) struct EditorCore {
 }
 
 struct EditorApp {
+    live: Option<toki_tools::live::Bridge>,
     /// Platform layer: window, renderer, egui integration.
     platform: EditorPlatform,
 
@@ -191,6 +192,7 @@ impl EditorApp {
             modifiers: ModifiersState::default(),
             project_session: ProjectSessionManager::default(),
             command_coordinator: EditorCommandCoordinator::default(),
+            live: None,
             panel_coordinator: EditorPanelCoordinator::default(),
         }
     }
@@ -474,6 +476,16 @@ impl ApplicationHandler for EditorApp {
             viewport.set_ui_background_fill(None);
         }
 
+        if let Some(dir) = std::env::var_os("TOKI_INSPECT_DIR").filter(|_| self.live.is_none()) {
+            let window = Arc::downgrade(&window);
+            self.live = toki_tools::live::Bridge::start(dir.into(), move || {
+                if let Some(w) = window.upgrade() {
+                    w.request_redraw();
+                }
+            })
+            .inspect_err(|e| tracing::warn!("Live inspection unavailable: {e}"))
+            .ok();
+        }
         tracing::info!("Editor initialized successfully");
         if !self.project_session.startup_project_auto_open_done {
             self.project_session.startup_project_auto_open_done = true;
@@ -687,6 +699,18 @@ impl EditorApp {
             return;
         };
         self.prepare_render_state(&egui_ctx);
+        if let Some(bridge) = &self.live {
+            let ui = &self.tabs.ui;
+            bridge.respond(|| toki_tools::live::Snapshot {
+                scene: ui
+                    .active_scene
+                    .as_deref()
+                    .and_then(|id| ui.get_scene(id))
+                    .cloned(),
+                selection: ui.selected_entity_ids_vec(),
+                report: ui.playtest.report.clone(),
+            });
+        }
 
         let project_path = self.core.config.current_project_path().cloned();
         self.ensure_placement_preview_cached_frame(project_path.as_deref());

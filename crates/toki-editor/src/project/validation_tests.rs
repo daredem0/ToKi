@@ -1,16 +1,16 @@
 use super::compile_scene_schema;
-use crate::{project::ProjectAssets, validation::AssetValidator};
+use crate::validation::AssetValidator;
 use serde_json::{json, Value};
 use std::fs;
 use toki_core::Scene;
+use toki_tools::Inventory;
 
 fn validate(validator: &AssetValidator, scene: &Value) -> Result<(), String> {
     let dir = tempfile::tempdir().unwrap();
     let scenes = dir.path().join("scenes");
     fs::create_dir(&scenes).unwrap();
     fs::write(scenes.join("pond.json"), scene.to_string()).unwrap();
-    let mut assets = ProjectAssets::new(dir.path().to_owned());
-    assets.scan_assets().unwrap();
+    let assets = Inventory::scan(dir.path()).unwrap();
     let diagnostics = validator.validate_project_assets(&assets).diagnostics();
     if diagnostics.is_empty() {
         Ok(())
@@ -123,8 +123,7 @@ fn save_upgrade_keeps_reader_compatibility_and_reports_stricter_authoring_errors
 fn hud_tile_reference_is_checked_even_when_the_shape_and_reader_accept_it() {
     let dir = crate::test_support::example("Bellwake");
     let validator = AssetValidator::new().unwrap();
-    let mut assets = ProjectAssets::new(dir.path().to_owned());
-    assets.scan_assets().unwrap();
+    let assets = Inventory::scan(dir.path()).unwrap();
     let clean = validator.validate_project_assets(&assets);
     assert!(clean.diagnostics().is_empty(), "{:?}", clean.diagnostics());
     let path = dir.path().join("ui/vitals.json");
@@ -192,8 +191,7 @@ fn sound_validation_points_to_the_referring_field_and_kind() {
         )
         .unwrap();
     }
-    let mut assets = ProjectAssets::new(root.to_owned());
-    assets.scan_assets().unwrap();
+    let assets = Inventory::scan(root).unwrap();
     let validator = AssetValidator::new().unwrap();
     let report = validator
         .validate_project_assets(&assets)
@@ -228,8 +226,7 @@ fn sound_validation_finds_frame_outside_clip_and_reports_exact_paths() {
         "weapons":[{"item":"blade","swing":"lost"}]
     });
     fs::write(&def, kip.to_string()).unwrap();
-    let mut assets = ProjectAssets::new(dir.path().to_owned());
-    assets.scan_assets().unwrap();
+    let assets = Inventory::scan(dir.path()).unwrap();
     let diagnostics = AssetValidator::new()
         .unwrap()
         .validate_project_assets(&assets)

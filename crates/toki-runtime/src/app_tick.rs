@@ -196,7 +196,7 @@ impl App {
         self.camera_system.update(&runtime, world_bounds) || player_moved || viewport_changed
     }
 
-    fn render_frame_if_ready(&mut self, cam_changed: bool, delta_ms: f32) {
+    pub(super) fn render_frame_if_ready(&mut self, cam_changed: bool, delta_ms: f32) {
         if self.rendering.has_gpu() {
             self.rendering
                 .set_lighting(self.game_system.game_state.lighting_frame_for_world(
@@ -293,6 +293,8 @@ impl App {
             .is_some_and(|p| !p.session.replaying())
             && self.is_menu_open();
         if let Some(play) = &mut self.playtest {
+            play.update_time = tick_start.elapsed();
+            play.ticks += u64::from(simulation_ran);
             play.inspect_cues(self.audio_system.cue_trace());
             play.finish(
                 &self.game_system.game_state,
@@ -300,7 +302,11 @@ impl App {
                 simulation_ran || menu_wait,
             );
         }
+        let prepare = self.playtest.as_ref().map(|_| Instant::now());
         self.render_frame_if_ready(cam_changed, effective_delta);
+        if let (Some(play), Some(start)) = (&mut self.playtest, prepare) {
+            play.prepare_time = start.elapsed();
+        }
 
         self.platform.request_redraw();
     }

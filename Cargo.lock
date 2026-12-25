@@ -4512,6 +4512,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "toki-cli"
+version = "0.2.5"
+dependencies = [
+ "anyhow",
+ "clap",
+ "jsonschema",
+ "png",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "toki-core",
+ "toki-runtime",
+ "toki-schemas",
+ "toki-tools",
+]
+
+[[package]]
 name = "toki-core"
 version = "0.2.5"
 dependencies = [
@@ -4548,13 +4565,13 @@ dependencies = [
  "rfd",
  "serde",
  "serde_json",
- "serde_path_to_error",
  "strum",
  "tempfile",
  "toki-audio",
  "toki-core",
  "toki-render",
  "toki-schemas",
+ "toki-tools",
  "toml",
  "tracing",
  "tracing-subscriber",
@@ -4609,6 +4626,22 @@ dependencies = [
  "serde_json",
  "tempfile",
  "toki-core",
+]
+
+[[package]]
+name = "toki-tools"
+version = "0.2.5"
+dependencies = [
+ "anyhow",
+ "blake3",
+ "jsonschema",
+ "serde",
+ "serde_json",
+ "serde_path_to_error",
+ "toki-audio",
+ "toki-core",
+ "toki-schemas",
+ "tracing",
 ]
 
 [[package]]

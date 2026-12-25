@@ -1,35 +1,10 @@
 //! Bind editor documents to the same scene files that runtime play resolves.
-use super::{files, save};
-use anyhow::{ensure, Context, Result};
+use super::files;
+use anyhow::{ensure, Result};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-pub(super) fn discover(root: &Path) -> Result<BTreeMap<String, PathBuf>> {
-    let mut paths = BTreeMap::new();
-    let mut used = BTreeSet::new();
-    for (name, path) in toki_core::project_assets::discover_project_scene_paths(root)? {
-        let relative = path.strip_prefix(root).with_context(|| {
-            format!("Scene '{name}' is outside the project: {}", path.display())
-        })?;
-        save::asset_path("scenes", &name)?;
-        ensure!(
-            relative.starts_with("scenes")
-                && relative
-                    .extension()
-                    .is_some_and(|ext| ext.eq_ignore_ascii_case("json")),
-            "Cannot edit scene '{name}' outside the project's scenes folder: {}",
-            path.display()
-        );
-        let target = files::checked_path(root, relative)?;
-        ensure!(
-            used.insert(target),
-            "Multiple scene IDs resolve to {}",
-            relative.display()
-        );
-        paths.insert(name, relative.to_owned());
-    }
-    Ok(paths)
-}
+pub(super) use toki_tools::paths::discover;
 
 /// Keep the base revisions available to commands that have no asset browser.
 /// Share immutable text with the asset cache, including large scene files.

@@ -75,13 +75,16 @@ Rule actions span many domains (audio, animation, inventory, scene transitions, 
 
 ## 2. System Context
 
-`ToKi` is a local-first 2D game-engine workspace for authoring and running Game Boy-style top-down games. It currently exposes two executable products:
+`ToKi` is a local-first 2D game-engine workspace for authoring and running Game Boy-style top-down games. The workspace builds three executables.
 
 - `toki-editor`: design-time GUI application for project, scene, map, entity, and object authoring
 - `toki-runtime`: runtime application for loading a project or packed game, running the simulation, and presenting audio/video output
 
-Supporting crates provide the shared substrate:
+- `toki` from `toki-cli` runs [developer commands](developer-cli.md) against saved projects or serves read-only editor requests over stdio.
 
+The applications use these shared libraries.
+
+- `toki-tools` owns safe scene discovery, asset inventory, validation, rule links and inspection queries. The editor retains the document cache, graph editing and save transactions.
 - `toki-schemas`: canonical JSON schema payloads
 - `toki-core`: domain models, asset models, simulation, collision, scene/rule logic, serialization
 - `toki-render`: reusable WGPU rendering infrastructure and text rendering
@@ -102,6 +105,13 @@ flowchart LR
     RENDER[toki-render]
     AUDIO[toki-audio]
 
+    USER --> CLI[toki]
+    CLI --> TOOLS[toki-tools]
+    CLI --> RUNTIME
+    EDITOR --> TOOLS
+    TOOLS --> SCHEMAS
+    TOOLS --> CORE
+    TOOLS --> AUDIO
     USER --> EDITOR
     USER --> RUNTIME
     EDITOR --> PROJECT
@@ -116,6 +126,8 @@ flowchart LR
     RUNTIME --> CORE
     RUNTIME --> RENDER
 ```
+
+The CLI's synchronous host constructs a runtime application with temporary player storage and silent audio. It uses the same fixed-step dispatcher, snapshots and trace as Inspect Play. A window surface or an offscreen texture receives the same runtime passes. A scene query can read an editor snapshot or a saved scene without creating a runtime. The optional editor bridge copies the active scene on demand and processes the request on a worker thread.
 
 Main persisted surfaces:
 
@@ -170,6 +182,8 @@ flowchart TD
 | Core domain | `toki-core` | Asset models, runtime state, rules, collision, animation, serialization | egui, winit, WGPU orchestration |
 | Render infrastructure | `toki-render` | Render targets, pipelines, scene snapshots, text layout | gameplay rules, project scanning |
 | Audio infrastructure | `toki-audio` | index clips and cues, schedule requests, mix voices, drive Kira | gameplay and project editing |
+| Project tooling | `toki-tools` | validation, document discovery, inspection, live snapshots, input scripts and timing summaries | GUI state, gameplay and GPU execution |
+| Developer commands | `toki-cli` | argument parsing, artifact policy, JSON output, exit codes and MCP transport | world updates, evaluation of rules and rendering |
 | Runtime shell | `toki-runtime` | startup, resource loading, pack extraction, per-frame execution, audio dispatch | authoring workflows |
 | Editor shell | `toki-editor` | project IO, asset scanning, inspector, scene viewport, map editor, validation | authoritative gameplay semantics |
 

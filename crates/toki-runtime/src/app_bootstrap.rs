@@ -67,7 +67,7 @@ struct StartupBundle {
     decoded_project_cache: DecodedProjectCache,
 }
 
-type StartupStateParts = (
+pub(super) type StartupStateParts = (
     ResourceManager,
     GameState,
     Vec<DialogTree>,
@@ -361,6 +361,17 @@ impl<'a> StartupCoordinator<'a> {
 }
 
 impl App {
+    pub(super) fn strict_project(
+        options: &mut RuntimeLaunchOptions,
+        root: &Path,
+    ) -> anyhow::Result<StartupStateParts> {
+        let bundle = StartupCoordinator::new(options).build_from_content_root(
+            ResolvedStartupRoot::project(root.into()),
+            StartupErrorPolicy::Strict,
+            &mut DecodedProjectCache::default(),
+        )?;
+        Ok(bundle.into_parts())
+    }
     pub(super) fn build_startup_state(
         launch_options: &mut RuntimeLaunchOptions,
     ) -> StartupStateParts {

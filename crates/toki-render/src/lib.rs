@@ -19,7 +19,7 @@ pub use backend::{
     TextureBackend,
 };
 pub use errors::RenderError;
-pub use gpu::GpuState;
+pub use gpu::{Capture, GpuState};
 pub use pipelines::{
     debug::DebugPipeline, post_process::PostProcessPipeline,
     presentation::PresentationBlitPipeline, sprite::SpritePipeline, tilemap::TilemapPipeline,

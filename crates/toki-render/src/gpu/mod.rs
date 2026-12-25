@@ -1,3 +1,5 @@
+mod capture;
+pub use capture::Capture;
 mod frame;
 mod textures;
 
@@ -30,9 +32,13 @@ use crate::{
 
 const GPU_TEXTURED_SPRITE_PIPELINE_CACHE_CAPACITY: usize = 64;
 
+enum Output {
+    Window(Surface<'static>),
+    Offscreen(wgpu::TextureView),
+}
 #[allow(dead_code)]
 pub struct GpuState {
-    surface: Surface<'static>,
+    output: Output,
     config: SurfaceConfiguration,
     supported_present_modes: Vec<wgpu::PresentMode>,
     device: Device,
@@ -91,6 +97,26 @@ impl GpuState {
     ) -> Result<Self, RenderError> {
         let (device, queue, surface, config, supported_present_modes) =
             create_device_and_surface(Arc::clone(&window), vsync)?;
+        Self::with_target(
+            device,
+            queue,
+            Output::Window(surface),
+            config,
+            supported_present_modes,
+            tilemap_texture,
+            sprite_texture,
+        )
+    }
+
+    fn with_target(
+        device: Device,
+        queue: Queue,
+        output: Output,
+        config: SurfaceConfiguration,
+        supported_present_modes: Vec<wgpu::PresentMode>,
+        tilemap_texture: TextureSource<'_>,
+        sprite_texture: TextureSource<'_>,
+    ) -> Result<Self, RenderError> {
         let tilemap_pipeline =
             TilemapPipeline::new(&device, &queue, config.format, tilemap_texture)?;
         let overlay_tilemap_pipeline =
@@ -104,7 +130,7 @@ impl GpuState {
         let text_renderer = GlyphonTextRenderer::new(&device, &queue, config.format);
 
         Ok(Self {
-            surface,
+            output,
             config,
             supported_present_modes,
             device,
@@ -208,10 +234,15 @@ impl GpuState {
     }
 
     pub fn resize(&mut self, new_size: winit::dpi::PhysicalSize<u32>) {
+        if matches!(self.output, Output::Offscreen(_)) {
+            return;
+        }
         if new_size.width > 0 && new_size.height > 0 {
             self.config.width = new_size.width;
             self.config.height = new_size.height;
-            self.surface.configure(&self.device, &self.config);
+            if let Output::Window(surface) = &self.output {
+                surface.configure(&self.device, &self.config);
+            }
             if let Some(target) = &mut self.post_process_target {
                 if let Err(error) = target.resize(&self.device, (new_size.width, new_size.height)) {
                     tracing::warn!("Failed to resize post-process target: {error}");
@@ -251,10 +282,15 @@ impl GpuState {
     }
 
     pub fn set_vsync(&mut self, enabled: bool) {
+        if matches!(self.output, Output::Offscreen(_)) {
+            return;
+        }
         let next_mode = choose_present_mode(&self.supported_present_modes, enabled);
         if self.config.present_mode != next_mode {
             self.config.present_mode = next_mode;
-            self.surface.configure(&self.device, &self.config);
+            if let Output::Window(surface) = &self.output {
+                surface.configure(&self.device, &self.config);
+            }
         }
     }
 

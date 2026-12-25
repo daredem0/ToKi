@@ -123,18 +123,22 @@ pub fn project_revision(root: &Path) -> io::Result<String> {
         Ok(())
     }
     let mut hash = blake3::Hasher::new();
-    for folder in [
-        "project.toml",
-        "scenes",
-        "entities",
-        "dialogs",
-        "ui",
-        "assets",
-    ] {
+    for folder in PROJECT_CONTENT {
         add(&root.join(folder), &mut hash)?;
     }
     Ok(hash.finalize().to_hex().to_string())
 }
+
+/// Directories and files included in a route revision.
+pub const PROJECT_CONTENT: [&str; 7] = [
+    "project.toml",
+    "scenes",
+    "entities",
+    "dialogs",
+    "ui",
+    "assets",
+    "palettes",
+];
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -207,8 +211,23 @@ pub struct Frame {
     draws: Vec<i64>,
 }
 
+pub const MAX_FRAMES: usize = 18_000;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Outcome {
+    Running,
+    Matched,
+    StateMismatch,
+    RandomMismatch,
+    CursorMismatch,
+    Interrupted,
+    Limit,
+}
+
 #[derive(Debug)]
 pub struct Session {
+    outcome: Outcome,
     route: Recording,
     replay: bool,
     index: usize,
@@ -249,6 +268,7 @@ impl Session {
         Self {
             route,
             replay,
+            outcome: Outcome::Running,
             index: 0,
             current: Snapshot::new(),
             pending: Frame::default(),
@@ -275,9 +295,28 @@ impl Session {
         self.difference.as_ref()
     }
     pub fn finished(&self) -> bool {
-        !self.message.is_empty()
+        self.outcome != Outcome::Running
+    }
+    pub fn outcome(&self) -> Outcome {
+        self.outcome
+    }
+    /// Resume recording only after every input and observed outcome matched.
+    pub fn extend_verified(&mut self, revision: String) -> bool {
+        if self.outcome != Outcome::Matched || self.index >= MAX_FRAMES {
+            return false;
+        }
+        self.replay = false;
+        self.route.start.revision = revision;
+        self.message.clear();
+        self.outcome = Outcome::Running;
+        true
+    }
+    pub fn cursor_mismatch(&mut self, message: String) {
+        self.message = message;
+        self.outcome = Outcome::CursorMismatch;
     }
     pub fn stop(&mut self, reason: impl Into<String>) {
+        self.outcome = Outcome::Interrupted;
         self.message = reason.into();
     }
     pub fn push_input(&mut self, input: Press) {
@@ -335,16 +374,20 @@ impl Session {
                     "Frame {number} • {key} • expected {}, found {}",
                     delta.expected, delta.actual
                 );
+                self.outcome = Outcome::StateMismatch;
                 self.difference = Some(delta);
             } else if frame.draws != expected.draws {
+                self.outcome = Outcome::RandomMismatch;
                 self.message = format!("Frame {number} • random draws differ");
             } else if number == self.route.frames.len() {
+                self.outcome = Outcome::Matched;
                 self.message = format!("Replay matched all {number} frames");
             }
         } else {
             self.route.frames.push(frame);
-            if number >= 18000 {
+            if number >= MAX_FRAMES {
                 self.stop("Recording reached five minutes");
+                self.outcome = Outcome::Limit;
             }
         }
         self.current = next;
@@ -360,7 +403,7 @@ pub enum Control {
     Checkpoint,
     Stop,
 }
-#[derive(Debug, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Report {
     /// Diagnostics belong to the inspector only. Physical voice lifetimes can vary by device.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]

@@ -410,7 +410,7 @@ pub(crate) struct PlaytestPanel {
     pending: Option<Launch>,
     reference: Option<Recording>,
     candidate: Option<Recording>,
-    report: Option<Report>,
+    pub(crate) report: Option<Report>,
     setup: Start,
     paused: bool,
     flag: String,

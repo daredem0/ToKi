@@ -151,3 +151,12 @@ Additional temporary probes in disposable copies exercised movement and rule tim
 - Software Vulkan provides one graphics implementation. The ALSA null device checks audio control and decoding without judging audible quality. Physical devices, other drivers and non-Linux desktops require their own checks.
 - Windows jobs, deployment, actual release publication and installed packages were reviewed through their configuration and source. No tag, release, upload or system installation was performed. No live project was used for destructive failure tests.
 - Automated checks do not prove all combinations, data sizes or long-running behavior. In particular, avoid deliberately nonterminating playback loops, oversized allocations or destructive overwrites in a real project. Reproduce such cases only in bounded, disposable fixtures.
+
+## Developer commands
+
+On 25 December 2026 the following checks exercised [the CLI](../developer-cli.md) on Linux with software Vulkan. The original projects and route references remained untouched.
+
+- The CLI recorded 162 input frames in Two Bells. The windowed runtime replayed all 162 on a private X11 display. A changed star action in a disposable copy produced the first mismatch at frame 154. Restoring the scene restored a full match. An editor running on the virtual display answered selection and inspection requests for Harbor.
+- The weather demo replay matched 3,600 frames. At frame 3,120 both 320 by 240 Hushport captures had the same state, recent trace and camera. Comparing decoded RGB pixels at lunchtime and night found 64,084 differences in the 208 world rows. Neither the top nor bottom 16 rows changed. The ambient override preserved the Night caption in both images.
+- The Quay script reached world tick 480 at route frame 484. The first checkpoint showed Mother's dialogue. Both the dialogue and gameplay captures were 320 by 192 and used the camera at (216, 360).
+- The Nave idle benchmark completed 3,600 fixed updates. A rendered Two Bells run verified all 162 input frames. An explicit zero millisecond budget returned exit 1. These were functional checks in debug builds on a shared machine.

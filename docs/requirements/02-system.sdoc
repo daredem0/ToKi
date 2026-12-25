@@ -215,7 +215,7 @@ STATEMENT: ToKi shall report file counts and distinguish unreadable files, JSON 
 COMMENT: >>>
 **Check**  Scan a malformed scene, a shape the reader rejects and a HUD with a missing tile alongside a valid file. Compare the summary and logged file, field and reason.
 
-**Source**  `crates/toki-editor/src/validation.rs#validate_project_assets`, `crates/toki-editor/src/validation.rs#validate_and_log_file`, `crates/toki-editor/src/validation.rs#summary`
+**Source**  `crates/toki-tools/src/validation.rs#validate_project_assets`, `crates/toki-tools/src/validation.rs#validate_and_log_file`, `crates/toki-tools/src/validation.rs#summary`
 
 **Related tests**  `crates/toki-editor/src/project/validation_tests.rs#flag_and_slot_rules_pass_editor_validation_and_keep_their_types_on_reload`, `crates/toki-editor/src/project/validation_tests.rs#hud_tile_reference_is_checked_even_when_the_shape_and_reader_accept_it`, `crates/toki-editor/src/project/validation_tests.rs#typed_flag_and_spatial_rules_round_trip_and_bad_fields_name_the_document_and_location`, `crates/toki-schemas/tests/example_projects.rs#every_shipped_scene_round_trips_through_the_schema_and_game_reader`
 <<<
@@ -320,7 +320,7 @@ RATIONALE: Editing the fallback while play reads a different file can leave old 
 COMMENT: >>>
 **Check**  Map Town to a nested scene with a different map from scenes/Town.json. Edit, save, reopen, launch and run a moved export. Compare the active map and check the shadowed file bytes. Repeat without the nested file.
 
-**Source**  `crates/toki-core/src/project_assets.rs#resolve_project_scene_path`, `crates/toki-core/src/project_assets.rs#discover_project_scene_paths`, `crates/toki-runtime/src/app_bootstrap.rs`, `crates/toki-editor/src/project/scene_files.rs#discover`
+**Source**  `crates/toki-core/src/project_assets.rs#resolve_project_scene_path`, `crates/toki-core/src/project_assets.rs#discover_project_scene_paths`, `crates/toki-runtime/src/app_bootstrap.rs`, `crates/toki-tools/src/paths.rs#discover`
 
 **Related tests**  `crates/toki-editor/src/editor_app/scene_workflow_tests.rs#a_newly_available_mapping_invalidates_a_preview_of_the_fallback`, `crates/toki-editor/src/editor_app/scene_workflow_tests.rs#flag_rename_edits_the_runtime_scene_and_preserves_a_shadowed_file`, `crates/toki-runtime/src/app_tests.rs#build_startup_state_tolerates_stale_scene_manifest_paths`, `crates/toki-runtime/src/app_tests.rs#build_startup_state_uses_scene_player_entry_and_preloads_all_scenes`, `crates/toki-runtime/src/app_tests.rs#load_project_scene_uses_project_scene_mapping_from_project_toml`
 <<<
@@ -3066,7 +3066,7 @@ STATEMENT: ToKi shall validate layout and widget IDs, grid columns, supported ex
 COMMENT: >>>
 **Check**  Try a duplicate widget ID in the UI editor and through Save Project. Check that both reject it, that the draft remains dirty and that no other project file changes.
 
-**Source**  `crates/toki-editor/src/validation/layout.rs#validate_ui_layout`, `crates/toki-editor/src/project/save.rs#save`, `crates/toki-editor/src/ui/panels/ui_editor.rs`
+**Source**  `crates/toki-tools/src/validation/layout.rs#validate_ui_layout`, `crates/toki-editor/src/project/save.rs#save`, `crates/toki-editor/src/ui/panels/ui_editor.rs`
 
 **Related tests**  `crates/toki-editor/src/editor_app/save_workflow_tests.rs#save_project_rejects_an_invalid_layout_before_writing_other_documents`, `crates/toki-editor/src/ui/panels/ui_editor.rs#validate_widget_flags_undeclared_ui_events`, `crates/toki-editor/src/ui/ui_event_registry.rs#validate_ui_event_reference_flags_undeclared_events`
 <<<
@@ -4695,7 +4695,7 @@ STATEMENT: ToKi shall draw directly with effects disabled and otherwise process 
 COMMENT: >>>
 **Check**  Inspect the sampled output with a bright glyph and a world sprite. Compare direct drawing, a strong tint, grayscale saturation and a vignette, including the edges of a letterboxed image.
 
-**Source**  `crates/toki-render/src/gpu/frame.rs#render_frame_to_surface`, `crates/toki-render/src/scene.rs#render_scene_internal`, `crates/toki-render/src/pipelines/post_process.rs`, `crates/toki-render/shaders/post_process.wgsl`
+**Source**  `crates/toki-render/src/gpu/frame.rs#render_frame_to_view`, `crates/toki-render/src/scene.rs#render_scene_internal`, `crates/toki-render/src/pipelines/post_process.rs`, `crates/toki-render/shaders/post_process.wgsl`
 
 **Related tests**  `crates/toki-render/src/pipelines/post_process.rs#tint_post_process_blends_toward_tint_color`, `crates/toki-render/src/pipelines/post_process.rs#brightness_saturation_mode_adjusts_color_grade`, `crates/toki-render/src/pipelines/post_process.rs#vignette_darkens_edges_more_than_center`
 <<<
@@ -5564,5 +5564,28 @@ RELATIONS:
   VALUE: NEED-039
 - TYPE: Parent
   VALUE: NEED-045
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Developer tools
+
+[REQUIREMENT]
+UID: SYS-300
+STATUS: Draft
+TITLE: Inspect and exercise a game outside the editor
+STATEMENT: ToKi shall expose project validation, authored inspection, scripted play, route verification, runtime frame capture and benchmark results through a developer CLI using the editor's project checks and the runtime's playtest semantics.
+COMMENT: >>>
+**Check**  Compare diagnostics on the same saved documents. Record a route and repeat it in Inspect Play. Compare a scene and its live working copy without saving.
+
+**Source**  `crates/toki-cli/src/main.rs#execute`, `crates/toki-tools/src/validation.rs#validate_project_assets`, `crates/toki-runtime/src/headless.rs#Run`
+
+**Related tests**  `crates/toki-cli/tests/commands.rs#validate_collects_findings`, `crates/toki-cli/tests/commands.rs#inspect_resolves_real_ids_without_simulating`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: NEED-024
+- TYPE: Parent
+  VALUE: NEED-040
 
 [[/SECTION]]

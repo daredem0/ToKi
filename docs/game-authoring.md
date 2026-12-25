@@ -77,6 +77,8 @@ In Bellwake's **02_Mosswalk**, try the same process with sprout 54 and its exist
 
 ## 3. Check an edit by replaying a route
 
+The [developer CLI](developer-cli.md) can record and verify the same routes without opening an editor window. It reads the saved project. Use the optional live connection to inspect unsaved edits.
+
 Before recording, choose a scene and optionally a spawn anchor. Expand **Initial flags and inventory** to set item counts, flags and a random seed. Use **Start paused** to inspect the first update.
 
 | In the game | In Inspect play | Effect |

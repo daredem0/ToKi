@@ -1,5 +1,4 @@
 use super::EditorApp;
-use crate::project::assets::TilemapAsset;
 use crate::project::ProjectAssets;
 use crate::ui::editor_ui::EditorConfirmation;
 use crate::ui::editor_ui::{CenterPanelTab, EntityMoveDragState, MapEditorDraft, SelectionMask};
@@ -358,18 +357,12 @@ fn runtime_discovery_error_message_lists_all_candidates() {
 #[test]
 fn collect_available_map_names_sorts_tilemap_names() {
     let mut project_assets = ProjectAssets::new(PathBuf::from("/tmp/demo"));
-    project_assets.tilemaps.insert(
-        "z_map".to_string(),
-        TilemapAsset {
-            path: PathBuf::from("maps/z_map.json"),
-        },
-    );
-    project_assets.tilemaps.insert(
-        "a_map".to_string(),
-        TilemapAsset {
-            path: PathBuf::from("maps/a_map.json"),
-        },
-    );
+    project_assets
+        .tilemaps
+        .insert("z_map".to_string(), PathBuf::from("maps/z_map.json"));
+    project_assets
+        .tilemaps
+        .insert("a_map".to_string(), PathBuf::from("maps/a_map.json"));
 
     let names = EditorApp::collect_available_map_names(Some(&project_assets));
 

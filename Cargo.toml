@@ -1,6 +1,8 @@
 [workspace]
 members = [
   "crates/toki-core",
+  "crates/toki-tools",
+  "crates/toki-cli",
   "crates/toki-audio",
   "crates/toki-schemas",
   "crates/toki-render",

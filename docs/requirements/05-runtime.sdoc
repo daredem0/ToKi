@@ -3368,3 +3368,56 @@ RELATIONS:
   VALUE: SYS-277
 
 [[/SECTION]]
+
+[[SECTION]]
+TITLE: Developer commands
+
+[REQUIREMENT]
+UID: RUN-193
+STATUS: Draft
+TITLE: Verify recorded play in isolation
+STATEMENT: The developer host shall use isolated player storage and verify each recorded frame through the requested boundary before allowing a continuation, preserving the original route on success or divergence.
+COMMENT: >>>
+**Check**  Save, move, load and replay without a window. Change a rule and inspect the first changed frame. Restore the scene and compare the reference bytes.
+
+**Source**  `crates/toki-runtime/src/headless.rs#Run`, `crates/toki-core/src/playtest.rs#extend_verified`, `crates/toki-cli/src/run.rs#replay`
+
+**Related tests**  `crates/toki-cli/tests/commands.rs#save_load_and_ticks_replay_inside_a_disposable_profile`, `crates/toki-cli/tests/commands.rs#extended_input_preserves_prefix_and_never_clobbers_artifacts`, `crates/toki-cli/tests/commands.rs#changed_rules_diverge_then_restore_without_changing_the_reference`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-300
+
+[REQUIREMENT]
+UID: RUN-194
+STATUS: Draft
+TITLE: Report capture and measurement boundaries
+STATEMENT: Capture and benchmark commands shall distinguish recorded input frames from completed simulation updates and identify any blocking menu or dialogue when an idle workload cannot reach its target.
+COMMENT: >>>
+**Check**  Capture a matched frame with two daylight settings. Compare the observed world and PNGs. Count measured updates separately from warmup and try to advance an idle title screen.
+
+**Source**  `crates/toki-cli/src/measure.rs#render`, `crates/toki-cli/src/measure.rs#benchmark`, `crates/toki-cli/src/run.rs#advance`
+
+**Related tests**  `crates/toki-cli/tests/commands.rs#offscreen_capture_preserves_state_and_daylight_changes_pixels`, `crates/toki-cli/tests/commands.rs#benchmark_measures_requested_updates`, `crates/toki-cli/tests/commands.rs#gated_frames_do_not_count_as_world_ticks`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-300
+
+[REQUIREMENT]
+UID: RUN-195
+STATUS: Draft
+TITLE: Query the working scene by explicit opt-in
+STATEMENT: The local editor inspection bridge shall serve only read-only selection, scene and recent trace requests and reject a supplied working revision if the scene or selection has changed.
+COMMENT: >>>
+**Check**  Start a private session, inspect an unsaved edit and repeat with a stale revision. Try an unlisted write request.
+
+**Source**  `crates/toki-tools/src/live.rs#Bridge`, `crates/toki-cli/src/mcp.rs#serve`
+
+**Related tests**  `crates/toki-cli/tests/commands.rs#live_tools_are_opt_in_and_read_only`, `crates/toki-cli/tests/commands.rs#live_queries_read_unsaved_state_and_reject_stale_revisions`
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-300
+
+[[/SECTION]]

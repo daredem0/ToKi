@@ -10,6 +10,11 @@ use toki_core::{
 #[derive(Debug)]
 pub(super) struct Playtest {
     dir: PathBuf,
+    local: bool,
+    pub(super) ticks: u64,
+    pub(super) update_time: std::time::Duration,
+    pub(super) prepare_time: std::time::Duration,
+    pub(super) queued: Vec<(Button, bool)>,
     commands: Controls,
     pub(super) session: Session,
     random: RandomCapture,
@@ -25,10 +30,19 @@ pub(super) struct Playtest {
 impl Playtest {
     pub(super) fn open(dir: &Path) -> anyhow::Result<Self> {
         let launch: Launch = playtest::read(&dir.join("launch.json"))?;
+        Ok(Self::new(dir, launch, false))
+    }
+
+    pub(super) fn new(dir: &Path, launch: Launch, local: bool) -> Self {
         let paused = launch.paused;
         let session = Session::new(launch);
         let random = RandomCapture::start(session.recording().start.seed);
-        Ok(Self {
+        Self {
+            local,
+            ticks: 0,
+            update_time: Default::default(),
+            prepare_time: Default::default(),
+            queued: vec![],
             dir: dir.into(),
             commands: Controls::new(dir),
             random,
@@ -40,7 +54,7 @@ impl Playtest {
             step: false,
             title: "",
             exit: false,
-        })
+        }
     }
 
     pub(super) fn inspect_cues<'a>(&mut self, trace: impl Iterator<Item = &'a str>) {
@@ -129,6 +143,9 @@ impl Playtest {
         self.paused || self.session.finished()
     }
     pub(super) fn advance(&mut self, state: &GameState) -> bool {
+        if self.local {
+            return !self.paused();
+        }
         if !self.dir.is_dir() {
             self.exit = true;
             return false;
@@ -165,12 +182,28 @@ impl Playtest {
         self.report(state, true);
     }
     pub(super) fn report(&self, state: &GameState, details: bool) {
+        if self.local {
+            return;
+        }
+        let mut report = self.observation(state, details);
+        if details && !self.session.replaying() {
+            if let Err(e) =
+                playtest::publish(&self.dir.join("recording.json"), self.session.recording())
+            {
+                report.message = format!("Could not store recording: {e}");
+            }
+        }
+        if let Err(e) = playtest::publish(&self.dir.join("status.json"), &report) {
+            tracing::warn!("Could not publish playtest: {e}");
+        }
+    }
+    pub(super) fn observation(&self, state: &GameState, details: bool) -> Report {
         let history = if details {
             RuleSystem::trace(state).cloned().unwrap_or_default()
         } else {
             Default::default()
         };
-        let mut report = Report {
+        Report {
             sound_cues: self.sound_cues.clone(),
             daylight_source: state.daylight_source(),
             atmosphere: state.inspect_atmosphere(&self.lighting, &self.preferences),
@@ -200,16 +233,6 @@ impl Playtest {
                 .enumerate()
                 .filter_map(|(i, f)| f.checkpoint.then_some(i + 1))
                 .collect(),
-        };
-        if details && !self.session.replaying() {
-            if let Err(e) =
-                playtest::publish(&self.dir.join("recording.json"), self.session.recording())
-            {
-                report.message = format!("Could not store recording: {e}");
-            }
-        }
-        if let Err(e) = playtest::publish(&self.dir.join("status.json"), &report) {
-            tracing::warn!("Could not publish playtest: {e}");
         }
     }
 }
@@ -358,42 +381,51 @@ impl App {
         if !advance {
             return false;
         }
+        let frame = play.session.index() + 1;
         if !play.session.replaying() {
+            for (key, pressed) in std::mem::take(&mut play.queued) {
+                self.record_button(key, pressed);
+                self.dispatch_button(key, pressed);
+            }
             return true;
         }
-        let frame = play.session.index() + 1;
         for input in play.session.inputs().to_vec() {
             let cursor = self.dialog_system.playtest_cursor();
             if let Err(message) = verify_cursor(frame, &input, cursor.as_deref()) {
                 if let Some(play) = &mut self.playtest {
-                    play.fail(&self.game_system.game_state, message);
+                    play.session.cursor_mismatch(message);
+                    play.report(&self.game_system.game_state, true);
                 }
                 return false;
             }
-            match input.key {
-                Button::Highlight(index) => {
-                    self.dialog_system.select_entry(index);
-                }
-                Button::Choice(index) => {
-                    let result = self
-                        .dialog_system
-                        .activate_entry(index, &self.game_system.game_state);
-                    self.apply_dialog_advance_result(result);
-                }
-                Button::MenuEntry {
-                    index,
-                    confirm,
-                    dialog,
-                } => {
-                    self.dispatch_menu_entry(index, confirm, dialog);
-                }
-                button => {
-                    if let Some(key) = key_for_button(button, self.launch_options.controls) {
-                        self.dispatch_runtime_key(key, input.pressed);
-                    }
+            self.dispatch_button(input.key, input.pressed);
+        }
+        true
+    }
+
+    fn dispatch_button(&mut self, button: Button, pressed: bool) {
+        match button {
+            Button::Highlight(index) => {
+                self.dialog_system.select_entry(index);
+            }
+            Button::Choice(index) => {
+                let result = self
+                    .dialog_system
+                    .activate_entry(index, &self.game_system.game_state);
+                self.apply_dialog_advance_result(result);
+            }
+            Button::MenuEntry {
+                index,
+                confirm,
+                dialog,
+            } => {
+                self.dispatch_menu_entry(index, confirm, dialog);
+            }
+            button => {
+                if let Some(key) = key_for_button(button, self.launch_options.controls) {
+                    self.dispatch_runtime_key(key, pressed);
                 }
             }
         }
-        true
     }
 }

@@ -1156,7 +1156,7 @@ STATEMENT: The renderer shall update pending sprite and tile resources, lay out 
 COMMENT: >>>
 **Check**  Record operations during a normal redraw, text preparation failure and failed surface acquisition. Verify when a frame is submitted and presented.
 
-**Source**  `crates/toki-render/src/gpu/frame.rs#draw`, `crates/toki-render/src/gpu/frame.rs#update_render_resources`, `crates/toki-render/src/gpu/frame.rs#render_frame_to_surface`, `crates/toki-render/src/pipelines/mod.rs#RenderPipeline`
+**Source**  `crates/toki-render/src/gpu/frame.rs#draw`, `crates/toki-render/src/gpu/frame.rs#update_render_resources`, `crates/toki-render/src/gpu/frame.rs#render_frame_to_view`, `crates/toki-render/src/pipelines/mod.rs#RenderPipeline`
 
 **Related tests**  `crates/toki-render/tests/pipelines.rs#render_pipeline_trait_update_method`, `crates/toki-render/tests/pipelines.rs#render_pipeline_trait_has_render_method`, `crates/toki-render/tests/pipelines.rs#render_pipeline_trait_update_with_queue_calls_update`, `crates/toki-render/tests/pipelines.rs#default_update_with_queue_calls_update`, `crates/toki-render/tests/pipelines.rs#render_pipeline_trait_object_safety`, `crates/toki-render/tests/pipelines.rs#pipeline_types_implement_trait`, `crates/toki-render/tests/pipelines.rs#render_pipeline_trait_methods_exist`
 <<<
@@ -1286,7 +1286,7 @@ STATEMENT: The renderer shall draw directly to the runtime surface when world li
 COMMENT: >>>
 **Check**  Record render passes with None, a daylight fog band, a tint and a forced intermediate-target failure. Verify that successful post-processing includes text and that a failed setup still yields direct drawing.
 
-**Source**  `crates/toki-render/src/gpu/frame.rs#render_frame_to_surface`, `crates/toki-render/src/gpu/frame.rs#render_post_processed_frame`, `crates/toki-render/src/gpu/frame.rs#ensure_post_process_target`
+**Source**  `crates/toki-render/src/gpu/frame.rs#render_frame_to_view`, `crates/toki-render/src/gpu/frame.rs#render_post_processed_frame`, `crates/toki-render/src/gpu/frame.rs#ensure_post_process_target`
 <<<
 RELATIONS:
 - TYPE: Parent

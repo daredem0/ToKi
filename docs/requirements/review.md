@@ -45,7 +45,7 @@ In the once case the entity controller reports completion and a direct tile-name
 
 ## What did validation actually check?
 
-**SYS-012, SYS-013, EDIT-020 through EDIT-024, DATA-012.** The [schema registry](../../crates/toki-schemas/src/lib.rs) carries eight schemas. The [editor validation command](../../crates/toki-editor/src/validation.rs) counts five file kinds. Tilesets, object sheets and palettes have schemas but are outside that command's loop. Dialogs have a separate loader. Reference resolution and gameplay behavior require additional checks.
+**SYS-012, SYS-013, EDIT-020 through EDIT-024, DATA-012.** The [schema registry](../../crates/toki-schemas/src/lib.rs) carries nine asset schemas. The [shared validator](../../crates/toki-tools/src/validation.rs) checks scenes, entities, tilemaps, tilesets, atlases, object sheets, layouts and sound cues. Palettes and dialogs use their asset loaders. Component warnings leave the valid count unchanged. Reference resolution and gameplay behavior require additional checks.
 
 The [background worker](../../crates/toki-editor/src/background_tasks.rs) can report successful completion after file errors have been logged. Inspect the error messages and the valid-file count. Decide whether a scan with findings should produce a distinct job result and whether export should depend on that result.
 

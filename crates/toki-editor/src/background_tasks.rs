@@ -1,11 +1,11 @@
 use crate::project::Project;
-use crate::project::ProjectAssets;
 use crate::validation::AssetValidator;
 use std::collections::VecDeque;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc};
 use std::thread::JoinHandle;
+use toki_tools::Inventory;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BackgroundTaskKind {
@@ -249,10 +249,10 @@ fn run_validate_assets_job(
     let _ = sender.send(WorkerMessage::Progress(
         "Scanning project assets".to_string(),
     ));
-    let mut project_assets = ProjectAssets::new(job.project_path.clone());
-    if let Err(error) = project_assets.scan_assets() {
-        return TaskResult::Failed(format!("Asset scan failed: {}", error));
-    }
+    let project_assets = match Inventory::scan(&job.project_path) {
+        Ok(assets) => assets,
+        Err(error) => return TaskResult::Failed(format!("Asset scan failed: {error}")),
+    };
     if cancel_flag.load(Ordering::SeqCst) {
         return TaskResult::Cancelled;
     }

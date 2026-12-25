@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "steps": [
+    {"wait": 1},
+    {"checkpoint": true},
+    {"events": [{"key": "Confirm", "pressed": true}, {"key": "Confirm", "pressed": false}]},
+    {"events": [{"key": "Confirm", "pressed": true}, {"key": "Confirm", "pressed": false}]},
+    {"events": [{"key": "Confirm", "pressed": true}, {"key": "Confirm", "pressed": false}]},
+    {"events": [{"key": "Confirm", "pressed": true}, {"key": "Confirm", "pressed": false}]},
+    {"events": [{"key": "Confirm", "pressed": true}, {"key": "Confirm", "pressed": false}]},
+    {"wait": 478}
+  ]
+}

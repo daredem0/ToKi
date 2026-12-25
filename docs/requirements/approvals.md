@@ -940,3 +940,11 @@ High priority means a plausible loss of work, broken gameplay or incorrect deliv
 **Recommendation.** Keep the menu in the project menu editor and reference its screen ID from the presentation inspector. Hold frame zero once per visit and reserve Back for navigation within that screen stack.
 
 **Acceptance check.** Save and reopen a title sequence. Check focus, Settings, an empty slot, a populated slot, New Game, Quit and re-entry after an ending.
+
+## A110 · Exercise saved projects through the developer CLI
+
+**Owner direction.** On 25 December 2026 the owner requested the developer commands and explicitly asked to avoid duplicating editor mechanisms. SYS-300 and RUN-193 through RUN-195 record the proposed behavior for review. EDIT-020 extends validation coverage to both hosts and EDIT-022 includes a shared check for nonblocking warnings.
+
+**Recommendation.** Keep project discovery, validation and inspection in a shared library. Drive the existing runtime playtest session and offer a separate, opt-in read-only connection for unsaved editor state.
+
+**Acceptance check.** Verify the Two Bells route in both hosts, perturb one rule, restore it, capture two lighting variants, measure the same workload and reject a stale live query.

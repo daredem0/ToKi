@@ -33,7 +33,7 @@ I compared the eight entries in [SCHEMA_FILES](../../crates/toki-schemas/src/lib
 
 Of the 128 files that passed the input schema, 40 failed the same schema after serialization. All five sample maps under `assets/maps` went in the other direction. The [TestPalette file named terrain.json](../../example_project/TestPalette/assets/tilemaps/terrain.json) has a tile dictionary in the map directory. Both the map schema and the map decoder rejected it.
 
-I selected immediate `.json` files in the following directories. For sprites the `sheet_type` marker distinguishes the two kinds. Conversation files, TOML, image data and audio have other readers. The [editor validation command](../../crates/toki-editor/src/validation.rs) uses only five of these schemas and its own discovery results. This table counts every chosen file independently of editor discovery.
+I selected immediate `.json` files in the following directories. For sprites the `sheet_type` marker distinguishes the two kinds. Conversation files, TOML, image data and audio have other readers. At the time of this comparison the editor used five of these schemas. See the [current shared validator](../../crates/toki-tools/src/validation.rs) for coverage added since then. This table counts every chosen file independently of editor discovery.
 
 | Directory | Rust type | Files | Editor schema scan | Examples of differences |
 |---|---|---:|:---:|---|

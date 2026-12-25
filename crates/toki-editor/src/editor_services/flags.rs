@@ -244,7 +244,7 @@ impl RuleEdits {
         }
         for (name, graph) in &context::graph_state(ui).rule_graphs_by_scene {
             let mut next = graph.clone();
-            refs.graph(name, &mut next)?;
+            super::flag_refs::graph(refs, name, &mut next)?;
             if &next != graph {
                 self.graphs.insert(
                     name.clone(),

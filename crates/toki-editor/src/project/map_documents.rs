@@ -1,6 +1,6 @@
 //! Map editing reads the same revisions that must still exist at publication.
 use super::{
-    assets::{TilemapAsset, TilesetAsset},
+    assets::TilesetAsset,
     files::{self, ProjectFileChange},
     save::asset_path,
     ProjectAssets,
@@ -139,7 +139,7 @@ impl ProjectAssets {
         };
         let path = self.project_path.join(relative);
         if relative.starts_with("assets/tilemaps") {
-            self.tilemaps.insert(id.into(), TilemapAsset { path });
+            self.tilemaps.insert(id.into(), path);
         } else if relative.starts_with("assets/tilesets") {
             self.tilesets.insert(id.into(), TilesetAsset { path });
         }

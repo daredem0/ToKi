@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ToKi developer command v1",
+  "type": "object",
+  "required": ["version", "engine", "status", "diagnostics", "result"],
+  "properties": {
+    "version": {"const": 1},
+    "engine": {"type": "string"},
+    "command": {"enum": ["inspect", "validate", "play", "replay", "render", "benchmark"]},
+    "status": {"enum": ["ok", "error"]},
+    "revision": {"type": "string"},
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "severity", "message"],
+        "properties": {
+          "code": {"type": "string"},
+          "severity": {"enum": ["error", "warning"]},
+          "message": {"type": "string"},
+          "path": {"type": "string"},
+          "pointer": {"type": "string"}
+        }
+      }
+    },
+    "result": {"type": ["object", "null"]}
+  },
+  "if": {"properties": {"status": {"const": "ok"}}},
+  "then": {"required": ["command", "revision"], "properties": {"result": {"type": "object"}}}
+}

@@ -417,33 +417,7 @@ fn rgba_pixels(bytes: &[u8]) -> impl Iterator<Item = &[u8; 4]> {
 }
 
 fn read_pixels(device: &wgpu::Device, queue: &wgpu::Queue, target: &OffscreenTarget) -> Vec<u8> {
-    let size = target.texture().size();
-    let buffer = device.create_buffer(&wgpu::BufferDescriptor {
-        label: None,
-        size: u64::from(size.height) * 256,
-        usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
-        mapped_at_creation: false,
-    });
-    let mut encoder = device.create_command_encoder(&Default::default());
-    encoder.copy_texture_to_buffer(
-        target.texture().as_image_copy(),
-        wgpu::TexelCopyBufferInfo {
-            buffer: &buffer,
-            layout: wgpu::TexelCopyBufferLayout {
-                offset: 0,
-                bytes_per_row: Some(256),
-                rows_per_image: None,
-            },
-        },
-        size,
-    );
-    queue.submit([encoder.finish()]);
-    buffer
-        .slice(..)
-        .map_async(wgpu::MapMode::Read, |r| r.unwrap());
-    device.poll(wgpu::PollType::Wait).unwrap();
-    let bytes = buffer.slice(..).get_mapped_range().to_vec();
-    bytes
+    target.read_rgba(device, queue).unwrap()
 }
 
 #[test]

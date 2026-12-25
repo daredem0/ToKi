@@ -3,8 +3,8 @@ use crate::assets::{
 };
 use crate::dialog::DialogTree;
 use crate::entity::{build_decoration_entity, DecorationSpec, EntityDefinition, EntityGrounding};
-pub use crate::io::text::DEFAULT_TEXT_FILE_SIZE_LIMIT;
-use crate::io::text::{read_text_file_with_limit, too_large_io_error};
+use crate::io::text::too_large_io_error;
+pub use crate::io::text::{read_text_file_with_limit, DEFAULT_TEXT_FILE_SIZE_LIMIT};
 use crate::palette::{load_palette_asset_from_path, Palette};
 use crate::scene::Scene;
 use crate::ui_layout::UiLayoutAsset;
@@ -107,6 +107,7 @@ pub struct DiscoveredAudioAsset {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DiscoveredSpriteMetadata {
+    pub unknown_paths: Vec<PathBuf>,
     pub sprite_atlas_paths: Vec<PathBuf>,
     pub object_sheet_paths: Vec<PathBuf>,
 }
@@ -490,18 +491,20 @@ pub fn classify_sprite_metadata_file(
 pub fn discover_sprite_metadata(dir: &Path) -> Result<DiscoveredSpriteMetadata, ProjectAssetError> {
     let mut sprite_atlas_paths = Vec::new();
     let mut object_sheet_paths = Vec::new();
+    let mut unknown_paths = Vec::new();
 
     for path in find_json_files(dir)? {
         match classify_sprite_metadata_file(&path)? {
             SpriteMetadataFileKind::Atlas => sprite_atlas_paths.push(path),
             SpriteMetadataFileKind::ObjectSheet => object_sheet_paths.push(path),
-            SpriteMetadataFileKind::Unknown => {}
+            SpriteMetadataFileKind::Unknown => unknown_paths.push(path),
         }
     }
 
     Ok(DiscoveredSpriteMetadata {
         sprite_atlas_paths,
         object_sheet_paths,
+        unknown_paths,
     })
 }
 

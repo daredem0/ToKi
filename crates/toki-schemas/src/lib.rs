@@ -21,3 +21,7 @@ pub const SCHEMA_FILES: [(&str, &str); 9] = [
     ("palette", PALETTE_SCHEMA),
     ("ui_layout", UI_LAYOUT_SCHEMA),
 ];
+
+// Developer protocol documents are separate from project asset schemas.
+pub const CLI_INPUTS: &str = include_str!("../schemas/cli_inputs.json");
+pub const CLI_RESULT: &str = include_str!("../schemas/cli_result.json");

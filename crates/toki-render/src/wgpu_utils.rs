@@ -105,49 +105,14 @@ pub async fn create_device_and_surface_async(
     ),
     RenderError,
 > {
-    // Create wgpu instance with better defaults
-    let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
-        backends: wgpu::Backends::PRIMARY,
-        flags: wgpu::InstanceFlags::default(),
-        ..Default::default()
-    });
-
+    let instance = instance();
     // Get window size before creating surface
     let size = window.inner_size();
 
     // Create the surface of the window
     let surface = instance.create_surface(window)?;
 
-    // Get a GPU adapter with proper error handling
-    let adapter = instance
-        .request_adapter(&wgpu::RequestAdapterOptions {
-            power_preference: wgpu::PowerPreference::default(),
-            compatible_surface: Some(&surface),
-            force_fallback_adapter: false,
-        })
-        .await
-        .map_err(|_| RenderError::AdapterUnavailable)?;
-
-    let adapter_info = adapter.get_info();
-    tracing::info!(
-        "GPU adapter selected: {} ({:?}, driver: {})",
-        adapter_info.name,
-        adapter_info.backend,
-        adapter_info.driver
-    );
-
-    // Request GPU device and command queue with proper features
-    let (device, queue) = adapter
-        .request_device(&wgpu::DeviceDescriptor {
-            required_features: wgpu::Features::empty(),
-            required_limits: wgpu::Limits::default(),
-            memory_hints: wgpu::MemoryHints::default(),
-            trace: wgpu::Trace::default(),
-            label: Some("Toki Device"),
-        })
-        .await
-        .map_err(|error| RenderError::DeviceRequest(error.to_string()))?;
-
+    let (adapter, device, queue) = request_device(&instance, Some(&surface)).await?;
     // Configure surface with VSync and proper format selection
     let surface_caps = surface.get_capabilities(&adapter);
     let surface_format = surface_caps
@@ -289,4 +254,47 @@ pub fn create_bind_group(
             },
         ],
     })
+}
+
+pub(crate) fn instance() -> wgpu::Instance {
+    wgpu::Instance::new(&wgpu::InstanceDescriptor {
+        backends: wgpu::Backends::PRIMARY,
+        ..Default::default()
+    })
+}
+pub(crate) async fn request_device(
+    instance: &wgpu::Instance,
+    surface: Option<&Surface<'_>>,
+) -> Result<(wgpu::Adapter, wgpu::Device, wgpu::Queue), RenderError> {
+    // Get a GPU adapter with proper error handling
+    let adapter = instance
+        .request_adapter(&wgpu::RequestAdapterOptions {
+            power_preference: wgpu::PowerPreference::default(),
+            compatible_surface: surface,
+            force_fallback_adapter: false,
+        })
+        .await
+        .map_err(|_| RenderError::AdapterUnavailable)?;
+
+    let adapter_info = adapter.get_info();
+    tracing::info!(
+        "GPU adapter selected: {} ({:?}, driver: {})",
+        adapter_info.name,
+        adapter_info.backend,
+        adapter_info.driver
+    );
+
+    // Request GPU device and command queue with proper features
+    let (device, queue) = adapter
+        .request_device(&wgpu::DeviceDescriptor {
+            required_features: wgpu::Features::empty(),
+            required_limits: wgpu::Limits::default(),
+            memory_hints: wgpu::MemoryHints::default(),
+            trace: wgpu::Trace::default(),
+            label: Some("Toki Device"),
+        })
+        .await
+        .map_err(|error| RenderError::DeviceRequest(error.to_string()))?;
+
+    Ok((adapter, device, queue))
 }

@@ -11,10 +11,13 @@ impl GpuState {
         let text_backgrounds = self.prepare_text_backgrounds()?;
         self.refresh_ui_text_backgrounds(&text_backgrounds);
 
+        if let Output::Offscreen(view) = &self.output {
+            return self.render_frame_to_view(&view.clone());
+        }
         let Some(output) = self.acquire_surface_texture() else {
             return Ok(());
         };
-        self.render_frame_to_surface(&output)?;
+        self.render_frame_to_view(&output.texture.create_view(&Default::default()))?;
         output.present();
         Ok(())
     }
@@ -46,7 +49,10 @@ impl GpuState {
     }
 
     fn acquire_surface_texture(&mut self) -> Option<wgpu::SurfaceTexture> {
-        match self.surface.get_current_texture() {
+        let Output::Window(surface) = &self.output else {
+            return None;
+        };
+        match surface.get_current_texture() {
             Ok(output) => Some(output),
             Err(error) => {
                 self.handle_surface_error(error);
@@ -59,7 +65,9 @@ impl GpuState {
         tracing::warn!("Failed to acquire next swap chain texture: {error}");
         match error {
             wgpu::SurfaceError::Outdated | wgpu::SurfaceError::Lost => {
-                self.surface.configure(&self.device, &self.config);
+                if let Output::Window(surface) = &self.output {
+                    surface.configure(&self.device, &self.config);
+                }
             }
             wgpu::SurfaceError::OutOfMemory => {
                 tracing::error!("Surface out of memory; skipping frame");
@@ -68,13 +76,7 @@ impl GpuState {
         }
     }
 
-    fn render_frame_to_surface(
-        &mut self,
-        output: &wgpu::SurfaceTexture,
-    ) -> Result<(), crate::RenderError> {
-        let view = output
-            .texture
-            .create_view(&wgpu::TextureViewDescriptor::default());
+    fn render_frame_to_view(&mut self, view: &wgpu::TextureView) -> Result<(), RenderError> {
         let mut encoder = self
             .device
             .create_command_encoder(&wgpu::CommandEncoderDescriptor {
@@ -82,9 +84,9 @@ impl GpuState {
             });
 
         if self.post_process_settings.mode == PostProcessMode::None {
-            self.render_direct_frame(&mut encoder, &view)?;
+            self.render_direct_frame(&mut encoder, view)?;
         } else {
-            self.render_post_processed_frame(&mut encoder, &view)?;
+            self.render_post_processed_frame(&mut encoder, view)?;
         }
 
         self.queue.submit(Some(encoder.finish()));
