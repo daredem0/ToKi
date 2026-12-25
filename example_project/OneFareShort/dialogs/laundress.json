@@ -1,20 +1,41 @@
 {
   "id": "laundress",
-  "title": "The Wash House",
+  "title": "The third repair",
   "entry_node_id": "line0",
   "allow_cancel": false,
   "gate_gameplay": true,
   "nodes": [
     {
       "id": "line0",
-      "speaker_name": "The laundress",
+      "speaker_name": "Mara",
       "body": "I stitched that cuff twice.",
       "kind": "line",
       "next_node_id": "line1"
     },
     {
       "id": "line1",
-      "speaker_name": "The laundress",
+      "speaker_name": "Kit",
+      "body": "You said the next one would cost me.",
+      "kind": "line",
+      "next_node_id": "line2"
+    },
+    {
+      "id": "line2",
+      "speaker_name": "Kit",
+      "body": "You had the best view from the loft. Did you see me get back?",
+      "kind": "line",
+      "next_node_id": "line3"
+    },
+    {
+      "id": "line3",
+      "speaker_name": "Mara",
+      "body": "I saw you get the little one up.",
+      "kind": "line",
+      "next_node_id": "line4"
+    },
+    {
+      "id": "line4",
+      "speaker_name": "Mara",
       "body": "Tell your mother the sheets are dry.",
       "kind": "end",
       "outcome_id": "aboard"

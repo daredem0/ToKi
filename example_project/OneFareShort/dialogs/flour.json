@@ -1,0 +1,16 @@
+{
+  "id": "flour",
+  "title": "Baker’s slate",
+  "entry_node_id": "line0",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "line0",
+      "speaker_name": "Chalk",
+      "body": "If the lane goes under, take the flour upstairs first.",
+      "kind": "end",
+      "outcome_id": "done"
+    }
+  ]
+}

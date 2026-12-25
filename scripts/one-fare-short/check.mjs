@@ -43,7 +43,7 @@ assert(existsSync(file('assets/audio/music/quay.ogg')));
 assert(room.rules.rules.some(
     r => r.trigger.OnKey?.key === 'Interact' &&
         r.actions.some(a => a.PlaySound?.sound_id === 'ring')));
-for (const [sceneName, card] of [['02_Landing', 'second_fare'], ['03_Adrift', 'adrift']]) {
+for (const [sceneName, card] of [['03_Adrift', 'adrift']]) {
   const landing = json('scenes/' + sceneName + '.json');
   assert(
       landing.entities.some(e => e.rendering.static_object_render?.object_name === card),
@@ -59,4 +59,4 @@ const cue = hud.find(c => c.kind.tile === 'pulse');
 assert(cue?.visible_if.includes('flags.pulse_in_reach'), 'Highlight the pulse key only in range');
 assert(cue.visible_if.includes('flags.resonance_ready'));
 assert(json('assets/sprites/skills.json').tiles.pulse, 'Provide a lit key silhouette');
-console.log('Opening art, crossing, end cards and audio assets present.');
+console.log('Opening art, crossing, retry card and audio assets present.');

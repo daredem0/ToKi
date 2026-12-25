@@ -1,0 +1,48 @@
+{
+  "id": "watch",
+  "title": "Bell Pit",
+  "entry_node_id": "line0",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "line0",
+      "speaker_name": "Watch board",
+      "body": "Hold the low road shut until every roof is clear.",
+      "kind": "line",
+      "next_node_id": "threshold"
+    },
+    {
+      "id": "threshold",
+      "speaker_name": "Kit",
+      "body": "Go below? The only stair back leads home.",
+      "kind": "choice",
+      "choices": [
+        {
+          "id": "stay",
+          "label": "Stay here",
+          "next_node_id": "stay"
+        },
+        {
+          "id": "below",
+          "label": "Go below",
+          "next_node_id": "below"
+        }
+      ]
+    },
+    {
+      "id": "stay",
+      "kind": "end",
+      "speaker_name": "Kit",
+      "body": "I can still turn back.",
+      "outcome_id": "stay"
+    },
+    {
+      "id": "below",
+      "kind": "end",
+      "speaker_name": "Kit",
+      "body": "From the left, then the right. Just like the old days.",
+      "outcome_id": "below"
+    }
+  ]
+}

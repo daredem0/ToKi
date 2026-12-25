@@ -1,0 +1,16 @@
+{
+  "id": "crypt",
+  "title": "The Sunken Nave",
+  "entry_node_id": "line0",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "line0",
+      "speaker_name": "In the burial vault",
+      "body": "The warning bell is never rung for a burial.",
+      "kind": "end",
+      "outcome_id": "done"
+    }
+  ]
+}

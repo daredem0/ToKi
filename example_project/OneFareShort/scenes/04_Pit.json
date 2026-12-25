@@ -1,0 +1,1782 @@
+{
+  "name": "04_Pit",
+  "maps": [
+    "pit"
+  ],
+  "description": "The last watch",
+  "anchors": [
+    {
+      "id": "start",
+      "kind": "SpawnPoint",
+      "position": [
+        376,
+        680
+      ],
+      "facing": "Up"
+    },
+    {
+      "id": "quiet",
+      "kind": "SpawnPoint",
+      "position": [
+        376,
+        376
+      ],
+      "facing": "Up"
+    }
+  ],
+  "player_entry": {
+    "entity_definition_name": "kit",
+    "spawn_point_id": "start"
+  },
+  "entities": [
+    {
+      "id": 20,
+      "position": [
+        352,
+        272
+      ],
+      "size": [
+        80,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "Flood",
+      "rendering": {
+        "visible": false,
+        "has_shadow": false,
+        "render_layer": 1
+      },
+      "collision_box": {
+        "offset": [
+          0,
+          0
+        ],
+        "size": [
+          80,
+          16
+        ],
+        "trigger": false
+      },
+      "solid": true,
+      "active": true
+    },
+    {
+      "id": 21,
+      "position": [
+        352,
+        241
+      ],
+      "size": [
+        80,
+        48
+      ],
+      "entity_kind": "Item",
+      "category": "gate",
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "static_object_render": {
+          "sheet": "shutters",
+          "object_name": "gate"
+        }
+      },
+      "collision_box": null
+    },
+    {
+      "id": 90,
+      "position": [
+        528,
+        160
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "token",
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "static_object_render": {
+          "sheet": "shutters",
+          "object_name": "token"
+        },
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        }
+      },
+      "collision_box": null
+    },
+    {
+      "id": 41,
+      "position": [
+        264,
+        367
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "shut",
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "static_object_render": {
+          "sheet": "shutters",
+          "object_name": "shut"
+        },
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        }
+      },
+      "collision_box": null
+    },
+    {
+      "id": 42,
+      "position": [
+        264,
+        367
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "open",
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "static_object_render": {
+          "sheet": "shutters",
+          "object_name": "open"
+        },
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        }
+      },
+      "collision_box": null
+    },
+    {
+      "id": 43,
+      "position": [
+        264,
+        367
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "rung",
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "static_object_render": {
+          "sheet": "shutters",
+          "object_name": "rung"
+        },
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        }
+      },
+      "collision_box": null
+    },
+    {
+      "id": 44,
+      "position": [
+        488,
+        367
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "shut",
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "static_object_render": {
+          "sheet": "shutters",
+          "object_name": "shut"
+        },
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        }
+      },
+      "collision_box": null
+    },
+    {
+      "id": 45,
+      "position": [
+        488,
+        367
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "open",
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "static_object_render": {
+          "sheet": "shutters",
+          "object_name": "open"
+        },
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        }
+      },
+      "collision_box": null
+    },
+    {
+      "id": 46,
+      "position": [
+        488,
+        367
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "rung",
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "static_object_render": {
+          "sheet": "shutters",
+          "object_name": "rung"
+        },
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        }
+      },
+      "collision_box": null
+    },
+    {
+      "id": 30,
+      "position": [
+        384,
+        544
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "Threshold",
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": false,
+        "has_shadow": false,
+        "render_layer": 1
+      },
+      "components": {
+        "interaction": {
+          "interaction_reach": 13
+        }
+      },
+      "collision_box": null
+    },
+    {
+      "id": 31,
+      "position": [
+        384,
+        525
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "talk",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "quay",
+          "object_name": "talk"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 32,
+      "position": [
+        144,
+        560
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "Wheel",
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": false,
+        "has_shadow": false,
+        "render_layer": 1
+      },
+      "components": {
+        "interaction": {
+          "interaction_reach": 13
+        }
+      },
+      "collision_box": null
+    },
+    {
+      "id": 33,
+      "position": [
+        144,
+        530
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "talk",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "quay",
+          "object_name": "talk"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 34,
+      "position": [
+        528,
+        160
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "Joint",
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": false,
+        "has_shadow": false,
+        "render_layer": 1
+      },
+      "components": {
+        "interaction": {
+          "interaction_reach": 13
+        }
+      },
+      "collision_box": null
+    },
+    {
+      "id": 35,
+      "position": [
+        528,
+        141
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "talk",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "quay",
+          "object_name": "talk"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    }
+  ],
+  "lighting": {
+    "lights": [
+      {
+        "id": "watch0",
+        "position": [
+          348,
+          675
+        ],
+        "preset": "warm_lantern",
+        "radius": 58,
+        "intensity": 1.8,
+        "motion": "flicker",
+        "period": 163
+      },
+      {
+        "id": "watch1",
+        "position": [
+          436,
+          675
+        ],
+        "preset": "warm_lantern",
+        "radius": 58,
+        "intensity": 1.8,
+        "motion": "flicker",
+        "period": 161
+      },
+      {
+        "id": "watch2",
+        "position": [
+          312,
+          509
+        ],
+        "preset": "warm_lantern",
+        "radius": 58,
+        "intensity": 1.8,
+        "motion": "flicker",
+        "period": 141
+      },
+      {
+        "id": "watch3",
+        "position": [
+          472,
+          509
+        ],
+        "preset": "warm_lantern",
+        "radius": 58,
+        "intensity": 1.8,
+        "motion": "flicker",
+        "period": 211
+      },
+      {
+        "id": "watch4",
+        "position": [
+          186,
+          552
+        ],
+        "preset": "warm_lantern",
+        "radius": 58,
+        "intensity": 1.8,
+        "motion": "flicker",
+        "period": 148
+      },
+      {
+        "id": "watch5",
+        "position": [
+          224,
+          560
+        ],
+        "preset": "warm_lantern",
+        "radius": 58,
+        "intensity": 1.8,
+        "motion": "flicker",
+        "period": 194
+      },
+      {
+        "id": "watch6",
+        "position": [
+          271,
+          560
+        ],
+        "preset": "warm_lantern",
+        "radius": 58,
+        "intensity": 1.8,
+        "motion": "flicker",
+        "period": 151
+      },
+      {
+        "id": "watch7",
+        "position": [
+          247,
+          266
+        ],
+        "preset": "warm_lantern",
+        "radius": 58,
+        "intensity": 1.8,
+        "motion": "flicker",
+        "period": 193
+      },
+      {
+        "id": "watch8",
+        "position": [
+          516,
+          266
+        ],
+        "preset": "warm_lantern",
+        "radius": 58,
+        "intensity": 1.8,
+        "motion": "flicker",
+        "period": 192
+      },
+      {
+        "id": "watch9",
+        "position": [
+          247,
+          451
+        ],
+        "preset": "warm_lantern",
+        "radius": 58,
+        "intensity": 1.8,
+        "motion": "flicker",
+        "period": 198
+      },
+      {
+        "id": "watch10",
+        "position": [
+          516,
+          451
+        ],
+        "preset": "warm_lantern",
+        "radius": 58,
+        "intensity": 1.8,
+        "motion": "flicker",
+        "period": 197
+      },
+      {
+        "id": "watch11",
+        "position": [
+          356,
+          103
+        ],
+        "preset": "warm_lantern",
+        "radius": 58,
+        "intensity": 1.8,
+        "motion": "flicker",
+        "period": 139
+      },
+      {
+        "id": "watch12",
+        "position": [
+          425,
+          103
+        ],
+        "preset": "warm_lantern",
+        "radius": 58,
+        "intensity": 1.8,
+        "motion": "flicker",
+        "period": 208
+      },
+      {
+        "id": "watch13",
+        "position": [
+          568,
+          128
+        ],
+        "preset": "warm_lantern",
+        "radius": 58,
+        "intensity": 1.8,
+        "motion": "flicker",
+        "period": 196
+      },
+      {
+        "id": "watch14",
+        "position": [
+          353,
+          244
+        ],
+        "preset": "warm_lantern",
+        "radius": 58,
+        "intensity": 1.8,
+        "motion": "flicker",
+        "period": 187
+      },
+      {
+        "id": "watch15",
+        "position": [
+          425,
+          244
+        ],
+        "preset": "warm_lantern",
+        "radius": 58,
+        "intensity": 1.8,
+        "motion": "flicker",
+        "period": 169
+      },
+      {
+        "id": "pool",
+        "position": [
+          384,
+          351
+        ],
+        "preset": "jade",
+        "radius": 96,
+        "intensity": 1.8,
+        "motion": "pulse",
+        "period": 145
+      },
+      {
+        "id": "lip",
+        "position": [
+          375,
+          521
+        ],
+        "preset": "warm_lantern",
+        "radius": 91,
+        "intensity": 1.9,
+        "motion": "flicker",
+        "period": 216
+      },
+      {
+        "id": "winch",
+        "position": [
+          138,
+          558
+        ],
+        "preset": "warm_lantern",
+        "radius": 72,
+        "intensity": 1.9,
+        "motion": "flicker",
+        "period": 196
+      },
+      {
+        "id": "threshold",
+        "position": [
+          392,
+          573
+        ],
+        "preset": "moonlight",
+        "radius": 96,
+        "intensity": 1.3,
+        "motion": "pulse",
+        "period": 195
+      },
+      {
+        "id": "steps",
+        "position": [
+          392,
+          116
+        ],
+        "preset": "moonlight",
+        "radius": 121,
+        "intensity": 1.9,
+        "motion": "pulse",
+        "period": 188
+      },
+      {
+        "id": "eye1",
+        "position": [
+          279,
+          387
+        ],
+        "preset": "warm_lantern",
+        "radius": 53,
+        "intensity": 1.4,
+        "motion": "flicker",
+        "period": 166
+      },
+      {
+        "id": "eye2",
+        "position": [
+          500,
+          387
+        ],
+        "preset": "warm_lantern",
+        "radius": 53,
+        "intensity": 1.4,
+        "motion": "flicker",
+        "period": 207
+      }
+    ],
+    "ambient": {
+      "color": "#E1C6CB",
+      "intensity": 0.93
+    }
+  },
+  "rules": {
+    "rules": [
+      {
+        "id": "Watch · Direct play",
+        "trigger": "OnStart",
+        "conditions": [
+          {
+            "EntryReason": {
+              "any_of": [
+                "Start"
+              ]
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "heard_mother",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "quay_raised",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "tide_seen",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "wash_raised",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "laundress_aboard",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "boy_aboard",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "nave_safe",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "altar_safe",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "rusher_down",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "alarm_heard",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "roots_raised",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "gutter_seen",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "nave_step",
+              "value": {
+                "type": "int",
+                "value": 3
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "fares",
+              "value": {
+                "type": "int",
+                "value": 2
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "grove_step",
+              "value": {
+                "type": "int",
+                "value": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Watch · Foot of the stair",
+        "trigger": "OnStart",
+        "conditions": [
+          {
+            "EntryReason": {
+              "any_of": [
+                "Start",
+                "Transition"
+              ]
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "consent",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "guard",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "wound",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "pulse_in_reach",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "wash_attempt",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "nave_attempt",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "street_attempt",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "pit_phase",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "pit_hits",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "ShowUi": {
+              "ui_id": "vitals"
+            }
+          },
+          {
+            "ShowUi": {
+              "ui_id": "memories"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Watch · Still water",
+        "trigger": "OnStart",
+        "conditions": [
+          {
+            "EntryReason": {
+              "any_of": [
+                "Start",
+                "Transition"
+              ]
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "victory",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 20
+              },
+              "tile_x": 0,
+              "tile_y": 0
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 21
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 41
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 44
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 43
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 46
+              },
+              "active": true
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "pit_phase",
+              "value": {
+                "type": "int",
+                "value": 4
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "pit_attempt",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "HideUi": {
+              "ui_id": "vitals"
+            }
+          },
+          {
+            "HideUi": {
+              "ui_id": "memories"
+            }
+          },
+          {
+            "StartDialog": {
+              "dialog_id": "drowned"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Watch · Return to the Grove",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "consent",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "player.center_y > 718"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SwitchScene": {
+              "scene_name": "03b_Grove",
+              "spawn_point_id": "east"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Watch · Descend",
+        "trigger": {
+          "OnDialogComplete": {
+            "dialog_id": "watch",
+            "outcome_id": "below"
+          }
+        },
+        "conditions": [],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "consent",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SwitchScene": {
+              "scene_name": "04_Watch",
+              "spawn_point_id": "start"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Watch · Turn back",
+        "trigger": {
+          "OnDialogComplete": {
+            "dialog_id": "watch",
+            "outcome_id": "stay"
+          }
+        },
+        "conditions": [],
+        "actions": [
+          {
+            "TeleportEntity": {
+              "target": "Player",
+              "tile_x": 23,
+              "tile_y": 36
+            }
+          },
+          {
+            "PlayAnimation": {
+              "target": "Player",
+              "state": "IdleDown"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Watch · Let go",
+        "trigger": {
+          "OnDialogComplete": {
+            "dialog_id": "drowned",
+            "outcome_id": "done"
+          }
+        },
+        "conditions": [],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "pit_story",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "ShowUi": {
+              "ui_id": "vitals"
+            }
+          },
+          {
+            "ShowUi": {
+              "ui_id": "memories"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Watch · Home",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "pit_story",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "player.center_x >= 368 && player.center_x < 416 && player.center_y < 106"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SwitchScene": {
+              "scene_name": "05_Home",
+              "spawn_point_id": "start"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Threshold · Show E",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 30
+              },
+              "radius": 42,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "consent",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 31
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Threshold · Hide E",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 30
+              },
+              "radius": 42,
+              "mode": "Adjacent",
+              "focused": false
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 31
+              },
+              "active": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "Threshold · Inspect",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 30
+              },
+              "radius": 42,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "consent",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "StartDialog": {
+              "dialog_id": "watch"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Wheel · Show E",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 32
+              },
+              "radius": 42,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 33
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Wheel · Hide E",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 32
+              },
+              "radius": 42,
+              "mode": "Adjacent",
+              "focused": false
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 33
+              },
+              "active": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "Wheel · Inspect",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 32
+              },
+              "radius": 42,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "StartDialog": {
+              "dialog_id": "tally"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Joint · Show E",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 34
+              },
+              "radius": 35,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "victory",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "token_found",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 35
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Joint · Hide E",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 34
+              },
+              "radius": 35,
+              "mode": "Adjacent",
+              "focused": false
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 35
+              },
+              "active": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "Joint · Inspect",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 34
+              },
+              "radius": 35,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "victory",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "token_found",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "StartDialog": {
+              "dialog_id": "wages"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Joint · Keep the token",
+        "trigger": {
+          "OnDialogComplete": {
+            "dialog_id": "wages",
+            "outcome_id": "done"
+          }
+        },
+        "conditions": [],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 90
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 35
+              },
+              "active": false
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "token_found",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "PlayCue": {
+              "cue": "penny",
+              "gain": 70
+            }
+          }
+        ]
+      },
+      {
+        "id": "Bells · Release",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Bells · Hold",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atmosphere": {
+    "seed": 317,
+    "wind": {
+      "enabled": true,
+      "direction": "left",
+      "strength": 28,
+      "gustiness": 25
+    },
+    "fog": {
+      "enabled": true,
+      "top": 52,
+      "height": 680,
+      "density": 8,
+      "ground": 50,
+      "edge_fade": 60,
+      "breakup": 76,
+      "wind_response": 65,
+      "color": "#e8a482"
+    }
+  }
+}

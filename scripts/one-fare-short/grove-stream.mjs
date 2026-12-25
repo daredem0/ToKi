@@ -9,8 +9,12 @@ const waterInks = new Set(shallows + depths);
 export function pool(a, x, y, w, h, deep = false) {
   for (let j = 0; j < h; j++)
     for (let i = 0; i < w; i++) {
-      const t = Math.sin(i * .155 + j * .63) + .56 * Math.cos(j * .81 - i * .069) +
-          .33 * Math.sin(j * .29 + i * .47);
+      // Neighbouring reflections have different wavelengths. The long waves
+      // carry the short ones, so neither the tile grid nor a diagonal grid reads.
+      const crest = Math.sin(i * .022 + j * .037);
+      const lull = Math.cos(i * .051 - j * .029);
+      const t = .33 * crest + .24 * lull + .65 * Math.sin(i * .116 + j * .98 + 2.9 * crest) +
+          .48 * Math.cos(j * .76 - i * .069 + 2.1 * lull) + .26 * Math.sin(j * .29 + i * .47);
       const c = t > 1.3 ? 3 : t > .85 ? 2 : t < -.95 ? 0 : 1;
       a.rect(i + x, j + y, 1, 1, (deep ? depths : shallows)[c]);
     }

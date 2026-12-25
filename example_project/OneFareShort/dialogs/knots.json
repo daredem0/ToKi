@@ -1,0 +1,16 @@
+{
+  "id": "knots",
+  "title": "The bakehouse roof",
+  "entry_node_id": "line0",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "line0",
+      "speaker_name": "Kit",
+      "body": "Mara’s knots. You can pull them loose with your teeth.",
+      "kind": "end",
+      "outcome_id": "done"
+    }
+  ]
+}

@@ -1,0 +1,501 @@
+{
+  "name": "04_Pool",
+  "description": "The still pool",
+  "maps": [
+    "pool"
+  ],
+  "anchors": [
+    {
+      "id": "start",
+      "kind": "SpawnPoint",
+      "position": [
+        152,
+        96
+      ],
+      "facing": "Up"
+    }
+  ],
+  "player_entry": {
+    "entity_definition_name": "kit",
+    "spawn_point_id": "start"
+  },
+  "entities": [
+    {
+      "id": 300,
+      "category": "iron",
+      "entity_kind": "Item",
+      "position": [
+        64,
+        0
+      ],
+      "size": [
+        192,
+        192
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              192,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "pool_iron.json",
+              "frame_tile_names": [
+                "iron_0",
+                "iron_1",
+                "iron_2",
+                "iron_3",
+                "iron_4",
+                "iron_5",
+                "iron_6",
+                "iron_7",
+                "iron_8",
+                "iron_9",
+                "iron_10",
+                "iron_11",
+                "iron_12",
+                "iron_13",
+                "iron_14",
+                "iron_15",
+                "iron_16",
+                "iron_17",
+                "iron_18",
+                "iron_19",
+                "iron_20",
+                "iron_21",
+                "iron_22",
+                "iron_23",
+                "iron_24",
+                "iron_25",
+                "iron_26",
+                "iron_27",
+                "iron_28",
+                "iron_29",
+                "iron_30",
+                "iron_31",
+                "iron_32",
+                "iron_33",
+                "iron_34",
+                "iron_35",
+                "iron_36",
+                "iron_37",
+                "iron_38",
+                "iron_39",
+                "iron_40",
+                "iron_41",
+                "iron_42",
+                "iron_43",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44",
+                "iron_44"
+              ],
+              "frame_duration_ms": 50,
+              "loop_mode": "Once"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 301,
+      "category": "hood",
+      "entity_kind": "Item",
+      "position": [
+        80,
+        256
+      ],
+      "size": [
+        160,
+        160
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              160,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "pool_hood.json",
+              "frame_tile_names": [
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_0",
+                "hood_1",
+                "hood_2",
+                "hood_3",
+                "hood_4",
+                "hood_5",
+                "hood_6",
+                "hood_7",
+                "hood_8",
+                "hood_9",
+                "hood_10",
+                "hood_11",
+                "hood_12",
+                "hood_13",
+                "hood_14",
+                "hood_15",
+                "hood_16",
+                "hood_17",
+                "hood_18",
+                "hood_19",
+                "hood_20",
+                "hood_21",
+                "hood_22",
+                "hood_23",
+                "hood_24",
+                "hood_25",
+                "hood_26",
+                "hood_27",
+                "hood_28",
+                "hood_29",
+                "hood_30",
+                "hood_31",
+                "hood_32",
+                "hood_33",
+                "hood_34",
+                "hood_35",
+                "hood_36",
+                "hood_37",
+                "hood_38",
+                "hood_39",
+                "hood_40",
+                "hood_41",
+                "hood_42",
+                "hood_43",
+                "hood_44",
+                "hood_45",
+                "hood_46",
+                "hood_47",
+                "hood_48",
+                "hood_49",
+                "hood_50",
+                "hood_51",
+                "hood_52",
+                "hood_53",
+                "hood_54",
+                "hood_55",
+                "hood_56",
+                "hood_57",
+                "hood_58",
+                "hood_59",
+                "hood_60",
+                "hood_61",
+                "hood_62",
+                "hood_63",
+                "hood_64",
+                "hood_65",
+                "hood_66",
+                "hood_67",
+                "hood_68",
+                "hood_69",
+                "hood_70",
+                "hood_71",
+                "hood_72",
+                "hood_73",
+                "hood_74",
+                "hood_75",
+                "hood_76"
+              ],
+              "frame_duration_ms": 50,
+              "loop_mode": "Once"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    }
+  ],
+  "lighting": {
+    "ambient": {
+      "color": "#E2E9F1",
+      "intensity": 1.04
+    },
+    "lights": [
+      {
+        "id": "brazier",
+        "position": [
+          53,
+          85
+        ],
+        "preset": "warm_lantern",
+        "radius": 76,
+        "intensity": 0.94,
+        "motion": "flicker",
+        "period": 78
+      },
+      {
+        "id": "tallow",
+        "position": [
+          267,
+          85
+        ],
+        "preset": "warm_lantern",
+        "radius": 76,
+        "intensity": 0.94,
+        "motion": "flicker",
+        "period": 112
+      },
+      {
+        "id": "opening",
+        "position": [
+          157,
+          82
+        ],
+        "preset": "moonlight",
+        "radius": 112,
+        "intensity": 0.67,
+        "motion": "pulse",
+        "period": 162
+      },
+      {
+        "id": "shards",
+        "position": [
+          151,
+          297
+        ],
+        "preset": "jade",
+        "radius": 92,
+        "intensity": 0.67,
+        "motion": "pulse",
+        "period": 171
+      },
+      {
+        "id": "yellow",
+        "position": [
+          160,
+          345
+        ],
+        "preset": "moonlight",
+        "radius": 93,
+        "intensity": 0.64,
+        "motion": "pulse",
+        "period": 207
+      }
+    ],
+    "timelines": []
+  },
+  "rules": {
+    "rules": [
+      {
+        "id": "Watch · The rope gives way",
+        "trigger": "OnStart",
+        "conditions": [],
+        "actions": [
+          {
+            "HideUi": {
+              "ui_id": "vitals"
+            }
+          },
+          {
+            "HideUi": {
+              "ui_id": "memories"
+            }
+          },
+          {
+            "PlayCue": {
+              "cue": "mooring",
+              "delay_ticks": 0,
+              "gain": 80
+            }
+          },
+          {
+            "PlayCue": {
+              "cue": "copper",
+              "delay_ticks": 64,
+              "gain": 95
+            }
+          },
+          {
+            "PlayCue": {
+              "cue": "under_glass",
+              "delay_ticks": 132,
+              "gain": 72
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "presentation": {
+    "duration_ticks": 360,
+    "skip_hold_ticks": 30,
+    "next_scene": "04_Pit",
+    "spawn_point_id": "quiet",
+    "shots": [
+      {
+        "at_tick": 0,
+        "camera_origin": [
+          0,
+          0
+        ]
+      },
+      {
+        "at_tick": 132,
+        "camera_origin": [
+          0,
+          240
+        ]
+      }
+    ]
+  }
+}

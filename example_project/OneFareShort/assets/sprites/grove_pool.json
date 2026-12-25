@@ -1,0 +1,319 @@
+{
+  "image": "grove_pool.png",
+  "tile_size": [
+    64,
+    64
+  ],
+  "tiles": {
+    "ring0": {
+      "position": [
+        0,
+        0
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring1": {
+      "position": [
+        1,
+        0
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring2": {
+      "position": [
+        2,
+        0
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring3": {
+      "position": [
+        3,
+        0
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring4": {
+      "position": [
+        4,
+        0
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring5": {
+      "position": [
+        5,
+        0
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring6": {
+      "position": [
+        0,
+        1
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring7": {
+      "position": [
+        1,
+        1
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring8": {
+      "position": [
+        2,
+        1
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring9": {
+      "position": [
+        3,
+        1
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring10": {
+      "position": [
+        4,
+        1
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring11": {
+      "position": [
+        5,
+        1
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring12": {
+      "position": [
+        0,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring13": {
+      "position": [
+        1,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring14": {
+      "position": [
+        2,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring15": {
+      "position": [
+        3,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring16": {
+      "position": [
+        4,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring17": {
+      "position": [
+        5,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring18": {
+      "position": [
+        0,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring19": {
+      "position": [
+        1,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring20": {
+      "position": [
+        2,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring21": {
+      "position": [
+        3,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring22": {
+      "position": [
+        4,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring23": {
+      "position": [
+        5,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring24": {
+      "position": [
+        0,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring25": {
+      "position": [
+        1,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring26": {
+      "position": [
+        2,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring27": {
+      "position": [
+        3,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring28": {
+      "position": [
+        4,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring29": {
+      "position": [
+        5,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "ring30": {
+      "position": [
+        0,
+        5
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    }
+  }
+}

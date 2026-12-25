@@ -90,10 +90,12 @@ test('All three slots remain visible along the parapet without covering playable
     assert(sprite(slot.kind.atlas).tiles[slot.kind.tile]);
   }
 });
-test('The result screens keep their text readable at dusk', () => {
-  for (const scene of ['02_Landing', '03_Adrift']) {
-    assert.equal(json('scenes/' + scene).lighting?.style, 'original');
-  }
+test('Retry text uses original colours and the ending title is held for a fresh key', () => {
+  assert.equal(json('scenes/03_Adrift').lighting?.style, 'original');
+  const end = json('scenes/05_Fare');
+  assert(end.entities.some(e => e.rendering.static_object_render?.object_name === 'title'));
+  const returnRule = end.rules.rules.find(r => r.actions.some(a => a.SwitchScene?.scene_name === '00_Menu'));
+  assert.equal(returnRule.trigger.OnKey.key, 'Interact');
 });
 test('Both pulse states use the same key position and a distinct image', () => {
   for (const tile of ['charged', 'pulse']) {
@@ -144,7 +146,7 @@ test(
     });
 test('the keepsakes stay visible from the centre of their approach lanes', () => {
   for (const [scene, category, x, y] of [
-           ['02_WashHouse', 'basket', 231, 72], ['03_Nave', 'Toy boat', 235, 72]]) {
+           ['02_WashHouse', 'basket', 152, 163], ['03_Nave', 'Toy boat', 712, 384]]) {
     const room = json('scenes/' + scene);
     const item = room.entities.find(e => e.category === category);
     const dx = Math.abs(item.position[0] + item.size[0] / 2 - x);
@@ -186,9 +188,9 @@ test('Nave ripples cross the tile joins in both directions', () => {
           connected(x1 - x0, i => [pixel(x0 + i, y - 1), pixel(x0 + i, y)]),
           'Horizontal seam at y=' + y);
   }
-  checkJoins(2, 9, 18, 4, 8);
-  checkJoins(2, 18, 2, 10);
-  checkJoins(19, 18, 1, 10);
+  checkJoins(21, 35, 19, 4, 7);
+  checkJoins(18, 55, 2, 7);
+  checkJoins(40, 55, 2, 7);
 });
 
 test('ferns bend at the tips and hanging vines keep their anchors', () => {
@@ -261,8 +263,8 @@ test('Grove currents and reflections stay behind trunks, banks and water lilies'
 // Check the finished tiles along the direction of travel. Count bright edge pixels
 // across each tread so a chip or a dark joint cannot truncate its apparent width.
 for (const [map, atlas, x, y, depth, east] of [
-         ['quay', 'abbey', 168, 10, 24, false], ['wash', 'laundry', 424, 96, 32, false],
-         ['nave', 'cloister', 280, 48, 32, false], ['grove', 'grove', 700, 160, 48, true]]) {
+         ['quay', 'abbey', 168, 10, 24, false], ['wash', 'laundry', 872, 144, 32, false],
+         ['nave', 'cloister', 792, 176, 32, false], ['grove', 'grove', 1440, 232, 48, true]]) {
   test(map + ' steps widen towards Kit and point through the exit', () => {
     const pixel = mapPixel(map, atlas);
     const sample = (u, v) => east ? pixel(x + depth - 1 - v, y + u) : pixel(x + u, y + v);

@@ -1,0 +1,23 @@
+{
+  "id": "back_door",
+  "title": "The tide door",
+  "entry_node_id": "line0",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "line0",
+      "speaker_name": "Kit",
+      "body": "We watched the river all night from the quay.",
+      "kind": "line",
+      "next_node_id": "line1"
+    },
+    {
+      "id": "line1",
+      "speaker_name": "Kit",
+      "body": "It came in through the back.",
+      "kind": "end",
+      "outcome_id": "done"
+    }
+  ]
+}

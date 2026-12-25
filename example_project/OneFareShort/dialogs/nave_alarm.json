@@ -1,0 +1,16 @@
+{
+  "id": "nave_alarm",
+  "title": "The Sunken Nave",
+  "entry_node_id": "line0",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "line0",
+      "speaker_name": "Kit",
+      "body": "That’s both of them. Why’s he still ringing?",
+      "kind": "end",
+      "outcome_id": "done"
+    }
+  ]
+}

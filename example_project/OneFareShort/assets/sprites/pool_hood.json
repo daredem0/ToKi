@@ -1,0 +1,779 @@
+{
+  "image": "pool_hood.png",
+  "tile_size": [
+    160,
+    160
+  ],
+  "tiles": {
+    "hood_0": {
+      "position": [
+        0,
+        0
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_1": {
+      "position": [
+        1,
+        0
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_2": {
+      "position": [
+        2,
+        0
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_3": {
+      "position": [
+        3,
+        0
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_4": {
+      "position": [
+        4,
+        0
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_5": {
+      "position": [
+        5,
+        0
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_6": {
+      "position": [
+        6,
+        0
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_7": {
+      "position": [
+        7,
+        0
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_8": {
+      "position": [
+        8,
+        0
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_9": {
+      "position": [
+        0,
+        1
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_10": {
+      "position": [
+        1,
+        1
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_11": {
+      "position": [
+        2,
+        1
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_12": {
+      "position": [
+        3,
+        1
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_13": {
+      "position": [
+        4,
+        1
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_14": {
+      "position": [
+        5,
+        1
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_15": {
+      "position": [
+        6,
+        1
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_16": {
+      "position": [
+        7,
+        1
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_17": {
+      "position": [
+        8,
+        1
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_18": {
+      "position": [
+        0,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_19": {
+      "position": [
+        1,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_20": {
+      "position": [
+        2,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_21": {
+      "position": [
+        3,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_22": {
+      "position": [
+        4,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_23": {
+      "position": [
+        5,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_24": {
+      "position": [
+        6,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_25": {
+      "position": [
+        7,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_26": {
+      "position": [
+        8,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_27": {
+      "position": [
+        0,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_28": {
+      "position": [
+        1,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_29": {
+      "position": [
+        2,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_30": {
+      "position": [
+        3,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_31": {
+      "position": [
+        4,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_32": {
+      "position": [
+        5,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_33": {
+      "position": [
+        6,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_34": {
+      "position": [
+        7,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_35": {
+      "position": [
+        8,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_36": {
+      "position": [
+        0,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_37": {
+      "position": [
+        1,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_38": {
+      "position": [
+        2,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_39": {
+      "position": [
+        3,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_40": {
+      "position": [
+        4,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_41": {
+      "position": [
+        5,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_42": {
+      "position": [
+        6,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_43": {
+      "position": [
+        7,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_44": {
+      "position": [
+        8,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_45": {
+      "position": [
+        0,
+        5
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_46": {
+      "position": [
+        1,
+        5
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_47": {
+      "position": [
+        2,
+        5
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_48": {
+      "position": [
+        3,
+        5
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_49": {
+      "position": [
+        4,
+        5
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_50": {
+      "position": [
+        5,
+        5
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_51": {
+      "position": [
+        6,
+        5
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_52": {
+      "position": [
+        7,
+        5
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_53": {
+      "position": [
+        8,
+        5
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_54": {
+      "position": [
+        0,
+        6
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_55": {
+      "position": [
+        1,
+        6
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_56": {
+      "position": [
+        2,
+        6
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_57": {
+      "position": [
+        3,
+        6
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_58": {
+      "position": [
+        4,
+        6
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_59": {
+      "position": [
+        5,
+        6
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_60": {
+      "position": [
+        6,
+        6
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_61": {
+      "position": [
+        7,
+        6
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_62": {
+      "position": [
+        8,
+        6
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_63": {
+      "position": [
+        0,
+        7
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_64": {
+      "position": [
+        1,
+        7
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_65": {
+      "position": [
+        2,
+        7
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_66": {
+      "position": [
+        3,
+        7
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_67": {
+      "position": [
+        4,
+        7
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_68": {
+      "position": [
+        5,
+        7
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_69": {
+      "position": [
+        6,
+        7
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_70": {
+      "position": [
+        7,
+        7
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_71": {
+      "position": [
+        8,
+        7
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_72": {
+      "position": [
+        0,
+        8
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_73": {
+      "position": [
+        1,
+        8
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_74": {
+      "position": [
+        2,
+        8
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_75": {
+      "position": [
+        3,
+        8
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "hood_76": {
+      "position": [
+        4,
+        8
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    }
+  }
+}

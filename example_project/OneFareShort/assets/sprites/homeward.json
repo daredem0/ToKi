@@ -1,0 +1,70 @@
+{
+  "sheet_type": "objects",
+  "image": "homeward.png",
+  "tile_size": [
+    16,
+    16
+  ],
+  "objects": {
+    "boots": {
+      "position": [
+        0,
+        0
+      ],
+      "size_tiles": [
+        2,
+        2
+      ]
+    },
+    "salt": {
+      "position": [
+        0,
+        2
+      ],
+      "size_tiles": [
+        2,
+        3
+      ]
+    },
+    "traps": {
+      "position": [
+        0,
+        5
+      ],
+      "size_tiles": [
+        2,
+        3
+      ]
+    },
+    "skiff": {
+      "position": [
+        0,
+        8
+      ],
+      "size_tiles": [
+        2,
+        6
+      ]
+    },
+    "closed": {
+      "position": [
+        0,
+        14
+      ],
+      "size_tiles": [
+        3,
+        6
+      ]
+    },
+    "title": {
+      "position": [
+        0,
+        20
+      ],
+      "size_tiles": [
+        13,
+        4
+      ]
+    }
+  }
+}

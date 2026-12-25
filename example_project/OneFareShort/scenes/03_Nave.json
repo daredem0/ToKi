@@ -10,10 +10,19 @@
       "id": "start",
       "kind": "SpawnPoint",
       "position": [
-        168,
-        424
+        472,
+        1048
       ],
       "facing": "Up"
+    },
+    {
+      "id": "east",
+      "kind": "SpawnPoint",
+      "position": [
+        760,
+        216
+      ],
+      "facing": "Down"
     }
   ],
   "player_entry": {
@@ -26,8 +35,8 @@
       "category": "Drowned",
       "entity_kind": "Npc",
       "position": [
-        168,
-        104
+        472,
+        424
       ],
       "size": [
         32,
@@ -130,8 +139,8 @@
       "category": "Sleeping",
       "entity_kind": "Item",
       "position": [
-        168,
-        104
+        472,
+        424
       ],
       "size": [
         32,
@@ -192,8 +201,8 @@
       "category": "Rusher",
       "entity_kind": "Npc",
       "position": [
-        168,
-        296
+        472,
+        776
       ],
       "size": [
         32,
@@ -309,8 +318,8 @@
       "category": "Boy",
       "entity_kind": "Npc",
       "position": [
-        120,
-        56
+        440,
+        216
       ],
       "size": [
         32,
@@ -374,8 +383,8 @@
       "category": "Toy boat",
       "entity_kind": "Item",
       "position": [
-        211,
-        34
+        696,
+        344
       ],
       "size": [
         32,
@@ -429,8 +438,8 @@
       "category": "Watching",
       "entity_kind": "Item",
       "position": [
-        168,
-        104
+        472,
+        424
       ],
       "size": [
         32,
@@ -489,8 +498,8 @@
     {
       "id": 16,
       "position": [
-        168,
-        304
+        472,
+        784
       ],
       "size": [
         32,
@@ -526,8 +535,8 @@
     {
       "id": 17,
       "position": [
-        168,
-        304
+        472,
+        784
       ],
       "size": [
         32,
@@ -563,8 +572,8 @@
     {
       "id": 18,
       "position": [
-        144,
-        408
+        304,
+        688
       ],
       "size": [
         80,
@@ -600,8 +609,8 @@
     {
       "id": 19,
       "position": [
-        144,
-        276
+        592,
+        688
       ],
       "size": [
         80,
@@ -637,8 +646,8 @@
     {
       "id": 20,
       "position": [
-        160,
-        144
+        464,
+        560
       ],
       "size": [
         48,
@@ -668,8 +677,8 @@
     {
       "id": 21,
       "position": [
-        226,
-        410
+        336,
+        668
       ],
       "size": [
         16,
@@ -705,8 +714,8 @@
     {
       "id": 22,
       "position": [
-        226,
-        274
+        624,
+        668
       ],
       "size": [
         16,
@@ -742,8 +751,8 @@
     {
       "id": 23,
       "position": [
-        128,
-        39
+        448,
+        199
       ],
       "size": [
         16,
@@ -779,8 +788,8 @@
     {
       "id": 24,
       "position": [
-        219,
-        20
+        704,
+        328
       ],
       "size": [
         16,
@@ -816,8 +825,8 @@
     {
       "id": 25,
       "position": [
-        160,
-        192
+        464,
+        608
       ],
       "size": [
         48,
@@ -853,8 +862,8 @@
     {
       "id": 29,
       "position": [
-        160,
-        192
+        464,
+        608
       ],
       "size": [
         48,
@@ -890,8 +899,8 @@
     {
       "id": 26,
       "position": [
-        160,
-        176
+        464,
+        592
       ],
       "size": [
         48,
@@ -927,8 +936,8 @@
     {
       "id": 30,
       "position": [
-        160,
-        176
+        464,
+        592
       ],
       "size": [
         48,
@@ -964,8 +973,8 @@
     {
       "id": 27,
       "position": [
-        160,
-        160
+        464,
+        576
       ],
       "size": [
         48,
@@ -1001,8 +1010,8 @@
     {
       "id": 31,
       "position": [
-        160,
-        160
+        464,
+        576
       ],
       "size": [
         48,
@@ -1038,8 +1047,8 @@
     {
       "id": 28,
       "position": [
-        160,
-        144
+        464,
+        560
       ],
       "size": [
         48,
@@ -1075,8 +1084,8 @@
     {
       "id": 32,
       "position": [
-        160,
-        144
+        464,
+        560
       ],
       "size": [
         48,
@@ -1112,8 +1121,8 @@
     {
       "id": 40,
       "position": [
-        72,
-        192
+        408,
+        608
       ],
       "size": [
         32,
@@ -1154,8 +1163,8 @@
     {
       "id": 41,
       "position": [
-        72,
-        192
+        408,
+        608
       ],
       "size": [
         32,
@@ -1191,8 +1200,8 @@
     {
       "id": 42,
       "position": [
-        99,
-        193
+        435,
+        609
       ],
       "size": [
         16,
@@ -1228,8 +1237,8 @@
     {
       "id": 36,
       "position": [
-        202,
-        276
+        506,
+        688
       ],
       "size": [
         16,
@@ -1265,8 +1274,8 @@
     {
       "id": 44,
       "position": [
-        56,
-        208
+        392,
+        624
       ],
       "size": [
         64,
@@ -1302,8 +1311,8 @@
     {
       "id": 45,
       "position": [
-        56,
-        208
+        392,
+        624
       ],
       "size": [
         64,
@@ -1339,8 +1348,8 @@
     {
       "id": 46,
       "position": [
-        56,
-        208
+        392,
+        624
       ],
       "size": [
         64,
@@ -1376,8 +1385,8 @@
     {
       "id": 50,
       "position": [
-        168,
-        192
+        472,
+        608
       ],
       "size": [
         32,
@@ -1418,8 +1427,8 @@
     {
       "id": 51,
       "position": [
-        168,
-        192
+        472,
+        608
       ],
       "size": [
         32,
@@ -1455,8 +1464,8 @@
     {
       "id": 52,
       "position": [
-        195,
-        193
+        499,
+        609
       ],
       "size": [
         16,
@@ -1492,8 +1501,8 @@
     {
       "id": 34,
       "position": [
-        150,
-        276
+        454,
+        688
       ],
       "size": [
         16,
@@ -1529,8 +1538,8 @@
     {
       "id": 54,
       "position": [
-        152,
-        208
+        456,
+        624
       ],
       "size": [
         64,
@@ -1566,8 +1575,8 @@
     {
       "id": 55,
       "position": [
-        152,
-        208
+        456,
+        624
       ],
       "size": [
         64,
@@ -1603,8 +1612,8 @@
     {
       "id": 56,
       "position": [
-        152,
-        208
+        456,
+        624
       ],
       "size": [
         64,
@@ -1640,8 +1649,8 @@
     {
       "id": 60,
       "position": [
-        264,
-        192
+        536,
+        608
       ],
       "size": [
         32,
@@ -1682,8 +1691,8 @@
     {
       "id": 61,
       "position": [
-        264,
-        192
+        536,
+        608
       ],
       "size": [
         32,
@@ -1719,8 +1728,8 @@
     {
       "id": 62,
       "position": [
-        291,
-        193
+        563,
+        609
       ],
       "size": [
         16,
@@ -1756,8 +1765,8 @@
     {
       "id": 35,
       "position": [
-        176,
-        276
+        480,
+        688
       ],
       "size": [
         16,
@@ -1793,8 +1802,8 @@
     {
       "id": 64,
       "position": [
-        248,
-        208
+        520,
+        624
       ],
       "size": [
         64,
@@ -1830,8 +1839,8 @@
     {
       "id": 65,
       "position": [
-        248,
-        208
+        520,
+        624
       ],
       "size": [
         64,
@@ -1867,8 +1876,8 @@
     {
       "id": 66,
       "position": [
-        248,
-        208
+        520,
+        624
       ],
       "size": [
         64,
@@ -1904,8 +1913,8 @@
     {
       "id": 70,
       "position": [
-        41,
-        31
+        386,
+        175
       ],
       "size": [
         16,
@@ -1941,8 +1950,8 @@
     {
       "id": 71,
       "position": [
-        295,
-        31
+        575,
+        175
       ],
       "size": [
         16,
@@ -1978,8 +1987,8 @@
     {
       "id": 72,
       "position": [
-        63,
-        127
+        335,
+        429
       ],
       "size": [
         16,
@@ -2015,8 +2024,8 @@
     {
       "id": 73,
       "position": [
-        275,
-        127
+        619,
+        429
       ],
       "size": [
         16,
@@ -2052,8 +2061,8 @@
     {
       "id": 74,
       "position": [
-        38,
-        219
+        326,
+        615
       ],
       "size": [
         16,
@@ -2089,8 +2098,8 @@
     {
       "id": 75,
       "position": [
-        300,
-        219
+        634,
+        615
       ],
       "size": [
         16,
@@ -2126,8 +2135,8 @@
     {
       "id": 76,
       "position": [
-        76,
-        326
+        339,
+        735
       ],
       "size": [
         16,
@@ -2163,8 +2172,8 @@
     {
       "id": 77,
       "position": [
-        279,
-        326
+        621,
+        735
       ],
       "size": [
         16,
@@ -2200,8 +2209,8 @@
     {
       "id": 78,
       "position": [
-        85,
-        415
+        385,
+        1056
       ],
       "size": [
         16,
@@ -2237,8 +2246,8 @@
     {
       "id": 79,
       "position": [
-        266,
-        415
+        575,
+        1056
       ],
       "size": [
         16,
@@ -2276,8 +2285,8 @@
       "category": "reflection",
       "entity_kind": "Item",
       "position": [
-        23,
-        155
+        327,
+        571
       ],
       "size": [
         32,
@@ -2335,8 +2344,8 @@
       "category": "reflection",
       "entity_kind": "Item",
       "position": [
-        57,
-        160
+        361,
+        576
       ],
       "size": [
         32,
@@ -2394,8 +2403,8 @@
       "category": "reflection",
       "entity_kind": "Item",
       "position": [
-        93,
-        165
+        397,
+        581
       ],
       "size": [
         32,
@@ -2453,8 +2462,8 @@
       "category": "reflection",
       "entity_kind": "Item",
       "position": [
-        137,
-        155
+        441,
+        571
       ],
       "size": [
         32,
@@ -2512,8 +2521,8 @@
       "category": "reflection",
       "entity_kind": "Item",
       "position": [
-        165,
-        160
+        469,
+        576
       ],
       "size": [
         32,
@@ -2571,8 +2580,8 @@
       "category": "reflection",
       "entity_kind": "Item",
       "position": [
-        197,
-        165
+        501,
+        581
       ],
       "size": [
         32,
@@ -2630,8 +2639,8 @@
       "category": "reflection",
       "entity_kind": "Item",
       "position": [
-        231,
-        155
+        535,
+        571
       ],
       "size": [
         32,
@@ -2689,8 +2698,8 @@
       "category": "reflection",
       "entity_kind": "Item",
       "position": [
-        259,
-        160
+        563,
+        576
       ],
       "size": [
         32,
@@ -2748,8 +2757,8 @@
       "category": "reflection",
       "entity_kind": "Item",
       "position": [
-        286,
-        165
+        590,
+        581
       ],
       "size": [
         32,
@@ -2805,8 +2814,8 @@
     {
       "id": 90,
       "position": [
-        168,
-        180
+        472,
+        596
       ],
       "size": [
         32,
@@ -2842,8 +2851,8 @@
     {
       "id": 91,
       "position": [
-        168,
-        164
+        472,
+        580
       ],
       "size": [
         32,
@@ -2879,8 +2888,8 @@
     {
       "id": 92,
       "position": [
-        64,
-        208
+        400,
+        624
       ],
       "size": [
         32,
@@ -2916,8 +2925,8 @@
     {
       "id": 93,
       "position": [
-        64,
-        208
+        400,
+        624
       ],
       "size": [
         32,
@@ -2949,6 +2958,2118 @@
       "collision_box": null,
       "solid": false,
       "active": false
+    },
+    {
+      "id": 94,
+      "position": [
+        507,
+        193
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "Waiting toy",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "static_object_render": {
+          "sheet": "carvings",
+          "object_name": "toy"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": true
+    },
+    {
+      "id": 95,
+      "position": [
+        752,
+        515
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "entity_kind": "Item",
+      "category": "Altar screen",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "static_object_render": {
+          "sheet": "carvings",
+          "object_name": "screen"
+        }
+      },
+      "collision_box": {
+        "offset": [
+          0,
+          29
+        ],
+        "size": [
+          48,
+          16
+        ],
+        "trigger": false
+      },
+      "solid": true,
+      "active": true
+    },
+    {
+      "id": 96,
+      "position": [
+        752,
+        515
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "entity_kind": "Item",
+      "category": "Open screen",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "static_object_render": {
+          "sheet": "carvings",
+          "object_name": "open_screen"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 97,
+      "category": "Mortar dust",
+      "entity_kind": "Item",
+      "position": [
+        402,
+        162
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "dust0",
+                "dust1",
+                "dust2",
+                "dust3",
+                "dust4",
+                "dust5",
+                "dust6",
+                "dust7"
+              ],
+              "frame_duration_ms": 76,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 98,
+      "category": "Mortar dust",
+      "entity_kind": "Item",
+      "position": [
+        440,
+        176
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "dust0",
+                "dust1",
+                "dust2",
+                "dust3",
+                "dust4",
+                "dust5",
+                "dust6",
+                "dust7"
+              ],
+              "frame_duration_ms": 84,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 99,
+      "category": "Mortar dust",
+      "entity_kind": "Item",
+      "position": [
+        474,
+        154
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "dust0",
+                "dust1",
+                "dust2",
+                "dust3",
+                "dust4",
+                "dust5",
+                "dust6",
+                "dust7"
+              ],
+              "frame_duration_ms": 92,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 100,
+      "category": "Mortar dust",
+      "entity_kind": "Item",
+      "position": [
+        507,
+        168
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "dust0",
+                "dust1",
+                "dust2",
+                "dust3",
+                "dust4",
+                "dust5",
+                "dust6",
+                "dust7"
+              ],
+              "frame_duration_ms": 76,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 101,
+      "category": "Mortar dust",
+      "entity_kind": "Item",
+      "position": [
+        543,
+        154
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "dust0",
+                "dust1",
+                "dust2",
+                "dust3",
+                "dust4",
+                "dust5",
+                "dust6",
+                "dust7"
+              ],
+              "frame_duration_ms": 84,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 102,
+      "category": "Mortar dust",
+      "entity_kind": "Item",
+      "position": [
+        751,
+        160
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "dust0",
+                "dust1",
+                "dust2",
+                "dust3",
+                "dust4",
+                "dust5",
+                "dust6",
+                "dust7"
+              ],
+              "frame_duration_ms": 92,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 103,
+      "category": "Mortar dust",
+      "entity_kind": "Item",
+      "position": [
+        789,
+        162
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "dust0",
+                "dust1",
+                "dust2",
+                "dust3",
+                "dust4",
+                "dust5",
+                "dust6",
+                "dust7"
+              ],
+              "frame_duration_ms": 76,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 104,
+      "category": "Mortar dust",
+      "entity_kind": "Item",
+      "position": [
+        825,
+        156
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "dust0",
+                "dust1",
+                "dust2",
+                "dust3",
+                "dust4",
+                "dust5",
+                "dust6",
+                "dust7"
+              ],
+              "frame_duration_ms": 84,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 110,
+      "position": [
+        192,
+        792
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "Register",
+      "rendering": {
+        "visible": false,
+        "has_shadow": false,
+        "render_layer": 1
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": true
+    },
+    {
+      "id": 111,
+      "position": [
+        192,
+        760
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "talk",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "quay",
+          "object_name": "talk"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 112,
+      "position": [
+        176,
+        408
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "Burial vault",
+      "rendering": {
+        "visible": false,
+        "has_shadow": false,
+        "render_layer": 1
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": true
+    },
+    {
+      "id": 113,
+      "position": [
+        176,
+        361
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "talk",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "quay",
+          "object_name": "talk"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 114,
+      "position": [
+        816,
+        664
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "Confessional",
+      "rendering": {
+        "visible": false,
+        "has_shadow": false,
+        "render_layer": 1
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": true
+    },
+    {
+      "id": 115,
+      "position": [
+        816,
+        625
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "talk",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "quay",
+          "object_name": "talk"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 116,
+      "position": [
+        480,
+        1093
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "Cloister",
+      "rendering": {
+        "visible": false,
+        "has_shadow": false,
+        "render_layer": 1
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": true
+    },
+    {
+      "id": 117,
+      "position": [
+        480,
+        1094
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "talk",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "quay",
+          "object_name": "talk"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 120,
+      "category": "Drip",
+      "entity_kind": "Item",
+      "position": [
+        111,
+        556
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "drip0",
+                "drip1",
+                "drip2",
+                "drip3",
+                "drip4",
+                "drip5",
+                "drip6",
+                "drip7",
+                "drip8",
+                "drip9",
+                "drip10",
+                "drip11"
+              ],
+              "frame_duration_ms": 144,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 121,
+      "category": "Drip",
+      "entity_kind": "Item",
+      "position": [
+        231,
+        494
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "drip0",
+                "drip1",
+                "drip2",
+                "drip3",
+                "drip4",
+                "drip5",
+                "drip6",
+                "drip7",
+                "drip8",
+                "drip9",
+                "drip10",
+                "drip11"
+              ],
+              "frame_duration_ms": 176,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 122,
+      "category": "Drip",
+      "entity_kind": "Item",
+      "position": [
+        400,
+        559
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "drip0",
+                "drip1",
+                "drip2",
+                "drip3",
+                "drip4",
+                "drip5",
+                "drip6",
+                "drip7",
+                "drip8",
+                "drip9",
+                "drip10",
+                "drip11"
+              ],
+              "frame_duration_ms": 123,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 123,
+      "category": "Drip",
+      "entity_kind": "Item",
+      "position": [
+        537,
+        579
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "drip0",
+                "drip1",
+                "drip2",
+                "drip3",
+                "drip4",
+                "drip5",
+                "drip6",
+                "drip7",
+                "drip8",
+                "drip9",
+                "drip10",
+                "drip11"
+              ],
+              "frame_duration_ms": 159,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 124,
+      "category": "Drip",
+      "entity_kind": "Item",
+      "position": [
+        849,
+        459
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "drip0",
+                "drip1",
+                "drip2",
+                "drip3",
+                "drip4",
+                "drip5",
+                "drip6",
+                "drip7",
+                "drip8",
+                "drip9",
+                "drip10",
+                "drip11"
+              ],
+              "frame_duration_ms": 171,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 125,
+      "category": "Drip",
+      "entity_kind": "Item",
+      "position": [
+        272,
+        885
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "drip0",
+                "drip1",
+                "drip2",
+                "drip3",
+                "drip4",
+                "drip5",
+                "drip6",
+                "drip7",
+                "drip8",
+                "drip9",
+                "drip10",
+                "drip11"
+              ],
+              "frame_duration_ms": 152,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 126,
+      "category": "Moth",
+      "entity_kind": "Item",
+      "position": [
+        514,
+        153
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "moth0",
+                "moth1",
+                "moth2",
+                "moth3",
+                "moth4",
+                "moth5",
+                "moth6",
+                "moth7",
+                "moth8",
+                "moth9",
+                "moth10",
+                "moth11"
+              ],
+              "frame_duration_ms": 102,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 127,
+      "category": "Moth",
+      "entity_kind": "Item",
+      "position": [
+        424,
+        140
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "moth0",
+                "moth1",
+                "moth2",
+                "moth3",
+                "moth4",
+                "moth5",
+                "moth6",
+                "moth7",
+                "moth8",
+                "moth9",
+                "moth10",
+                "moth11"
+              ],
+              "frame_duration_ms": 132,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 128,
+      "category": "Moth",
+      "entity_kind": "Item",
+      "position": [
+        767,
+        126
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "moth0",
+                "moth1",
+                "moth2",
+                "moth3",
+                "moth4",
+                "moth5",
+                "moth6",
+                "moth7",
+                "moth8",
+                "moth9",
+                "moth10",
+                "moth11"
+              ],
+              "frame_duration_ms": 88,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 129,
+      "category": "Moth",
+      "entity_kind": "Item",
+      "position": [
+        822,
+        161
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "moth0",
+                "moth1",
+                "moth2",
+                "moth3",
+                "moth4",
+                "moth5",
+                "moth6",
+                "moth7",
+                "moth8",
+                "moth9",
+                "moth10",
+                "moth11"
+              ],
+              "frame_duration_ms": 150,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 130,
+      "category": "Moth",
+      "entity_kind": "Item",
+      "position": [
+        183,
+        738
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "moth0",
+                "moth1",
+                "moth2",
+                "moth3",
+                "moth4",
+                "moth5",
+                "moth6",
+                "moth7",
+                "moth8",
+                "moth9",
+                "moth10",
+                "moth11"
+              ],
+              "frame_duration_ms": 181,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 131,
+      "category": "Moth",
+      "entity_kind": "Item",
+      "position": [
+        172,
+        365
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "moth0",
+                "moth1",
+                "moth2",
+                "moth3",
+                "moth4",
+                "moth5",
+                "moth6",
+                "moth7",
+                "moth8",
+                "moth9",
+                "moth10",
+                "moth11"
+              ],
+              "frame_duration_ms": 187,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 132,
+      "category": "Ember",
+      "entity_kind": "Item",
+      "position": [
+        405,
+        910
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "ember0",
+                "ember1",
+                "ember2",
+                "ember3",
+                "ember4",
+                "ember5",
+                "ember6",
+                "ember7",
+                "ember8",
+                "ember9",
+                "ember10",
+                "ember11"
+              ],
+              "frame_duration_ms": 142,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 133,
+      "category": "Ember",
+      "entity_kind": "Item",
+      "position": [
+        539,
+        909
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "ember0",
+                "ember1",
+                "ember2",
+                "ember3",
+                "ember4",
+                "ember5",
+                "ember6",
+                "ember7",
+                "ember8",
+                "ember9",
+                "ember10",
+                "ember11"
+              ],
+              "frame_duration_ms": 132,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 134,
+      "category": "Ember",
+      "entity_kind": "Item",
+      "position": [
+        149,
+        387
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "ember0",
+                "ember1",
+                "ember2",
+                "ember3",
+                "ember4",
+                "ember5",
+                "ember6",
+                "ember7",
+                "ember8",
+                "ember9",
+                "ember10",
+                "ember11"
+              ],
+              "frame_duration_ms": 163,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 135,
+      "category": "Ember",
+      "entity_kind": "Item",
+      "position": [
+        200,
+        383
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "ember0",
+                "ember1",
+                "ember2",
+                "ember3",
+                "ember4",
+                "ember5",
+                "ember6",
+                "ember7",
+                "ember8",
+                "ember9",
+                "ember10",
+                "ember11"
+              ],
+              "frame_duration_ms": 123,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 136,
+      "category": "Ember",
+      "entity_kind": "Item",
+      "position": [
+        359,
+        632
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "ember0",
+                "ember1",
+                "ember2",
+                "ember3",
+                "ember4",
+                "ember5",
+                "ember6",
+                "ember7",
+                "ember8",
+                "ember9",
+                "ember10",
+                "ember11"
+              ],
+              "frame_duration_ms": 156,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 137,
+      "category": "Ember",
+      "entity_kind": "Item",
+      "position": [
+        585,
+        633
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "ember0",
+                "ember1",
+                "ember2",
+                "ember3",
+                "ember4",
+                "ember5",
+                "ember6",
+                "ember7",
+                "ember8",
+                "ember9",
+                "ember10",
+                "ember11"
+              ],
+              "frame_duration_ms": 171,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 138,
+      "category": "Ember",
+      "entity_kind": "Item",
+      "position": [
+        852,
+        639
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "ember0",
+                "ember1",
+                "ember2",
+                "ember3",
+                "ember4",
+                "ember5",
+                "ember6",
+                "ember7",
+                "ember8",
+                "ember9",
+                "ember10",
+                "ember11"
+              ],
+              "frame_duration_ms": 158,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 139,
+      "category": "Ember",
+      "entity_kind": "Item",
+      "position": [
+        399,
+        1055
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "ember0",
+                "ember1",
+                "ember2",
+                "ember3",
+                "ember4",
+                "ember5",
+                "ember6",
+                "ember7",
+                "ember8",
+                "ember9",
+                "ember10",
+                "ember11"
+              ],
+              "frame_duration_ms": 133,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 140,
+      "category": "Ember",
+      "entity_kind": "Item",
+      "position": [
+        541,
+        1055
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              13
+            ],
+            "size": [
+              10,
+              6
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "choir.json",
+              "frame_tile_names": [
+                "ember0",
+                "ember1",
+                "ember2",
+                "ember3",
+                "ember4",
+                "ember5",
+                "ember6",
+                "ember7",
+                "ember8",
+                "ember9",
+                "ember10",
+                "ember11"
+              ],
+              "frame_duration_ms": 178,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
     }
   ],
   "rules": {
@@ -3182,6 +5303,42 @@
                 "value": 1
               }
             }
+          },
+          {
+            "SetFlag": {
+              "flag": "heard_mother",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "quay_raised",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "wash_raised",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "tide_seen",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
           }
         ]
       },
@@ -3267,7 +5424,7 @@
           },
           {
             "Expression": {
-              "expression": "player.center_x >= 168 && player.center_x < 200 && player.center_y <= 396 && player.center_y >= 316"
+              "expression": "player.center_x >= 472 && player.center_x < 504 && player.center_y <= 876 && player.center_y >= 796"
             }
           }
         ],
@@ -3662,7 +5819,7 @@
           },
           {
             "Expression": {
-              "expression": "flags.rush > 37 && flags.rush <= 57 && player.center_y >= 306"
+              "expression": "flags.rush > 37 && flags.rush <= 57 && player.center_y >= 786"
             }
           },
           {
@@ -3725,7 +5882,7 @@
           },
           {
             "Expression": {
-              "expression": "player.center_y < 302"
+              "expression": "player.center_y < 782"
             }
           }
         ],
@@ -4021,6 +6178,15 @@
               },
               "inside": true
             }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
           }
         ],
         "actions": [
@@ -4119,6 +6285,15 @@
                 }
               },
               "inside": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
             }
           }
         ],
@@ -4552,8 +6727,8 @@
               "target": {
                 "Entity": 12
               },
-              "tile_x": 4,
-              "tile_y": 17
+              "tile_x": 25,
+              "tile_y": 43
             }
           },
           {
@@ -4561,8 +6736,8 @@
               "target": {
                 "Entity": 92
               },
-              "tile_x": 4,
-              "tile_y": 13
+              "tile_x": 25,
+              "tile_y": 39
             }
           },
           {
@@ -4570,8 +6745,8 @@
               "target": {
                 "Entity": 93
               },
-              "tile_x": 4,
-              "tile_y": 13
+              "tile_x": 25,
+              "tile_y": 39
             }
           }
         ]
@@ -5046,8 +7221,8 @@
               "target": {
                 "Entity": 12
               },
-              "tile_x": 10,
-              "tile_y": 17
+              "tile_x": 29,
+              "tile_y": 43
             }
           },
           {
@@ -5055,8 +7230,8 @@
               "target": {
                 "Entity": 92
               },
-              "tile_x": 10,
-              "tile_y": 13
+              "tile_x": 29,
+              "tile_y": 39
             }
           },
           {
@@ -5064,8 +7239,8 @@
               "target": {
                 "Entity": 93
               },
-              "tile_x": 10,
-              "tile_y": 13
+              "tile_x": 29,
+              "tile_y": 39
             }
           }
         ]
@@ -5540,8 +7715,8 @@
               "target": {
                 "Entity": 12
               },
-              "tile_x": 16,
-              "tile_y": 17
+              "tile_x": 33,
+              "tile_y": 43
             }
           },
           {
@@ -5549,8 +7724,8 @@
               "target": {
                 "Entity": 92
               },
-              "tile_x": 16,
-              "tile_y": 13
+              "tile_x": 33,
+              "tile_y": 39
             }
           },
           {
@@ -5558,8 +7733,8 @@
               "target": {
                 "Entity": 93
               },
-              "tile_x": 16,
-              "tile_y": 13
+              "tile_x": 33,
+              "tile_y": 39
             }
           }
         ]
@@ -6430,6 +8605,32 @@
               },
               "active": true
             }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 12
+              },
+              "active": false
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "nave_safe",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "rusher_down",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
           }
         ]
       },
@@ -6865,7 +9066,7 @@
           },
           {
             "Expression": {
-              "expression": "player.center_y >= 302 || flags.echo_awake"
+              "expression": "player.center_y >= 782 || flags.echo_awake"
             }
           },
           {
@@ -6971,7 +9172,7 @@
           },
           {
             "Expression": {
-              "expression": "player.center_y >= 302 || flags.echo_awake"
+              "expression": "player.center_y >= 782 || flags.echo_awake"
             }
           }
         ],
@@ -7217,7 +9418,16 @@
           },
           {
             "Expression": {
-              "expression": "player.center_x >= 160 && player.center_x < 208 && player.center_y <= 224"
+              "expression": "player.center_x >= 464 && player.center_x < 512 && player.center_y <= 640"
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "boy_aboard",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
             }
           }
         ],
@@ -7270,7 +9480,7 @@
           },
           {
             "Expression": {
-              "expression": "player.center_y < 94"
+              "expression": "player.center_y < 342"
             }
           }
         ],
@@ -7307,6 +9517,15 @@
                 "Entity": 15
               },
               "active": false
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 10
+              },
+              "tile_x": 0,
+              "tile_y": 0
             }
           }
         ]
@@ -7454,6 +9673,15 @@
               },
               "inside": true
             }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
           }
         ],
         "actions": [
@@ -7506,7 +9734,7 @@
           },
           {
             "Expression": {
-              "expression": "player.center_x >= 256 && player.center_x < 304 && player.center_y < 80"
+              "expression": "player.center_x >= 752 && player.center_x < 832 && player.center_y < 226"
             }
           }
         ],
@@ -7547,15 +9775,6 @@
           }
         ],
         "actions": [
-          {
-            "SetFlag": {
-              "flag": "speaking",
-              "value": {
-                "type": "bool",
-                "value": false
-              }
-            }
-          },
           {
             "SetFlag": {
               "flag": "boy_aboard",
@@ -7633,6 +9852,28 @@
                 }
               }
             }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 94
+              },
+              "active": false
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "nave_alarm",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          },
+          {
+            "ShowUi": {
+              "ui_id": "nave_memory"
+            }
           }
         ]
       },
@@ -7662,6 +9903,14 @@
           {
             "SetEntityActive": {
               "target": {
+                "Entity": 10
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
                 "Entity": 13
               },
               "active": false
@@ -7670,9 +9919,9 @@
           {
             "SetEntityActive": {
               "target": {
-                "Entity": 14
+                "Entity": 15
               },
-              "active": true
+              "active": false
             }
           },
           {
@@ -7681,6 +9930,40 @@
                 "Entity": 23
               },
               "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 37
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 94
+              },
+              "active": false
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "altar_safe",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 10
+              },
+              "tile_x": 0,
+              "tile_y": 0
             }
           }
         ]
@@ -7715,10 +9998,19 @@
               },
               "area": {
                 "Circle": {
-                  "radius": 26
+                  "radius": 32
                 }
               },
               "inside": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "alarm_heard",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
             }
           }
         ],
@@ -7753,7 +10045,7 @@
               },
               "area": {
                 "Circle": {
-                  "radius": 26
+                  "radius": 32
                 }
               },
               "inside": false
@@ -7805,10 +10097,28 @@
               },
               "area": {
                 "Circle": {
-                  "radius": 26
+                  "radius": 32
                 }
               },
               "inside": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "alarm_heard",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
             }
           }
         ],
@@ -7861,6 +10171,14 @@
                 }
               }
             }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 14
+              },
+              "active": false
+            }
           }
         ]
       },
@@ -7879,7 +10197,16 @@
           },
           {
             "Expression": {
-              "expression": "player.center_x >= 256 && player.center_x < 304 && player.center_y < 80"
+              "expression": "player.center_x >= 768 && player.center_x < 816 && player.center_y < 204"
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "alarm_heard",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
             }
           }
         ],
@@ -7888,6 +10215,511 @@
             "SwitchScene": {
               "scene_name": "03b_Grove",
               "spawn_point_id": "start"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Cloister · Show E",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "WithinRange": {
+              "origin": "Player",
+              "target": {
+                "Entity": 116
+              },
+              "area": {
+                "Circle": {
+                  "radius": 25
+                }
+              },
+              "inside": true
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 117
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Cloister · Leave",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "WithinRange": {
+              "origin": "Player",
+              "target": {
+                "Entity": 116
+              },
+              "area": {
+                "Circle": {
+                  "radius": 25
+                }
+              },
+              "inside": false
+            }
+          },
+          {
+            "EntityActive": {
+              "target": {
+                "Entity": 117
+              },
+              "is_active": true
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 117
+              },
+              "active": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "Cloister · Interact",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "WithinRange": {
+              "origin": "Player",
+              "target": {
+                "Entity": 116
+              },
+              "area": {
+                "Circle": {
+                  "radius": 25
+                }
+              },
+              "inside": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "nave_attempt",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SwitchScene": {
+              "scene_name": "02_WashHouse",
+              "spawn_point_id": "drain"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Confessional · Show E",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "WithinRange": {
+              "origin": "Player",
+              "target": {
+                "Entity": 114
+              },
+              "area": {
+                "Circle": {
+                  "radius": 36
+                }
+              },
+              "inside": true
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 115
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Confessional · Leave",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "WithinRange": {
+              "origin": "Player",
+              "target": {
+                "Entity": 114
+              },
+              "area": {
+                "Circle": {
+                  "radius": 36
+                }
+              },
+              "inside": false
+            }
+          },
+          {
+            "EntityActive": {
+              "target": {
+                "Entity": 115
+              },
+              "is_active": true
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 115
+              },
+              "active": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "Confessional · Interact",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "WithinRange": {
+              "origin": "Player",
+              "target": {
+                "Entity": 114
+              },
+              "area": {
+                "Circle": {
+                  "radius": 36
+                }
+              },
+              "inside": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "StartDialog": {
+              "dialog_id": "waterline"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Confessional · Remember",
+        "trigger": {
+          "OnDialogComplete": {
+            "dialog_id": "waterline",
+            "outcome_id": "done"
+          }
+        },
+        "conditions": [],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "waterline_read",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Burial vault · Show E",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "WithinRange": {
+              "origin": "Player",
+              "target": {
+                "Entity": 112
+              },
+              "area": {
+                "Circle": {
+                  "radius": 36
+                }
+              },
+              "inside": true
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 113
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Burial vault · Leave",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "WithinRange": {
+              "origin": "Player",
+              "target": {
+                "Entity": 112
+              },
+              "area": {
+                "Circle": {
+                  "radius": 36
+                }
+              },
+              "inside": false
+            }
+          },
+          {
+            "EntityActive": {
+              "target": {
+                "Entity": 113
+              },
+              "is_active": true
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 113
+              },
+              "active": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "Burial vault · Interact",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "WithinRange": {
+              "origin": "Player",
+              "target": {
+                "Entity": 112
+              },
+              "area": {
+                "Circle": {
+                  "radius": 36
+                }
+              },
+              "inside": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "StartDialog": {
+              "dialog_id": "crypt"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Burial vault · Remember",
+        "trigger": {
+          "OnDialogComplete": {
+            "dialog_id": "crypt",
+            "outcome_id": "done"
+          }
+        },
+        "conditions": [],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "crypt_read",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Register · Show E",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "WithinRange": {
+              "origin": "Player",
+              "target": {
+                "Entity": 110
+              },
+              "area": {
+                "Circle": {
+                  "radius": 33
+                }
+              },
+              "inside": true
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 111
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Register · Leave",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "WithinRange": {
+              "origin": "Player",
+              "target": {
+                "Entity": 110
+              },
+              "area": {
+                "Circle": {
+                  "radius": 33
+                }
+              },
+              "inside": false
+            }
+          },
+          {
+            "EntityActive": {
+              "target": {
+                "Entity": 111
+              },
+              "is_active": true
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 111
+              },
+              "active": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "Register · Interact",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "WithinRange": {
+              "origin": "Player",
+              "target": {
+                "Entity": 110
+              },
+              "area": {
+                "Circle": {
+                  "radius": 33
+                }
+              },
+              "inside": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "StartDialog": {
+              "dialog_id": "register"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Register · Remember",
+        "trigger": {
+          "OnDialogComplete": {
+            "dialog_id": "register",
+            "outcome_id": "done"
+          }
+        },
+        "conditions": [],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "register_read",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
             }
           }
         ]
@@ -8662,6 +11494,465 @@
             }
           }
         ]
+      },
+      {
+        "id": "Sockets · First note",
+        "trigger": "OnStart",
+        "conditions": [
+          {
+            "EntryReason": {
+              "any_of": [
+                "Start",
+                "Transition"
+              ]
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "nave_step",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 34
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Sockets · Second note",
+        "trigger": "OnStart",
+        "conditions": [
+          {
+            "EntryReason": {
+              "any_of": [
+                "Start",
+                "Transition"
+              ]
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "nave_step",
+              "value": {
+                "type": "int",
+                "value": 2
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 34
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 35
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Boat · Wait at the stair",
+        "trigger": "OnStart",
+        "conditions": [
+          {
+            "EntryReason": {
+              "any_of": [
+                "Start",
+                "Transition"
+              ]
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "boy_aboard",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "boat_found",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 14
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Alarm · Resume memory",
+        "trigger": "OnStart",
+        "conditions": [
+          {
+            "Expression": {
+              "expression": "flags.nave_alarm > 0 && flags.nave_alarm < 192"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "ShowUi": {
+              "ui_id": "nave_memory"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Alarm · Held breath",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "Expression": {
+              "expression": "flags.nave_alarm > 0 && flags.nave_alarm < 240"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "IncrementFlag": {
+              "flag": "nave_alarm",
+              "amount": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "Alarm · Beyond the roof",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "nave_alarm",
+              "value": {
+                "type": "int",
+                "value": 192
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "speaking",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "HideUi": {
+              "ui_id": "nave_memory"
+            }
+          },
+          {
+            "PlayCue": {
+              "cue": "echo_bell",
+              "delay_ticks": 0,
+              "gain": 99
+            }
+          },
+          {
+            "PlayCue": {
+              "cue": "echo_bell",
+              "delay_ticks": 28,
+              "gain": 80
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 97
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 98
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 99
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 100
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 101
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 102
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 103
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 104
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Alarm · Who is left",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "nave_alarm",
+              "value": {
+                "type": "int",
+                "value": 240
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "nave_alarm",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 97
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 98
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 99
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 100
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 101
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 102
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 103
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 104
+              },
+              "active": false
+            }
+          },
+          {
+            "StartDialog": {
+              "dialog_id": "nave_alarm"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Altar · Unlock chapel",
+        "trigger": {
+          "OnDialogComplete": {
+            "dialog_id": "nave_alarm",
+            "outcome_id": "done"
+          }
+        },
+        "conditions": [],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "alarm_heard",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 95
+              },
+              "tile_x": 0,
+              "tile_y": 0
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 95
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 96
+              },
+              "active": true
+            }
+          },
+          {
+            "PlayCue": {
+              "cue": "open_air",
+              "gain": 58
+            }
+          }
+        ]
+      },
+      {
+        "id": "Altar · Return by chapel",
+        "trigger": "OnStart",
+        "conditions": [
+          {
+            "EntryReason": {
+              "any_of": [
+                "Start",
+                "Transition"
+              ]
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "alarm_heard",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 95
+              },
+              "tile_x": 0,
+              "tile_y": 0
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 95
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 96
+              },
+              "active": true
+            }
+          }
+        ]
       }
     ]
   },
@@ -8670,218 +11961,290 @@
       {
         "id": "glass",
         "position": [
-          176,
-          23
+          488,
+          165
         ],
-        "preset": "jade",
-        "radius": 106,
+        "preset": "warm_lantern",
+        "radius": 96,
         "intensity": 1.95,
-        "motion": "pulse",
-        "period": 144
+        "motion": "flicker",
+        "period": 153
       },
       {
         "id": "boy",
         "position": [
-          136,
-          70
+          456,
+          230
         ],
         "preset": "moonlight",
-        "radius": 53,
-        "intensity": 1.3,
+        "radius": 49,
+        "intensity": 1.24,
         "motion": "pulse",
-        "period": 161
+        "period": 186
       },
       {
         "id": "water",
         "position": [
-          184,
-          172
+          488,
+          587
         ],
         "preset": "moonlight",
-        "radius": 78,
-        "intensity": 1.35,
+        "radius": 92,
+        "intensity": 1.6,
         "motion": "pulse",
-        "period": 152
+        "period": 215
       },
       {
-        "id": "entrance",
+        "id": "high",
         "position": [
-          184,
-          418
+          487,
+          427
         ],
         "preset": "moonlight",
-        "radius": 84,
-        "intensity": 1.4,
+        "radius": 111,
+        "intensity": 1.04,
         "motion": "pulse",
-        "period": 152
+        "period": 144
       },
       {
-        "id": "lane",
+        "id": "window",
+        "position": [
+          790,
+          152
+        ],
+        "preset": "jade",
+        "radius": 79,
+        "intensity": 1.65,
+        "motion": "pulse",
+        "period": 172
+      },
+      {
+        "id": "east",
+        "position": [
+          709,
+          351
+        ],
+        "preset": "warm_lantern",
+        "radius": 61,
+        "intensity": 1.32,
+        "motion": "flicker",
+        "period": 200
+      },
+      {
+        "id": "porch",
+        "position": [
+          486,
+          885
+        ],
+        "preset": "warm_lantern",
+        "radius": 92,
+        "intensity": 1.31,
+        "motion": "flicker",
+        "period": 151
+      },
+      {
+        "id": "register",
+        "position": [
+          204,
+          782
+        ],
+        "preset": "warm_lantern",
+        "radius": 68,
+        "intensity": 1.9,
+        "motion": "flicker",
+        "period": 216
+      },
+      {
+        "id": "burial",
         "position": [
           184,
-          322
+          404
+        ],
+        "preset": "warm_lantern",
+        "radius": 87,
+        "intensity": 1.71,
+        "motion": "flicker",
+        "period": 178
+      },
+      {
+        "id": "causeway",
+        "position": [
+          193,
+          591
         ],
         "preset": "moonlight",
-        "radius": 89,
+        "radius": 118,
+        "intensity": 1.11,
+        "motion": "pulse",
+        "period": 194
+      },
+      {
+        "id": "chapel",
+        "position": [
+          843,
+          667
+        ],
+        "preset": "warm_lantern",
+        "radius": 72,
+        "intensity": 1.88,
+        "motion": "flicker",
+        "period": 200
+      },
+      {
+        "id": "screen",
+        "position": [
+          777,
+          540
+        ],
+        "preset": "moonlight",
+        "radius": 58,
+        "intensity": 1.31,
+        "motion": "pulse",
+        "period": 187
+      },
+      {
+        "id": "marks",
+        "position": [
+          489,
+          695
+        ],
+        "preset": "warm_lantern",
+        "radius": 52,
         "intensity": 1.13,
+        "motion": "flicker",
+        "period": 144
+      },
+      {
+        "id": "cloister",
+        "position": [
+          487,
+          1060
+        ],
+        "preset": "moonlight",
+        "radius": 81,
+        "intensity": 1.15,
         "motion": "pulse",
-        "period": 152
+        "period": 147
       },
       {
-        "id": "bell0",
+        "id": "sconce0",
         "position": [
-          88,
-          232
+          394,
+          183
         ],
         "preset": "warm_lantern",
-        "radius": 54,
-        "intensity": 1.9,
+        "radius": 59,
+        "intensity": 1.72,
         "motion": "flicker",
-        "period": 170
+        "period": 167
       },
       {
-        "id": "bell1",
+        "id": "sconce1",
         "position": [
-          184,
-          232
+          583,
+          183
         ],
         "preset": "warm_lantern",
-        "radius": 54,
-        "intensity": 1.9,
+        "radius": 59,
+        "intensity": 1.72,
         "motion": "flicker",
-        "period": 152
+        "period": 176
       },
       {
-        "id": "bell2",
+        "id": "sconce2",
         "position": [
-          280,
-          232
+          343,
+          437
         ],
         "preset": "warm_lantern",
-        "radius": 54,
-        "intensity": 1.9,
+        "radius": 59,
+        "intensity": 1.72,
         "motion": "flicker",
-        "period": 191
+        "period": 190
       },
       {
-        "id": "lantern0",
+        "id": "sconce3",
         "position": [
-          48,
-          38
+          627,
+          437
         ],
         "preset": "warm_lantern",
-        "radius": 51,
-        "intensity": 2.4,
+        "radius": 59,
+        "intensity": 1.72,
+        "motion": "flicker",
+        "period": 204
+      },
+      {
+        "id": "sconce4",
+        "position": [
+          334,
+          623
+        ],
+        "preset": "warm_lantern",
+        "radius": 59,
+        "intensity": 1.72,
         "motion": "flicker",
         "period": 187
       },
       {
-        "id": "lantern1",
+        "id": "sconce5",
         "position": [
-          302,
-          38
+          642,
+          623
         ],
         "preset": "warm_lantern",
-        "radius": 51,
-        "intensity": 2.4,
+        "radius": 59,
+        "intensity": 1.72,
         "motion": "flicker",
-        "period": 156
+        "period": 135
       },
       {
-        "id": "lantern2",
+        "id": "sconce6",
         "position": [
-          70,
-          134
+          347,
+          743
         ],
         "preset": "warm_lantern",
-        "radius": 51,
-        "intensity": 2.4,
-        "motion": "flicker",
-        "period": 152
-      },
-      {
-        "id": "lantern3",
-        "position": [
-          282,
-          134
-        ],
-        "preset": "warm_lantern",
-        "radius": 51,
-        "intensity": 2.4,
-        "motion": "flicker",
-        "period": 193
-      },
-      {
-        "id": "lantern4",
-        "position": [
-          45,
-          226
-        ],
-        "preset": "warm_lantern",
-        "radius": 51,
-        "intensity": 2.4,
-        "motion": "flicker",
-        "period": 184
-      },
-      {
-        "id": "lantern5",
-        "position": [
-          307,
-          226
-        ],
-        "preset": "warm_lantern",
-        "radius": 51,
-        "intensity": 2.4,
-        "motion": "flicker",
-        "period": 161
-      },
-      {
-        "id": "lantern6",
-        "position": [
-          83,
-          333
-        ],
-        "preset": "warm_lantern",
-        "radius": 51,
-        "intensity": 2.4,
-        "motion": "flicker",
-        "period": 165
-      },
-      {
-        "id": "lantern7",
-        "position": [
-          286,
-          333
-        ],
-        "preset": "warm_lantern",
-        "radius": 51,
-        "intensity": 2.4,
+        "radius": 59,
+        "intensity": 1.72,
         "motion": "flicker",
         "period": 140
       },
       {
-        "id": "lantern8",
+        "id": "sconce7",
         "position": [
-          92,
-          422
+          629,
+          743
         ],
         "preset": "warm_lantern",
-        "radius": 51,
-        "intensity": 2.4,
+        "radius": 59,
+        "intensity": 1.72,
         "motion": "flicker",
-        "period": 174
+        "period": 152
       },
       {
-        "id": "lantern9",
+        "id": "sconce8",
         "position": [
-          273,
-          422
+          393,
+          1064
         ],
         "preset": "warm_lantern",
-        "radius": 51,
-        "intensity": 2.4,
+        "radius": 59,
+        "intensity": 1.72,
         "motion": "flicker",
-        "period": 184
+        "period": 147
+      },
+      {
+        "id": "sconce9",
+        "position": [
+          583,
+          1064
+        ],
+        "preset": "warm_lantern",
+        "radius": 59,
+        "intensity": 1.72,
+        "motion": "flicker",
+        "period": 157
       }
     ],
     "timelines": [
@@ -9068,6 +12431,205 @@
             ]
           }
         ]
+      }
+    ],
+    "ambient": {
+      "color": "#C9D3EC",
+      "intensity": 0.92
+    },
+    "paint": [
+      {
+        "material": "water",
+        "position": [
+          310,
+          566
+        ],
+        "size": [
+          136,
+          35
+        ]
+      },
+      {
+        "material": "water",
+        "position": [
+          532,
+          566
+        ],
+        "size": [
+          79,
+          35
+        ]
+      },
+      {
+        "material": "water",
+        "position": [
+          215,
+          500
+        ],
+        "size": [
+          40,
+          43
+        ]
+      },
+      {
+        "material": "water",
+        "position": [
+          119,
+          542
+        ],
+        "size": [
+          19,
+          75
+        ]
+      },
+      {
+        "material": "water",
+        "position": [
+          632,
+          475
+        ],
+        "size": [
+          29,
+          77
+        ]
+      },
+      {
+        "material": "water",
+        "position": [
+          598,
+          914
+        ],
+        "size": [
+          48,
+          48
+        ]
+      },
+      {
+        "material": "water",
+        "position": [
+          311,
+          910
+        ],
+        "size": [
+          54,
+          60
+        ]
+      },
+      {
+        "material": "water",
+        "position": [
+          614,
+          831
+        ],
+        "size": [
+          58,
+          50
+        ]
+      },
+      {
+        "material": "water",
+        "position": [
+          291,
+          853
+        ],
+        "size": [
+          71,
+          57
+        ]
+      },
+      {
+        "material": "water",
+        "position": [
+          805,
+          486
+        ],
+        "size": [
+          69,
+          27
+        ]
+      },
+      {
+        "material": "water",
+        "position": [
+          685,
+          765
+        ],
+        "size": [
+          90,
+          114
+        ]
+      },
+      {
+        "material": "water",
+        "position": [
+          752,
+          853
+        ],
+        "size": [
+          113,
+          102
+        ]
+      },
+      {
+        "material": "water",
+        "position": [
+          115,
+          902
+        ],
+        "size": [
+          172,
+          46
+        ]
+      },
+      {
+        "material": "water",
+        "position": [
+          350,
+          1126
+        ],
+        "size": [
+          181,
+          24
+        ]
+      }
+    ]
+  },
+  "atmosphere": {
+    "seed": 462,
+    "wind": {
+      "enabled": true,
+      "direction": "left",
+      "strength": 14,
+      "gustiness": 12
+    },
+    "fog": {
+      "enabled": true,
+      "top": 58,
+      "height": 1008,
+      "density": 9,
+      "ground": 62,
+      "edge_fade": 60,
+      "breakup": 82,
+      "wind_response": 55,
+      "color": "#a094c8"
+    }
+  },
+  "audio": {
+    "emitters": [
+      {
+        "id": "cloister_drain",
+        "cue": "spring",
+        "gain": 45,
+        "position": [
+          488,
+          1120
+        ]
+      },
+      {
+        "id": "roof_rain",
+        "cue": "sunshower",
+        "gain": 92,
+        "while_flag": "speaking"
       }
     ]
   }

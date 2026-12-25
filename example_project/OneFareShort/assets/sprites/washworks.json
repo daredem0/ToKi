@@ -1,0 +1,90 @@
+{
+  "sheet_type": "objects",
+  "image": "washworks.png",
+  "tile_size": [
+    16,
+    16
+  ],
+  "objects": {
+    "streets": {
+      "position": [
+        0,
+        0
+      ],
+      "size_tiles": [
+        2,
+        2
+      ]
+    },
+    "eye": {
+      "position": [
+        0,
+        2
+      ],
+      "size_tiles": [
+        1,
+        1
+      ]
+    },
+    "up": {
+      "position": [
+        0,
+        3
+      ],
+      "size_tiles": [
+        3,
+        4
+      ]
+    },
+    "down": {
+      "position": [
+        0,
+        7
+      ],
+      "size_tiles": [
+        3,
+        4
+      ]
+    },
+    "fence": {
+      "position": [
+        0,
+        11
+      ],
+      "size_tiles": [
+        3,
+        3
+      ]
+    },
+    "unbarred": {
+      "position": [
+        0,
+        14
+      ],
+      "size_tiles": [
+        3,
+        3
+      ]
+    },
+    "linen_flat": {
+      "position": [
+        0,
+        17
+      ],
+      "size_tiles": [
+        3,
+        1
+      ]
+    },
+    "linen_folded": {
+      "position": [
+        0,
+        18
+      ],
+      "size_tiles": [
+        3,
+        1
+      ]
+    }
+  }
+}

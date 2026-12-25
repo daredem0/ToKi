@@ -2844,6 +2844,124 @@
       "collision_box": null,
       "solid": false,
       "active": false
+    },
+    {
+      "id": 201,
+      "category": "one",
+      "entity_kind": "Item",
+      "position": [
+        232,
+        376
+      ],
+      "size": [
+        160,
+        160
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              160,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "ferrymen.json",
+              "frame_tile_names": [
+                "one0",
+                "one1",
+                "one2",
+                "one3",
+                "one4",
+                "one5",
+                "one6",
+                "one7"
+              ],
+              "frame_duration_ms": 181,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 202,
+      "category": "two",
+      "entity_kind": "Item",
+      "position": [
+        232,
+        376
+      ],
+      "size": [
+        160,
+        160
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              160,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "ferrymen.json",
+              "frame_tile_names": [
+                "two0",
+                "two1",
+                "two2",
+                "two3",
+                "two4",
+                "two5",
+                "two6",
+                "two7"
+              ],
+              "frame_duration_ms": 181,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
     }
   ],
   "rules": {
@@ -2992,6 +3110,24 @@
               "value": {
                 "type": "int",
                 "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "street_attempt",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "nave_attempt",
+              "value": {
+                "type": "bool",
+                "value": false
               }
             }
           }
@@ -3246,6 +3382,15 @@
               "value": {
                 "type": "bool",
                 "value": true
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "boy_aboard",
+              "value": {
+                "type": "bool",
+                "value": false
               }
             }
           }
@@ -4369,7 +4514,7 @@
         "actions": [
           {
             "SwitchScene": {
-              "scene_name": "02_WashHouse",
+              "scene_name": "02_Streets",
               "spawn_point_id": "start"
             }
           }
@@ -5138,6 +5283,169 @@
           {
             "StartDialog": {
               "dialog_id": "fish_sign"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Mother · The alarm",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 11
+              },
+              "radius": 36,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "heard_mother",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "laundress_aboard",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "boy_aboard",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "StartDialog": {
+              "dialog_id": "alarm"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Boat · 1 aboard",
+        "trigger": "OnStart",
+        "conditions": [
+          {
+            "EntryReason": {
+              "any_of": [
+                "Start",
+                "Transition"
+              ]
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "laundress_aboard",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "boy_aboard",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 14
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 201
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Boat · 2 aboard",
+        "trigger": "OnStart",
+        "conditions": [
+          {
+            "EntryReason": {
+              "any_of": [
+                "Start",
+                "Transition"
+              ]
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "laundress_aboard",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "boy_aboard",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 14
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 202
+              },
+              "active": true
             }
           }
         ]

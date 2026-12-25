@@ -1,0 +1,23 @@
+{
+  "id": "stones",
+  "title": "The last crossing",
+  "entry_node_id": "line0",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "line0",
+      "speaker_name": "Pip",
+      "body": "Do you know the way?",
+      "kind": "line",
+      "next_node_id": "line1"
+    },
+    {
+      "id": "line1",
+      "speaker_name": "Kit",
+      "body": "I know every stone.",
+      "kind": "end",
+      "outcome_id": "done"
+    }
+  ]
+}

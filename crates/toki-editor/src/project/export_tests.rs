@@ -357,7 +357,7 @@ fn moved_bundles_preserve_example_rules_visuals_and_route_revisions() {
     for (name, scene) in [
         ("StarfallFerry", "04_Undertow"),
         ("Bellwake", "01_Hushport"),
-        ("OneFareShort", "00_Opening"),
+        ("OneFareShort", "00_Menu"),
     ] {
         let temp = tempfile::tempdir().unwrap();
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))

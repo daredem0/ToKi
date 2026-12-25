@@ -110,6 +110,24 @@
                 "value": false
               }
             }
+          },
+          {
+            "FlagEquals": {
+              "flag": "street_attempt",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "pit_attempt",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
           }
         ],
         "actions": [
@@ -164,6 +182,24 @@
                 "value": false
               }
             }
+          },
+          {
+            "FlagEquals": {
+              "flag": "street_attempt",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "pit_attempt",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
           }
         ],
         "actions": [
@@ -191,12 +227,84 @@
                 "value": true
               }
             }
+          },
+          {
+            "FlagEquals": {
+              "flag": "street_attempt",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "pit_attempt",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
           }
         ],
         "actions": [
           {
             "SwitchScene": {
               "scene_name": "03_Nave",
+              "spawn_point_id": "start"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Landing · Cart lane",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "street_attempt",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SwitchScene": {
+              "scene_name": "02_Streets",
+              "spawn_point_id": "start"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Landing · The watch",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "pit_attempt",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SwitchScene": {
+              "scene_name": "04_Watch",
               "spawn_point_id": "start"
             }
           }

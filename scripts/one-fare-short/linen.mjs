@@ -92,6 +92,35 @@ function lifted(frame) {
   a.stamp(13, 0, '...x... ..xex.. .xxexx. ...x...');
   return a;
 }
+function panel(a, x, y, width, length, phase, patched) {
+  // The lifted hem bows more deeply than the line fixed between both pegs.
+  for (let j = 0; j < length; j++) {
+    const t = j / length;
+    for (let i = 0; i < width; i++) {
+      const centre = Math.abs(i / (width - 1) - .5) * 2;
+      const wind = Math.sin(phase + j * .09 + i * .12);
+      const shift = Math.round(t * (-2 + Math.sin(phase + .16 * j) * 3));
+      const fall = (1 - centre * centre) * (1 + t * 1.8);
+      const row = y + j + Math.round(fall + t * wind);
+      const crease = Math.abs(i - width * .5) + j * .57;
+      const shade = Math.cos(crease * .57) + Math.sin(i * 1.3) * .45;
+      let c = shade > .8 ? 'e' : shade < -.6 ? 'g' : 'c';
+      if (j === length - 3) c = patched ? 'B' : 'l';
+      if (i === 0 || i === width - 1) c = 'g';
+      if (j === length - 1) c = 'e';
+      a.rect(x + i + shift, row, 1, 2, c);
+    }
+  }
+  for (const i of [1, width - 2]) {
+    a.rect(x + i, y - 2, 2, 5, 'K');
+    a.rect(x + i, y - 2, 2, 3, 'B');
+  }
+  if (patched) {
+    const u = x + width - 3 + Math.round(Math.sin(phase + .16 * length) * 3);
+    a.stamp(u - 4, y + length, 'ccgc gccg .ee. .gc. cc.g c..c');
+  }
+}
+
 function cloth(frame, patch) {
   const a = new Art(64, 64);
   for (const x of [3, 58]) {
@@ -106,21 +135,12 @@ function cloth(frame, patch) {
     a.rect(x, y, 1, 2, 'k');
     a.rect(x, y, 1, 1, 'q');
   }
-  for (const [x, w, len] of [[9, 16, 19], [27, 25, 22]]) {
-    const y = x === 9 ? 17 : 18;
-    for (let i = 0; i < len; i++) {
-      const bend = Math.round((i / len) ** 1.4 * (2 + 3 * Math.sin(frame * 1.047 + i * .16)));
-      const start = x + bend;
-      a.rect(start - 1, y + i, w + 2, 1, i === len - 1 ? 's' : 'a');
-      a.rect(start, y + i, w, 1, i > len - 5 ? 'g' : 'c');
-      for (const j of [1, 6, w - 5]) {
-        a.rect(start + j, y + i, 2, 1, i > len - 5 ? 'l' : 'g');
-        a.rect(start + j + 2, y + i, 1, 1, 'e');
-      }
-      if (i === len - 4) a.rect(start, y + i, w, 1, patch ? 'B' : 'u');
-      if (i === len - 3) a.rect(start, y + i, w, 1, 'c');
-    }
-    for (const u of [x + 2, x + w - 3]) a.rect(u, y - 1, 2, 4, 'B');
+  const phase = frame * Math.PI / 3;
+  if (patch) {
+    panel(a, 12, 17, 38, 22, phase, true);
+  } else {
+    panel(a, 10, 17, 16, 16, phase + 1, false);
+    panel(a, 31, 18, 20, 21, phase, false);
   }
   return a;
 }

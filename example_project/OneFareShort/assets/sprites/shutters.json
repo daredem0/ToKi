@@ -1,0 +1,80 @@
+{
+  "sheet_type": "objects",
+  "image": "shutters.png",
+  "tile_size": [
+    16,
+    16
+  ],
+  "objects": {
+    "votive": {
+      "position": [
+        0,
+        0
+      ],
+      "size_tiles": [
+        1,
+        1
+      ]
+    },
+    "open": {
+      "position": [
+        0,
+        1
+      ],
+      "size_tiles": [
+        2,
+        2
+      ]
+    },
+    "shut": {
+      "position": [
+        0,
+        3
+      ],
+      "size_tiles": [
+        2,
+        2
+      ]
+    },
+    "rung": {
+      "position": [
+        0,
+        5
+      ],
+      "size_tiles": [
+        2,
+        2
+      ]
+    },
+    "gate": {
+      "position": [
+        0,
+        7
+      ],
+      "size_tiles": [
+        5,
+        3
+      ]
+    },
+    "token": {
+      "position": [
+        0,
+        10
+      ],
+      "size_tiles": [
+        1,
+        1
+      ]
+    },
+    "danger": {
+      "position": [
+        0,
+        11
+      ],
+      "size_tiles": [
+        3,
+        7
+      ]
+    }
+  }
+}

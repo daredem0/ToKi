@@ -85,6 +85,28 @@
           "tile": "both"
         },
         "visible_if": "flags.sleeve_found && flags.boat_found"
+      },
+      {
+        "id": "memory_token",
+        "title": "Memories",
+        "layout": {
+          "offset": [
+            104,
+            170
+          ],
+          "size": [
+            16,
+            16
+          ],
+          "margin": {},
+          "padding": {}
+        },
+        "kind": {
+          "kind": "image",
+          "atlas": "wages",
+          "tile": "token"
+        },
+        "visible_if": "flags.token_found"
       }
     ]
   }

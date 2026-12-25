@@ -1,0 +1,16 @@
+{
+  "id": "register",
+  "title": "The Sunken Nave",
+  "entry_node_id": "line0",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "line0",
+      "speaker_name": "The parish register",
+      "body": "At the passing of a neighbour, carry an empty seat across.",
+      "kind": "end",
+      "outcome_id": "done"
+    }
+  ]
+}

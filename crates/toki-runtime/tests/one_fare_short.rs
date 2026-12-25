@@ -76,7 +76,7 @@ impl Crossing {
     }
 
     fn walk_to(&mut self, x: i32, y: i32) {
-        for _ in 0..180 {
+        for _ in 0..1500 {
             let key = if self.x() < x - 1 {
                 KeyD
             } else if self.x() > x + 1 {
@@ -308,7 +308,7 @@ fn two_oar_strikes_clear_the_road_and_carry_the_charge_into_the_hall() {
     assert!(c.is_set("hood_down"));
     assert!(c.is_set("resonance_ready"));
     c.step(&[KeyW], 140);
-    assert_eq!(c.game.active_scene_name(), Some("02_WashHouse"));
+    assert_eq!(c.game.active_scene_name(), Some("02_Streets"));
     c.step(&[], 2);
     assert!(c.is_set("resonance_ready"));
     assert!(c.is_set("quay_raised"));
@@ -323,7 +323,7 @@ fn take_the_east_lane_without_attacking() {
     c.step(&[KeyW], 55);
     c.step(&[KeyA], 12);
     c.step(&[KeyW], 69);
-    assert_eq!(c.game.active_scene_name(), Some("02_WashHouse"));
+    assert_eq!(c.game.active_scene_name(), Some("02_Streets"));
     assert!(!c.is_set("hood_down"));
 }
 #[test]
@@ -552,7 +552,7 @@ fn hit_backstep_and_hit_again_without_turning_or_waiting_for_windup() {
 fn strike_from_pulse_range_and_counter_on_landing_without_losing_a_heart() {
     let mut c = Crossing::new();
     c.ring_quay();
-    for _ in 0..180 {
+    for _ in 0..1500 {
         if c.is_set("pulse_in_reach") {
             break;
         }
@@ -626,3 +626,15 @@ mod grove;
 
 #[path = "one_fare_short/harbour.rs"]
 mod harbour;
+
+#[path = "one_fare_short/streets.rs"]
+mod streets;
+
+#[path = "one_fare_short/pit.rs"]
+mod pit;
+
+#[path = "one_fare_short/home.rs"]
+mod home;
+
+#[path = "one_fare_short/voyage.rs"]
+mod voyage;

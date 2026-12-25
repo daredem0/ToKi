@@ -1,22 +1,62 @@
 use super::*;
 pub(super) const GROVE: &str = "03b_Grove";
-const MOON: i32 = 436;
-const FISH: i32 = 508;
-const REED: i32 = 580;
+const REED: i32 = 63;
+const MOON: i32 = 67;
+const FISH: i32 = 71;
 const STREAM: [i32; 4] = [REED, MOON, REED, FISH];
 
 impl Crossing {
+    // Reuse the court for isolated input and persistence checks. The crossing test
+    // and high path test both walk all the way here from the spring.
+    fn at_grove_bells() -> Self {
+        let mut c = Self::start(GROVE);
+        let kit = c
+            .game
+            .game_state
+            .world_mut()
+            .entity_manager_mut()
+            .get_player_mut()
+            .unwrap();
+        kit.position.x = MOON * 16 - 8;
+        kit.position.y = 32 * 16 - 8;
+        c.step(&[], 3);
+        c
+    }
+
     fn reach_grove_bells(&mut self) {
         assert_eq!(self.game.active_scene_name(), Some(GROVE));
-        self.walk_to(64, 160);
-        self.walk_to(296, 160);
-        self.walk_to(FISH, 160);
+        for (x, y) in [
+            (29, 31),
+            (38, 31),
+            (44, 22),
+            (50, 22),
+            (58, 26),
+            (61, 32),
+            (67, 32),
+        ] {
+            self.tile(x, y);
+        }
     }
     fn grove_note(&mut self, x: i32) {
-        self.walk_to(x, 140);
+        self.tile(x, 32);
         self.step(&[KeyE], 1);
-        self.step(&[], 3);
-        self.walk_to(x, 160);
+        self.step(&[], 28);
+    }
+    fn remember_gutter(&mut self) {
+        self.step(&[KeyD], 190);
+        assert!(self.dialogs.is_open());
+        assert_eq!(self.conversations.last().unwrap(), "gutter");
+        assert!(!self.is_set("gutter_seen"));
+        for _ in 0..3 {
+            self.finish_line();
+        }
+        assert!(self.is_set("gutter_seen"));
+        assert!(!self.dialogs.is_open());
+    }
+    fn climb_to_pit(&mut self) {
+        self.tile(88, 14);
+        self.step(&[KeyD], 95);
+        assert_eq!(self.game.active_scene_name(), Some("04_Pit"));
     }
     pub(super) fn cross_grove(&mut self) {
         let hearts = self.hp();
@@ -28,24 +68,25 @@ impl Crossing {
         }
         self.step(&[], 60);
         assert!(self.is_set("roots_raised"));
+        self.remember_gutter();
         assert_eq!(self.hp(), hearts);
         assert_eq!(self.is_set("resonance_ready"), charge);
-        self.step(&[KeyD], 162);
-        assert_eq!(self.game.active_scene_name(), Some("02_Landing"));
+        self.climb_to_pit();
     }
 }
+
 #[test]
 fn the_stream_has_a_repeat_and_the_roots_cannot_be_skipped() {
     let mut c = Crossing::start(GROVE);
     assert_eq!(c.number("fares"), 2);
     c.reach_grove_bells();
-    c.step(&[KeyD], 88);
+    c.step(&[KeyD], 120);
     c.step(&[KeyA, Space], 1);
     c.step(&[], 20);
-    assert!(c.x() < 624);
+    assert!(c.x() < 1200);
     assert_eq!(c.number("grove_step"), 0);
     assert!(!c.is_set("roots_raised"));
-    c.walk_to(REED, 140);
+    c.tile(REED, 32);
     c.step(&[KeyE], 76);
     assert_eq!(c.number("grove_step"), 1);
     assert_eq!(c.sounds.iter().filter(|s| *s == "reed").count(), 1);
@@ -57,10 +98,75 @@ fn the_stream_has_a_repeat_and_the_roots_cannot_be_skipped() {
     for id in 34..38 {
         assert!(!c.active(id));
     }
-    c.walk_to(300, 160);
-    c.walk_to(64, 160);
+    c.tile(61, 26);
+    c.tile(58, 22);
+    c.tile(44, 31);
+    c.tile(9, 30);
     c.cross_grove();
 }
+
+#[test]
+fn the_cave_overlook_returns_to_the_shrine_and_camp_in_either_direction() {
+    let mut c = Crossing::start(GROVE);
+    assert_eq!((c.x(), c.y()), (152, 488));
+    for (x, y) in [(7, 22), (19, 24), (17, 10), (47, 9)] {
+        c.tile(x, y);
+    }
+    c.step(&[KeyE], 1);
+    assert_eq!(c.conversations, ["grove_shrine"]);
+    c.finish_line();
+    assert!(c.is_set("shrine_seen"));
+    c.tile(47, 22);
+    c.tile(58, 13);
+    c.tile(65, 10);
+    c.step(&[KeyE], 1);
+    c.finish_line();
+    assert_eq!(c.conversations, ["grove_shrine", "dry_coat"]);
+    assert!(c.is_set("camp_seen"));
+    c.tile(73, 32);
+    c.grove_note(REED);
+    assert_eq!(c.number("grove_step"), 1);
+    c.tile(61, 26);
+    c.tile(58, 22);
+    c.tile(47, 10);
+    c.tile(17, 22);
+    c.tile(7, 30);
+    c.tile(4, 30);
+    c.step(&[KeyE], 1);
+    assert_eq!(c.game.active_scene_name(), Some("03_Nave"));
+    assert_eq!(c.number("grove_step"), 0);
+}
+
+#[test]
+fn the_return_stays_open_and_quiet_while_the_gutter_remembers() {
+    let mut c = Crossing::at_grove_bells();
+    for x in STREAM {
+        c.grove_note(x);
+    }
+    c.step(&[], 60);
+    c.remember_gutter();
+    assert!(c.number("grove_rings") > 0);
+    c.step(&[], 95);
+    assert_eq!(c.number("grove_rings"), 0);
+    SceneSystem::transition(&mut c.game.game_state, GROVE, "east").unwrap();
+    c.sounds.clear();
+    c.step(&[], 5);
+    assert_eq!((c.x(), c.y()), (1416, 232));
+    assert!(c.is_set("roots_raised"));
+    assert!((70..74).all(|id| c.active(id)));
+    assert!((34..38).all(|id| c.active(id)));
+    assert!(!c.active(20));
+    c.tile(88, 32);
+    c.tile(85, 32);
+    c.step(&[KeyE], 1);
+    assert_eq!(c.conversations, ["gutter", "still_here"]);
+    c.finish_line();
+    c.tile(67, 32);
+    assert!(c.sounds.is_empty(), "{:?}", c.sounds);
+    c.grove_note(REED);
+    assert_eq!(c.number("grove_step"), 4);
+}
+
 #[test]
 fn the_shower_passes_once_and_the_stone_hint_does_not_ring_a_bell() {
     let mut c = Crossing::start(GROVE);
@@ -70,14 +176,14 @@ fn the_shower_passes_once_and_the_stone_hint_does_not_ring_a_bell() {
     assert_eq!(c.conversations, ["spring"]);
     c.finish_line();
     c.finish_line();
-    c.walk_to(64, 160);
-    c.walk_to(284, 160);
+    c.tile(9, 30);
+    c.tile(29, 30);
     assert!(c.is_set("shower_seen"));
     assert!(c.number("shower") > 0);
     c.step(&[], 520);
     assert_eq!(c.number("shower"), 0);
-    c.walk_to(64, 160);
-    c.walk_to(284, 160);
+    c.tile(9, 30);
+    c.tile(29, 30);
     assert_eq!(c.number("shower"), 0);
     assert_eq!(c.number("grove_step"), 0);
 }
@@ -93,8 +199,7 @@ fn reload_grove(c: &mut Crossing) -> Crossing {
 
 #[test]
 fn a_saved_grove_phrase_resumes_after_the_repeated_glyph() {
-    let mut c = Crossing::start(GROVE);
-    c.reach_grove_bells();
+    let mut c = Crossing::at_grove_bells();
     for x in [REED, MOON, REED] {
         c.grove_note(x);
     }
@@ -133,10 +238,10 @@ fn rain(c: &Crossing) -> u8 {
 #[test]
 fn the_sunshower_fades_in_and_out_with_the_rain_loop() {
     let mut c = Crossing::start(GROVE);
-    c.walk_to(64, 160);
-    c.walk_to(201, 160);
+    c.tile(9, 30);
+    c.tile(24, 30);
     assert_eq!(rain(&c), 0);
-    c.walk_to(251, 160);
+    c.tile(27, 30);
     let first_drops = rain(&c);
     assert!(first_drops > 0);
     c.step(&[], 84);
@@ -150,13 +255,13 @@ fn the_sunshower_fades_in_and_out_with_the_rain_loop() {
 
 #[test]
 fn each_wrong_note_empties_every_socket_without_a_free_first_note() {
+    let mut c = Crossing::at_grove_bells();
     for index in 0..STREAM.len() {
         for x in [MOON, FISH, REED] {
             if x == STREAM[index] {
                 continue;
             }
-            let mut c = Crossing::start(GROVE);
-            c.reach_grove_bells();
+
             for &note in &STREAM[..index] {
                 c.grove_note(note);
             }
@@ -172,8 +277,7 @@ fn each_wrong_note_empties_every_socket_without_a_free_first_note() {
 
 #[test]
 fn reloading_a_raised_bridge_keeps_it_passable_without_repeating_the_celebration() {
-    let mut c = Crossing::start(GROVE);
-    c.reach_grove_bells();
+    let mut c = Crossing::at_grove_bells();
     for x in STREAM {
         c.grove_note(x);
     }
@@ -188,6 +292,6 @@ fn reloading_a_raised_bridge_keeps_it_passable_without_repeating_the_celebration
         .sounds
         .iter()
         .any(|s| matches!(s.as_str(), "rise" | "glass")));
-    restored.step(&[KeyD], 162);
-    assert_eq!(restored.game.active_scene_name(), Some("02_Landing"));
+    restored.remember_gutter();
+    restored.climb_to_pit();
 }

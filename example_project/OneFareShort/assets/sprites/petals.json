@@ -5,19 +5,9 @@
     32
   ],
   "tiles": {
-    "east_81_0": {
-      "position": [
-        0,
-        0
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
     "east_81_1": {
       "position": [
-        1,
+        0,
         0
       ],
       "properties": {
@@ -27,7 +17,7 @@
     },
     "east_81_2": {
       "position": [
-        2,
+        1,
         0
       ],
       "properties": {
@@ -37,7 +27,7 @@
     },
     "east_81_3": {
       "position": [
-        3,
+        2,
         0
       ],
       "properties": {
@@ -47,7 +37,7 @@
     },
     "east_81_4": {
       "position": [
-        4,
+        3,
         0
       ],
       "properties": {
@@ -57,7 +47,7 @@
     },
     "east_81_5": {
       "position": [
-        5,
+        4,
         0
       ],
       "properties": {
@@ -67,7 +57,7 @@
     },
     "east_81_6": {
       "position": [
-        6,
+        5,
         0
       ],
       "properties": {
@@ -77,6 +67,16 @@
     },
     "east_81_7": {
       "position": [
+        6,
+        0
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_81_0": {
+      "position": [
         7,
         0
       ],
@@ -85,39 +85,9 @@
         "trigger": false
       }
     },
-    "east_82_7": {
-      "position": [
-        0,
-        1
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "east_82_0": {
-      "position": [
-        1,
-        1
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "east_82_1": {
-      "position": [
-        2,
-        1
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
     "east_82_2": {
       "position": [
-        3,
+        0,
         1
       ],
       "properties": {
@@ -127,7 +97,7 @@
     },
     "east_82_3": {
       "position": [
-        4,
+        1,
         1
       ],
       "properties": {
@@ -137,7 +107,7 @@
     },
     "east_82_4": {
       "position": [
-        5,
+        2,
         1
       ],
       "properties": {
@@ -147,7 +117,7 @@
     },
     "east_82_5": {
       "position": [
-        6,
+        3,
         1
       ],
       "properties": {
@@ -157,6 +127,36 @@
     },
     "east_82_6": {
       "position": [
+        4,
+        1
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_82_7": {
+      "position": [
+        5,
+        1
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_82_0": {
+      "position": [
+        6,
+        1
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_82_1": {
+      "position": [
         7,
         1
       ],
@@ -165,59 +165,9 @@
         "trigger": false
       }
     },
-    "east_83_6": {
-      "position": [
-        0,
-        2
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "east_83_7": {
-      "position": [
-        1,
-        2
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "east_83_0": {
-      "position": [
-        2,
-        2
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "east_83_1": {
-      "position": [
-        3,
-        2
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "east_83_2": {
-      "position": [
-        4,
-        2
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
     "east_83_3": {
       "position": [
-        5,
+        0,
         2
       ],
       "properties": {
@@ -227,7 +177,7 @@
     },
     "east_83_4": {
       "position": [
-        6,
+        1,
         2
       ],
       "properties": {
@@ -237,6 +187,56 @@
     },
     "east_83_5": {
       "position": [
+        2,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_83_6": {
+      "position": [
+        3,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_83_7": {
+      "position": [
+        4,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_83_0": {
+      "position": [
+        5,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_83_1": {
+      "position": [
+        6,
+        2
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_83_2": {
+      "position": [
         7,
         2
       ],
@@ -245,9 +245,19 @@
         "trigger": false
       }
     },
-    "east_84_5": {
+    "east_84_4": {
       "position": [
         0,
+        3
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_84_5": {
+      "position": [
+        1,
         3
       ],
       "properties": {
@@ -257,7 +267,7 @@
     },
     "east_84_6": {
       "position": [
-        1,
+        2,
         3
       ],
       "properties": {
@@ -267,7 +277,7 @@
     },
     "east_84_7": {
       "position": [
-        2,
+        3,
         3
       ],
       "properties": {
@@ -277,7 +287,7 @@
     },
     "east_84_0": {
       "position": [
-        3,
+        4,
         3
       ],
       "properties": {
@@ -287,7 +297,7 @@
     },
     "east_84_1": {
       "position": [
-        4,
+        5,
         3
       ],
       "properties": {
@@ -297,7 +307,7 @@
     },
     "east_84_2": {
       "position": [
-        5,
+        6,
         3
       ],
       "properties": {
@@ -307,16 +317,6 @@
     },
     "east_84_3": {
       "position": [
-        6,
-        3
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "east_84_4": {
-      "position": [
         7,
         3
       ],
@@ -325,19 +325,9 @@
         "trigger": false
       }
     },
-    "east_85_4": {
-      "position": [
-        0,
-        4
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
     "east_85_5": {
       "position": [
-        1,
+        0,
         4
       ],
       "properties": {
@@ -347,7 +337,7 @@
     },
     "east_85_6": {
       "position": [
-        2,
+        1,
         4
       ],
       "properties": {
@@ -357,7 +347,7 @@
     },
     "east_85_7": {
       "position": [
-        3,
+        2,
         4
       ],
       "properties": {
@@ -367,7 +357,7 @@
     },
     "east_85_0": {
       "position": [
-        4,
+        3,
         4
       ],
       "properties": {
@@ -377,7 +367,7 @@
     },
     "east_85_1": {
       "position": [
-        5,
+        4,
         4
       ],
       "properties": {
@@ -387,7 +377,7 @@
     },
     "east_85_2": {
       "position": [
-        6,
+        5,
         4
       ],
       "properties": {
@@ -397,6 +387,16 @@
     },
     "east_85_3": {
       "position": [
+        6,
+        4
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_85_4": {
+      "position": [
         7,
         4
       ],
@@ -405,39 +405,9 @@
         "trigger": false
       }
     },
-    "east_86_3": {
-      "position": [
-        0,
-        5
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "east_86_4": {
-      "position": [
-        1,
-        5
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "east_86_5": {
-      "position": [
-        2,
-        5
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
     "east_86_6": {
       "position": [
-        3,
+        0,
         5
       ],
       "properties": {
@@ -447,7 +417,7 @@
     },
     "east_86_7": {
       "position": [
-        4,
+        1,
         5
       ],
       "properties": {
@@ -457,7 +427,7 @@
     },
     "east_86_0": {
       "position": [
-        5,
+        2,
         5
       ],
       "properties": {
@@ -467,7 +437,7 @@
     },
     "east_86_1": {
       "position": [
-        6,
+        3,
         5
       ],
       "properties": {
@@ -477,6 +447,36 @@
     },
     "east_86_2": {
       "position": [
+        4,
+        5
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_86_3": {
+      "position": [
+        5,
+        5
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_86_4": {
+      "position": [
+        6,
+        5
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_86_5": {
+      "position": [
         7,
         5
       ],
@@ -485,59 +485,9 @@
         "trigger": false
       }
     },
-    "west_87_2": {
-      "position": [
-        0,
-        6
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "west_87_3": {
-      "position": [
-        1,
-        6
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "west_87_4": {
-      "position": [
-        2,
-        6
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "west_87_5": {
-      "position": [
-        3,
-        6
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "west_87_6": {
-      "position": [
-        4,
-        6
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
     "west_87_7": {
       "position": [
-        5,
+        0,
         6
       ],
       "properties": {
@@ -547,7 +497,7 @@
     },
     "west_87_0": {
       "position": [
-        6,
+        1,
         6
       ],
       "properties": {
@@ -557,6 +507,56 @@
     },
     "west_87_1": {
       "position": [
+        2,
+        6
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_87_2": {
+      "position": [
+        3,
+        6
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_87_3": {
+      "position": [
+        4,
+        6
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_87_4": {
+      "position": [
+        5,
+        6
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_87_5": {
+      "position": [
+        6,
+        6
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_87_6": {
+      "position": [
         7,
         6
       ],
@@ -565,9 +565,19 @@
         "trigger": false
       }
     },
-    "west_88_1": {
+    "west_88_0": {
       "position": [
         0,
+        7
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_88_1": {
+      "position": [
+        1,
         7
       ],
       "properties": {
@@ -577,7 +587,7 @@
     },
     "west_88_2": {
       "position": [
-        1,
+        2,
         7
       ],
       "properties": {
@@ -587,7 +597,7 @@
     },
     "west_88_3": {
       "position": [
-        2,
+        3,
         7
       ],
       "properties": {
@@ -597,7 +607,7 @@
     },
     "west_88_4": {
       "position": [
-        3,
+        4,
         7
       ],
       "properties": {
@@ -607,7 +617,7 @@
     },
     "west_88_5": {
       "position": [
-        4,
+        5,
         7
       ],
       "properties": {
@@ -617,7 +627,7 @@
     },
     "west_88_6": {
       "position": [
-        5,
+        6,
         7
       ],
       "properties": {
@@ -627,16 +637,6 @@
     },
     "west_88_7": {
       "position": [
-        6,
-        7
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "west_88_0": {
-      "position": [
         7,
         7
       ],
@@ -645,19 +645,9 @@
         "trigger": false
       }
     },
-    "west_89_0": {
-      "position": [
-        0,
-        8
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
     "west_89_1": {
       "position": [
-        1,
+        0,
         8
       ],
       "properties": {
@@ -667,7 +657,7 @@
     },
     "west_89_2": {
       "position": [
-        2,
+        1,
         8
       ],
       "properties": {
@@ -677,7 +667,7 @@
     },
     "west_89_3": {
       "position": [
-        3,
+        2,
         8
       ],
       "properties": {
@@ -687,7 +677,7 @@
     },
     "west_89_4": {
       "position": [
-        4,
+        3,
         8
       ],
       "properties": {
@@ -697,7 +687,7 @@
     },
     "west_89_5": {
       "position": [
-        5,
+        4,
         8
       ],
       "properties": {
@@ -707,7 +697,7 @@
     },
     "west_89_6": {
       "position": [
-        6,
+        5,
         8
       ],
       "properties": {
@@ -717,6 +707,16 @@
     },
     "west_89_7": {
       "position": [
+        6,
+        8
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_89_0": {
+      "position": [
         7,
         8
       ],
@@ -725,69 +725,9 @@
         "trigger": false
       }
     },
-    "eddy_110_0": {
-      "position": [
-        0,
-        9
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "eddy_110_1": {
-      "position": [
-        1,
-        9
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "eddy_110_2": {
-      "position": [
-        2,
-        9
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "eddy_110_3": {
-      "position": [
-        3,
-        9
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "eddy_110_4": {
-      "position": [
-        4,
-        9
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "eddy_110_5": {
-      "position": [
-        5,
-        9
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
     "eddy_110_6": {
       "position": [
-        6,
+        0,
         9
       ],
       "properties": {
@@ -797,6 +737,66 @@
     },
     "eddy_110_7": {
       "position": [
+        1,
+        9
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_110_0": {
+      "position": [
+        2,
+        9
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_110_1": {
+      "position": [
+        3,
+        9
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_110_2": {
+      "position": [
+        4,
+        9
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_110_3": {
+      "position": [
+        5,
+        9
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_110_4": {
+      "position": [
+        6,
+        9
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_110_5": {
+      "position": [
         7,
         9
       ],
@@ -805,49 +805,9 @@
         "trigger": false
       }
     },
-    "eddy_111_3": {
-      "position": [
-        0,
-        10
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "eddy_111_4": {
-      "position": [
-        1,
-        10
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "eddy_111_5": {
-      "position": [
-        2,
-        10
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "eddy_111_6": {
-      "position": [
-        3,
-        10
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
     "eddy_111_7": {
       "position": [
-        4,
+        0,
         10
       ],
       "properties": {
@@ -857,7 +817,7 @@
     },
     "eddy_111_0": {
       "position": [
-        5,
+        1,
         10
       ],
       "properties": {
@@ -867,7 +827,7 @@
     },
     "eddy_111_1": {
       "position": [
-        6,
+        2,
         10
       ],
       "properties": {
@@ -877,6 +837,46 @@
     },
     "eddy_111_2": {
       "position": [
+        3,
+        10
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_111_3": {
+      "position": [
+        4,
+        10
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_111_4": {
+      "position": [
+        5,
+        10
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_111_5": {
+      "position": [
+        6,
+        10
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_111_6": {
+      "position": [
         7,
         10
       ],
@@ -885,7 +885,7 @@
         "trigger": false
       }
     },
-    "eddy_112_6": {
+    "eddy_112_0": {
       "position": [
         0,
         11
@@ -895,7 +895,7 @@
         "trigger": false
       }
     },
-    "eddy_112_7": {
+    "eddy_112_1": {
       "position": [
         1,
         11
@@ -905,7 +905,7 @@
         "trigger": false
       }
     },
-    "eddy_112_0": {
+    "eddy_112_2": {
       "position": [
         2,
         11
@@ -915,7 +915,7 @@
         "trigger": false
       }
     },
-    "eddy_112_1": {
+    "eddy_112_3": {
       "position": [
         3,
         11
@@ -925,7 +925,7 @@
         "trigger": false
       }
     },
-    "eddy_112_2": {
+    "eddy_112_4": {
       "position": [
         4,
         11
@@ -935,7 +935,7 @@
         "trigger": false
       }
     },
-    "eddy_112_3": {
+    "eddy_112_5": {
       "position": [
         5,
         11
@@ -945,7 +945,7 @@
         "trigger": false
       }
     },
-    "eddy_112_4": {
+    "eddy_112_6": {
       "position": [
         6,
         11
@@ -955,7 +955,7 @@
         "trigger": false
       }
     },
-    "eddy_112_5": {
+    "eddy_112_7": {
       "position": [
         7,
         11
@@ -1045,69 +1045,9 @@
         "trigger": false
       }
     },
-    "eddy_114_4": {
-      "position": [
-        0,
-        13
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "eddy_114_5": {
-      "position": [
-        1,
-        13
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "eddy_114_6": {
-      "position": [
-        2,
-        13
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "eddy_114_7": {
-      "position": [
-        3,
-        13
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "eddy_114_0": {
-      "position": [
-        4,
-        13
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "eddy_114_1": {
-      "position": [
-        5,
-        13
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
     "eddy_114_2": {
       "position": [
-        6,
+        0,
         13
       ],
       "properties": {
@@ -1117,6 +1057,66 @@
     },
     "eddy_114_3": {
       "position": [
+        1,
+        13
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_114_4": {
+      "position": [
+        2,
+        13
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_114_5": {
+      "position": [
+        3,
+        13
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_114_6": {
+      "position": [
+        4,
+        13
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_114_7": {
+      "position": [
+        5,
+        13
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_114_0": {
+      "position": [
+        6,
+        13
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_114_1": {
+      "position": [
         7,
         13
       ],
@@ -1125,49 +1125,9 @@
         "trigger": false
       }
     },
-    "eddy_115_7": {
-      "position": [
-        0,
-        14
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "eddy_115_0": {
-      "position": [
-        1,
-        14
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "eddy_115_1": {
-      "position": [
-        2,
-        14
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
-    "eddy_115_2": {
-      "position": [
-        3,
-        14
-      ],
-      "properties": {
-        "solid": false,
-        "trigger": false
-      }
-    },
     "eddy_115_3": {
       "position": [
-        4,
+        0,
         14
       ],
       "properties": {
@@ -1177,7 +1137,7 @@
     },
     "eddy_115_4": {
       "position": [
-        5,
+        1,
         14
       ],
       "properties": {
@@ -1187,7 +1147,7 @@
     },
     "eddy_115_5": {
       "position": [
-        6,
+        2,
         14
       ],
       "properties": {
@@ -1197,6 +1157,46 @@
     },
     "eddy_115_6": {
       "position": [
+        3,
+        14
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_115_7": {
+      "position": [
+        4,
+        14
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_115_0": {
+      "position": [
+        5,
+        14
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_115_1": {
+      "position": [
+        6,
+        14
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_115_2": {
+      "position": [
         7,
         14
       ],
@@ -1205,7 +1205,7 @@
         "trigger": false
       }
     },
-    "eddy_116_2": {
+    "eddy_116_4": {
       "position": [
         0,
         15
@@ -1215,7 +1215,7 @@
         "trigger": false
       }
     },
-    "eddy_116_3": {
+    "eddy_116_5": {
       "position": [
         1,
         15
@@ -1225,7 +1225,7 @@
         "trigger": false
       }
     },
-    "eddy_116_4": {
+    "eddy_116_6": {
       "position": [
         2,
         15
@@ -1235,7 +1235,7 @@
         "trigger": false
       }
     },
-    "eddy_116_5": {
+    "eddy_116_7": {
       "position": [
         3,
         15
@@ -1245,7 +1245,7 @@
         "trigger": false
       }
     },
-    "eddy_116_6": {
+    "eddy_116_0": {
       "position": [
         4,
         15
@@ -1255,7 +1255,7 @@
         "trigger": false
       }
     },
-    "eddy_116_7": {
+    "eddy_116_1": {
       "position": [
         5,
         15
@@ -1265,7 +1265,7 @@
         "trigger": false
       }
     },
-    "eddy_116_0": {
+    "eddy_116_2": {
       "position": [
         6,
         15
@@ -1275,10 +1275,1850 @@
         "trigger": false
       }
     },
-    "eddy_116_1": {
+    "eddy_116_3": {
       "position": [
         7,
         15
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_167_7": {
+      "position": [
+        0,
+        16
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_167_0": {
+      "position": [
+        1,
+        16
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_167_1": {
+      "position": [
+        2,
+        16
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_167_2": {
+      "position": [
+        3,
+        16
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_167_3": {
+      "position": [
+        4,
+        16
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_167_4": {
+      "position": [
+        5,
+        16
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_167_5": {
+      "position": [
+        6,
+        16
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_167_6": {
+      "position": [
+        7,
+        16
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_168_0": {
+      "position": [
+        0,
+        17
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_168_1": {
+      "position": [
+        1,
+        17
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_168_2": {
+      "position": [
+        2,
+        17
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_168_3": {
+      "position": [
+        3,
+        17
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_168_4": {
+      "position": [
+        4,
+        17
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_168_5": {
+      "position": [
+        5,
+        17
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_168_6": {
+      "position": [
+        6,
+        17
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_168_7": {
+      "position": [
+        7,
+        17
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_169_1": {
+      "position": [
+        0,
+        18
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_169_2": {
+      "position": [
+        1,
+        18
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_169_3": {
+      "position": [
+        2,
+        18
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_169_4": {
+      "position": [
+        3,
+        18
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_169_5": {
+      "position": [
+        4,
+        18
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_169_6": {
+      "position": [
+        5,
+        18
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_169_7": {
+      "position": [
+        6,
+        18
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_169_0": {
+      "position": [
+        7,
+        18
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_170_2": {
+      "position": [
+        0,
+        19
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_170_3": {
+      "position": [
+        1,
+        19
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_170_4": {
+      "position": [
+        2,
+        19
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_170_5": {
+      "position": [
+        3,
+        19
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_170_6": {
+      "position": [
+        4,
+        19
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_170_7": {
+      "position": [
+        5,
+        19
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_170_0": {
+      "position": [
+        6,
+        19
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_170_1": {
+      "position": [
+        7,
+        19
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_171_3": {
+      "position": [
+        0,
+        20
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_171_4": {
+      "position": [
+        1,
+        20
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_171_5": {
+      "position": [
+        2,
+        20
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_171_6": {
+      "position": [
+        3,
+        20
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_171_7": {
+      "position": [
+        4,
+        20
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_171_0": {
+      "position": [
+        5,
+        20
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_171_1": {
+      "position": [
+        6,
+        20
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_171_2": {
+      "position": [
+        7,
+        20
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_172_4": {
+      "position": [
+        0,
+        21
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_172_5": {
+      "position": [
+        1,
+        21
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_172_6": {
+      "position": [
+        2,
+        21
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_172_7": {
+      "position": [
+        3,
+        21
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_172_0": {
+      "position": [
+        4,
+        21
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_172_1": {
+      "position": [
+        5,
+        21
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_172_2": {
+      "position": [
+        6,
+        21
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_172_3": {
+      "position": [
+        7,
+        21
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_173_5": {
+      "position": [
+        0,
+        22
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_173_6": {
+      "position": [
+        1,
+        22
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_173_7": {
+      "position": [
+        2,
+        22
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_173_0": {
+      "position": [
+        3,
+        22
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_173_1": {
+      "position": [
+        4,
+        22
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_173_2": {
+      "position": [
+        5,
+        22
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_173_3": {
+      "position": [
+        6,
+        22
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_173_4": {
+      "position": [
+        7,
+        22
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_174_6": {
+      "position": [
+        0,
+        23
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_174_7": {
+      "position": [
+        1,
+        23
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_174_0": {
+      "position": [
+        2,
+        23
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_174_1": {
+      "position": [
+        3,
+        23
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_174_2": {
+      "position": [
+        4,
+        23
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_174_3": {
+      "position": [
+        5,
+        23
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_174_4": {
+      "position": [
+        6,
+        23
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_174_5": {
+      "position": [
+        7,
+        23
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_175_7": {
+      "position": [
+        0,
+        24
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_175_0": {
+      "position": [
+        1,
+        24
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_175_1": {
+      "position": [
+        2,
+        24
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_175_2": {
+      "position": [
+        3,
+        24
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_175_3": {
+      "position": [
+        4,
+        24
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_175_4": {
+      "position": [
+        5,
+        24
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_175_5": {
+      "position": [
+        6,
+        24
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_175_6": {
+      "position": [
+        7,
+        24
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_176_0": {
+      "position": [
+        0,
+        25
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_176_1": {
+      "position": [
+        1,
+        25
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_176_2": {
+      "position": [
+        2,
+        25
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_176_3": {
+      "position": [
+        3,
+        25
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_176_4": {
+      "position": [
+        4,
+        25
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_176_5": {
+      "position": [
+        5,
+        25
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_176_6": {
+      "position": [
+        6,
+        25
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_176_7": {
+      "position": [
+        7,
+        25
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_177_1": {
+      "position": [
+        0,
+        26
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_177_2": {
+      "position": [
+        1,
+        26
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_177_3": {
+      "position": [
+        2,
+        26
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_177_4": {
+      "position": [
+        3,
+        26
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_177_5": {
+      "position": [
+        4,
+        26
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_177_6": {
+      "position": [
+        5,
+        26
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_177_7": {
+      "position": [
+        6,
+        26
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_177_0": {
+      "position": [
+        7,
+        26
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_178_2": {
+      "position": [
+        0,
+        27
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_178_3": {
+      "position": [
+        1,
+        27
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_178_4": {
+      "position": [
+        2,
+        27
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_178_5": {
+      "position": [
+        3,
+        27
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_178_6": {
+      "position": [
+        4,
+        27
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_178_7": {
+      "position": [
+        5,
+        27
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_178_0": {
+      "position": [
+        6,
+        27
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_178_1": {
+      "position": [
+        7,
+        27
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_179_3": {
+      "position": [
+        0,
+        28
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_179_4": {
+      "position": [
+        1,
+        28
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_179_5": {
+      "position": [
+        2,
+        28
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_179_6": {
+      "position": [
+        3,
+        28
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_179_7": {
+      "position": [
+        4,
+        28
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_179_0": {
+      "position": [
+        5,
+        28
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_179_1": {
+      "position": [
+        6,
+        28
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "eddy_179_2": {
+      "position": [
+        7,
+        28
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_140_4": {
+      "position": [
+        0,
+        29
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_140_5": {
+      "position": [
+        1,
+        29
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_140_6": {
+      "position": [
+        2,
+        29
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_140_7": {
+      "position": [
+        3,
+        29
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_140_0": {
+      "position": [
+        4,
+        29
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_140_1": {
+      "position": [
+        5,
+        29
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_140_2": {
+      "position": [
+        6,
+        29
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_140_3": {
+      "position": [
+        7,
+        29
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_141_5": {
+      "position": [
+        0,
+        30
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_141_6": {
+      "position": [
+        1,
+        30
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_141_7": {
+      "position": [
+        2,
+        30
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_141_0": {
+      "position": [
+        3,
+        30
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_141_1": {
+      "position": [
+        4,
+        30
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_141_2": {
+      "position": [
+        5,
+        30
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_141_3": {
+      "position": [
+        6,
+        30
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_141_4": {
+      "position": [
+        7,
+        30
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_142_6": {
+      "position": [
+        0,
+        31
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_142_7": {
+      "position": [
+        1,
+        31
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_142_0": {
+      "position": [
+        2,
+        31
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_142_1": {
+      "position": [
+        3,
+        31
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_142_2": {
+      "position": [
+        4,
+        31
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_142_3": {
+      "position": [
+        5,
+        31
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_142_4": {
+      "position": [
+        6,
+        31
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_142_5": {
+      "position": [
+        7,
+        31
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_143_7": {
+      "position": [
+        0,
+        32
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_143_0": {
+      "position": [
+        1,
+        32
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_143_1": {
+      "position": [
+        2,
+        32
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_143_2": {
+      "position": [
+        3,
+        32
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_143_3": {
+      "position": [
+        4,
+        32
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_143_4": {
+      "position": [
+        5,
+        32
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_143_5": {
+      "position": [
+        6,
+        32
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_143_6": {
+      "position": [
+        7,
+        32
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_144_0": {
+      "position": [
+        0,
+        33
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_144_1": {
+      "position": [
+        1,
+        33
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_144_2": {
+      "position": [
+        2,
+        33
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_144_3": {
+      "position": [
+        3,
+        33
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_144_4": {
+      "position": [
+        4,
+        33
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_144_5": {
+      "position": [
+        5,
+        33
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_144_6": {
+      "position": [
+        6,
+        33
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_144_7": {
+      "position": [
+        7,
+        33
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_145_1": {
+      "position": [
+        0,
+        34
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_145_2": {
+      "position": [
+        1,
+        34
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_145_3": {
+      "position": [
+        2,
+        34
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_145_4": {
+      "position": [
+        3,
+        34
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_145_5": {
+      "position": [
+        4,
+        34
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_145_6": {
+      "position": [
+        5,
+        34
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_145_7": {
+      "position": [
+        6,
+        34
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_145_0": {
+      "position": [
+        7,
+        34
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_146_2": {
+      "position": [
+        0,
+        35
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_146_3": {
+      "position": [
+        1,
+        35
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_146_4": {
+      "position": [
+        2,
+        35
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_146_5": {
+      "position": [
+        3,
+        35
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_146_6": {
+      "position": [
+        4,
+        35
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_146_7": {
+      "position": [
+        5,
+        35
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_146_0": {
+      "position": [
+        6,
+        35
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_146_1": {
+      "position": [
+        7,
+        35
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_147_3": {
+      "position": [
+        0,
+        36
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_147_4": {
+      "position": [
+        1,
+        36
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_147_5": {
+      "position": [
+        2,
+        36
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_147_6": {
+      "position": [
+        3,
+        36
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_147_7": {
+      "position": [
+        4,
+        36
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_147_0": {
+      "position": [
+        5,
+        36
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_147_1": {
+      "position": [
+        6,
+        36
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "west_147_2": {
+      "position": [
+        7,
+        36
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_148_4": {
+      "position": [
+        0,
+        37
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_148_5": {
+      "position": [
+        1,
+        37
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_148_6": {
+      "position": [
+        2,
+        37
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_148_7": {
+      "position": [
+        3,
+        37
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_148_0": {
+      "position": [
+        4,
+        37
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_148_1": {
+      "position": [
+        5,
+        37
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_148_2": {
+      "position": [
+        6,
+        37
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_148_3": {
+      "position": [
+        7,
+        37
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_149_5": {
+      "position": [
+        0,
+        38
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_149_6": {
+      "position": [
+        1,
+        38
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_149_7": {
+      "position": [
+        2,
+        38
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_149_0": {
+      "position": [
+        3,
+        38
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_149_1": {
+      "position": [
+        4,
+        38
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_149_2": {
+      "position": [
+        5,
+        38
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_149_3": {
+      "position": [
+        6,
+        38
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    },
+    "east_149_4": {
+      "position": [
+        7,
+        38
       ],
       "properties": {
         "solid": false,

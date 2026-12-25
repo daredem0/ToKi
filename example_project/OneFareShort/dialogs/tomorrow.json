@@ -1,0 +1,119 @@
+{
+  "id": "tomorrow",
+  "title": "The last coin",
+  "entry_node_id": "wages",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "wages",
+      "speaker_name": "Kit",
+      "body": "I’ve still got my first one.",
+      "kind": "line",
+      "next_node_id": "earned",
+      "conditions": [
+        {
+          "kind": "flag_equals",
+          "flag": "token_found",
+          "value": {
+            "type": "bool",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "earned",
+      "speaker_name": "Mother",
+      "body": "That was wages. You earned that.",
+      "kind": "line",
+      "next_node_id": "question",
+      "conditions": [
+        {
+          "kind": "flag_equals",
+          "flag": "token_found",
+          "value": {
+            "type": "bool",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "question",
+      "speaker_name": "Kit",
+      "body": "Who’ll row tomorrow?",
+      "kind": "line",
+      "next_node_id": "choice",
+      "conditions": []
+    },
+    {
+      "id": "choice",
+      "speaker_name": "Mother",
+      "body": "We can decide that together.",
+      "kind": "choice",
+      "choices": [
+        {
+          "id": "sit",
+          "label": "Take the seat",
+          "next_node_id": "sit"
+        },
+        {
+          "id": "row",
+          "label": "Take the oar",
+          "next_node_id": "row"
+        }
+      ]
+    },
+    {
+      "id": "sit",
+      "speaker_name": "Take the seat",
+      "body": "Sit with Pip and let Mother row?",
+      "kind": "choice",
+      "choices": [
+        {
+          "id": "choice",
+          "label": "Decide again",
+          "next_node_id": "choice"
+        },
+        {
+          "id": "seat",
+          "label": "Yes",
+          "next_node_id": "seat"
+        }
+      ]
+    },
+    {
+      "id": "row",
+      "speaker_name": "Take the oar",
+      "body": "Stay to ferry the others and let Mother rest?",
+      "kind": "choice",
+      "choices": [
+        {
+          "id": "choice",
+          "label": "Decide again",
+          "next_node_id": "choice"
+        },
+        {
+          "id": "oar",
+          "label": "Yes",
+          "next_node_id": "oar"
+        }
+      ]
+    },
+    {
+      "id": "seat",
+      "kind": "end",
+      "speaker_name": "Kit",
+      "body": "The seat.",
+      "outcome_id": "seat"
+    },
+    {
+      "id": "oar",
+      "kind": "end",
+      "speaker_name": "Kit",
+      "body": "The oar.",
+      "outcome_id": "oar"
+    }
+  ]
+}

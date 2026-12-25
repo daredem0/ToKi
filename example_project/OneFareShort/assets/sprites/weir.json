@@ -12,7 +12,7 @@
         0
       ],
       "size_tiles": [
-        3,
+        4,
         3
       ]
     },
@@ -22,7 +22,7 @@
         3
       ],
       "size_tiles": [
-        3,
+        4,
         3
       ]
     },
@@ -32,14 +32,14 @@
         6
       ],
       "size_tiles": [
-        3,
-        4
+        4,
+        5
       ]
     },
     "wide": {
       "position": [
         0,
-        10
+        11
       ],
       "size_tiles": [
         3,
@@ -49,7 +49,7 @@
     "close": {
       "position": [
         0,
-        13
+        14
       ],
       "size_tiles": [
         3,
@@ -59,7 +59,7 @@
     "last": {
       "position": [
         0,
-        16
+        17
       ],
       "size_tiles": [
         3,
@@ -69,7 +69,7 @@
     "burst": {
       "position": [
         0,
-        19
+        20
       ],
       "size_tiles": [
         3,

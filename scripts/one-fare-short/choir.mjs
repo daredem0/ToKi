@@ -56,23 +56,28 @@ function rusher(pose, frame) {
   return a;
 }
 
-function boat(a, x, y) {
+export function boat(a, x, y) {
   a.stamp(x, y, `
-    ..........k....
-    .........zk....
-    ........zzk....
-    .......zezk....
-    ......zeeek....
-    .........Bk...B
-    iBBBBBBBBBBByyi
-    .iJJJyyyJJJJBi.
-    ..ikkkkkkkki...
+    ............i........
+    ...........zy........
+    ..........zzJ........
+    .........zezyi.......
+    ........zeezyi.......
+    .......zeeeyyi.......
+    ......zeeezyzi.......
+    .....zeeeezyzi.......
+    ....zzzzzzzzzi.....B.
+    ...........KJi....yyi
+    iBBBBBBBBBBJBBBBBByyi
+    .iJJJyyyyyyyJJJJJyyi.
+    ..iKyKyyKyyyKKyyJyi..
+    ....ikkkkkkkkkkki....
   `);
 }
 function passenger(frame) {
   const a = new Art(32, 32);
   const y = [2, 2, 1, 1][frame];
-  a.oval(15, 25, 11, 2, 'w');
+  a.oval(15, 25, 11, 2, 'n');
   a.stamp(6, y, `
     .......hhhhh......
     .....hhfffffhh....
@@ -91,34 +96,80 @@ function passenger(frame) {
     ...mhhhmmtthhhm...
     ....mffhhthffm....
     .....muuuuttm.....
-    ....mhhmmmmhhu....
-    ....umhmttmmhm....
-    ....umu....mht....
-    ...mmht.....hhm...
-    ...hhtu.....muhu..
+    ...mffhmmmmhffm...
+    ...huumttttmuuh...
+    ...mhfhtttthmhm...
+    ....ut......um....
+    ..mmhh......hhmm..
   `);
   a.rect(5 + frame, 22, 4, 1, 't');
   a.rect(15 - frame, 26, 7, 1, 'm');
-  boat(a, 15, 10 + y);
+
   return a;
 }
 function skiff(i) {
   const a = new Art(32, 32);
-  const y = i < 2 ? 10 : 9;
+  const y = i < 2 ? 5 : 4;
   for (let j = 0; j < 5; j++) {
     a.rect(8 + (j + i) % 4, 20 + j * 2, 12 - j * 2, 1, j ? 'u' : 'p');
   }
   a.rect(i, 20, 6, 1, 'h');
   a.rect(22 - i, 19, 7, 1, 'm');
-  boat(a, 8, y);
+  boat(a, 5, y);
   return a;
 }
+// Falling shards of old mortar. Each column disintegrates at a
+// different height before it vanishes into the wet stone.
+function dust(i) {
+  const a = new Art(32, 32);
+  for (let j = 0; j < 14; j++) {
+    const x = 1 + (j * 17 + Math.floor(i * .6)) % 28;
+    const y = i * (3 + j % 3) - (j * 7) % 13;
+    if (y < 0 || y > 26) continue;
+    a.rect(x, y, i > 5 ? 1 : 2, j % 2 + 1, 'gcelle'[j % 6]);
+  }
+  return a;
+}
+
+function drip(i) {
+  const a = new Art(32, 32);
+  if (i < 4) a.rect(16, 1 + i * i * 2, 1, 3, 'g');
+  if (i === 4) a.stamp(12, 17, 'g.......g .l..c..l. ....g.... ...g.g...');
+  if (i > 3 && i < 11)
+    a.oval(16, 22, 2 * (i - 2) - 1, 1 + Math.floor((i - 3) / 3), i < 8 ? 'l' : 'T', false);
+  return a;
+}
+
+function moth(i) {
+  const a = new Art(32, 32);
+  const x = Math.round(14 + Math.cos(i * Math.PI / 6) * 10);
+  const y = Math.round(14 + Math.sin(i * Math.PI / 3) * 8);
+  a.stamp(x, y, i % 2 ? 'z.z .e.' : 'z...z .zez.');
+  return a;
+}
+
+function ember(i) {
+  const a = new Art(32, 32);
+  for (let k = 0; k < 4; k++) {
+    const t = (i + 3 * k) % 12;
+    const dx = Math.round(3 * Math.sin((7 * k + i) * .3));
+    if (t < 10) a.rect(9 + 4 * k + dx, 25 - 2 * t, 1, 1, 'zyJyyJJJKJ'[t]);
+  }
+  return a;
+}
+
 export function buildChoir() {
   const frames = {};
   for (let i = 0; i < 4; i++) {
     for (const state of ['wait', 'coil', 'rush', 'fallen']) frames[state + i] = rusher(state, i);
     frames['boy' + i] = passenger(i);
     frames['boat' + i] = skiff(i);
+  }
+  for (let i = 0; i < 8; i++) frames['dust' + i] = dust(i);
+  for (let i = 0; i < 12; i++) {
+    frames['drip' + i] = drip(i);
+    frames['ember' + i] = ember(i);
+    frames['moth' + i] = moth(i);
   }
   atlas('choir', frames, 32, 4);
 }

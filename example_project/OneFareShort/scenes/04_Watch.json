@@ -1,0 +1,4757 @@
+{
+  "name": "04_Watch",
+  "maps": [
+    "watch"
+  ],
+  "description": "The watchman",
+  "anchors": [
+    {
+      "id": "start",
+      "kind": "SpawnPoint",
+      "position": [
+        152,
+        136
+      ],
+      "facing": "Up"
+    }
+  ],
+  "player_entry": {
+    "entity_definition_name": "kit",
+    "spawn_point_id": "start"
+  },
+  "entities": [
+    {
+      "id": 10,
+      "category": "Drowned",
+      "entity_kind": "Npc",
+      "position": [
+        168,
+        107
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": {
+        "offset": [
+          11,
+          7
+        ],
+        "size": [
+          10,
+          18
+        ],
+        "trigger": false
+      },
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              11,
+              7
+            ],
+            "size": [
+              10,
+              18
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "actors.json",
+              "frame_tile_names": [
+                "hood2",
+                "hood3",
+                "hood4",
+                "hood5"
+              ],
+              "frame_duration_ms": 139,
+              "loop_mode": "Loop"
+            },
+            "Walk": {
+              "state": "Walk",
+              "atlas_name": "actors.json",
+              "frame_tile_names": [
+                "hood2",
+                "hood3",
+                "hood4",
+                "hood5"
+              ],
+              "frame_duration_ms": 139,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {
+        "movement": {
+          "speed": 0.68,
+          "movement_profile": "none",
+          "can_move": true
+        },
+        "ai": {
+          "ai_config": {
+            "behavior": "chase",
+            "detection_radius": 320
+          }
+        },
+        "combat": {
+          "health": 2,
+          "stats": {
+            "base": {
+              "health": 2,
+              "attack_power": 0
+            },
+            "current": {
+              "health": 2,
+              "attack_power": 0
+            }
+          }
+        }
+      },
+      "tags": [
+        "enemy"
+      ]
+    },
+    {
+      "id": 80,
+      "category": "iron",
+      "entity_kind": "Item",
+      "position": [
+        144,
+        16
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "sexton.json",
+              "frame_tile_names": [
+                "iron0",
+                "iron1",
+                "iron2",
+                "iron3",
+                "iron4",
+                "iron5",
+                "iron6",
+                "iron7"
+              ],
+              "frame_duration_ms": 135,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 81,
+      "category": "Sexton",
+      "entity_kind": "Npc",
+      "position": [
+        144,
+        16
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "collision_box": {
+        "offset": [
+          5,
+          9
+        ],
+        "size": [
+          38,
+          30
+        ],
+        "trigger": false
+      },
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              48,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "sexton.json",
+              "frame_tile_names": [
+                "heart0",
+                "heart1",
+                "heart2",
+                "heart3",
+                "heart4",
+                "heart5",
+                "heart6",
+                "heart7"
+              ],
+              "frame_duration_ms": 94,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {
+        "combat": {
+          "health": 4,
+          "stats": {
+            "base": {
+              "health": 4,
+              "attack_power": 0
+            },
+            "current": {
+              "health": 4,
+              "attack_power": 0
+            }
+          }
+        }
+      },
+      "tags": [
+        "enemy"
+      ]
+    },
+    {
+      "id": 82,
+      "position": [
+        0,
+        0
+      ],
+      "size": [
+        48,
+        112
+      ],
+      "entity_kind": "Item",
+      "category": "danger",
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "static_object_render": {
+          "sheet": "shutters",
+          "object_name": "danger"
+        },
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              48,
+              1
+            ]
+          }
+        }
+      },
+      "collision_box": null
+    },
+    {
+      "id": 41,
+      "position": [
+        40,
+        79
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "shut",
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "static_object_render": {
+          "sheet": "shutters",
+          "object_name": "shut"
+        },
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        }
+      },
+      "collision_box": null
+    },
+    {
+      "id": 42,
+      "position": [
+        40,
+        79
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "open",
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "static_object_render": {
+          "sheet": "shutters",
+          "object_name": "open"
+        },
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        }
+      },
+      "collision_box": null
+    },
+    {
+      "id": 43,
+      "position": [
+        40,
+        79
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "rung",
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "static_object_render": {
+          "sheet": "shutters",
+          "object_name": "rung"
+        },
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        }
+      },
+      "collision_box": null
+    },
+    {
+      "id": 44,
+      "position": [
+        264,
+        79
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "shut",
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "static_object_render": {
+          "sheet": "shutters",
+          "object_name": "shut"
+        },
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        }
+      },
+      "collision_box": null
+    },
+    {
+      "id": 45,
+      "position": [
+        264,
+        79
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "open",
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "static_object_render": {
+          "sheet": "shutters",
+          "object_name": "open"
+        },
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        }
+      },
+      "collision_box": null
+    },
+    {
+      "id": 46,
+      "position": [
+        264,
+        79
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "rung",
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 1,
+        "static_object_render": {
+          "sheet": "shutters",
+          "object_name": "rung"
+        },
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        }
+      },
+      "collision_box": null
+    },
+    {
+      "id": 50,
+      "position": [
+        48,
+        96
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "West",
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": false,
+        "has_shadow": false,
+        "render_layer": 1
+      },
+      "components": {
+        "interaction": {
+          "interaction_reach": 13
+        }
+      },
+      "collision_box": null
+    },
+    {
+      "id": 51,
+      "position": [
+        48,
+        64
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "talk",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "quay",
+          "object_name": "talk"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 52,
+      "position": [
+        272,
+        96
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "East",
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": false,
+        "has_shadow": false,
+        "render_layer": 1
+      },
+      "components": {
+        "interaction": {
+          "interaction_reach": 13
+        }
+      },
+      "collision_box": null
+    },
+    {
+      "id": 53,
+      "position": [
+        272,
+        64
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "talk",
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 3,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              16,
+              1
+            ]
+          }
+        },
+        "static_object_render": {
+          "sheet": "quay",
+          "object_name": "talk"
+        }
+      },
+      "collision_box": null,
+      "solid": false,
+      "active": false
+    },
+    {
+      "id": 60,
+      "position": [
+        128,
+        6
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "votive",
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "static_object_render": {
+          "sheet": "shutters",
+          "object_name": "votive"
+        }
+      },
+      "collision_box": null
+    },
+    {
+      "id": 61,
+      "position": [
+        144,
+        6
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "votive",
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "static_object_render": {
+          "sheet": "shutters",
+          "object_name": "votive"
+        }
+      },
+      "collision_box": null
+    },
+    {
+      "id": 62,
+      "position": [
+        160,
+        6
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "votive",
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "static_object_render": {
+          "sheet": "shutters",
+          "object_name": "votive"
+        }
+      },
+      "collision_box": null
+    },
+    {
+      "id": 63,
+      "position": [
+        176,
+        6
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "entity_kind": "Item",
+      "category": "votive",
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "static_object_render": {
+          "sheet": "shutters",
+          "object_name": "votive"
+        }
+      },
+      "collision_box": null
+    }
+  ],
+  "lighting": {
+    "lights": [
+      {
+        "id": "watch7",
+        "position": [
+          23,
+          0
+        ],
+        "preset": "warm_lantern",
+        "radius": 58,
+        "intensity": 1.8,
+        "motion": "flicker",
+        "period": 193
+      },
+      {
+        "id": "watch8",
+        "position": [
+          292,
+          0
+        ],
+        "preset": "warm_lantern",
+        "radius": 58,
+        "intensity": 1.8,
+        "motion": "flicker",
+        "period": 192
+      },
+      {
+        "id": "watch9",
+        "position": [
+          23,
+          163
+        ],
+        "preset": "warm_lantern",
+        "radius": 58,
+        "intensity": 1.8,
+        "motion": "flicker",
+        "period": 198
+      },
+      {
+        "id": "watch10",
+        "position": [
+          292,
+          163
+        ],
+        "preset": "warm_lantern",
+        "radius": 58,
+        "intensity": 1.8,
+        "motion": "flicker",
+        "period": 197
+      },
+      {
+        "id": "pool",
+        "position": [
+          160,
+          63
+        ],
+        "preset": "jade",
+        "radius": 96,
+        "intensity": 1.8,
+        "motion": "pulse",
+        "period": 145
+      },
+      {
+        "id": "eye1",
+        "position": [
+          55,
+          99
+        ],
+        "preset": "warm_lantern",
+        "radius": 53,
+        "intensity": 1.4,
+        "motion": "flicker",
+        "period": 166
+      },
+      {
+        "id": "eye2",
+        "position": [
+          276,
+          99
+        ],
+        "preset": "warm_lantern",
+        "radius": 53,
+        "intensity": 1.4,
+        "motion": "flicker",
+        "period": 207
+      }
+    ],
+    "ambient": {
+      "color": "#E1C6CB",
+      "intensity": 0.93
+    },
+    "timelines": [
+      {
+        "id": "resonance",
+        "tracks": [
+          {
+            "preset": "jade",
+            "shape": "ring",
+            "offset": [
+              0,
+              0
+            ],
+            "glow": 24,
+            "keys": [
+              {
+                "tick": 0,
+                "radius": 4,
+                "percent": 165
+              },
+              {
+                "tick": 12,
+                "radius": 40,
+                "percent": 120
+              },
+              {
+                "tick": 23,
+                "radius": 43,
+                "percent": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "scraps",
+        "tracks": [
+          {
+            "effect": "sparkle",
+            "start": 0,
+            "offset": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hit",
+        "tracks": [
+          {
+            "preset": "jade",
+            "shape": "point",
+            "offset": [
+              0,
+              0
+            ],
+            "glow": 24,
+            "keys": [
+              {
+                "tick": 0,
+                "radius": 13,
+                "percent": 170
+              },
+              {
+                "tick": 9,
+                "radius": 20,
+                "percent": 0
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "rules": {
+    "rules": [
+      {
+        "id": "Watch · Direct play",
+        "trigger": "OnStart",
+        "conditions": [
+          {
+            "EntryReason": {
+              "any_of": [
+                "Start"
+              ]
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "heard_mother",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "quay_raised",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "tide_seen",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "wash_raised",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "laundress_aboard",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "boy_aboard",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "nave_safe",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "altar_safe",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "rusher_down",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "alarm_heard",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "roots_raised",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "gutter_seen",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "nave_step",
+              "value": {
+                "type": "int",
+                "value": 3
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "fares",
+              "value": {
+                "type": "int",
+                "value": 2
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "grove_step",
+              "value": {
+                "type": "int",
+                "value": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Watch · Take the floor",
+        "trigger": "OnStart",
+        "conditions": [
+          {
+            "EntryReason": {
+              "any_of": [
+                "Start",
+                "Transition"
+              ]
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "guard",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "wound",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "pulse_in_reach",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "wash_attempt",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "nave_attempt",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "street_attempt",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "pit_phase",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "pit_hits",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "ShowUi": {
+              "ui_id": "vitals"
+            }
+          },
+          {
+            "ShowUi": {
+              "ui_id": "memories"
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "pit_attempt",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "pit_phase",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 90
+              }
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 41
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 42
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 80
+              },
+              "active": true
+            }
+          },
+          {
+            "PlaySound": {
+              "channel": "Collision",
+              "sound_id": "knock"
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "consent",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "West · Show E",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 50
+              },
+              "radius": 38,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "pit_phase",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 51
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "West · Hide E",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 50
+              },
+              "radius": 38,
+              "mode": "Adjacent",
+              "focused": false
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 51
+              },
+              "active": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "West · Inspect",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 50
+              },
+              "radius": 38,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "pit_phase",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 42
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 43
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 51
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 44
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 45
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 10
+              },
+              "active": true
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "pit_phase",
+              "value": {
+                "type": "int",
+                "value": 2
+              }
+            }
+          },
+          {
+            "PlaySound": {
+              "channel": "Collision",
+              "sound_id": "ring"
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 51
+              },
+              "active": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "East · Show E",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 52
+              },
+              "radius": 38,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "pit_phase",
+              "value": {
+                "type": "int",
+                "value": 2
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 53
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "East · Hide E",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 52
+              },
+              "radius": 38,
+              "mode": "Adjacent",
+              "focused": false
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 53
+              },
+              "active": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "East · Inspect",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [
+          {
+            "InteractionFocus": {
+              "target": {
+                "Entity": 52
+              },
+              "radius": 38,
+              "mode": "Adjacent",
+              "focused": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "pit_phase",
+              "value": {
+                "type": "int",
+                "value": 2
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 45
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 46
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 53
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 10
+              },
+              "active": false
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 10
+              },
+              "tile_x": 0,
+              "tile_y": 0
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "pit_phase",
+              "value": {
+                "type": "int",
+                "value": 3
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "pulse_in_reach",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 60
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 80
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 82
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 81
+              },
+              "active": true
+            }
+          },
+          {
+            "PlaySound": {
+              "channel": "Collision",
+              "sound_id": "ring"
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 53
+              },
+              "active": false
+            }
+          },
+          {
+            "SetVelocity": {
+              "target": {
+                "Entity": 80
+              },
+              "velocity": [
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "SetVelocity": {
+              "target": {
+                "Entity": 81
+              },
+              "velocity": [
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 81
+              },
+              "tile_x": 9,
+              "tile_y": 1
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 60
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 61
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 62
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 63
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Bells · Release",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Bells · Hold",
+        "trigger": {
+          "OnKey": {
+            "key": "Interact"
+          }
+        },
+        "conditions": [],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "bell_held",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Count down",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagGreaterThan": {
+              "flag": "watch_timer",
+              "value": 0
+            }
+          }
+        ],
+        "actions": [
+          {
+            "IncrementFlag": {
+              "flag": "watch_timer",
+              "amount": -1
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Sample the lane",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagGreaterThan": {
+              "flag": "pit_phase",
+              "value": 0
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "victory",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 47
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 82
+              },
+              "active": true
+            }
+          },
+          {
+            "PlayCue": {
+              "cue": "copper",
+              "gain": 60
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Lane 14 / 19",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagGreaterThan": {
+              "flag": "pit_phase",
+              "value": 0
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "victory",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "player.center_x >= 0 && player.center_x < 32 && player.center_y < 112"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 80
+              },
+              "tile_x": 0,
+              "tile_y": 1
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 81
+              },
+              "tile_x": 0,
+              "tile_y": 1
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 82
+              },
+              "tile_x": 0,
+              "tile_y": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Lane 14 / 23",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagGreaterThan": {
+              "flag": "pit_phase",
+              "value": 0
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "victory",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "player.center_x >= 0 && player.center_x < 32 && player.center_y >= 112"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 80
+              },
+              "tile_x": 0,
+              "tile_y": 4
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 81
+              },
+              "tile_x": 0,
+              "tile_y": 4
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 82
+              },
+              "tile_x": 0,
+              "tile_y": 4
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Lane 16 / 19",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagGreaterThan": {
+              "flag": "pit_phase",
+              "value": 0
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "victory",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "player.center_x >= 32 && player.center_x < 64 && player.center_y < 112"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 80
+              },
+              "tile_x": 1,
+              "tile_y": 1
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 81
+              },
+              "tile_x": 1,
+              "tile_y": 1
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 82
+              },
+              "tile_x": 1,
+              "tile_y": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Lane 16 / 23",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagGreaterThan": {
+              "flag": "pit_phase",
+              "value": 0
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "victory",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "player.center_x >= 32 && player.center_x < 64 && player.center_y >= 112"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 80
+              },
+              "tile_x": 1,
+              "tile_y": 4
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 81
+              },
+              "tile_x": 1,
+              "tile_y": 4
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 82
+              },
+              "tile_x": 1,
+              "tile_y": 4
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Lane 18 / 19",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagGreaterThan": {
+              "flag": "pit_phase",
+              "value": 0
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "victory",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "player.center_x >= 64 && player.center_x < 96 && player.center_y < 112"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 80
+              },
+              "tile_x": 3,
+              "tile_y": 1
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 81
+              },
+              "tile_x": 3,
+              "tile_y": 1
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 82
+              },
+              "tile_x": 3,
+              "tile_y": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Lane 18 / 23",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagGreaterThan": {
+              "flag": "pit_phase",
+              "value": 0
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "victory",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "player.center_x >= 64 && player.center_x < 96 && player.center_y >= 112"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 80
+              },
+              "tile_x": 3,
+              "tile_y": 4
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 81
+              },
+              "tile_x": 3,
+              "tile_y": 4
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 82
+              },
+              "tile_x": 3,
+              "tile_y": 4
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Lane 20 / 19",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagGreaterThan": {
+              "flag": "pit_phase",
+              "value": 0
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "victory",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "player.center_x >= 96 && player.center_x < 128 && player.center_y < 112"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 80
+              },
+              "tile_x": 5,
+              "tile_y": 1
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 81
+              },
+              "tile_x": 5,
+              "tile_y": 1
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 82
+              },
+              "tile_x": 5,
+              "tile_y": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Lane 20 / 23",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagGreaterThan": {
+              "flag": "pit_phase",
+              "value": 0
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "victory",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "player.center_x >= 96 && player.center_x < 128 && player.center_y >= 112"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 80
+              },
+              "tile_x": 5,
+              "tile_y": 4
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 81
+              },
+              "tile_x": 5,
+              "tile_y": 4
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 82
+              },
+              "tile_x": 5,
+              "tile_y": 4
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Lane 22 / 19",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagGreaterThan": {
+              "flag": "pit_phase",
+              "value": 0
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "victory",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "player.center_x >= 128 && player.center_x < 160 && player.center_y < 112"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 80
+              },
+              "tile_x": 7,
+              "tile_y": 1
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 81
+              },
+              "tile_x": 7,
+              "tile_y": 1
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 82
+              },
+              "tile_x": 7,
+              "tile_y": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Lane 22 / 23",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagGreaterThan": {
+              "flag": "pit_phase",
+              "value": 0
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "victory",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "player.center_x >= 128 && player.center_x < 160 && player.center_y >= 112"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 80
+              },
+              "tile_x": 7,
+              "tile_y": 4
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 81
+              },
+              "tile_x": 7,
+              "tile_y": 4
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 82
+              },
+              "tile_x": 7,
+              "tile_y": 4
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Lane 24 / 19",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagGreaterThan": {
+              "flag": "pit_phase",
+              "value": 0
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "victory",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "player.center_x >= 160 && player.center_x < 192 && player.center_y < 112"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 80
+              },
+              "tile_x": 9,
+              "tile_y": 1
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 81
+              },
+              "tile_x": 9,
+              "tile_y": 1
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 82
+              },
+              "tile_x": 9,
+              "tile_y": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Lane 24 / 23",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagGreaterThan": {
+              "flag": "pit_phase",
+              "value": 0
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "victory",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "player.center_x >= 160 && player.center_x < 192 && player.center_y >= 112"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 80
+              },
+              "tile_x": 9,
+              "tile_y": 4
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 81
+              },
+              "tile_x": 9,
+              "tile_y": 4
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 82
+              },
+              "tile_x": 9,
+              "tile_y": 4
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Lane 26 / 19",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagGreaterThan": {
+              "flag": "pit_phase",
+              "value": 0
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "victory",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "player.center_x >= 192 && player.center_x < 224 && player.center_y < 112"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 80
+              },
+              "tile_x": 11,
+              "tile_y": 1
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 81
+              },
+              "tile_x": 11,
+              "tile_y": 1
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 82
+              },
+              "tile_x": 11,
+              "tile_y": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Lane 26 / 23",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagGreaterThan": {
+              "flag": "pit_phase",
+              "value": 0
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "victory",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "player.center_x >= 192 && player.center_x < 224 && player.center_y >= 112"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 80
+              },
+              "tile_x": 11,
+              "tile_y": 4
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 81
+              },
+              "tile_x": 11,
+              "tile_y": 4
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 82
+              },
+              "tile_x": 11,
+              "tile_y": 4
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Lane 28 / 19",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagGreaterThan": {
+              "flag": "pit_phase",
+              "value": 0
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "victory",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "player.center_x >= 224 && player.center_x < 256 && player.center_y < 112"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 80
+              },
+              "tile_x": 13,
+              "tile_y": 1
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 81
+              },
+              "tile_x": 13,
+              "tile_y": 1
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 82
+              },
+              "tile_x": 13,
+              "tile_y": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Lane 28 / 23",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagGreaterThan": {
+              "flag": "pit_phase",
+              "value": 0
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "victory",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "player.center_x >= 224 && player.center_x < 256 && player.center_y >= 112"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 80
+              },
+              "tile_x": 13,
+              "tile_y": 4
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 81
+              },
+              "tile_x": 13,
+              "tile_y": 4
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 82
+              },
+              "tile_x": 13,
+              "tile_y": 4
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Lane 30 / 19",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagGreaterThan": {
+              "flag": "pit_phase",
+              "value": 0
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "victory",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "player.center_x >= 256 && player.center_x < 288 && player.center_y < 112"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 80
+              },
+              "tile_x": 15,
+              "tile_y": 1
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 81
+              },
+              "tile_x": 15,
+              "tile_y": 1
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 82
+              },
+              "tile_x": 15,
+              "tile_y": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Lane 30 / 23",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagGreaterThan": {
+              "flag": "pit_phase",
+              "value": 0
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "victory",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "player.center_x >= 256 && player.center_x < 288 && player.center_y >= 112"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 80
+              },
+              "tile_x": 15,
+              "tile_y": 4
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 81
+              },
+              "tile_x": 15,
+              "tile_y": 4
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 82
+              },
+              "tile_x": 15,
+              "tile_y": 4
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Lane 32 / 19",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagGreaterThan": {
+              "flag": "pit_phase",
+              "value": 0
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "victory",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "player.center_x >= 288 && player.center_x < 320 && player.center_y < 112"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 80
+              },
+              "tile_x": 17,
+              "tile_y": 1
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 81
+              },
+              "tile_x": 17,
+              "tile_y": 1
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 82
+              },
+              "tile_x": 17,
+              "tile_y": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Lane 32 / 23",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagGreaterThan": {
+              "flag": "pit_phase",
+              "value": 0
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "victory",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "Expression": {
+              "expression": "player.center_x >= 288 && player.center_x < 320 && player.center_y >= 112"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 80
+              },
+              "tile_x": 17,
+              "tile_y": 4
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 81
+              },
+              "tile_x": 17,
+              "tile_y": 4
+            }
+          },
+          {
+            "TeleportEntity": {
+              "target": {
+                "Entity": 82
+              },
+              "tile_x": 17,
+              "tile_y": 4
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Fall",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 82
+              },
+              "active": false
+            }
+          },
+          {
+            "SetVelocity": {
+              "target": {
+                "Entity": 80
+              },
+              "velocity": [
+                0,
+                4
+              ]
+            }
+          },
+          {
+            "SetVelocity": {
+              "target": {
+                "Entity": 81
+              },
+              "velocity": [
+                0,
+                4
+              ]
+            }
+          },
+          {
+            "PlaySound": {
+              "channel": "Collision",
+              "sound_id": "veil"
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 15
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 2
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Recover",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 2
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetVelocity": {
+              "target": {
+                "Entity": 80
+              },
+              "velocity": [
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "SetVelocity": {
+              "target": {
+                "Entity": 81
+              },
+              "velocity": [
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 59
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "PlaySound": {
+              "channel": "Collision",
+              "sound_id": "knock"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Strike 80",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "EntityActive": {
+              "target": {
+                "Entity": 80
+              },
+              "is_active": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 2
+              }
+            }
+          },
+          {
+            "WithinRange": {
+              "origin": "Player",
+              "target": {
+                "Entity": 80
+              },
+              "area": {
+                "Circle": {
+                  "radius": 26
+                }
+              },
+              "inside": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "guard",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "HealthAbove": {
+              "target": "Player",
+              "threshold": 0
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "wound",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "guard",
+              "value": {
+                "type": "int",
+                "value": 68
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Strike 81",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "EntityActive": {
+              "target": {
+                "Entity": 81
+              },
+              "is_active": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 2
+              }
+            }
+          },
+          {
+            "WithinRange": {
+              "origin": "Player",
+              "target": {
+                "Entity": 81
+              },
+              "area": {
+                "Circle": {
+                  "radius": 26
+                }
+              },
+              "inside": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "guard",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "HealthAbove": {
+              "target": "Player",
+              "threshold": 0
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "wound",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "guard",
+              "value": {
+                "type": "int",
+                "value": 68
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Drowned · Touch",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "EntityActive": {
+              "target": {
+                "Entity": 10
+              },
+              "is_active": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "guard",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "WithinRange": {
+              "origin": "Player",
+              "target": {
+                "Entity": 10
+              },
+              "area": {
+                "Circle": {
+                  "radius": 14
+                }
+              },
+              "inside": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "pit_phase",
+              "value": {
+                "type": "int",
+                "value": 2
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "wound",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "guard",
+              "value": {
+                "type": "int",
+                "value": 68
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Kit · Recovery",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagGreaterThan": {
+              "flag": "guard",
+              "value": 0
+            }
+          }
+        ],
+        "actions": [
+          {
+            "IncrementFlag": {
+              "flag": "guard",
+              "amount": -1
+            }
+          }
+        ]
+      },
+      {
+        "id": "Kit · Lose a heart",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "wound",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "wound",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "DamageEntity": {
+              "target": "Player",
+              "amount": 1
+            }
+          },
+          {
+            "PlaySound": {
+              "channel": "Collision",
+              "sound_id": "hurt"
+            }
+          },
+          {
+            "Lighting": {
+              "target": "Player",
+              "command": {
+                "PlayTimeline": {
+                  "timeline": "hit",
+                  "channel": "hit",
+                  "follow": false,
+                  "stack": false
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Oar · Offer pulse",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "EntityActive": {
+              "target": {
+                "Entity": 10
+              },
+              "is_active": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "resonance_ready",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "pulse_in_reach",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "WithinRange": {
+              "origin": "Player",
+              "target": {
+                "Entity": 10
+              },
+              "area": {
+                "Circle": {
+                  "radius": 40
+                }
+              },
+              "inside": true
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "pulse_in_reach",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Oar · Out of range",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "pulse_in_reach",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "WithinRange": {
+              "origin": "Player",
+              "target": {
+                "Entity": 10
+              },
+              "area": {
+                "Circle": {
+                  "radius": 40
+                }
+              },
+              "inside": false
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "pit_phase",
+              "value": {
+                "type": "int",
+                "value": 2
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "pulse_in_reach",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Oar · Resonance",
+        "trigger": {
+          "OnKey": {
+            "key": "AttackSecondary"
+          }
+        },
+        "conditions": [
+          {
+            "EntityActive": {
+              "target": {
+                "Entity": 10
+              },
+              "is_active": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "resonance_ready",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "WithinRange": {
+              "origin": "Player",
+              "target": {
+                "Entity": 10
+              },
+              "area": {
+                "Circle": {
+                  "radius": 40
+                }
+              },
+              "inside": true
+            }
+          }
+        ],
+        "actions": [
+          {
+            "DamageEntity": {
+              "target": {
+                "Entity": 10
+              },
+              "amount": 2
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "resonance_ready",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "PlaySound": {
+              "channel": "Collision",
+              "sound_id": "pulse"
+            }
+          },
+          {
+            "Lighting": {
+              "target": "Player",
+              "command": {
+                "PlayTimeline": {
+                  "timeline": "resonance",
+                  "channel": "resonance",
+                  "follow": false,
+                  "stack": false
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Drowned · Recoil",
+        "trigger": {
+          "OnDamaged": {
+            "entity": {
+              "Entity": 10
+            }
+          }
+        },
+        "conditions": [
+          {
+            "HealthAbove": {
+              "target": {
+                "Entity": 10
+              },
+              "threshold": 0
+            }
+          }
+        ],
+        "actions": [
+          {
+            "PlaySound": {
+              "channel": "Collision",
+              "sound_id": "hit"
+            }
+          },
+          {
+            "Lighting": {
+              "target": {
+                "Entity": 10
+              },
+              "command": {
+                "PlayTimeline": {
+                  "timeline": "hit",
+                  "channel": "hit",
+                  "follow": false,
+                  "stack": false
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Drowned · Scatter",
+        "trigger": {
+          "OnDeath": {
+            "entity": {
+              "Entity": 10
+            }
+          }
+        },
+        "conditions": [],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "pulse_in_reach",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "PlaySound": {
+              "channel": "Collision",
+              "sound_id": "splash"
+            }
+          },
+          {
+            "Lighting": {
+              "target": "TriggerSelf",
+              "command": {
+                "PlayTimeline": {
+                  "timeline": "scraps",
+                  "channel": "scraps",
+                  "follow": false,
+                  "stack": false
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Clapper · Offer pulse",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "EntityActive": {
+              "target": {
+                "Entity": 81
+              },
+              "is_active": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "resonance_ready",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "pulse_in_reach",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "WithinRange": {
+              "origin": "Player",
+              "target": {
+                "Entity": 81
+              },
+              "area": {
+                "Circle": {
+                  "radius": 40
+                }
+              },
+              "inside": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "pit_phase",
+              "value": {
+                "type": "int",
+                "value": 3
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "pulse_in_reach",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Clapper · Out of range",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "pulse_in_reach",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "WithinRange": {
+              "origin": "Player",
+              "target": {
+                "Entity": 81
+              },
+              "area": {
+                "Circle": {
+                  "radius": 40
+                }
+              },
+              "inside": false
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "pit_phase",
+              "value": {
+                "type": "int",
+                "value": 3
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "pulse_in_reach",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Clapper · Resonance",
+        "trigger": {
+          "OnKey": {
+            "key": "AttackSecondary"
+          }
+        },
+        "conditions": [
+          {
+            "EntityActive": {
+              "target": {
+                "Entity": 81
+              },
+              "is_active": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "resonance_ready",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "WithinRange": {
+              "origin": "Player",
+              "target": {
+                "Entity": 81
+              },
+              "area": {
+                "Circle": {
+                  "radius": 40
+                }
+              },
+              "inside": true
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "pit_phase",
+              "value": {
+                "type": "int",
+                "value": 3
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "DamageEntity": {
+              "target": {
+                "Entity": 81
+              },
+              "amount": 1
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "resonance_ready",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "PlaySound": {
+              "channel": "Collision",
+              "sound_id": "pulse"
+            }
+          },
+          {
+            "Lighting": {
+              "target": "Player",
+              "command": {
+                "PlayTimeline": {
+                  "timeline": "resonance",
+                  "channel": "resonance",
+                  "follow": false,
+                  "stack": false
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Recoil",
+        "trigger": {
+          "OnDamaged": {
+            "entity": {
+              "Entity": 81
+            }
+          }
+        },
+        "conditions": [
+          {
+            "HealthAbove": {
+              "target": {
+                "Entity": 81
+              },
+              "threshold": 0
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "pit_phase",
+              "value": {
+                "type": "int",
+                "value": 3
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "PlaySound": {
+              "channel": "Collision",
+              "sound_id": "hit"
+            }
+          },
+          {
+            "Lighting": {
+              "target": {
+                "Entity": 81
+              },
+              "command": {
+                "PlayTimeline": {
+                  "timeline": "hit",
+                  "channel": "hit",
+                  "follow": false,
+                  "stack": false
+                }
+              }
+            }
+          },
+          {
+            "IncrementFlag": {
+              "flag": "pit_hits",
+              "amount": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "Iron · Stand down",
+        "trigger": {
+          "OnDeath": {
+            "entity": {
+              "Entity": 81
+            }
+          }
+        },
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "pit_phase",
+              "value": {
+                "type": "int",
+                "value": 3
+              }
+            }
+          },
+          {
+            "HealthAbove": {
+              "target": "Player",
+              "threshold": 0
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetFlag": {
+              "flag": "pit_hits",
+              "value": {
+                "type": "int",
+                "value": 4
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "victory",
+              "value": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "wound",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "pulse_in_reach",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "lunge",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "watch_timer",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "pit_attempt",
+              "value": {
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "pit_phase",
+              "value": {
+                "type": "int",
+                "value": 4
+              }
+            }
+          },
+          {
+            "HideUi": {
+              "ui_id": "vitals"
+            }
+          },
+          {
+            "HideUi": {
+              "ui_id": "memories"
+            }
+          },
+          {
+            "SwitchScene": {
+              "scene_name": "04_Pool",
+              "spawn_point_id": "start"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Quay · Overboard",
+        "trigger": {
+          "OnDeath": {
+            "entity": "Player"
+          }
+        },
+        "conditions": [],
+        "actions": [
+          {
+            "SwitchScene": {
+              "scene_name": "03_Adrift",
+              "spawn_point_id": "start"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Clapper · Light 1",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "pit_phase",
+              "value": {
+                "type": "int",
+                "value": 3
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "pit_hits",
+              "value": {
+                "type": "int",
+                "value": 0
+              }
+            }
+          },
+          {
+            "EntityActive": {
+              "target": {
+                "Entity": 60
+              },
+              "is_active": false
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 60
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Clapper · Extinguish 1",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "pit_phase",
+              "value": {
+                "type": "int",
+                "value": 3
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "pit_hits",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          },
+          {
+            "EntityActive": {
+              "target": {
+                "Entity": 60
+              },
+              "is_active": true
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 60
+              },
+              "active": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "Clapper · Light 2",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "pit_phase",
+              "value": {
+                "type": "int",
+                "value": 3
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "pit_hits",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          },
+          {
+            "EntityActive": {
+              "target": {
+                "Entity": 61
+              },
+              "is_active": false
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 61
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Clapper · Extinguish 2",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "pit_phase",
+              "value": {
+                "type": "int",
+                "value": 3
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "pit_hits",
+              "value": {
+                "type": "int",
+                "value": 2
+              }
+            }
+          },
+          {
+            "EntityActive": {
+              "target": {
+                "Entity": 61
+              },
+              "is_active": true
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 61
+              },
+              "active": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "Clapper · Light 3",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "pit_phase",
+              "value": {
+                "type": "int",
+                "value": 3
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "pit_hits",
+              "value": {
+                "type": "int",
+                "value": 2
+              }
+            }
+          },
+          {
+            "EntityActive": {
+              "target": {
+                "Entity": 62
+              },
+              "is_active": false
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 62
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Clapper · Extinguish 3",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "pit_phase",
+              "value": {
+                "type": "int",
+                "value": 3
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "pit_hits",
+              "value": {
+                "type": "int",
+                "value": 3
+              }
+            }
+          },
+          {
+            "EntityActive": {
+              "target": {
+                "Entity": 62
+              },
+              "is_active": true
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 62
+              },
+              "active": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "Clapper · Light 4",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "pit_phase",
+              "value": {
+                "type": "int",
+                "value": 3
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "pit_hits",
+              "value": {
+                "type": "int",
+                "value": 3
+              }
+            }
+          },
+          {
+            "EntityActive": {
+              "target": {
+                "Entity": 63
+              },
+              "is_active": false
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 63
+              },
+              "active": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "Clapper · Extinguish 4",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "FlagEquals": {
+              "flag": "pit_phase",
+              "value": {
+                "type": "int",
+                "value": 3
+              }
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "pit_hits",
+              "value": {
+                "type": "int",
+                "value": 4
+              }
+            }
+          },
+          {
+            "EntityActive": {
+              "target": {
+                "Entity": 63
+              },
+              "is_active": true
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 63
+              },
+              "active": false
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atmosphere": {
+    "seed": 317,
+    "wind": {
+      "enabled": true,
+      "direction": "left",
+      "strength": 28,
+      "gustiness": 25
+    },
+    "fog": {
+      "enabled": true,
+      "top": 0,
+      "height": 180,
+      "density": 8,
+      "ground": 50,
+      "edge_fade": 60,
+      "breakup": 76,
+      "wind_response": 65,
+      "color": "#e8a482"
+    }
+  }
+}

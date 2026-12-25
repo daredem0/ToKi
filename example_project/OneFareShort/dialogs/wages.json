@@ -1,0 +1,16 @@
+{
+  "id": "wages",
+  "title": "Brass token",
+  "entry_node_id": "line0",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "line0",
+      "speaker_name": "Kit",
+      "body": "My initials. My first day’s pay.",
+      "kind": "end",
+      "outcome_id": "done"
+    }
+  ]
+}

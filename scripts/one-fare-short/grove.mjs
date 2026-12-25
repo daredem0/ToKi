@@ -1,21 +1,14 @@
 import {readFileSync} from 'node:fs';
 
 import {plaque} from './carvings.mjs';
+import {banks, ground, height, width} from './grove-floor.mjs';
+import {landmarks, rings} from './grove-gates.mjs';
 import {buildPlants, tuft} from './grove-plants.mjs';
-import {courtyard, path, roots, verge} from './grove-ruins.mjs';
+import {roots} from './grove-ruins.mjs';
 import {buildStream} from './grove-stream.mjs';
+import {banyan, waterway, woodland} from './grove-wood.mjs';
 import {Art, atlas, json, objects} from './pixels.mjs';
-import {eastSteps} from './stairs.mjs';
 
-const width = 48, height = 14;
-function bank(x, y) {
-  if (x < 2 || x >= 47) return false;
-  if (x < 13) return y >= 7 && y < 11;
-  if (x < 16) return y >= 9 && y < 11;
-  if (x < 39) return y >= 8 && y < 12;
-  if (x < 43) return false;
-  return y >= 8 && y < 12;
-}
 function inscription() {
   const a = new Art(32, 32);
   a.oval(16, 12, 12, 11, 'A');
@@ -36,38 +29,13 @@ function inscription() {
   tuft(a, 26, 29, 5);
   return a;
 }
-function sockets(a) {
-  for (const x of [474, 541]) {
-    a.rect(x, 4, 3, 56, 'A');
-    a.rect(x, 6, 1, 48, 'p');
-  }
-  a.rect(464, 53, 88, 24, 'A');
-  a.rect(465, 54, 86, 21, 'o');
-  a.rect(463, 52, 90, 3, 'p');
-  a.rect(464, 52, 88, 1, 'q');
-  a.rect(465, 74, 86, 1, 'p');
-  for (let i = 0; i < 4; i++) {
-    const x = 470 + i * 20;
-    a.rect(x, 57, 16, 16, 'A');
-    a.rect(x, 57, 16, 1, 'n');
-    a.rect(x, 73, 16, 1, 'q');
-    for (const sign of [-1, 1]) {
-      a.line(x + 8, 60, x + 8 + sign * 4, 65, 'p');
-      a.line(x + 8, 69, x + 8 + sign * 4, 65, 'p');
-    }
-  }
-  tuft(a, 465, 55, 7);
-  tuft(a, 550, 54, 8);
-}
-function makeTerrain() {
+export function makeTerrain() {
   const a = new Art(width * 16, height * 16);
-  courtyard(a);
-  for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; x++)
-      if (bank(x, y)) path(a, x, y, !bank(x - 1, y), !bank(x, y - 1), !bank(x, y + 1));
-  verge(a);
-  sockets(a);
-  a.stamp(700, 144, eastSteps().p);
+  woodland(a);
+  waterway(a);
+  banks(a);
+  landmarks(a);
+  banyan(a);
   return a;
 }
 function saveTerrain(a) {
@@ -75,8 +43,7 @@ function saveTerrain(a) {
   for (let y = 0; y < height; y++)
     for (let x = 0; x < width; x++) {
       const art = a.tile(16 * x, 16 * y);
-      const crossing = x >= 39 && x < 43 && y >= 9 && y < 11;
-      art.solid = !bank(x, y) && !crossing;
+      art.solid = !ground(x, y);
       const key = art.solid + art.p.flat().join('');
       if (!seen.has(key)) {
         const name = 'grove_' + x + '_' + y;
@@ -87,7 +54,7 @@ function saveTerrain(a) {
       }
       tiles.push(seen.get(key));
     }
-  atlas('grove', images, 16, 24);
+  atlas('grove', images, 16, 72);
   json('../tilesets/rootbed', {tile_size: [16, 16], entries});
   json('../tilemaps/grove', {
     size: [width, height],
@@ -104,6 +71,7 @@ function saveTerrain(a) {
 }
 export function buildGrove() {
   buildPlants();
+  rings();
   const terrain = makeTerrain();
   const scene =
       new URL('../../example_project/OneFareShort/scenes/03b_Grove.json', import.meta.url);

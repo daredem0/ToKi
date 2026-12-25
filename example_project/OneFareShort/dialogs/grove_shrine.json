@@ -1,0 +1,16 @@
+{
+  "id": "grove_shrine",
+  "title": "Drowned Grove",
+  "entry_node_id": "line0",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "line0",
+      "speaker_name": "The ferrymen’s shrine",
+      "body": "A place paid for is a place kept. The hand on the oar may change.",
+      "kind": "end",
+      "outcome_id": "done"
+    }
+  ]
+}

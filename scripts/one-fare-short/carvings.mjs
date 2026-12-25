@@ -1,3 +1,4 @@
+import {boat} from './choir.mjs';
 import {Art, objects} from './pixels.mjs';
 import {bell} from './props.mjs';
 
@@ -75,14 +76,45 @@ function stripe(tight, north = false) {
   if (north) a.p.reverse();
   return a;
 }
+function screen(open) {
+  const a = new Art(48, 48);
+  for (const sign of [-1, 1]) {
+    const side = sign < 0 ? 0 : 47;
+    const pos = n => side - n * sign;
+    const width = open ? 5 : 24;
+    for (let i = 0; i < width; i++) {
+      const x = pos(i);
+      if (i % 5 <= 1) a.rect(x, 12, 1, 33, i % 5 ? 'J' : 'i');
+      a.rect(x, 12 - Math.round(Math.sin(Math.PI * i / width) * 5), 1, 6, 'K');
+      for (const y of [17, 26, 42]) {
+        a.rect(x, y, 1, 4, 'n');
+        a.rect(x, y, 1, 2, i % 6 ? 'K' : 'z');
+        a.rect(x, y, 1, 1, 'J');
+      }
+    }
+    for (const n of [1, width - 2]) {
+      a.rect(pos(n), 9, 1, 36, 'J');
+      a.rect(pos(n + 1), 9, 1, 36, 'i');
+      a.stamp(pos(n) - 1, 4, '.z. JyJ ByB .J. .K.');
+    }
+  }
+  if (!open)
+    a.stamp(20, 22, '...zz... ..zyyz.. .zyJJyz. zyykkyyz zyykkyyz .zyJJyz. ..zyyz.. ...zz...');
+  return a;
+}
+
 export function buildCarvings() {
   const items = {
     frieze: relief(),
+    toy: new Art(32, 32),
+    screen: screen(false),
+    open_screen: screen(true),
     rope: stripe(false),
     taut: stripe(true),
     recoil: stripe(false, true),
     tighten: stripe(true, true)
   };
+  boat(items.toy, 5, 6);
   for (const name of Object.keys(glyphs)) {
     items[name] = belfry(name, false);
     items[name + '_strike'] = belfry(name, true);

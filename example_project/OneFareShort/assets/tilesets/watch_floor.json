@@ -1,0 +1,1208 @@
+{
+  "tile_size": [
+    16,
+    16
+  ],
+  "entries": {
+    "watch/tile/watch_0_0": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_0_0"
+    },
+    "watch/tile/watch_1_0": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_1_0"
+    },
+    "watch/tile/watch_2_0": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_2_0"
+    },
+    "watch/tile/watch_3_0": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_3_0"
+    },
+    "watch/tile/watch_4_0": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_4_0"
+    },
+    "watch/tile/watch_5_0": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_5_0"
+    },
+    "watch/tile/watch_6_0": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_6_0"
+    },
+    "watch/tile/watch_7_0": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_7_0"
+    },
+    "watch/tile/watch_8_0": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_8_0"
+    },
+    "watch/tile/watch_9_0": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_9_0"
+    },
+    "watch/tile/watch_10_0": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_10_0"
+    },
+    "watch/tile/watch_11_0": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_11_0"
+    },
+    "watch/tile/watch_12_0": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_12_0"
+    },
+    "watch/tile/watch_13_0": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_13_0"
+    },
+    "watch/tile/watch_14_0": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_14_0"
+    },
+    "watch/tile/watch_15_0": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_15_0"
+    },
+    "watch/tile/watch_16_0": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_16_0"
+    },
+    "watch/tile/watch_17_0": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_17_0"
+    },
+    "watch/tile/watch_18_0": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_18_0"
+    },
+    "watch/tile/watch_19_0": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_19_0"
+    },
+    "watch/tile/watch_0_1": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_0_1"
+    },
+    "watch/tile/watch_1_1": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_1_1"
+    },
+    "watch/tile/watch_2_1": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_2_1"
+    },
+    "watch/tile/watch_3_1": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_3_1"
+    },
+    "watch/tile/watch_4_1": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_4_1"
+    },
+    "watch/tile/watch_5_1": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_5_1"
+    },
+    "watch/tile/watch_6_1": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_6_1"
+    },
+    "watch/tile/watch_7_1": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_7_1"
+    },
+    "watch/tile/watch_8_1": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_8_1"
+    },
+    "watch/tile/watch_9_1": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_9_1"
+    },
+    "watch/tile/watch_10_1": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_10_1"
+    },
+    "watch/tile/watch_11_1": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_11_1"
+    },
+    "watch/tile/watch_12_1": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_12_1"
+    },
+    "watch/tile/watch_13_1": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_13_1"
+    },
+    "watch/tile/watch_14_1": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_14_1"
+    },
+    "watch/tile/watch_15_1": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_15_1"
+    },
+    "watch/tile/watch_16_1": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_16_1"
+    },
+    "watch/tile/watch_17_1": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_17_1"
+    },
+    "watch/tile/watch_18_1": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_18_1"
+    },
+    "watch/tile/watch_19_1": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_19_1"
+    },
+    "watch/tile/watch_0_2": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_0_2"
+    },
+    "watch/tile/watch_1_2": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_1_2"
+    },
+    "watch/tile/watch_2_2": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_2_2"
+    },
+    "watch/tile/watch_3_2": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_3_2"
+    },
+    "watch/tile/watch_4_2": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_4_2"
+    },
+    "watch/tile/watch_5_2": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_5_2"
+    },
+    "watch/tile/watch_6_2": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_6_2"
+    },
+    "watch/tile/watch_7_2": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_7_2"
+    },
+    "watch/tile/watch_8_2": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_8_2"
+    },
+    "watch/tile/watch_9_2": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_9_2"
+    },
+    "watch/tile/watch_10_2": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_10_2"
+    },
+    "watch/tile/watch_11_2": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_11_2"
+    },
+    "watch/tile/watch_12_2": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_12_2"
+    },
+    "watch/tile/watch_13_2": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_13_2"
+    },
+    "watch/tile/watch_14_2": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_14_2"
+    },
+    "watch/tile/watch_15_2": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_15_2"
+    },
+    "watch/tile/watch_16_2": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_16_2"
+    },
+    "watch/tile/watch_17_2": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_17_2"
+    },
+    "watch/tile/watch_18_2": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_18_2"
+    },
+    "watch/tile/watch_19_2": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_19_2"
+    },
+    "watch/tile/watch_0_3": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_0_3"
+    },
+    "watch/tile/watch_1_3": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_1_3"
+    },
+    "watch/tile/watch_2_3": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_2_3"
+    },
+    "watch/tile/watch_3_3": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_3_3"
+    },
+    "watch/tile/watch_4_3": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_4_3"
+    },
+    "watch/tile/watch_5_3": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_5_3"
+    },
+    "watch/tile/watch_6_3": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_6_3"
+    },
+    "watch/tile/watch_7_3": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_7_3"
+    },
+    "watch/tile/watch_8_3": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_8_3"
+    },
+    "watch/tile/watch_9_3": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_9_3"
+    },
+    "watch/tile/watch_10_3": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_10_3"
+    },
+    "watch/tile/watch_11_3": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_11_3"
+    },
+    "watch/tile/watch_12_3": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_12_3"
+    },
+    "watch/tile/watch_13_3": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_13_3"
+    },
+    "watch/tile/watch_14_3": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_14_3"
+    },
+    "watch/tile/watch_15_3": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_15_3"
+    },
+    "watch/tile/watch_16_3": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_16_3"
+    },
+    "watch/tile/watch_17_3": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_17_3"
+    },
+    "watch/tile/watch_18_3": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_18_3"
+    },
+    "watch/tile/watch_19_3": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_19_3"
+    },
+    "watch/tile/watch_0_4": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_0_4"
+    },
+    "watch/tile/watch_1_4": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_1_4"
+    },
+    "watch/tile/watch_2_4": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_2_4"
+    },
+    "watch/tile/watch_3_4": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_3_4"
+    },
+    "watch/tile/watch_4_4": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_4_4"
+    },
+    "watch/tile/watch_5_4": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_5_4"
+    },
+    "watch/tile/watch_6_4": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_6_4"
+    },
+    "watch/tile/watch_7_4": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_7_4"
+    },
+    "watch/tile/watch_8_4": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_8_4"
+    },
+    "watch/tile/watch_9_4": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_9_4"
+    },
+    "watch/tile/watch_10_4": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_10_4"
+    },
+    "watch/tile/watch_11_4": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_11_4"
+    },
+    "watch/tile/watch_12_4": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_12_4"
+    },
+    "watch/tile/watch_13_4": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_13_4"
+    },
+    "watch/tile/watch_14_4": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_14_4"
+    },
+    "watch/tile/watch_15_4": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_15_4"
+    },
+    "watch/tile/watch_16_4": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_16_4"
+    },
+    "watch/tile/watch_17_4": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_17_4"
+    },
+    "watch/tile/watch_18_4": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_18_4"
+    },
+    "watch/tile/watch_19_4": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_19_4"
+    },
+    "watch/tile/watch_0_5": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_0_5"
+    },
+    "watch/tile/watch_1_5": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_1_5"
+    },
+    "watch/tile/watch_2_5": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_2_5"
+    },
+    "watch/tile/watch_3_5": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_3_5"
+    },
+    "watch/tile/watch_4_5": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_4_5"
+    },
+    "watch/tile/watch_5_5": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_5_5"
+    },
+    "watch/tile/watch_6_5": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_6_5"
+    },
+    "watch/tile/watch_7_5": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_7_5"
+    },
+    "watch/tile/watch_8_5": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_8_5"
+    },
+    "watch/tile/watch_9_5": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_9_5"
+    },
+    "watch/tile/watch_10_5": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_10_5"
+    },
+    "watch/tile/watch_11_5": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_11_5"
+    },
+    "watch/tile/watch_12_5": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_12_5"
+    },
+    "watch/tile/watch_13_5": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_13_5"
+    },
+    "watch/tile/watch_14_5": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_14_5"
+    },
+    "watch/tile/watch_15_5": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_15_5"
+    },
+    "watch/tile/watch_16_5": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_16_5"
+    },
+    "watch/tile/watch_17_5": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_17_5"
+    },
+    "watch/tile/watch_18_5": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_18_5"
+    },
+    "watch/tile/watch_19_5": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_19_5"
+    },
+    "watch/tile/watch_0_6": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_0_6"
+    },
+    "watch/tile/watch_1_6": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_1_6"
+    },
+    "watch/tile/watch_2_6": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_2_6"
+    },
+    "watch/tile/watch_3_6": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_3_6"
+    },
+    "watch/tile/watch_4_6": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_4_6"
+    },
+    "watch/tile/watch_5_6": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_5_6"
+    },
+    "watch/tile/watch_6_6": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_6_6"
+    },
+    "watch/tile/watch_7_6": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_7_6"
+    },
+    "watch/tile/watch_8_6": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_8_6"
+    },
+    "watch/tile/watch_9_6": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_9_6"
+    },
+    "watch/tile/watch_10_6": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_10_6"
+    },
+    "watch/tile/watch_11_6": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_11_6"
+    },
+    "watch/tile/watch_12_6": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_12_6"
+    },
+    "watch/tile/watch_13_6": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_13_6"
+    },
+    "watch/tile/watch_14_6": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_14_6"
+    },
+    "watch/tile/watch_15_6": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_15_6"
+    },
+    "watch/tile/watch_16_6": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_16_6"
+    },
+    "watch/tile/watch_17_6": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_17_6"
+    },
+    "watch/tile/watch_18_6": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_18_6"
+    },
+    "watch/tile/watch_19_6": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_19_6"
+    },
+    "watch/tile/watch_0_7": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_0_7"
+    },
+    "watch/tile/watch_1_7": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_1_7"
+    },
+    "watch/tile/watch_2_7": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_2_7"
+    },
+    "watch/tile/watch_3_7": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_3_7"
+    },
+    "watch/tile/watch_4_7": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_4_7"
+    },
+    "watch/tile/watch_5_7": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_5_7"
+    },
+    "watch/tile/watch_6_7": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_6_7"
+    },
+    "watch/tile/watch_7_7": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_7_7"
+    },
+    "watch/tile/watch_8_7": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_8_7"
+    },
+    "watch/tile/watch_9_7": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_9_7"
+    },
+    "watch/tile/watch_10_7": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_10_7"
+    },
+    "watch/tile/watch_11_7": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_11_7"
+    },
+    "watch/tile/watch_12_7": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_12_7"
+    },
+    "watch/tile/watch_13_7": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_13_7"
+    },
+    "watch/tile/watch_14_7": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_14_7"
+    },
+    "watch/tile/watch_15_7": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_15_7"
+    },
+    "watch/tile/watch_16_7": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_16_7"
+    },
+    "watch/tile/watch_17_7": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_17_7"
+    },
+    "watch/tile/watch_18_7": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_18_7"
+    },
+    "watch/tile/watch_19_7": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_19_7"
+    },
+    "watch/tile/watch_0_8": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_0_8"
+    },
+    "watch/tile/watch_1_8": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_1_8"
+    },
+    "watch/tile/watch_2_8": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_2_8"
+    },
+    "watch/tile/watch_3_8": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_3_8"
+    },
+    "watch/tile/watch_4_8": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_4_8"
+    },
+    "watch/tile/watch_5_8": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_5_8"
+    },
+    "watch/tile/watch_6_8": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_6_8"
+    },
+    "watch/tile/watch_7_8": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_7_8"
+    },
+    "watch/tile/watch_8_8": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_8_8"
+    },
+    "watch/tile/watch_9_8": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_9_8"
+    },
+    "watch/tile/watch_10_8": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_10_8"
+    },
+    "watch/tile/watch_11_8": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_11_8"
+    },
+    "watch/tile/watch_12_8": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_12_8"
+    },
+    "watch/tile/watch_13_8": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_13_8"
+    },
+    "watch/tile/watch_14_8": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_14_8"
+    },
+    "watch/tile/watch_15_8": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_15_8"
+    },
+    "watch/tile/watch_16_8": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_16_8"
+    },
+    "watch/tile/watch_17_8": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_17_8"
+    },
+    "watch/tile/watch_18_8": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_18_8"
+    },
+    "watch/tile/watch_19_8": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_19_8"
+    },
+    "watch/tile/watch_0_9": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_0_9"
+    },
+    "watch/tile/watch_1_9": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_1_9"
+    },
+    "watch/tile/watch_2_9": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_2_9"
+    },
+    "watch/tile/watch_3_9": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_3_9"
+    },
+    "watch/tile/watch_4_9": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_4_9"
+    },
+    "watch/tile/watch_5_9": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_5_9"
+    },
+    "watch/tile/watch_6_9": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_6_9"
+    },
+    "watch/tile/watch_7_9": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_7_9"
+    },
+    "watch/tile/watch_8_9": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_8_9"
+    },
+    "watch/tile/watch_9_9": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_9_9"
+    },
+    "watch/tile/watch_10_9": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_10_9"
+    },
+    "watch/tile/watch_11_9": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_11_9"
+    },
+    "watch/tile/watch_12_9": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_12_9"
+    },
+    "watch/tile/watch_13_9": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_13_9"
+    },
+    "watch/tile/watch_14_9": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_14_9"
+    },
+    "watch/tile/watch_15_9": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_15_9"
+    },
+    "watch/tile/watch_16_9": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_16_9"
+    },
+    "watch/tile/watch_17_9": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_17_9"
+    },
+    "watch/tile/watch_18_9": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_18_9"
+    },
+    "watch/tile/watch_19_9": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_19_9"
+    },
+    "watch/tile/watch_0_10": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_0_10"
+    },
+    "watch/tile/watch_1_10": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_1_10"
+    },
+    "watch/tile/watch_2_10": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_2_10"
+    },
+    "watch/tile/watch_3_10": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_3_10"
+    },
+    "watch/tile/watch_4_10": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_4_10"
+    },
+    "watch/tile/watch_5_10": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_5_10"
+    },
+    "watch/tile/watch_6_10": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_6_10"
+    },
+    "watch/tile/watch_7_10": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_7_10"
+    },
+    "watch/tile/watch_8_10": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_8_10"
+    },
+    "watch/tile/watch_9_10": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_9_10"
+    },
+    "watch/tile/watch_10_10": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_10_10"
+    },
+    "watch/tile/watch_11_10": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_11_10"
+    },
+    "watch/tile/watch_12_10": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_12_10"
+    },
+    "watch/tile/watch_13_10": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_13_10"
+    },
+    "watch/tile/watch_14_10": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_14_10"
+    },
+    "watch/tile/watch_15_10": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_15_10"
+    },
+    "watch/tile/watch_16_10": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_16_10"
+    },
+    "watch/tile/watch_17_10": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_17_10"
+    },
+    "watch/tile/watch_18_10": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_18_10"
+    },
+    "watch/tile/watch_19_10": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_19_10"
+    },
+    "watch/tile/watch_0_11": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_0_11"
+    },
+    "watch/tile/watch_1_11": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_1_11"
+    },
+    "watch/tile/watch_2_11": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_2_11"
+    },
+    "watch/tile/watch_3_11": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_3_11"
+    },
+    "watch/tile/watch_4_11": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_4_11"
+    },
+    "watch/tile/watch_5_11": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_5_11"
+    },
+    "watch/tile/watch_6_11": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_6_11"
+    },
+    "watch/tile/watch_7_11": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_7_11"
+    },
+    "watch/tile/watch_8_11": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_8_11"
+    },
+    "watch/tile/watch_9_11": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_9_11"
+    },
+    "watch/tile/watch_10_11": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_10_11"
+    },
+    "watch/tile/watch_11_11": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_11_11"
+    },
+    "watch/tile/watch_12_11": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_12_11"
+    },
+    "watch/tile/watch_13_11": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_13_11"
+    },
+    "watch/tile/watch_14_11": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_14_11"
+    },
+    "watch/tile/watch_15_11": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_15_11"
+    },
+    "watch/tile/watch_16_11": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_16_11"
+    },
+    "watch/tile/watch_17_11": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_17_11"
+    },
+    "watch/tile/watch_18_11": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_18_11"
+    },
+    "watch/tile/watch_19_11": {
+      "atlas_name": "watch.json",
+      "kind": "tile",
+      "source_name": "watch_19_11"
+    }
+  }
+}

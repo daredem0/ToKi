@@ -1,0 +1,16 @@
+{
+  "id": "feet",
+  "title": "The last seat",
+  "entry_node_id": "line0",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "line0",
+      "speaker_name": "Mother",
+      "body": "Feet in, love.",
+      "kind": "end",
+      "outcome_id": "done"
+    }
+  ]
+}

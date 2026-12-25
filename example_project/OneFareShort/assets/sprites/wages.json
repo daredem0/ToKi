@@ -1,0 +1,19 @@
+{
+  "image": "wages.png",
+  "tile_size": [
+    16,
+    16
+  ],
+  "tiles": {
+    "token": {
+      "position": [
+        0,
+        0
+      ],
+      "properties": {
+        "solid": false,
+        "trigger": false
+      }
+    }
+  }
+}

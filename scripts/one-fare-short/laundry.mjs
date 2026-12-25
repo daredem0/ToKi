@@ -1,92 +1,14 @@
-// The laundry is built from the quay's stone, under a broken gallery of tall lancets.
-import {arcade, foreground, ledge, paving} from './abbey.mjs';
+// Five bridges, the centre one opening an extra recess to the north.
+import {Art, objects} from './pixels.mjs';
+import {ledge} from './abbey.mjs';
 import {buildLinen} from './linen.mjs';
-import {Art, atlas, json, objects} from './pixels.mjs';
-import {northSteps} from './stairs.mjs';
-import {water} from './river.mjs';
+import {saveWashHouse, washHouse} from './wash-court.mjs';
+import {washDetails} from './wash-details.mjs';
+import {runningWater} from './wash-flow.mjs';
 
-function windowBay() {
-  const panel = arcade(false);
-  for (let x = 19; x <= 45; x++) {
-    const dx = Math.abs(x - 32);
-    const top = 11 + Math.ceil(dx * dx / 17);
-    panel.rect(x, top, 1, 39 - top, 't');
-    panel.rect(x, top + 2, 1, 31 - top, dx > 10 ? 'u' : 'm');
-    panel.rect(x, top + 4, 1, 22 - top, 'h');
-  }
-  for (const x of [25, 32, 39]) {
-    panel.rect(x - 1, 12 + Math.abs(32 - x), 3, 27 - Math.abs(32 - x), 's');
-    panel.rect(x, 14 + Math.abs(32 - x), 1, 23 - Math.abs(32 - x), 'v');
-  }
-  panel.rect(18, 28, 29, 2, 'v');
-  panel.stamp(28, 16, '....h.... ...hmh... ..hmmmh.. .hmhfhmh. ..hmmmh.. ...hmh... ....h....');
-  panel.rect(15, 39, 34, 2, 'l');
-  panel.rect(15, 41, 34, 5, 'b');
-  panel.rect(17, 42, 29, 2, 'a');
-  return panel;
-}
-function basin(x, y) {
-  if (x <= 5 || y >= 13) return false;
-  if (x >= 21) return y < 6 || y === 12;
-  return y >= 6 && y < 13 || x >= 17;
-}
-function tileBank() {
-  const bank = {}, entries = {}, tiles = [];
-  const place = (name, a, solid = true) => {
-    const key = 'laundry/tile/' + name;
-    if (!bank[name]) {
-      a.solid = solid;
-      bank[name] = a;
-      entries[key] = {atlas_name: 'laundry.json', kind: 'tile', source_name: name};
-    }
-    tiles.push(key);
-  };
-  const bay = windowBay(), arch = arcade(false), edge = foreground(), stairs = northSteps();
-  for (let y = 0; y < 18; y++)
-    for (let x = 0; x < 30; x++) {
-      const k = (17 * x + 7 * y + 3 * x * y) % 5;
-      if (y < 3) {
-        const glazed = Math.floor(x / 4) % 3 !== 0;
-        place(
-            (glazed ? 'light' : 'dark') + x % 4 + '_' + y,
-            (glazed ? bay : arch).tile(x % 4 * 16, y * 16));
-      } else if (y >= 16)
-        place('lip' + x % 3 + '_' + y, edge.tile(16 * (x % 3), 16 * (y - 16)));
-      else if (x === 0 || x === 29) {
-        const a = paving(k);
-        a.rect(1, 0, 14, 16, 'v');
-        a.rect(3, 0, 11, 15, 's');
-        a.rect(4, 0, 1, 15, 'd');
-        a.rect(6, 0, 6, 14, 'b');
-        place('buttress' + k, a);
-      } else if (y >= 6 && y <= 7 && x >= 25 && x <= 27) {
-        place('drain' + x + '_' + y, stairs.tile((x - 25) * 16, (y - 6) * 16), false);
-      } else if (basin(x, y)) {
-        const recess = y === 7 && x >= 12 && x <= 14;
-        const channel = recess || x <= 20 && y >= 8 && y <= 10;
-        // A continuous surface until the bridge lifts. The banks already have a stone lip.
-        place((channel ? 'submerged' : 'pool') + k, water(k % 3), !channel);
-      } else if (y === 3 || y === 13 || y === 6) {
-        place('ledge' + k, ledge(true, k % 3), false);
-      } else if (y === 5 || y === 15 || y === 11 && x >= 21) {
-        place('edge' + k, ledge(false, k % 3), false);
-      } else
-        place('slate' + k, paving(k), false);
-    }
-  atlas('laundry', bank, 16, 12);
-  json('../tilesets/troughs', {tile_size: [16, 16], entries});
-  json('../tilemaps/wash', {
-    size: [30, 18],
-    tile_size: [16, 16],
-    tileset: 'troughs.json',
-    layers: [
-      {name: 'The Wash House', tiles, collision_enabled: true, visible: true, above_entities: false}
-    ]
-  });
-}
 function bridge(surf) {
-  const a = new Art(48, 48);
-  for (let x = 0; x < 48; x += 16)
+  const a = new Art(64, 48);
+  for (let x = 0; x < 64; x += 16)
     for (let y = 0; y < 48; y += 16) {
       a.rect(x, y, 16, 16, 'w');
       a.rect(x + 1, y + 1, 15, 13, surf ? 'f' : y === 16 ? 'm' : 'u');
@@ -99,7 +21,7 @@ function bridge(surf) {
         for (let j = 0; j < 8; j++) a.rect(x + j * 2, y + ((x + 3 * j) % 13), 1, 3, 'f');
     }
   for (const y of [0, 45])
-    for (let x = 0; x < 48; x += 8) {
+    for (let x = 0; x < 64; x += 8) {
       a.rect(x, y, 7, 3, 't');
       a.rect(x, y, 6, 1, 'h');
     }
@@ -107,9 +29,12 @@ function bridge(surf) {
 }
 // The north side step surfaces on the same beat as its span.
 function refuge() {
-  const a = new Art(48, 64);
-  a.stamp(0, 16, bridge(false).p);
-  for (let i = 0; i < 3; i++) a.stamp(i * 16, 0, ledge(true, i).p);
+  const a = new Art(64, 80);
+  a.stamp(0, 32, bridge(false).p);
+  for (let i = 0; i < 4; i++) {
+    a.stamp(i * 16, 0, ledge(true, i % 3).p);
+    a.stamp(i * 16, 16, ledge(false, i % 3).p);
+  }
   return a;
 }
 function warning(stage) {
@@ -140,7 +65,10 @@ function warning(stage) {
   return a;
 }
 export function buildLaundry() {
-  tileBank();
+  const hall = washHouse();
+  saveWashHouse(hall);
+  washDetails();
+  runningWater(hall);
   objects('weir', {
     span: bridge(false),
     surf: bridge(true),

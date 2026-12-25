@@ -1,0 +1,16 @@
+{
+  "id": "needle",
+  "title": "The empty bench",
+  "entry_node_id": "line0",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "line0",
+      "speaker_name": "Kit",
+      "body": "She’s left the needle threaded.",
+      "kind": "end",
+      "outcome_id": "done"
+    }
+  ]
+}

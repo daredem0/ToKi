@@ -7,15 +7,36 @@
   "nodes": [
     {
       "id": "line0",
-      "speaker_name": "The boy",
+      "speaker_name": "Pip",
       "body": "You pushed me up onto the roof.",
       "kind": "line",
       "next_node_id": "line1"
     },
     {
       "id": "line1",
-      "speaker_name": "The boy",
+      "speaker_name": "Kit",
+      "body": "You kicked my hat off.",
+      "kind": "line",
+      "next_node_id": "line2"
+    },
+    {
+      "id": "line2",
+      "speaker_name": "Pip",
       "body": "I waited for you to come up too.",
+      "kind": "line",
+      "next_node_id": "line3"
+    },
+    {
+      "id": "line3",
+      "speaker_name": "Kit",
+      "body": "I wouldn’t have left you.",
+      "kind": "line",
+      "next_node_id": "line4"
+    },
+    {
+      "id": "line4",
+      "speaker_name": "Pip",
+      "body": "I know. I kept a place.",
       "kind": "end",
       "outcome_id": "aboard"
     }

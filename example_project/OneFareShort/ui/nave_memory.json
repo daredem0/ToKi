@@ -1,0 +1,51 @@
+{
+  "id": "nave_memory",
+  "title": "A place on the roof",
+  "startup_visible": false,
+  "root": {
+    "id": "root",
+    "title": "The gutter",
+    "layout": {
+      "anchor": "stretch",
+      "size": [
+        320,
+        192
+      ],
+      "padding": {},
+      "margin": {}
+    },
+    "kind": {
+      "kind": "grid_container",
+      "columns": 1,
+      "spacing": {}
+    },
+    "children": [
+      {
+        "id": "rooftops",
+        "title": "Pip and Kit",
+        "layout": {
+          "offset": [
+            72,
+            14
+          ],
+          "size": [
+            176,
+            176
+          ],
+          "margin": {},
+          "padding": {}
+        },
+        "kind": {
+          "kind": "image",
+          "atlas": "nave_memory",
+          "tile": "roof",
+          "index": {
+            "kind": "expression",
+            "expression": "flags.nave_alarm / 6"
+          }
+        },
+        "visible_if": "flags.nave_alarm > 0 && flags.nave_alarm < 192"
+      }
+    ]
+  }
+}

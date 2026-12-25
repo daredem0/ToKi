@@ -1,0 +1,23 @@
+{
+  "id": "alarm",
+  "title": "Widow’s Quay",
+  "entry_node_id": "line0",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "line0",
+      "speaker_name": "Kit",
+      "body": "Why are we still tied up?",
+      "kind": "line",
+      "next_node_id": "line1"
+    },
+    {
+      "id": "line1",
+      "speaker_name": "Mother",
+      "body": "Hear that alarm? The old man thinks the road’s still under.",
+      "kind": "end",
+      "outcome_id": "done"
+    }
+  ]
+}

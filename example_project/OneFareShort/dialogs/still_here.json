@@ -1,0 +1,16 @@
+{
+  "id": "still_here",
+  "title": "Drowned Grove",
+  "entry_node_id": "line0",
+  "allow_cancel": false,
+  "gate_gameplay": true,
+  "nodes": [
+    {
+      "id": "line0",
+      "speaker_name": "Kit",
+      "body": "It’s quiet here.",
+      "kind": "end",
+      "outcome_id": "done"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "name": "00_Menu",
+  "description": "Lowbank at the turn of the tide",
+  "maps": [
+    "nightboat"
+  ],
+  "background_music_track_id": "quay",
+  "anchors": [
+    {
+      "id": "start",
+      "kind": "SpawnPoint",
+      "position": [
+        152,
+        136
+      ],
+      "facing": "Up"
+    }
+  ],
+  "player_entry": {
+    "entity_definition_name": "kit",
+    "spawn_point_id": "start"
+  },
+  "entities": [],
+  "rules": {
+    "rules": []
+  },
+  "lighting": {
+    "style": "original"
+  },
+  "presentation": {
+    "entry_menu": "title",
+    "duration_ticks": 1,
+    "skip_hold_ticks": 1,
+    "next_scene": "00_Opening",
+    "spawn_point_id": "start",
+    "shots": [
+      {
+        "at_tick": 0,
+        "camera_origin": [
+          0,
+          0
+        ]
+      }
+    ]
+  }
+}

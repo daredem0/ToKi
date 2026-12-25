@@ -1,0 +1,872 @@
+{
+  "name": "05_Oar",
+  "maps": [
+    "rail"
+  ],
+  "description": "Kit rows",
+  "anchors": [
+    {
+      "id": "start",
+      "kind": "SpawnPoint",
+      "position": [
+        152,
+        88
+      ],
+      "facing": "Down"
+    }
+  ],
+  "player_entry": {
+    "entity_definition_name": "kit",
+    "spawn_point_id": "start"
+  },
+  "entities": [
+    {
+      "id": 103,
+      "category": "reflection",
+      "entity_kind": "Item",
+      "position": [
+        -1,
+        66
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 0,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "tidelight.json",
+              "frame_tile_names": [
+                "pool3_0",
+                "pool3_1",
+                "pool3_2",
+                "pool3_3",
+                "pool3_4",
+                "pool3_5",
+                "pool3_6",
+                "pool3_7"
+              ],
+              "frame_duration_ms": 202,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 104,
+      "category": "reflection",
+      "entity_kind": "Item",
+      "position": [
+        57,
+        135
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 0,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "tidelight.json",
+              "frame_tile_names": [
+                "pool4_0",
+                "pool4_1",
+                "pool4_2",
+                "pool4_3",
+                "pool4_4",
+                "pool4_5",
+                "pool4_6",
+                "pool4_7"
+              ],
+              "frame_duration_ms": 154,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 106,
+      "category": "reflection",
+      "entity_kind": "Item",
+      "position": [
+        164,
+        169
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 0,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "tidelight.json",
+              "frame_tile_names": [
+                "pool6_0",
+                "pool6_1",
+                "pool6_2",
+                "pool6_3",
+                "pool6_4",
+                "pool6_5",
+                "pool6_6",
+                "pool6_7"
+              ],
+              "frame_duration_ms": 200,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 107,
+      "category": "reflection",
+      "entity_kind": "Item",
+      "position": [
+        121,
+        178
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 0,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "tidelight.json",
+              "frame_tile_names": [
+                "pool7_0",
+                "pool7_1",
+                "pool7_2",
+                "pool7_3",
+                "pool7_4",
+                "pool7_5",
+                "pool7_6",
+                "pool7_7"
+              ],
+              "frame_duration_ms": 152,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 86,
+      "category": "hemp",
+      "entity_kind": "Item",
+      "position": [
+        83,
+        99
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              32,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "dock.json",
+              "frame_tile_names": [
+                "hemp1",
+                "hemp1",
+                "hemp1",
+                "hemp2",
+                "hemp2",
+                "hemp1",
+                "hemp1",
+                "hemp0",
+                "hemp0",
+                "hemp0",
+                "hemp0",
+                "hemp1",
+                "hemp1",
+                "hemp1",
+                "hemp1",
+                "hemp2",
+                "hemp2",
+                "hemp3",
+                "hemp3",
+                "hemp3",
+                "hemp3",
+                "hemp3",
+                "hemp2",
+                "hemp2",
+                "hemp2",
+                "hemp1",
+                "hemp1",
+                "hemp1"
+              ],
+              "frame_duration_ms": 129,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 50,
+      "position": [
+        160,
+        96
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "entity_kind": "Item",
+      "category": "boots",
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "static_object_render": {
+          "sheet": "homeward",
+          "object_name": "boots"
+        }
+      },
+      "collision_box": null
+    },
+    {
+      "id": 52,
+      "category": "oar",
+      "entity_kind": "Item",
+      "position": [
+        16,
+        16
+      ],
+      "size": [
+        160,
+        160
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": false,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              160,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "ferrymen.json",
+              "frame_tile_names": [
+                "oar0",
+                "oar1",
+                "oar2",
+                "oar3",
+                "oar4",
+                "oar5",
+                "oar6",
+                "oar7"
+              ],
+              "frame_duration_ms": 150,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    },
+    {
+      "id": 56,
+      "category": "oar",
+      "entity_kind": "Item",
+      "position": [
+        16,
+        16
+      ],
+      "size": [
+        160,
+        160
+      ],
+      "collision_box": null,
+      "solid": false,
+      "active": true,
+      "rendering": {
+        "visible": true,
+        "has_shadow": false,
+        "render_layer": 2,
+        "grounding": {
+          "footprint": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              160,
+              1
+            ]
+          }
+        },
+        "animation_controller": {
+          "clips": {
+            "Idle": {
+              "state": "Idle",
+              "atlas_name": "homecraft.json",
+              "frame_tile_names": [
+                "oar0",
+                "oar1",
+                "oar2",
+                "oar3",
+                "oar4",
+                "oar5",
+                "oar6",
+                "oar7",
+                "oar8",
+                "oar9",
+                "oar10",
+                "oar11",
+                "oar12",
+                "oar13",
+                "oar14",
+                "oar15",
+                "oar16",
+                "oar17",
+                "oar18",
+                "oar19",
+                "oar20",
+                "oar21",
+                "oar22",
+                "oar23",
+                "oar24",
+                "oar25",
+                "oar26",
+                "oar27",
+                "oar28",
+                "oar29",
+                "oar30",
+                "oar31",
+                "oar32",
+                "oar33",
+                "oar34",
+                "oar35",
+                "oar35",
+                "oar35",
+                "oar35",
+                "oar35"
+              ],
+              "frame_duration_ms": 100,
+              "loop_mode": "Loop"
+            }
+          },
+          "current_clip_state": "Idle",
+          "current_frame_index": 0,
+          "frame_timer": 0,
+          "is_finished": false
+        }
+      },
+      "components": {},
+      "tags": []
+    }
+  ],
+  "lighting": {
+    "lights": [
+      {
+        "id": "coin",
+        "position": [
+          120,
+          101
+        ],
+        "preset": "warm_lantern",
+        "radius": 53,
+        "intensity": 2.1,
+        "motion": "flicker",
+        "period": 207
+      },
+      {
+        "id": "rail",
+        "position": [
+          186,
+          106
+        ],
+        "preset": "moonlight",
+        "radius": 94,
+        "intensity": 1.35,
+        "motion": "pulse",
+        "period": 188
+      },
+      {
+        "id": "ferry",
+        "position": [
+          57,
+          71
+        ],
+        "preset": "moonlight",
+        "radius": 69,
+        "intensity": 1.35,
+        "motion": "pulse",
+        "period": 204
+      },
+      {
+        "id": "awning",
+        "position": [
+          159,
+          -39
+        ],
+        "preset": "moonlight",
+        "radius": 97,
+        "intensity": 1.4,
+        "motion": "pulse",
+        "period": 196
+      },
+      {
+        "id": "lantern0",
+        "position": [
+          15,
+          25
+        ],
+        "preset": "warm_lantern",
+        "radius": 62,
+        "intensity": 1.75,
+        "motion": "flicker",
+        "period": 206
+      },
+      {
+        "id": "lantern1",
+        "position": [
+          235,
+          69
+        ],
+        "preset": "warm_lantern",
+        "radius": 62,
+        "intensity": 1.75,
+        "motion": "flicker",
+        "period": 200
+      },
+      {
+        "id": "lantern2",
+        "position": [
+          288,
+          69
+        ],
+        "preset": "warm_lantern",
+        "radius": 62,
+        "intensity": 1.75,
+        "motion": "flicker",
+        "period": 163
+      },
+      {
+        "id": "mara",
+        "position": [
+          46,
+          82
+        ],
+        "preset": "warm_lantern",
+        "radius": 35,
+        "intensity": 1.58,
+        "motion": "flicker",
+        "period": 204
+      },
+      {
+        "id": "pip",
+        "position": [
+          63,
+          82
+        ],
+        "preset": "warm_lantern",
+        "radius": 32,
+        "intensity": 1.4,
+        "motion": "flicker",
+        "period": 131
+      },
+      {
+        "id": "oar",
+        "position": [
+          169,
+          130
+        ],
+        "preset": "warm_lantern",
+        "radius": 44,
+        "intensity": 1.7,
+        "motion": "flicker",
+        "period": 159,
+        "group": "oar"
+      }
+    ],
+    "ambient": {
+      "color": "#C9D3EC",
+      "intensity": 0.93
+    }
+  },
+  "rules": {
+    "rules": [
+      {
+        "id": "Homecoming · Take the oar",
+        "trigger": "OnStart",
+        "conditions": [
+          {
+            "EntryReason": {
+              "any_of": [
+                "Start",
+                "Transition"
+              ]
+            }
+          }
+        ],
+        "actions": [
+          {
+            "HideUi": {
+              "ui_id": "vitals"
+            }
+          },
+          {
+            "HideUi": {
+              "ui_id": "memories"
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "ending",
+              "value": {
+                "type": "int",
+                "value": 2
+              }
+            }
+          },
+          {
+            "SetFlag": {
+              "flag": "home_tick",
+              "value": {
+                "type": "int",
+                "value": 1
+              }
+            }
+          },
+          {
+            "Lighting": {
+              "command": {
+                "SetLightGroup": {
+                  "group": "oar",
+                  "percent": 0,
+                  "ticks": 0
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "Rail · Beat 31",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "EntryReason": {
+              "any_of": [
+                "Restore",
+                "Later"
+              ]
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "home_tick",
+              "value": {
+                "type": "int",
+                "value": 31
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "PlayCue": {
+              "cue": "mooring",
+              "gain": 84
+            }
+          }
+        ]
+      },
+      {
+        "id": "Rail · Beat 125",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "EntryReason": {
+              "any_of": [
+                "Restore",
+                "Later"
+              ]
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "home_tick",
+              "value": {
+                "type": "int",
+                "value": 125
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "PlayCue": {
+              "cue": "linen",
+              "gain": 36
+            }
+          }
+        ]
+      },
+      {
+        "id": "Rail · Beat 218",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "EntryReason": {
+              "any_of": [
+                "Restore",
+                "Later"
+              ]
+            }
+          },
+          {
+            "FlagEquals": {
+              "flag": "home_tick",
+              "value": {
+                "type": "int",
+                "value": 218
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 56
+              },
+              "active": false
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 52
+              },
+              "active": true
+            }
+          },
+          {
+            "SetEntityActive": {
+              "target": {
+                "Entity": 50
+              },
+              "active": true
+            }
+          },
+          {
+            "Lighting": {
+              "command": {
+                "SetLightGroup": {
+                  "group": "oar",
+                  "percent": 100,
+                  "ticks": 26
+                }
+              }
+            }
+          },
+          {
+            "PlaySound": {
+              "channel": "Collision",
+              "sound_id": "glass"
+            }
+          }
+        ]
+      },
+      {
+        "id": "Rail · Time",
+        "trigger": "OnUpdate",
+        "conditions": [
+          {
+            "EntryReason": {
+              "any_of": [
+                "Restore",
+                "Later"
+              ]
+            }
+          },
+          {
+            "Expression": {
+              "expression": "flags.home_tick > 0"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "IncrementFlag": {
+              "flag": "home_tick",
+              "amount": 1
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "presentation": {
+    "duration_ticks": 360,
+    "skip_hold_ticks": 30,
+    "next_scene": "05_Fare",
+    "spawn_point_id": "start",
+    "shots": [
+      {
+        "at_tick": 0,
+        "camera_origin": [
+          0,
+          0
+        ]
+      }
+    ]
+  }
+}

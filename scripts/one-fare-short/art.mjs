@@ -1,13 +1,18 @@
 // Rebuild the original sprite sheets, tileset and tilemap in the example project.
-import {buildOpening} from './opening.mjs';
-import {buildHarbour} from './harbour.mjs';
-import {buildGrove} from './grove.mjs';
-import {buildNave} from './nave.mjs';
-import {buildReflections} from './river.mjs';
 import {buildAbbey} from './abbey.mjs';
 import {buildCast} from './cast.mjs';
+import {buildGrove} from './grove.mjs';
+import {buildHarbour} from './harbour.mjs';
+import {buildHome} from './home.mjs';
 import {buildLaundry} from './laundry.mjs';
+import {buildNave} from './nave.mjs';
+import {buildNightboat} from './nightboat.mjs';
+import {buildOpening} from './opening.mjs';
+import {buildPit} from './pit.mjs';
+import {buildPool} from './pool.mjs';
 import {buildProps} from './props.mjs';
+import {buildReflections} from './river.mjs';
+import {buildStreets} from './streets.mjs';
 
 buildAbbey();
 buildCast();
@@ -18,3 +23,8 @@ buildNave();
 buildGrove();
 buildHarbour();
 buildOpening();
+buildNightboat();
+buildStreets();
+buildPit();
+buildHome();
+buildPool();

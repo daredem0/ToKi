@@ -7,15 +7,24 @@ modified = "2026-12-24T00:00:00Z"
 toki_editor_version = "0.2.5"
 
 [scenes]
+00_Menu = "scenes/00_Menu.json"
 00_Opening = "scenes/00_Opening.json"
-01_Cottage = "scenes/01_Cottage.json"
 01_Boathouse = "scenes/01_Boathouse.json"
-03b_Grove = "scenes/03b_Grove.json"
-03_Nave = "scenes/03_Nave.json"
-02_WashHouse = "scenes/02_WashHouse.json"
+01_Cottage = "scenes/01_Cottage.json"
 01_Quay = "scenes/01_Quay.json"
-02_Landing = "scenes/02_Landing.json"
+02_Streets = "scenes/02_Streets.json"
+02_WashHouse = "scenes/02_WashHouse.json"
 03_Adrift = "scenes/03_Adrift.json"
+03_Nave = "scenes/03_Nave.json"
+03b_Grove = "scenes/03b_Grove.json"
+04_Pit = "scenes/04_Pit.json"
+04_Pool = "scenes/04_Pool.json"
+04_Watch = "scenes/04_Watch.json"
+05_Boots = "scenes/05_Boots.json"
+05_Fare = "scenes/05_Fare.json"
+05_Home = "scenes/05_Home.json"
+05_Oar = "scenes/05_Oar.json"
+05_Seat = "scenes/05_Seat.json"
 
 [assets]
 sprites = "assets/sprites/"
@@ -23,7 +32,7 @@ tilemaps = "assets/tilemaps/"
 audio = "assets/audio/"
 
 [editor]
-last_scene = "00_Opening"
+last_scene = "00_Menu"
 
 [runtime]
 scene_persistence = false
@@ -121,18 +130,32 @@ pause_root_screen_id = "pause"
 gate_gameplay_when_open = true
 
 [[runtime.menu.screens]]
-id = "pause"
-title = "One Fare Short"
+id = "title"
+title = "Lowbank"
 
 [[runtime.menu.screens.items]]
 kind = "button"
-text = "Resume"
+text = "New Game"
 action = { kind = "close_ui" }
 
 [[runtime.menu.screens.items]]
 kind = "button"
-text = "Controls"
-action = { kind = "open_surface", surface_id = "controls" }
+text = "Load Game"
+action = { kind = "load_game", slot = 1 }
+
+[[runtime.menu.screens.items]]
+kind = "button"
+text = "Settings"
+action = { kind = "open_surface", surface_id = "settings" }
+
+[[runtime.menu.screens.items]]
+kind = "button"
+text = "Quit"
+action = { kind = "exit_runtime" }
+
+[[runtime.menu.screens]]
+id = "settings"
+title = "Settings"
 
 [[runtime.menu.screens.items]]
 kind = "button"
@@ -143,6 +166,45 @@ action = { kind = "open_audio_settings" }
 kind = "button"
 text = "Graphics"
 action = { kind = "open_graphics_settings" }
+
+[[runtime.menu.screens.items]]
+kind = "button"
+text = "Display"
+action = { kind = "open_display_settings" }
+
+[[runtime.menu.screens.items]]
+kind = "button"
+text = "Controls"
+action = { kind = "open_surface", surface_id = "controls" }
+
+[[runtime.menu.screens.items]]
+kind = "button"
+text = "Back"
+action = { kind = "back" }
+
+[[runtime.menu.screens]]
+id = "pause"
+title = "One Fare Short"
+
+[[runtime.menu.screens.items]]
+kind = "button"
+text = "Resume"
+action = { kind = "close_ui" }
+
+[[runtime.menu.screens.items]]
+kind = "button"
+text = "Save Game"
+action = { kind = "save_game", slot = 1 }
+
+[[runtime.menu.screens.items]]
+kind = "button"
+text = "Load Game"
+action = { kind = "load_game", slot = 1 }
+
+[[runtime.menu.screens.items]]
+kind = "button"
+text = "Settings"
+action = { kind = "open_surface", surface_id = "settings" }
 
 [[runtime.menu.screens.items]]
 kind = "button"
@@ -179,22 +241,22 @@ opacity_percent = 98
 menu_width_percent = 72
 menu_height_percent = 80
 title_spacing_px = 6
-button_spacing_px = 5
+button_spacing_px = 9
 footer_spacing_px = 6
-footer_text = "Esc back     Enter choose"
+footer_text = "Enter to choose"
 
 [runtime.dialog_theme_override]
 position = "bottom"
 width_percent = 85
 title_spacing_px = 5
 body_spacing_px = 5
-button_spacing_px = 5
+button_spacing_px = 9
 opacity_percent = 99
 
 [runtime.ui.theme]
 font_family = "Sans"
 base_font_size_px = 39
-menu_font_size_px = 42
+menu_font_size_px = 47
 dialog_speaker_font_size_px = 49
 dialog_body_font_size_px = 48
 foreground_color = [255, 247, 215, 255]
@@ -342,3 +404,123 @@ default_value = { type = "bool", value = false }
 [[runtime.flags.declarations]]
 id = "near_stall"
 default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "wash_yard"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "wash_ladder"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "loft_read"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "gutter_seen"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "shrine_seen"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "camp_seen"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "alarm_heard"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "register_read"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "crypt_read"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "waterline_read"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "tide_seen"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "latch_open"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "street_attempt"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "cart_awake"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "cart_down"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "pit_attempt"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "consent"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "victory"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "token_found"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "homecoming"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "wash_lamp"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "grove_rings"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "nave_alarm"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "pit_phase"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "watch_timer"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "lunge"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "pit_hits"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "ending"
+default_value = { type = "int", value = 0 }
+
+[[runtime.flags.declarations]]
+id = "pit_story"
+default_value = { type = "bool", value = false }
+
+[[runtime.flags.declarations]]
+id = "home_tick"
+default_value = { type = "int", value = 0 }
